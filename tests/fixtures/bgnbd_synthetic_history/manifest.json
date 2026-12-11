@@ -1,0 +1,24 @@
+{
+  "licence": "The data in this folder were generated for this crate and are under MIT OR Apache-2.0.",
+  "generator": "tools/reference/bgnbd_synthetic_history/generate.py",
+  "generator_sha256": "9a98d363771e7f9dbd3e8d8681c8225a17da902a8435836f133c376a0bdb4706",
+  "seed": 2026112109,
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "README.md": {
+      "bytes": 1013,
+      "sha256": "86a0167665e8380971dad90640d65e57ce005a35552a2cee9b574b15602b847c"
+    },
+    "key.json": {
+      "bytes": 1513,
+      "sha256": "4049974faafc02334a1cd8dbb3cd56a1df43e711d5f29a759dc195ef031de0a9"
+    }
+  }
+}

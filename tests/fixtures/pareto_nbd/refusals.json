@@ -1,0 +1,325 @@
+{
+  "domain_cases": [
+    {
+      "expected_status": "invalid_parameters",
+      "id": "parameter_0_0",
+      "input": {
+        "T": 10,
+        "h": 5,
+        "parameters": [
+          0,
+          2,
+          0.6,
+          8
+        ],
+        "tx": 3,
+        "x": 2
+      }
+    },
+    {
+      "expected_status": "invalid_parameters",
+      "id": "parameter_0_-1",
+      "input": {
+        "T": 10,
+        "h": 5,
+        "parameters": [
+          -1,
+          2,
+          0.6,
+          8
+        ],
+        "tx": 3,
+        "x": 2
+      }
+    },
+    {
+      "expected_status": "invalid_parameters",
+      "id": "parameter_1_0",
+      "input": {
+        "T": 10,
+        "h": 5,
+        "parameters": [
+          0.8,
+          0,
+          0.6,
+          8
+        ],
+        "tx": 3,
+        "x": 2
+      }
+    },
+    {
+      "expected_status": "invalid_parameters",
+      "id": "parameter_1_-1",
+      "input": {
+        "T": 10,
+        "h": 5,
+        "parameters": [
+          0.8,
+          -1,
+          0.6,
+          8
+        ],
+        "tx": 3,
+        "x": 2
+      }
+    },
+    {
+      "expected_status": "invalid_parameters",
+      "id": "parameter_2_0",
+      "input": {
+        "T": 10,
+        "h": 5,
+        "parameters": [
+          0.8,
+          2,
+          0,
+          8
+        ],
+        "tx": 3,
+        "x": 2
+      }
+    },
+    {
+      "expected_status": "invalid_parameters",
+      "id": "parameter_2_-1",
+      "input": {
+        "T": 10,
+        "h": 5,
+        "parameters": [
+          0.8,
+          2,
+          -1,
+          8
+        ],
+        "tx": 3,
+        "x": 2
+      }
+    },
+    {
+      "expected_status": "invalid_parameters",
+      "id": "parameter_3_0",
+      "input": {
+        "T": 10,
+        "h": 5,
+        "parameters": [
+          0.8,
+          2,
+          0.6,
+          0
+        ],
+        "tx": 3,
+        "x": 2
+      }
+    },
+    {
+      "expected_status": "invalid_parameters",
+      "id": "parameter_3_-1",
+      "input": {
+        "T": 10,
+        "h": 5,
+        "parameters": [
+          0.8,
+          2,
+          0.6,
+          -1
+        ],
+        "tx": 3,
+        "x": 2
+      }
+    },
+    {
+      "expected_status": "invalid_history",
+      "id": "x_-1",
+      "input": {
+        "T": 10,
+        "h": 5,
+        "parameters": [
+          0.8,
+          2,
+          0.6,
+          8
+        ],
+        "tx": 3,
+        "x": -1
+      }
+    },
+    {
+      "expected_status": "invalid_history",
+      "id": "x_1.5",
+      "input": {
+        "T": 10,
+        "h": 5,
+        "parameters": [
+          0.8,
+          2,
+          0.6,
+          8
+        ],
+        "tx": 3,
+        "x": 1.5
+      }
+    },
+    {
+      "expected_status": "invalid_history",
+      "id": "tx_-0.1",
+      "input": {
+        "T": 10,
+        "h": 5,
+        "parameters": [
+          0.8,
+          2,
+          0.6,
+          8
+        ],
+        "tx": -0.1,
+        "x": 2
+      }
+    },
+    {
+      "expected_status": "invalid_history",
+      "id": "tx_11",
+      "input": {
+        "T": 10,
+        "h": 5,
+        "parameters": [
+          0.8,
+          2,
+          0.6,
+          8
+        ],
+        "tx": 11,
+        "x": 2
+      }
+    },
+    {
+      "expected_status": "invalid_history",
+      "id": "T_0",
+      "input": {
+        "T": 0,
+        "h": 5,
+        "parameters": [
+          0.8,
+          2,
+          0.6,
+          8
+        ],
+        "tx": 3,
+        "x": 2
+      }
+    },
+    {
+      "expected_status": "invalid_history",
+      "id": "T_-1",
+      "input": {
+        "T": -1,
+        "h": 5,
+        "parameters": [
+          0.8,
+          2,
+          0.6,
+          8
+        ],
+        "tx": 3,
+        "x": 2
+      }
+    },
+    {
+      "expected_status": "invalid_horizon",
+      "id": "h_-1",
+      "input": {
+        "T": 10,
+        "h": -1,
+        "parameters": [
+          0.8,
+          2,
+          0.6,
+          8
+        ],
+        "tx": 3,
+        "x": 2
+      }
+    },
+    {
+      "expected_status": "invalid_history",
+      "id": "T_positive_infinity",
+      "input": {
+        "T": "positive_infinity",
+        "h": 5,
+        "parameters": [
+          0.8,
+          2,
+          0.6,
+          8
+        ],
+        "tx": 3,
+        "x": 2
+      }
+    },
+    {
+      "expected_status": "invalid_horizon",
+      "id": "h_nan",
+      "input": {
+        "T": 10,
+        "h": "nan",
+        "parameters": [
+          0.8,
+          2,
+          0.6,
+          8
+        ],
+        "tx": 3,
+        "x": 2
+      }
+    },
+    {
+      "expected_status": "invalid_history",
+      "id": "zero_count_nonzero_recency",
+      "input": {
+        "T": 10,
+        "h": 5,
+        "parameters": [
+          0.8,
+          2,
+          0.6,
+          8
+        ],
+        "tx": 3,
+        "x": 0
+      }
+    }
+  ],
+  "nonfinite_encoding": "Strings name nonfinite values symbolically; strict JSON has no NaN or Infinity numeric token.",
+  "numerical_policy": {
+    "allowed_status": "A finite answer within independent tolerances, or an explicit numerical-range refusal. Never turn raw package defects into a model-domain refusal.",
+    "integration_failure": "A native integrator that exhausts its declared work budget must refuse the affected output. This bundle sets no native work budget.",
+    "optimizer_failure": "Exhausted or nonfinite attempts are retained but excluded from selected fits. A fit with no qualified local stationary optimum is refused.",
+    "valid_extreme_fixed_ids": [
+      "extreme_scale_1e-300",
+      "extreme_scale_1e+308"
+    ]
+  },
+  "weight_refusals": [
+    {
+      "status": "zero_total_weight",
+      "weights": [
+        0,
+        0
+      ]
+    },
+    {
+      "status": "negative_weight",
+      "weights": [
+        1,
+        -1
+      ]
+    },
+    {
+      "status": "nonfinite_weight",
+      "weights": [
+        1,
+        "nan"
+      ]
+    }
+  ]
+}

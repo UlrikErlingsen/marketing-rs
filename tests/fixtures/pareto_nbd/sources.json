@@ -1,0 +1,51 @@
+{
+  "original": {
+    "authors": [
+      "David C. Schmittlein",
+      "Donald G. Morrison",
+      "Richard Colombo"
+    ],
+    "crossref_response_sha256": "495398b64b69fd7482ab102307eb577358c65216087644c6b6b2f17a8f9e71b9",
+    "crossref_url": "https://api.crossref.org/works/10.1287/mnsc.33.1.1",
+    "doi": "10.1287/mnsc.33.1.1",
+    "issue": "1",
+    "journal": "Management Science",
+    "month": 1,
+    "pages": "1-24",
+    "publisher": "Institute for Operations Research and the Management Sciences (INFORMS)",
+    "publisher_url": "https://pubsonline.informs.org/doi/10.1287/mnsc.33.1.1",
+    "title": "Counting Your Customers: Who-Are They and What Will They Do Next?",
+    "verified": "Publisher and Crossref agree on all bibliographic fields. Both preserve the title spelling Who-Are. The article was not opened.",
+    "volume": "33",
+    "year": 1987
+  },
+  "primary_derivation": {
+    "authors": [
+      "Peter S. Fader",
+      "Bruce G. S. Hardie"
+    ],
+    "month": 11,
+    "scope": "A mathematical derivation, not a package implementation. The positive integral and the posterior rate identities were also computed from the model densities.",
+    "sha256": "febb4a77925f4f9eb24aff6b2eda6a5138d2173a147111476f8022b3488a701e",
+    "title": "A Note on Deriving the Pareto/NBD Model and Related Expressions",
+    "url": "https://brucehardie.com/notes/009/pareto_nbd_derivations_2005-11-05.pdf",
+    "verified_equations": [
+      "12-17",
+      "22-23",
+      "31-35",
+      "36-38",
+      "40-41 and final rearrangement"
+    ],
+    "year": 2005
+  },
+  "reference": {
+    "commit": "bd3ae6e13bc82b46fca7ce93130b2cfce4e8d7cf",
+    "license": "MIT",
+    "package": "Lifetimes",
+    "pareto_module_sha256": "697f99183a25d44bde4f692b8f1d14c06c2cfa5cdb633f1703891fa357b362da",
+    "repository": "https://github.com/CamDavidsonPilon/lifetimes",
+    "source_archive_sha256": "fb7fcc4fc4697ff50fe4f19b6383b88652adef07c20fd05af145224e48272855",
+    "source_archive_url": "https://codeload.github.com/CamDavidsonPilon/lifetimes/tar.gz/bd3ae6e13bc82b46fca7ce93130b2cfce4e8d7cf",
+    "version": "0.11.3"
+  }
+}

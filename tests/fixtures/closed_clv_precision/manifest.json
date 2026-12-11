@@ -1,0 +1,32 @@
+{
+  "licence": "The data in this folder were generated for this crate and are under MIT OR Apache-2.0; a third-party licence file here keeps its own terms.",
+  "method": "Independent Decimal 700/800-digit defining root and polynomial block construction",
+  "sum_cases": 233,
+  "discount_cases": 185,
+  "files": {
+    "EQUATIONS.md": {
+      "sha256": "48355d47c854135ca018215658c5f7b21bd00e0b9e9e8e9c83e0ceac5d0240c8",
+      "bytes": 391
+    },
+    "LICENSE-MIT": {
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312",
+      "bytes": 1078
+    },
+    "README.md": {
+      "sha256": "0cb84b33232936d29d6cf7a86441ec42f3c702be506772034ac261f52880fb48",
+      "bytes": 198
+    },
+    "expected.json": {
+      "sha256": "00ed8598f597aefc4ce0940aef5d34368f159d8835602bd506ac78123d6b72ca",
+      "bytes": 433325
+    },
+    "generate.py": {
+      "sha256": "09b74e0fe72cb40984ac9355d392330b1ceefaaeb69911981001c5977efbf695",
+      "bytes": 5114
+    },
+    "tolerances.json": {
+      "sha256": "f421d1e83d05d648564f4674320cbfec28abd0ef8137d8a65ab23202a492dbc7",
+      "bytes": 198
+    }
+  }
+}

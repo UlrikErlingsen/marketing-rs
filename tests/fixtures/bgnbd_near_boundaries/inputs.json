@@ -1,0 +1,2450 @@
+[
+  {
+    "id": "review_000",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-20
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_001",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-20
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_002",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-20
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_003",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-20
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_004",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-20
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_005",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-20
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_006",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-20
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_007",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-20
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_008",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-20
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_009",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-20
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_010",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-20
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_011",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-20
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_012",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-20
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_013",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-20
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_014",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-20
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_015",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_016",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_017",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_018",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_019",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_020",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_021",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_022",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_023",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_024",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_025",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_026",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_027",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_028",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_029",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_030",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_031",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_032",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_033",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_034",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_035",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_036",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_037",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_038",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_039",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_040",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_041",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_042",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_043",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_044",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-16
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_045",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_046",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_047",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_048",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_049",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_050",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_051",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_052",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_053",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_054",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_055",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_056",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_057",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_058",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_059",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_060",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_061",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_062",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_063",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_064",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_065",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_066",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_067",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_068",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_069",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_070",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_071",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_072",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_073",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_074",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_075",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_076",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_077",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_078",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_079",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_080",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_081",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_082",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_083",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_084",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_085",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_086",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_087",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_088",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_089",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_090",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_091",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_092",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_093",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_094",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_095",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_096",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_097",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_098",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_099",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_100",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_101",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_102",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_103",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_104",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1e-12
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_105",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_106",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_107",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_108",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_109",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_110",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_111",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_112",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_113",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_114",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_115",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_116",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_117",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_118",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_119",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 2.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_120",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_121",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_122",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_123",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_124",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_125",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_126",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_127",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_128",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_129",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_130",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_131",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_132",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_133",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_134",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 0.05
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_135",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1.0
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_136",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1.0
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_137",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 1e-08,
+      "r": 1.0
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_138",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1.0
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_139",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1.0
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_140",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 0.1,
+      "r": 1.0
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "id": "review_141",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1.0
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_142",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1.0
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_143",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1.0
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_144",
+    "parameters": {
+      "a": 0.984375,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1.0
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_145",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1.0
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_146",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1.0
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_147",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1.0
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_148",
+    "parameters": {
+      "a": 1.0,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1.0
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  },
+  {
+    "id": "review_149",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1.0
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "id": "review_150",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1.0
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 5.0
+  },
+  {
+    "id": "review_151",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1.0
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 120.0
+  },
+  {
+    "id": "review_152",
+    "parameters": {
+      "a": 1.015625,
+      "alpha": 2.0,
+      "b": 10000.0,
+      "r": 1.0
+    },
+    "history": {
+      "t": 3.0,
+      "tx": 0.0,
+      "weight": 1.0,
+      "x": 0
+    },
+    "horizon": 500.0
+  }
+]

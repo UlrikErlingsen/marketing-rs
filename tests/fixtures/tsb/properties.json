@@ -1,0 +1,15 @@
+{
+  "future": "All horizons repeat the final rate without state updates; horizon zero returns an empty array.",
+  "prefixes": "All exact states are causal. Selected prefixes have independent package calls and full raw fields.",
+  "randomness": "None. Ordered hand-authored inputs and coefficient grid.",
+  "scale_pair": {
+    "base": "scale_base",
+    "factor": "1024",
+    "probability": "identical",
+    "scaled": "scale_times_1024",
+    "size_rate_one_step": "multiplied by factor, with absent fields preserved"
+  },
+  "scoring": "No tuning or accuracy guarantee. One-step values are the state before an observation.",
+  "series_count": 52,
+  "stream_splits": "For every series, validate all before/after states; validate chunk boundaries at 0, 1, n//2, n and empty chunks as no-ops."
+}

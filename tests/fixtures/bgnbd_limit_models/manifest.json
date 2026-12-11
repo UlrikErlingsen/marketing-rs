@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "data_origin": "Invented single histories, and synthetic histories from weekly simulations with integer arithmetic only; no customer data and no published numerical observations.",
+  "model": "Fader, Hardie and Lee (2005), Marketing Science 24(2), 275-284, DOI 10.1287/mksc.1040.0098.",
+  "generator": {
+    "path": "tools/reference/bgnbd_limit_models/generate.py",
+    "sha256": "85d967a1b30280204af9c3adcae07a632d8f86bbc896b9462111927b951b8b6c"
+  },
+  "routes_from": {
+    "path": "tools/reference/weighted_fits/generate.py",
+    "sha256": "98c4f92045902ef256aff9753557e5bb57b2c46e884e13513afa196b9952a2ab"
+  },
+  "python": "3.11.18",
+  "python_implementation": "CPython",
+  "packages": {
+    "mpmath": "1.4.1"
+  },
+  "mpmath_backend": "python",
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "LICENSE-mpmath": {
+      "bytes": 1537,
+      "sha256": "01cb9dc26c9afd5804c2ebf72f9ef03b5fd48972875ed59a483a45f441971f1e"
+    },
+    "README.md": {
+      "bytes": 4124,
+      "sha256": "39ab58d758bc3e6467dc5beb10b5a1ab515e7320aeddea9f77c4d189f52f9602"
+    },
+    "expected.json": {
+      "bytes": 146239,
+      "sha256": "0b4f8d090a861b768a7b56967897aa9bb048b5939ca45b1d3c01402015a63c72"
+    },
+    "inputs.json": {
+      "bytes": 95025,
+      "sha256": "c87314f37c89edf01d4727b132447607520d036165f2c0af5deacccc5c518c0a"
+    },
+    "requirements.txt": {
+      "bytes": 14,
+      "sha256": "947062fb767d3dc8a5b3dc4876d67269d9f36510931af227b09f9eb202cd21a9"
+    }
+  }
+}

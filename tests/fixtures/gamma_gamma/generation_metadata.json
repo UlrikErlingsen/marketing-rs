@@ -1,0 +1,135 @@
+{
+  "counts": {
+    "fixed_positive_frequency": 60,
+    "independent_optimizer_starts": 1,
+    "population_only": 12,
+    "reference_optimizer_starts": 4,
+    "synthetic_fits": 1,
+    "synthetic_histories": 1000
+  },
+  "installed_reference_source_sha256": {
+    "fitters/__init__.py": "77a75fc3763c63943884f2d70c4386f28e3e23c80b1d34ec36469607f0816b8c",
+    "fitters/gamma_gamma_fitter.py": "47568cfa16a9c9f45b7b09148e58836bb0ddac9c600200410d0f125393ce65d0",
+    "utils.py": "036f46b5b2aef3ba39868f9ad38b9e7e11dc19d14775def9c47babc2fc02f4c4"
+  },
+  "mpmath_decimal_precision": 80,
+  "optimizer_settings": {
+    "independent": {
+      "method": "trust-exact",
+      "objective": "SciPy beta-prime logpdf with a=p*x, b=q, scale=v/x; analytic source-equation score and Hessian.",
+      "options": {
+        "gtol": 1e-10,
+        "maxiter": 2000
+      },
+      "start_natural": [
+        2.0,
+        3.0,
+        12.0
+      ],
+      "tol": 1e-10,
+      "version_pinned_defaults": {
+        "eta": 0.15,
+        "initial_trust_radius": 1.0,
+        "max_trust_radius": 1000.0
+      }
+    },
+    "initial_params_semantics": "Lifetimes initial_params are log parameters, not natural parameters.",
+    "parameter_coordinates": "log(p), log(q), log(v)",
+    "penalizer_coef": 0.0,
+    "q_constraint": false,
+    "reference": {
+      "bounds": null,
+      "jac": true,
+      "method_argument": null,
+      "options": {
+        "disp": false,
+        "gtol": 1e-08,
+        "maxiter": 2000
+      },
+      "resolved_method": "BFGS",
+      "selection": "Smallest average unpenalized NLL among successful runs; first run breaks ties.",
+      "starts_natural": [
+        [
+          1.0,
+          2.0,
+          10.0
+        ],
+        [
+          3.0,
+          4.0,
+          20.0
+        ],
+        [
+          0.5,
+          1.5,
+          5.0
+        ],
+        [
+          5.0,
+          8.0,
+          40.0
+        ]
+      ],
+      "tol": 1e-08,
+      "version_pinned_defaults": {
+        "c1": 0.0001,
+        "c2": 0.9,
+        "norm": "infinity",
+        "xrtol": 0.0
+      }
+    }
+  },
+  "oracle_scope": "Likelihood values use installed Lifetimes and 80-digit equation 1. Finite means use exact rational equation 3 or 5 and installed Lifetimes where valid. q=1 conditional means are source-equation keys, not Lifetimes agreement. Unbounded expectations require refusal. No invalid-input, solver-failure or extreme-overflow implementation keys are claimed.",
+  "package_versions": {
+    "Lifetimes": "0.11.3",
+    "autograd": "1.8.0",
+    "dill": "0.4.1",
+    "mpmath": "1.3.0",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "python-dateutil": "4.0.0",
+    "pytz": "2026.6",
+    "scipy": "1.16.2",
+    "tzdata": "2026.6"
+  },
+  "runtime": {
+    "architecture": "arm64",
+    "implementation": "CPython",
+    "operating_system": "Darwin",
+    "python": "3.13.5",
+    "release": "27.0.0"
+  },
+  "schema_version": 1,
+  "tolerances": {
+    "fit_average_nll_log_gradient_infinity_norm": 1e-07,
+    "fit_conditional_mean": {
+      "absolute": 2e-05,
+      "relative": 2e-05
+    },
+    "fit_parameters": {
+      "absolute": 2e-05,
+      "relative": 2e-05
+    },
+    "fit_total_log_likelihood": {
+      "absolute": 2e-07,
+      "relative": 2e-11
+    },
+    "fixed_log_likelihood": {
+      "absolute": 2e-10,
+      "relative": 2e-12
+    },
+    "fixed_mean": {
+      "absolute": 2e-10,
+      "relative": 2e-12
+    },
+    "independent_average_nll_log_gradient_infinity_norm": 2e-09,
+    "justification": "Fixed tolerances cover double-precision log-gamma cancellation on this bounded grid. Fit tolerances allow termination-level parameter movement along the p/v tradeoff while requiring an independently stationary optimum and a tightly matched objective. These constants are declared before any fit or implementation comparison."
+  },
+  "validation": {
+    "all_fitted_means": "Exact rational posterior means at both optima",
+    "all_fixed_likelihoods": "Lifetimes one-row NLL, 80-digit log-gamma equation, SciPy beta-prime logpdf",
+    "all_fixed_means": "Exact rational equations with explicit finite-mean domain; valid reference means crosschecked",
+    "fit_objectives": "Independent SciPy beta-prime objective and 80-digit source-equation sum",
+    "stationarity": "80-digit source-equation analytic score at both optima; positive independent log-coordinate NLL Hessian"
+  }
+}

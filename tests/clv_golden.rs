@@ -24,8 +24,7 @@ fn constant_margin_matches_exact_rational_reference() {
         for (actual, expected) in comparisons {
             assert!(
                 (actual - expected).abs() <= 1e-9 + expected.abs() * 1e-9,
-                "{}: {actual} != {expected}",
-                row
+                "{row}: {actual} != {expected}"
             );
         }
     }

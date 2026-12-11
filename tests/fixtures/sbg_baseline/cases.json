@@ -1,0 +1,4110 @@
+[
+ {
+  "id": "mean-0",
+  "operation": "mean_churn",
+  "alpha": "4.452e6",
+  "beta": "9.278e-3",
+  "expected": "9.99999997915992816562313310644e-1"
+ },
+ {
+  "id": "mean-1",
+  "operation": "mean_churn",
+  "alpha": "7.266e5",
+  "beta": "5.092e3",
+  "expected": "9.93040787653821553331183066099e-1"
+ },
+ {
+  "id": "mean-2",
+  "operation": "mean_churn",
+  "alpha": "2.897e6",
+  "beta": "4.989e0",
+  "expected": "9.99998277876628123404353858383e-1"
+ },
+ {
+  "id": "mean-3",
+  "operation": "mean_churn",
+  "alpha": "6.801e-4",
+  "beta": "8.770e2",
+  "expected": "7.75484005237546220085766231812e-7"
+ },
+ {
+  "id": "mean-4",
+  "operation": "mean_churn",
+  "alpha": "4.399e-3",
+  "beta": "9.088e0",
+  "expected": "4.83810708263022830846984139581e-4"
+ },
+ {
+  "id": "mean-5",
+  "operation": "mean_churn",
+  "alpha": "8.166e-6",
+  "beta": "9.514e-2",
+  "expected": "8.58240399504915229023278213587e-5"
+ },
+ {
+  "id": "mean-6",
+  "operation": "mean_churn",
+  "alpha": "2.501e2",
+  "beta": "5.093e4",
+  "expected": "4.88666493422248089283599657070e-3"
+ },
+ {
+  "id": "mean-7",
+  "operation": "mean_churn",
+  "alpha": "2.952e-1",
+  "beta": "9.862e-6",
+  "expected": "9.99966593256969172665484148807e-1"
+ },
+ {
+  "id": "mean-8",
+  "operation": "mean_churn",
+  "alpha": "2.788e3",
+  "beta": "6.361e-3",
+  "expected": "9.99997718441360471486982195793e-1"
+ },
+ {
+  "id": "mean-9",
+  "operation": "mean_churn",
+  "alpha": "7.763e0",
+  "beta": "5.845e-6",
+  "expected": "9.99999247069998824662740304108e-1"
+ },
+ {
+  "id": "mean-10",
+  "operation": "mean_churn",
+  "alpha": "1.893e0",
+  "beta": "5.559e-4",
+  "expected": "9.99706425355596842950759285559e-1"
+ },
+ {
+  "id": "mean-11",
+  "operation": "mean_churn",
+  "alpha": "8.057e-5",
+  "beta": "4.325e4",
+  "expected": "1.86289016994004474017537298951e-9"
+ },
+ {
+  "id": "mean-12",
+  "operation": "mean_churn",
+  "alpha": "2.278e-1",
+  "beta": "7.781e-2",
+  "expected": "7.45394456987664008152565991850e-1"
+ },
+ {
+  "id": "mean-13",
+  "operation": "mean_churn",
+  "alpha": "4.767e-2",
+  "beta": "4.604e5",
+  "expected": "1.03540388931862851251032135057e-7"
+ },
+ {
+  "id": "mean-14",
+  "operation": "mean_churn",
+  "alpha": "3.115e4",
+  "beta": "1.063e-5",
+  "expected": "9.99999999658747993695907189683e-1"
+ },
+ {
+  "id": "mean-15",
+  "operation": "mean_churn",
+  "alpha": "9.800e-3",
+  "beta": "8.739e1",
+  "expected": "1.12128403039823885408024951171e-4"
+ },
+ {
+  "id": "mean-16",
+  "operation": "mean_churn",
+  "alpha": "8.781e4",
+  "beta": "1.690e0",
+  "expected": "9.99980754270872135589843330422e-1"
+ },
+ {
+  "id": "mean-17",
+  "operation": "mean_churn",
+  "alpha": "3.342e6",
+  "beta": "5.595e4",
+  "expected": "9.83534189732044320840506776144e-1"
+ },
+ {
+  "id": "mean-18",
+  "operation": "mean_churn",
+  "alpha": "2.786e2",
+  "beta": "2.065e0",
+  "expected": "9.92642474123955606221614335596e-1"
+ },
+ {
+  "id": "mean-19",
+  "operation": "mean_churn",
+  "alpha": "3.119e1",
+  "beta": "3.124e-3",
+  "expected": "9.99899849723291581827051012541e-1"
+ },
+ {
+  "id": "mean-20",
+  "operation": "mean_churn",
+  "alpha": "8.810e5",
+  "beta": "3.830e2",
+  "expected": "9.99565455653217727140187636930e-1"
+ },
+ {
+  "id": "mean-21",
+  "operation": "mean_churn",
+  "alpha": "3.344e5",
+  "beta": "2.646e-5",
+  "expected": "9.99999999920873205747887841519e-1"
+ },
+ {
+  "id": "mean-22",
+  "operation": "mean_churn",
+  "alpha": "9.909e4",
+  "beta": "3.379e-6",
+  "expected": "9.99999999965899687154255977221e-1"
+ },
+ {
+  "id": "mean-23",
+  "operation": "mean_churn",
+  "alpha": "5.074e-1",
+  "beta": "6.070e1",
+  "expected": "8.28984730604469294425337736179e-3"
+ },
+ {
+  "id": "mean-24",
+  "operation": "mean_churn",
+  "alpha": "6.781e-4",
+  "beta": "7.885e-6",
+  "expected": "9.88505579568066356428043329742e-1"
+ },
+ {
+  "id": "mean-25",
+  "operation": "mean_churn",
+  "alpha": "9.123e-3",
+  "beta": "4.816e2",
+  "expected": "1.89427474778130370567419040446e-5"
+ },
+ {
+  "id": "mean-26",
+  "operation": "mean_churn",
+  "alpha": "1.708e-4",
+  "beta": "2.391e-1",
+  "expected": "7.13835536973170146849095746075e-4"
+ },
+ {
+  "id": "mean-27",
+  "operation": "mean_churn",
+  "alpha": "7.891e1",
+  "beta": "6.003e-1",
+  "expected": "9.92450034775368726178591352566e-1"
+ },
+ {
+  "id": "mean-28",
+  "operation": "mean_churn",
+  "alpha": "9.730e4",
+  "beta": "8.379e-6",
+  "expected": "9.99999999913884892093746741068e-1"
+ },
+ {
+  "id": "mean-29",
+  "operation": "mean_churn",
+  "alpha": "2.285e1",
+  "beta": "3.324e4",
+  "expected": "6.86952561190637645905544871106e-4"
+ },
+ {
+  "id": "mean-30",
+  "operation": "mean_churn",
+  "alpha": "1.317e-3",
+  "beta": "5.307e1",
+  "expected": "2.48156645519085200246527445403e-5"
+ },
+ {
+  "id": "mean-31",
+  "operation": "mean_churn",
+  "alpha": "5.721e4",
+  "beta": "6.861e4",
+  "expected": "4.54697186456843109203624225083e-1"
+ },
+ {
+  "id": "mean-32",
+  "operation": "mean_churn",
+  "alpha": "6.726e2",
+  "beta": "6.253e-4",
+  "expected": "9.99999070324979669625732424858e-1"
+ },
+ {
+  "id": "mean-33",
+  "operation": "mean_churn",
+  "alpha": "1.699e3",
+  "beta": "8.822e-2",
+  "expected": "9.99948078034464861390925678452e-1"
+ },
+ {
+  "id": "mean-34",
+  "operation": "mean_churn",
+  "alpha": "9.636e6",
+  "beta": "3.627e6",
+  "expected": "7.26532458719746663650757747116e-1"
+ },
+ {
+  "id": "mean-35",
+  "operation": "mean_churn",
+  "alpha": "1.637e4",
+  "beta": "2.817e1",
+  "expected": "9.98282125383503159090168410876e-1"
+ },
+ {
+  "id": "mean-36",
+  "operation": "mean_churn",
+  "alpha": "7.078e-3",
+  "beta": "8.492e1",
+  "expected": "8.33420879027534651311518504696e-5"
+ },
+ {
+  "id": "mean-37",
+  "operation": "mean_churn",
+  "alpha": "7.880e0",
+  "beta": "6.609e6",
+  "expected": "1.19231209026792685461569107923e-6"
+ },
+ {
+  "id": "mean-38",
+  "operation": "mean_churn",
+  "alpha": "6.495e5",
+  "beta": "6.011e3",
+  "expected": "9.90830054720668303049071640293e-1"
+ },
+ {
+  "id": "mean-39",
+  "operation": "mean_churn",
+  "alpha": "7.067e2",
+  "beta": "5.581e2",
+  "expected": "5.58744465528146748388362002243e-1"
+ },
+ {
+  "id": "mean-40",
+  "operation": "mean_churn",
+  "alpha": "6.187e-2",
+  "beta": "3.698e4",
+  "expected": "1.67306372329765930116697163521e-6"
+ },
+ {
+  "id": "mean-41",
+  "operation": "mean_churn",
+  "alpha": "1.961e-1",
+  "beta": "6.855e-2",
+  "expected": "7.40978651048554691987157669302e-1"
+ },
+ {
+  "id": "mean-42",
+  "operation": "mean_churn",
+  "alpha": "9.956e6",
+  "beta": "4.967e-5",
+  "expected": "9.99999999995011048613926055055e-1"
+ },
+ {
+  "id": "mean-43",
+  "operation": "mean_churn",
+  "alpha": "7.676e3",
+  "beta": "8.887e1",
+  "expected": "9.88554863120696160464318520194e-1"
+ },
+ {
+  "id": "mean-44",
+  "operation": "mean_churn",
+  "alpha": "2.716e-3",
+  "beta": "4.796e0",
+  "expected": "5.65984734249745129596763187036e-4"
+ },
+ {
+  "id": "mean-45",
+  "operation": "mean_churn",
+  "alpha": "8.498e-6",
+  "beta": "8.993e4",
+  "expected": "9.44957188835424887212172190008e-11"
+ },
+ {
+  "id": "mean-46",
+  "operation": "mean_churn",
+  "alpha": "1.981e-4",
+  "beta": "9.993e-4",
+  "expected": "1.65441790546183382728644066491e-1"
+ },
+ {
+  "id": "mean-47",
+  "operation": "mean_churn",
+  "alpha": "3.689e1",
+  "beta": "1.124e1",
+  "expected": "7.66465821732806980456405455711e-1"
+ },
+ {
+  "id": "mean-48",
+  "operation": "mean_churn",
+  "alpha": "6.524e-4",
+  "beta": "8.921e-6",
+  "expected": "9.86510333106010546441430198443e-1"
+ },
+ {
+  "id": "mean-49",
+  "operation": "mean_churn",
+  "alpha": "1.214e4",
+  "beta": "8.239e6",
+  "expected": "1.47131184296957753716456150302e-3"
+ },
+ {
+  "id": "mean-50",
+  "operation": "mean_churn",
+  "alpha": "2.379e1",
+  "beta": "9.486e5",
+  "expected": "2.50784349399460023529138988256e-5"
+ },
+ {
+  "id": "mean-51",
+  "operation": "mean_churn",
+  "alpha": "9.557e2",
+  "beta": "2.554e1",
+  "expected": "9.73971709265826914938330941841e-1"
+ },
+ {
+  "id": "mean-52",
+  "operation": "mean_churn",
+  "alpha": "1.477e-4",
+  "beta": "6.351e4",
+  "expected": "2.32561800750285360668377901526e-9"
+ },
+ {
+  "id": "mean-53",
+  "operation": "mean_churn",
+  "alpha": "7.117e-1",
+  "beta": "9.212e-3",
+  "expected": "9.87221741349845751332407600320e-1"
+ },
+ {
+  "id": "mean-54",
+  "operation": "mean_churn",
+  "alpha": "1.358e-4",
+  "beta": "4.924e-5",
+  "expected": "7.33895373973194964847961515234e-1"
+ },
+ {
+  "id": "mean-55",
+  "operation": "mean_churn",
+  "alpha": "9.709e-4",
+  "beta": "1.811e-1",
+  "expected": "5.33253803875303499695019097273e-3"
+ },
+ {
+  "id": "mean-56",
+  "operation": "mean_churn",
+  "alpha": "4.684e-2",
+  "beta": "7.086e4",
+  "expected": "6.61021296045194650500152042704e-7"
+ },
+ {
+  "id": "mean-57",
+  "operation": "mean_churn",
+  "alpha": "4.756e-1",
+  "beta": "7.873e0",
+  "expected": "5.69676352921447918086759767114e-2"
+ },
+ {
+  "id": "mean-58",
+  "operation": "mean_churn",
+  "alpha": "3.883e-3",
+  "beta": "8.958e-4",
+  "expected": "8.12547082949694493621758005609e-1"
+ },
+ {
+  "id": "mean-59",
+  "operation": "mean_churn",
+  "alpha": "9.729e-3",
+  "beta": "4.084e1",
+  "expected": "2.38165594684850883311750298893e-4"
+ },
+ {
+  "id": "mean-60",
+  "operation": "mean_churn",
+  "alpha": "9.481e-1",
+  "beta": "8.077e4",
+  "expected": "1.17381313739958446002564682684e-5"
+ },
+ {
+  "id": "mean-61",
+  "operation": "mean_churn",
+  "alpha": "4.780e0",
+  "beta": "5.285e6",
+  "expected": "9.04445728807836621992559974461e-7"
+ },
+ {
+  "id": "mean-62",
+  "operation": "mean_churn",
+  "alpha": "1.897e5",
+  "beta": "2.398e4",
+  "expected": "8.87776113815050542867839760389e-1"
+ },
+ {
+  "id": "mean-63",
+  "operation": "mean_churn",
+  "alpha": "1.551e-6",
+  "beta": "7.471e-2",
+  "expected": "2.07598420758257325740976181610e-5"
+ },
+ {
+  "id": "mean-64",
+  "operation": "mean_churn",
+  "alpha": "2.277e6",
+  "beta": "6.778e5",
+  "expected": "7.70610532015703262488154866658e-1"
+ },
+ {
+  "id": "mean-65",
+  "operation": "mean_churn",
+  "alpha": "5.260e-6",
+  "beta": "3.156e-5",
+  "expected": "1.42857142857142837424545342105e-1"
+ },
+ {
+  "id": "mean-66",
+  "operation": "mean_churn",
+  "alpha": "1.729e2",
+  "beta": "6.228e-6",
+  "expected": "9.99999963979180013520339732849e-1"
+ },
+ {
+  "id": "mean-67",
+  "operation": "mean_churn",
+  "alpha": "7.267e3",
+  "beta": "4.217e-1",
+  "expected": "9.99941973919031009302890411142e-1"
+ },
+ {
+  "id": "mean-68",
+  "operation": "mean_churn",
+  "alpha": "7.367e6",
+  "beta": "5.214e-4",
+  "expected": "9.99999999929224921954242179614e-1"
+ },
+ {
+  "id": "mean-69",
+  "operation": "mean_churn",
+  "alpha": "3.296e-5",
+  "beta": "1.668e5",
+  "expected": "1.97601918426181317036823469535e-10"
+ },
+ {
+  "id": "mean-70",
+  "operation": "mean_churn",
+  "alpha": "8.871e-2",
+  "beta": "4.526e-6",
+  "expected": "9.99948982424817329232907296137e-1"
+ },
+ {
+  "id": "mean-71",
+  "operation": "mean_churn",
+  "alpha": "3.424e-3",
+  "beta": "7.651e-6",
+  "expected": "9.97770460923910968747135937311e-1"
+ },
+ {
+  "id": "mean-72",
+  "operation": "mean_churn",
+  "alpha": "6.303e1",
+  "beta": "7.752e-4",
+  "expected": "9.99987701245978012341443574041e-1"
+ },
+ {
+  "id": "mean-73",
+  "operation": "mean_churn",
+  "alpha": "5.163e-6",
+  "beta": "4.963e4",
+  "expected": "1.04029820662157856316202473846e-10"
+ },
+ {
+  "id": "mean-74",
+  "operation": "mean_churn",
+  "alpha": "3.055e-3",
+  "beta": "1.129e1",
+  "expected": "2.70520244521965067958261872284e-4"
+ },
+ {
+  "id": "mean-75",
+  "operation": "mean_churn",
+  "alpha": "8.186e4",
+  "beta": "8.695e0",
+  "expected": "9.99893793347994615032227069107e-1"
+ },
+ {
+  "id": "mean-76",
+  "operation": "mean_churn",
+  "alpha": "3.751e-4",
+  "beta": "7.352e5",
+  "expected": "5.10201305506832835339141967731e-10"
+ },
+ {
+  "id": "mean-77",
+  "operation": "mean_churn",
+  "alpha": "5.846e6",
+  "beta": "7.373e-6",
+  "expected": "9.99999999998738795757784690125e-1"
+ },
+ {
+  "id": "mean-78",
+  "operation": "mean_churn",
+  "alpha": "2.888e-1",
+  "beta": "6.698e4",
+  "expected": "4.31171625524552831063079810377e-6"
+ },
+ {
+  "id": "mean-79",
+  "operation": "mean_churn",
+  "alpha": "6.917e-5",
+  "beta": "9.856e4",
+  "expected": "7.01806006000974858699880130515e-10"
+ },
+ {
+  "id": "mean-80",
+  "operation": "mean_churn",
+  "alpha": "3.25e-200",
+  "beta": "7.5e100",
+  "expected": "4.33333333333333354860894757060e-301"
+ },
+ {
+  "id": "mean-81",
+  "operation": "mean_churn",
+  "alpha": "6.125e150",
+  "beta": "2.5e-150",
+  "expected": "1.00000000000000000000000000000e+0"
+ },
+ {
+  "id": "mean-82",
+  "operation": "mean_churn",
+  "alpha": "4.375e-3",
+  "beta": "4.375e-3",
+  "expected": "5e-1"
+ },
+ {
+  "id": "comparison-0",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "7.100e2",
+  "beta": "4.133e2",
+  "discount": "0",
+  "expected": "1.58211267605633804418124474952e+0"
+ },
+ {
+  "id": "comparison-1",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "6.320e-3",
+  "beta": "3.569e3",
+  "discount": "4.5e-9",
+  "expected": "5.63284760308193048779647738483e+5"
+ },
+ {
+  "id": "comparison-2",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "1.152e2",
+  "beta": "1.964e-1",
+  "discount": "1.5e-3",
+  "expected": "1.00170230330287075429109480377e+0"
+ },
+ {
+  "id": "comparison-3",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "4.249e1",
+  "beta": "4.704e3",
+  "discount": "2.75e-2",
+  "expected": "2.81878480029372581541531804773e+1"
+ },
+ {
+  "id": "comparison-4",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "3.016e-2",
+  "beta": "7.486e1",
+  "discount": "0.0875",
+  "expected": "1.23716303797829857765248733902e+1"
+ },
+ {
+  "id": "comparison-5",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "1.286e3",
+  "beta": "8.394e4",
+  "discount": "0.3125",
+  "expected": "4.00654121502733341392325153457e+0"
+ },
+ {
+  "id": "comparison-6",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "2.436e1",
+  "beta": "9.559e2",
+  "discount": "1.25",
+  "expected": "1.76491275801501978497066570395e+0"
+ },
+ {
+  "id": "comparison-7",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "1.569e-1",
+  "beta": "8.993e1",
+  "discount": "6.5",
+  "expected": "1.15353706772883199232443544137e+0"
+ },
+ {
+  "id": "comparison-8",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "1.724e3",
+  "beta": "4.299e-4",
+  "discount": "0",
+  "expected": "1.00000024936194895591646578007e+0"
+ },
+ {
+  "id": "comparison-9",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "5.337e0",
+  "beta": "1.486e-1",
+  "discount": "4.5e-9",
+  "expected": "1.02784335756280329152551453581e+0"
+ },
+ {
+  "id": "comparison-10",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "1.460e1",
+  "beta": "7.133e4",
+  "discount": "1.5e-3",
+  "expected": "5.87513880883331172740676848240e+2"
+ },
+ {
+  "id": "comparison-11",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "5.326e4",
+  "beta": "1.924e-4",
+  "discount": "2.75e-2",
+  "expected": "1.00000000351578310654153071859e+0"
+ },
+ {
+  "id": "comparison-12",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "7.584e-2",
+  "beta": "2.400e4",
+  "discount": "0.0875",
+  "expected": "1.24281225972193682180313695726e+1"
+ },
+ {
+  "id": "comparison-13",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "7.153e2",
+  "beta": "5.373e3",
+  "discount": "0.3125",
+  "expected": "3.05241331891334402799941726459e+0"
+ },
+ {
+  "id": "comparison-14",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "9.946e1",
+  "beta": "2.658e-4",
+  "discount": "1.25",
+  "expected": "1.00000118774540461420266516695e+0"
+ },
+ {
+  "id": "comparison-15",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "1.191e1",
+  "beta": "9.967e3",
+  "discount": "6.5",
+  "expected": "1.15363432579586919887392766560e+0"
+ },
+ {
+  "id": "comparison-16",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "8.887e1",
+  "beta": "3.860e1",
+  "discount": "0",
+  "expected": "1.43434229773826937600906243700e+0"
+ },
+ {
+  "id": "comparison-17",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "6.216e1",
+  "beta": "7.535e2",
+  "discount": "4.5e-9",
+  "expected": "1.31219426561578696942629726276e+1"
+ },
+ {
+  "id": "comparison-18",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "8.402e-3",
+  "beta": "8.430e2",
+  "discount": "1.5e-3",
+  "expected": "6.63259666134099635854010271763e+2"
+ },
+ {
+  "id": "comparison-19",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "4.296e-1",
+  "beta": "8.238e-1",
+  "discount": "2.75e-2",
+  "expected": "2.77516896751233925725500784392e+0"
+ },
+ {
+  "id": "comparison-20",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "9.408e4",
+  "beta": "2.021e0",
+  "discount": "0.0875",
+  "expected": "1.00001975326947846986198130944e+0"
+ },
+ {
+  "id": "comparison-21",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "1.244e0",
+  "beta": "7.135e-1",
+  "discount": "0.3125",
+  "expected": "1.38448714278497214246893049741e+0"
+ },
+ {
+  "id": "comparison-22",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "6.514e-4",
+  "beta": "4.525e4",
+  "discount": "1.25",
+  "expected": "1.79999997927036517803119150094e+0"
+ },
+ {
+  "id": "comparison-23",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "7.517e4",
+  "beta": "3.291e-4",
+  "discount": "6.5",
+  "expected": "1.00000000058374351248509607838e+0"
+ },
+ {
+  "id": "comparison-24",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "2.691e1",
+  "beta": "5.037e-1",
+  "discount": "0",
+  "expected": "1.01871794871794871920969789646e+0"
+ },
+ {
+  "id": "comparison-25",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "6.342e-3",
+  "beta": "6.428e-1",
+  "discount": "4.5e-9",
+  "expected": "1.02355992419592818574064670066e+2"
+ },
+ {
+  "id": "comparison-26",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "9.661e0",
+  "beta": "6.591e2",
+  "discount": "1.5e-3",
+  "expected": "6.28052564287523796311103445394e+1"
+ },
+ {
+  "id": "comparison-27",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "1.171e1",
+  "beta": "8.693e-4",
+  "discount": "2.75e-2",
+  "expected": "1.00007224870899457281146538569e+0"
+ },
+ {
+  "id": "comparison-28",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "7.413e-4",
+  "beta": "4.696e3",
+  "discount": "0.0875",
+  "expected": "1.24285490063715654968244334387e+1"
+ },
+ {
+  "id": "comparison-29",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "2.060e-4",
+  "beta": "3.222e4",
+  "discount": "0.3125",
+  "expected": "4.19999991407076580837906640026e+0"
+ },
+ {
+  "id": "comparison-30",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "5.109e0",
+  "beta": "1.836e4",
+  "discount": "1.25",
+  "expected": "1.79959949472367223123352851912e+0"
+ },
+ {
+  "id": "comparison-31",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "1.409e0",
+  "beta": "9.473e1",
+  "discount": "6.5",
+  "expected": "1.15125037421415028445525291890e+0"
+ },
+ {
+  "id": "comparison-32",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "3.506e-4",
+  "beta": "6.668e3",
+  "discount": "0",
+  "expected": "1.90188258716486017976631547833e+7"
+ },
+ {
+  "id": "comparison-33",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "8.379e-1",
+  "beta": "1.689e-2",
+  "discount": "4.5e-9",
+  "expected": "1.02015753660635269839348204511e+0"
+ },
+ {
+  "id": "comparison-34",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "6.468e3",
+  "beta": "1.601e-1",
+  "discount": "1.5e-3",
+  "expected": "1.00002471555407528158614480757e+0"
+ },
+ {
+  "id": "comparison-35",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "4.982e-3",
+  "beta": "2.952e-3",
+  "discount": "2.75e-2",
+  "expected": "1.56767211166525806449489785640e+0"
+ },
+ {
+  "id": "comparison-36",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "5.093e-4",
+  "beta": "2.453e-1",
+  "discount": "0.0875",
+  "expected": "1.21410801726867433750212340029e+1"
+ },
+ {
+  "id": "comparison-37",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "4.113e1",
+  "beta": "2.436e-3",
+  "discount": "0.3125",
+  "expected": "1.00004512457641005791141880368e+0"
+ },
+ {
+  "id": "comparison-38",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "4.602e-3",
+  "beta": "4.861e-3",
+  "discount": "1.25",
+  "expected": "1.29584772454087608860558601265e+0"
+ },
+ {
+  "id": "comparison-39",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "2.204e-2",
+  "beta": "3.897e4",
+  "discount": "6.5",
+  "expected": "1.15384605345037549457345925871e+0"
+ },
+ {
+  "id": "comparison-40",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "9.815e-1",
+  "beta": "7.723e-1",
+  "discount": "1.924e0",
+  "expected": "1.17730336888798118518879599651e+0"
+ },
+ {
+  "id": "comparison-41",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "5.888e-3",
+  "beta": "5.718e3",
+  "discount": "2.728e-3",
+  "expected": "3.67430222220981308278521155640e+2"
+ },
+ {
+  "id": "comparison-42",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "6.110e0",
+  "beta": "1.622e0",
+  "discount": "5.021e-2",
+  "expected": "1.24960667251388507560389862743e+0"
+ },
+ {
+  "id": "comparison-43",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "7.663e-4",
+  "beta": "7.748e-4",
+  "discount": "2.260e0",
+  "expected": "1.18234080598025128149325190462e+0"
+ },
+ {
+  "id": "comparison-44",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "7.741e-3",
+  "beta": "9.868e-3",
+  "discount": "5.533e-2",
+  "expected": "2.13226087918976418283003696769e+0"
+ },
+ {
+  "id": "comparison-45",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "7.572e0",
+  "beta": "8.035e-3",
+  "discount": "9.815e-1",
+  "expected": "1.00053524545160101867564946547e+0"
+ },
+ {
+  "id": "comparison-46",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "3.454e1",
+  "beta": "5.968e4",
+  "discount": "8.956e-2",
+  "expected": "1.20876316342076034199169077436e+1"
+ },
+ {
+  "id": "comparison-47",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "9.224e-1",
+  "beta": "2.214e-2",
+  "discount": "7.403e-3",
+  "expected": "1.02382201457037084491119216799e+0"
+ },
+ {
+  "id": "comparison-48",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "9.375e-1",
+  "beta": "1.676e-2",
+  "discount": "9.380e0",
+  "expected": "1.00169490517571858612771907252e+0"
+ },
+ {
+  "id": "comparison-49",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "6.957e2",
+  "beta": "5.947e0",
+  "discount": "6.396e-3",
+  "expected": "1.00849343641629602034176683758e+0"
+ },
+ {
+  "id": "comparison-50",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "1.490e0",
+  "beta": "6.125e-4",
+  "discount": "4.917e-2",
+  "expected": "1.00039180104866195146143866625e+0"
+ },
+ {
+  "id": "comparison-51",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "5.152e4",
+  "beta": "6.500e-4",
+  "discount": "4.112e-2",
+  "expected": "1.00000001211816084701324116428e+0"
+ },
+ {
+  "id": "comparison-52",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "7.437e4",
+  "beta": "5.810e-1",
+  "discount": "4.048e-3",
+  "expected": "1.00000778079300569412886907804e+0"
+ },
+ {
+  "id": "comparison-53",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "8.293e-1",
+  "beta": "3.172e0",
+  "discount": "4.480e-5",
+  "expected": "4.82408597742442810572466489717e+0"
+ },
+ {
+  "id": "comparison-54",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "8.514e1",
+  "beta": "9.072e3",
+  "discount": "5.990e-2",
+  "expected": "1.53169913115463377808523288886e+1"
+ },
+ {
+  "id": "comparison-55",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "1.502e4",
+  "beta": "3.513e3",
+  "discount": "6.423e-1",
+  "expected": "1.13047961502266295134604719499e+0"
+ },
+ {
+  "id": "comparison-56",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "3.831e1",
+  "beta": "7.062e0",
+  "discount": "2.433e-4",
+  "expected": "1.18428519118699867205893009654e+0"
+ },
+ {
+  "id": "comparison-57",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "7.570e0",
+  "beta": "9.862e-4",
+  "discount": "7.546e-4",
+  "expected": "1.00013017916483687991830422343e+0"
+ },
+ {
+  "id": "comparison-58",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "9.372e-1",
+  "beta": "3.592e-3",
+  "discount": "8.695e0",
+  "expected": "1.00039397255163399654130134316e+0"
+ },
+ {
+  "id": "comparison-59",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "7.744e-2",
+  "beta": "6.881e-4",
+  "discount": "3.315e0",
+  "expected": "1.00204527089267438323883355562e+0"
+ },
+ {
+  "id": "comparison-60",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "2.588e1",
+  "beta": "5.910e2",
+  "discount": "1.381e-4",
+  "expected": "2.37612420446497405310605664955e+1"
+ },
+ {
+  "id": "comparison-61",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "2.374e-1",
+  "beta": "9.815e-2",
+  "discount": "4.364e-2",
+  "expected": "1.38941705762248043842724009002e+0"
+ },
+ {
+  "id": "comparison-62",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "9.343e1",
+  "beta": "7.336e4",
+  "discount": "7.836e-4",
+  "expected": "4.86866079747407988117405738526e+2"
+ },
+ {
+  "id": "comparison-63",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "7.984e3",
+  "beta": "2.495e1",
+  "discount": "5.681e0",
+  "expected": "1.00046650472732565433779357360e+0"
+ },
+ {
+  "id": "comparison-64",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "6.561e2",
+  "beta": "7.113e3",
+  "discount": "4.162e-1",
+  "expected": "2.82872302053150751875857023000e+0"
+ },
+ {
+  "id": "comparison-65",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "6.009e3",
+  "beta": "1.659e-4",
+  "discount": "8.189e-2",
+  "expected": "1.00000002551884855357410613111e+0"
+ },
+ {
+  "id": "comparison-66",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "2.133e0",
+  "beta": "6.738e3",
+  "discount": "3.534e0",
+  "expected": "1.28285060151833796400096060382e+0"
+ },
+ {
+  "id": "comparison-67",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "2.831e0",
+  "beta": "2.805e2",
+  "discount": "5.064e-1",
+  "expected": "2.91716456945585287629439651399e+0"
+ },
+ {
+  "id": "comparison-68",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "1.810e4",
+  "beta": "1.484e-2",
+  "discount": "9.958e-3",
+  "expected": "1.00000081180553660100461513610e+0"
+ },
+ {
+  "id": "comparison-69",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "9.723e3",
+  "beta": "9.425e-3",
+  "discount": "9.414e-5",
+  "expected": "1.00000096925977714283388373366e+0"
+ },
+ {
+  "id": "comparison-70",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "4.818e-3",
+  "beta": "7.424e1",
+  "discount": "4.170e-4",
+  "expected": "2.07601299971747012688746489043e+3"
+ },
+ {
+  "id": "comparison-71",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "2.564e1",
+  "beta": "1.494e0",
+  "discount": "5.968e-4",
+  "expected": "1.05823155316683721519742926991e+0"
+ },
+ {
+  "id": "comparison-72",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "9.769e-1",
+  "beta": "4.468e0",
+  "discount": "5.047e0",
+  "expected": "1.15700710829301391326806876057e+0"
+ },
+ {
+  "id": "comparison-73",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "7.331e0",
+  "beta": "7.759e-2",
+  "discount": "9.800e-5",
+  "expected": "1.01058277403675865569480021516e+0"
+ },
+ {
+  "id": "comparison-74",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "8.204e-1",
+  "beta": "2.487e1",
+  "discount": "1.104e0",
+  "expected": "1.85222011186281616523186289669e+0"
+ },
+ {
+  "id": "comparison-75",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "9.983e-1",
+  "beta": "1.858e3",
+  "discount": "7.742e-2",
+  "expected": "1.38206943164413711156875970850e+1"
+ },
+ {
+  "id": "comparison-76",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "8.106e3",
+  "beta": "2.875e0",
+  "discount": "1.652e-5",
+  "expected": "1.00035466968775473055685070547e+0"
+ },
+ {
+  "id": "comparison-77",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "5.860e-4",
+  "beta": "4.585e-1",
+  "discount": "4.133e0",
+  "expected": "1.24157154533730621134106945162e+0"
+ },
+ {
+  "id": "comparison-78",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "6.660e3",
+  "beta": "6.976e1",
+  "discount": "3.352e0",
+  "expected": "1.00238755659823389177398245537e+0"
+ },
+ {
+  "id": "comparison-79",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "3.455e1",
+  "beta": "3.715e3",
+  "discount": "1.632e-5",
+  "expected": "1.08335220630023247160503330406e+2"
+ },
+ {
+  "id": "likelihood-0",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   78030198,
+   74891809,
+   51684230,
+   51684230,
+   51684230,
+   50727907,
+   49463582,
+   49463582,
+   49463582,
+   19712177,
+   19433567,
+   18274972,
+   17500075,
+   16008121,
+   4914772,
+   4438399,
+   4438399,
+   4077745,
+   4001917,
+   3944212,
+   3944212,
+   3585120,
+   3585120,
+   3585120,
+   1094126
+  ],
+  "p": "1.385e-6",
+  "expected": "-1.03785380342880913163775308608e+9"
+ },
+ {
+  "id": "likelihood-1",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   2444,
+   2297,
+   1139
+  ],
+  "p": "1555e-4",
+  "expected": "-3.00946818414351088130037554517e+3"
+ },
+ {
+  "id": "likelihood-2",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   4,
+   2,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "p": "9914e-4",
+  "expected": "-9.54653492502799225514577604344e+0"
+ },
+ {
+  "id": "likelihood-3",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   557,
+   481,
+   433,
+   251,
+   251,
+   148,
+   127,
+   127,
+   127
+  ],
+  "p": "3.509e-3",
+  "expected": "-2.43737940598133654086339200148e+3"
+ },
+ {
+  "id": "likelihood-4",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   86068678,
+   80329275,
+   69387076,
+   64858755,
+   64858755,
+   63198194,
+   63198194,
+   33558649,
+   31953732,
+   31378687,
+   31343846,
+   31343846,
+   31343846
+  ],
+  "p": "3533e-4",
+  "expected": "-3.17046099916422309568338010074e+8"
+ },
+ {
+  "id": "likelihood-5",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   5952106458,
+   5454674976,
+   5145393054,
+   5121446503,
+   5121446503,
+   3532329930,
+   3440085472,
+   1671076623,
+   1671076623,
+   1671076623,
+   536912828,
+   254542855,
+   179485195,
+   175827485,
+   175827485,
+   175001241,
+   175001241
+  ],
+  "p": "7025e-4",
+  "expected": "-4.38671797108316517373771310343e+10"
+ },
+ {
+  "id": "likelihood-6",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   809,
+   784,
+   784,
+   784,
+   253,
+   249,
+   112,
+   107,
+   105,
+   55,
+   52,
+   33,
+   32,
+   29,
+   29,
+   17,
+   16,
+   10,
+   9,
+   9,
+   9
+  ],
+  "p": "7.335e-1",
+  "expected": "-4.84718338615783614768690410590e+3"
+ },
+ {
+  "id": "likelihood-7",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   7545622,
+   7545622,
+   7545622,
+   7545622,
+   6878487,
+   6795757,
+   6757116,
+   6271687,
+   6271687,
+   6159350,
+   1929510,
+   1010644
+  ],
+  "p": "4259e-4",
+  "expected": "-4.14894710562884325273141641713e+7"
+ },
+ {
+  "id": "likelihood-8",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   6970,
+   6970,
+   6970,
+   4517,
+   1633,
+   1492,
+   1492,
+   1423,
+   1423,
+   1423,
+   1423,
+   1282,
+   1171,
+   1171,
+   1164,
+   1164,
+   1006,
+   368,
+   365,
+   365,
+   358,
+   327,
+   325,
+   162,
+   162
+  ],
+  "p": "6278e-4",
+  "expected": "-4.08798410394179622384472419689e+4"
+ },
+ {
+  "id": "likelihood-9",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   362079978,
+   348323942,
+   244163455,
+   244163455,
+   243763309,
+   243763309,
+   221953267,
+   221953267,
+   221953267,
+   221953267,
+   203333433,
+   194560416,
+   183667399,
+   66649298,
+   66649298,
+   65787146,
+   21958757,
+   21958757,
+   20817544,
+   20333299,
+   9386378,
+   8515430,
+   4630169,
+   4594628
+  ],
+  "p": "6.020e-5",
+  "expected": "-3.47417170873212540996161823058e+9"
+ },
+ {
+  "id": "likelihood-10",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   63,
+   63,
+   63,
+   61,
+   61,
+   48,
+   36,
+   36,
+   36,
+   24,
+   14,
+   6,
+   6
+  ],
+  "p": "6325e-4",
+  "expected": "-4.80578788317163805028660517241e+2"
+ },
+ {
+  "id": "likelihood-11",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   810,
+   781,
+   714,
+   358,
+   247,
+   247,
+   247,
+   247,
+   247,
+   213,
+   72,
+   59
+  ],
+  "p": "5400e-4",
+  "expected": "-3.12780259626784230529426837626e+3"
+ },
+ {
+  "id": "likelihood-12",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   954,
+   919,
+   327,
+   228,
+   228,
+   85,
+   85
+  ],
+  "p": "6.391e-6",
+  "expected": "-1.03937905765305673643429446757e+4"
+ },
+ {
+  "id": "likelihood-13",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   752168,
+   696758,
+   616061,
+   616061,
+   616061,
+   616061,
+   596615,
+   255617,
+   230098,
+   230098,
+   228899,
+   228156,
+   228156,
+   228156
+  ],
+  "p": "7924e-4",
+  "expected": "-8.59074230650250849342331447867e+6"
+ },
+ {
+  "id": "likelihood-14",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   4,
+   3,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "p": "5530e-4",
+  "expected": "-5.59037584731348197051172706878e+0"
+ },
+ {
+  "id": "likelihood-15",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   99,
+   71,
+   34,
+   34,
+   32,
+   28,
+   28,
+   25,
+   25,
+   24,
+   19,
+   17,
+   12,
+   3,
+   3,
+   2,
+   2
+  ],
+  "p": "9.737e-9",
+  "expected": "-1.78939128266571284267105584504e+3"
+ },
+ {
+  "id": "likelihood-16",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   62405262,
+   56938696,
+   56938696,
+   46984233,
+   45321081,
+   45321081,
+   33282762,
+   30711967,
+   25246305,
+   23001444,
+   23001444,
+   23001444,
+   23001444
+  ],
+  "p": "6268e-4",
+  "expected": "-4.44943266531666797489239281090e+8"
+ },
+ {
+  "id": "likelihood-17",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   691838,
+   636891,
+   263910,
+   263910,
+   192526,
+   148534,
+   137532,
+   126877,
+   126877,
+   119223,
+   67700,
+   67700,
+   67700,
+   61002,
+   61002,
+   61002,
+   59154,
+   59154,
+   56086,
+   56086,
+   56086,
+   43340
+  ],
+  "p": "5553e-4",
+  "expected": "-2.59560438026292730741500769663e+6"
+ },
+ {
+  "id": "likelihood-18",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   399,
+   366,
+   360,
+   360,
+   316,
+   184,
+   184,
+   76,
+   76,
+   68
+  ],
+  "p": "6.944e-9",
+  "expected": "-6.21796339534230790599213275188e+3"
+ },
+ {
+  "id": "likelihood-19",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   293502,
+   293502,
+   140617,
+   135004,
+   135004,
+   123124,
+   123124,
+   112307,
+   106753,
+   106753,
+   71136,
+   71136,
+   60414,
+   58461,
+   56939,
+   52963,
+   52963,
+   47769,
+   42891,
+   42891,
+   42891,
+   15163,
+   13799,
+   12880
+  ],
+  "p": "2814e-4",
+  "expected": "-9.89786373452350241688257792062e+5"
+ },
+ {
+  "id": "likelihood-20",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   834774688,
+   834774688,
+   834774688,
+   834774688,
+   834774688,
+   292599654,
+   292599654,
+   271475969
+  ],
+  "p": "7160e-4",
+  "expected": "-5.46974488192553838386000548632e+9"
+ },
+ {
+  "id": "likelihood-21",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   3246,
+   3246,
+   3246,
+   3112,
+   3112
+  ],
+  "p": "4.394e-4",
+  "expected": "-1.04142209164761934106164870502e+3"
+ },
+ {
+  "id": "likelihood-22",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   57847091,
+   52844310,
+   52844310,
+   50696016,
+   22602433,
+   21761151,
+   8080329,
+   4721463,
+   2603218,
+   2603218,
+   2596903,
+   909547
+  ],
+  "p": "255e-4",
+  "expected": "-2.14649442849131738931142596453e+8"
+ },
+ {
+  "id": "likelihood-23",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   4793108,
+   1520741,
+   1520741,
+   1520741,
+   1400518,
+   1225855,
+   1028918,
+   989646,
+   989646,
+   989646,
+   907008,
+   907008,
+   855565,
+   855565,
+   855565,
+   262396,
+   170204,
+   163550,
+   150691,
+   95044,
+   91923,
+   88475,
+   82053,
+   82053
+  ],
+  "p": "5030e-4",
+  "expected": "-1.49507740428364786272266168143e+7"
+ },
+ {
+  "id": "likelihood-24",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   8268,
+   8268,
+   5156,
+   3490,
+   3041,
+   2847,
+   2596,
+   1690,
+   1690,
+   1690,
+   1690
+  ],
+  "p": "1.622e-5",
+  "expected": "-7.25510301270143975352891345746e+4"
+ },
+ {
+  "id": "likelihood-25",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   944382753,
+   283895163,
+   283895163,
+   86117846,
+   85418360,
+   85418360,
+   67694936,
+   63800091,
+   63190399,
+   60296771
+  ],
+  "p": "496e-4",
+  "expected": "-2.71051427246174372982215638459e+9"
+ },
+ {
+  "id": "likelihood-26",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   6,
+   5,
+   4,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "p": "9917e-4",
+  "expected": "-4.79650054625362251368669287186e+1"
+ },
+ {
+  "id": "likelihood-27",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   176066469591,
+   167225606827,
+   154804672084,
+   150143927054,
+   146008975301,
+   146008975301,
+   144650472612,
+   144384806551,
+   144384806551,
+   144384806551,
+   95844089055,
+   72955067587,
+   72955067587,
+   44315049219,
+   44315049219,
+   42585134848,
+   42585134848
+  ],
+  "p": "6.674e-7",
+  "expected": "-1.89808923747424713446568516463e+12"
+ },
+ {
+  "id": "likelihood-28",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   3990582680,
+   3860682273,
+   3386516739,
+   1343462622,
+   1343462622,
+   573478590
+  ],
+  "p": "9605e-4",
+  "expected": "-3.40925553520588451827388725242e+10"
+ },
+ {
+  "id": "likelihood-29",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   7823,
+   7409,
+   7170,
+   5439,
+   5412,
+   5116,
+   4333,
+   4134,
+   3918,
+   1420,
+   1420,
+   1338,
+   1338,
+   1338,
+   675,
+   416,
+   356,
+   267,
+   267,
+   241
+  ],
+  "p": "2951e-4",
+  "expected": "-2.74401967053374368774235864683e+4"
+ },
+ {
+  "id": "likelihood-30",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   3990204,
+   2681819,
+   2681819,
+   2222545,
+   1129946,
+   1129946,
+   1127057,
+   1039839,
+   1039839,
+   1039839
+  ],
+  "p": "6.566e-9",
+  "expected": "-5.55888921920115353317111655217e+7"
+ },
+ {
+  "id": "likelihood-31",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   136056,
+   54229,
+   54229,
+   54229,
+   37848,
+   37401,
+   37401,
+   37401,
+   37388,
+   37240,
+   37083,
+   37083,
+   36998,
+   35921,
+   13046,
+   13046,
+   10529,
+   10529,
+   7562,
+   7074,
+   6927,
+   6335,
+   6335,
+   6335
+  ],
+  "p": "7874e-4",
+  "expected": "-9.94336670455810752437781556487e+5"
+ },
+ {
+  "id": "likelihood-32",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   9565,
+   9005,
+   7235,
+   6040,
+   2210,
+   2210,
+   2210,
+   2123,
+   2123,
+   1380,
+   434,
+   434,
+   167,
+   167,
+   57,
+   57,
+   53,
+   53,
+   53,
+   25,
+   25
+  ],
+  "p": "7538e-4",
+  "expected": "-5.32397696336657962748697394058e+4"
+ },
+ {
+  "id": "likelihood-33",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   22353124020,
+   11181026248,
+   8820534501,
+   8401346689,
+   8401346689,
+   3390321746,
+   3390321746,
+   1800614344,
+   1800614344,
+   936332907,
+   929001324,
+   775623782,
+   775623782,
+   700751898,
+   602410686,
+   602410686,
+   553259475,
+   509396045,
+   509396045
+  ],
+  "p": "3.243e-7",
+  "expected": "-3.26380194065821151178386043355e+11"
+ },
+ {
+  "id": "likelihood-34",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   6,
+   4,
+   4,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "p": "9642e-4",
+  "expected": "-3.01870056922430195277329098003e+1"
+ },
+ {
+  "id": "likelihood-35",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   2464042732,
+   2261674837,
+   2261674837,
+   2222720109,
+   2181481605,
+   2181481605,
+   964168010,
+   823985027,
+   823985027
+  ],
+  "p": "3200e-4",
+  "expected": "-7.16047884497245168957459729205e+9"
+ },
+ {
+  "id": "likelihood-36",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   7449869916,
+   7371994667,
+   7039993685,
+   7039993685,
+   6743685155,
+   6743685155,
+   6743685155,
+   6558475215,
+   6523939362,
+   6350504186,
+   6069388007,
+   5951497752,
+   5373453346
+  ],
+  "p": "2.501e-7",
+  "expected": "-3.15644688627622383321543063312e+10"
+ },
+ {
+  "id": "likelihood-37",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   221214122398,
+   188885925860,
+   188885925860,
+   188885925860,
+   58752500259,
+   30112805107,
+   29739775103,
+   22081340843,
+   20749589959,
+   9911206015,
+   6830593808,
+   6830593808,
+   6561706118,
+   5918460295,
+   2408332080,
+   2408332080,
+   2408332080,
+   2408332080,
+   2351913592,
+   1985901520,
+   1936908066
+  ],
+  "p": "521e-4",
+  "expected": "-6.89612136533554343833118541876e+11"
+ },
+ {
+  "id": "likelihood-38",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   341609,
+   341609,
+   179355,
+   161917,
+   120039,
+   120039,
+   80589
+  ],
+  "p": "9801e-4",
+  "expected": "-3.93617986670229978679972436870e+6"
+ },
+ {
+  "id": "likelihood-39",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   89,
+   87,
+   46,
+   32,
+   18,
+   16,
+   15,
+   14,
+   13,
+   13,
+   6,
+   5
+  ],
+  "p": "3.771e-2",
+  "expected": "-2.85524163175323390073029608696e+2"
+ },
+ {
+  "id": "likelihood-40",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   520817579971,
+   520817579971,
+   501733277500,
+   501733277500,
+   453050344169,
+   417705616887,
+   417705616887,
+   392963899318,
+   392963899318,
+   392963899318,
+   392963899318,
+   392963899318,
+   353713994097,
+   323299555300,
+   323299555300,
+   217096364027,
+   217096364027,
+   188474842721,
+   188474842721,
+   185278193723
+  ],
+  "p": "7707e-4",
+  "expected": "-1.00640664837707027988943743213e+13"
+ },
+ {
+  "id": "likelihood-41",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   738400241128,
+   581579619965,
+   567714392246,
+   547515144179
+  ],
+  "p": "4776e-4",
+  "expected": "-1.24283560440803289324792543333e+12"
+ },
+ {
+  "id": "likelihood-42",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   295001222998,
+   295001222998,
+   231403607235,
+   137950790192,
+   137950790192,
+   91769655338,
+   91769655338,
+   58765879821,
+   56392687123,
+   56392687123,
+   28678486761,
+   28420876200,
+   28420876200,
+   23594735305,
+   22496371039,
+   22496371039,
+   11896604411,
+   11491919980,
+   11349716397
+  ],
+  "p": "3.293e-8",
+  "expected": "-4.88699830709155564170913703446e+12"
+ },
+ {
+  "id": "likelihood-43",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   232208593,
+   145844374,
+   145844374,
+   145844374
+  ],
+  "p": "2830e-4",
+  "expected": "-2.54576550792197374584587122815e+8"
+ },
+ {
+  "id": "likelihood-44",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   5977478,
+   2826536,
+   2629176,
+   1495358,
+   1465613,
+   1422011,
+   1422011,
+   1250058,
+   1018915
+  ],
+  "p": "8365e-4",
+  "expected": "-2.53867121385556316677978497460e+7"
+ },
+ {
+  "id": "likelihood-45",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   7172396077,
+   6516676210,
+   5316658614,
+   4937854966,
+   4937854966,
+   2513100311,
+   766506094,
+   702210803
+  ],
+  "p": "7.321e-2",
+  "expected": "-1.88690347982931093365126475067e+10"
+ },
+ {
+  "id": "likelihood-46",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "p": "2940e-4",
+  "expected": "-1.74070020744447475983612504309e+2"
+ },
+ {
+  "id": "likelihood-47",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   44648901891,
+   42799943074,
+   41431006571,
+   39733738719,
+   27687410401,
+   27687410401,
+   24922043323,
+   24922043323,
+   22145161333,
+   20499268359,
+   20337389591,
+   8488287167
+  ],
+  "p": "3993e-4",
+  "expected": "-1.86428029437311708066766666814e+11"
+ },
+ {
+  "id": "likelihood-48",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   80439221,
+   58615455,
+   53705661,
+   53705661,
+   53705661,
+   50435405,
+   41767272,
+   14995077,
+   11445950,
+   9390137,
+   9121175,
+   9121175,
+   8567605,
+   2585017,
+   2541592,
+   2416186,
+   1257234,
+   1190678,
+   445734,
+   445734,
+   404448,
+   263250,
+   263250
+  ],
+  "p": "5.953e-2",
+  "expected": "-2.49913304970158297346648046060e+8"
+ },
+ {
+  "id": "likelihood-49",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   87503,
+   71061,
+   70528,
+   65656,
+   62765,
+   61039,
+   61039,
+   61039,
+   38351,
+   38351,
+   38351
+  ],
+  "p": "7108e-4",
+  "expected": "-7.21683742910312159302550066069e+5"
+ },
+ {
+  "id": "likelihood-50",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   8,
+   7,
+   7,
+   7,
+   5,
+   5,
+   5,
+   5,
+   3,
+   1,
+   1
+  ],
+  "p": "9835e-4",
+  "expected": "-1.88918628799548974446821511844e+2"
+ },
+ {
+  "id": "likelihood-51",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   9900633227,
+   9900633227,
+   9900633227,
+   9900633227,
+   9316644780,
+   8850164586,
+   8514994326,
+   8514994326,
+   8514994326
+  ],
+  "p": "3.105e-8",
+  "expected": "-2.39544662218125802320345193876e+10"
+ },
+ {
+  "id": "likelihood-52",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   5780,
+   5203,
+   4393,
+   2360,
+   2360,
+   2288,
+   2288,
+   2114,
+   2099,
+   1320,
+   1320,
+   919,
+   879,
+   817,
+   587,
+   565,
+   562,
+   553,
+   523,
+   267,
+   245,
+   245,
+   77,
+   70
+  ],
+  "p": "3387e-4",
+  "expected": "-1.94377348369954607150715150806e+4"
+ },
+ {
+  "id": "likelihood-53",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   810508809400,
+   745033199209,
+   699849625320,
+   699849625320,
+   645436852428,
+   645436852428,
+   625248183023,
+   596207859075,
+   592686573678,
+   553396347436,
+   529331016207,
+   529331016207,
+   518409819930,
+   222012444565,
+   210285032503,
+   201638987020,
+   183027464236,
+   76386124979,
+   76386124979
+  ],
+  "p": "3407e-4",
+  "expected": "-4.26886396946393789887895843726e+12"
+ },
+ {
+  "id": "likelihood-54",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   338916951,
+   338916951,
+   148806348,
+   145362551,
+   145362551,
+   138054464,
+   64141700,
+   64141700,
+   64141700,
+   64141700,
+   64141700,
+   51228363,
+   51228363,
+   51228363,
+   49729872,
+   49729872,
+   49729872,
+   45458611,
+   42876680
+  ],
+  "p": "7.005e-1",
+  "expected": "-2.06867009765220817774372818369e+9"
+ },
+ {
+  "id": "likelihood-55",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   6,
+   5,
+   4,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "p": "7419e-4",
+  "expected": "-1.66897347895531987494914846814e+1"
+ },
+ {
+  "id": "likelihood-56",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   856626,
+   797180,
+   509914,
+   509914,
+   509914,
+   480226,
+   480226,
+   480226,
+   345058,
+   319233,
+   319233,
+   319233,
+   113802,
+   42387,
+   39937,
+   23580,
+   22262,
+   22262,
+   22262,
+   22262
+  ],
+  "p": "2751e-4",
+  "expected": "-2.80742338300160847704244773186e+6"
+ },
+ {
+  "id": "likelihood-57",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   362439901291,
+   342300600612,
+   322855237138,
+   309565717121,
+   186785956611,
+   78076584765,
+   78076584765,
+   52381744953,
+   46031173437,
+   20079907546,
+   19689010156,
+   17911916207,
+   17911916207,
+   17877509572,
+   16645026562
+  ],
+  "p": "6.575e-4",
+  "expected": "-2.53466559756455006576913941802e+12"
+ },
+ {
+  "id": "likelihood-58",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   34281525,
+   26768508,
+   23834319,
+   12519319,
+   12256767,
+   11444236,
+   10583050,
+   9619954,
+   9218808,
+   8764826,
+   8500131,
+   8500131,
+   8500131,
+   8500131,
+   8166749,
+   7900504,
+   7684745
+  ],
+  "p": "9723e-4",
+  "expected": "-6.56191774730862074521912589668e+8"
+ },
+ {
+  "id": "likelihood-59",
+  "operation": "geometric_log_likelihood",
+  "survivors": [
+   74459545,
+   74459545,
+   74459545,
+   74459545,
+   72845994,
+   67729413,
+   67729413,
+   67729413,
+   23620098
+  ],
+  "p": "5312e-4",
+  "expected": "-4.28400694862728023121867768556e+8"
+ },
+ {
+  "id": "baseline-0",
+  "operation": "geometric_baseline",
+  "survivors": [
+   6592754070,
+   4305928832,
+   4128922555,
+   4019556624,
+   2696849580,
+   2696849580,
+   2604642218,
+   2517514701,
+   1107092788,
+   465688687,
+   401477673,
+   307293769,
+   307293769,
+   307293769,
+   307293769,
+   307293769,
+   94373661,
+   94373661,
+   91377950,
+   91377950,
+   63762553,
+   60508212,
+   54465711,
+   53915497,
+   52262940
+  ],
+  "expected": {
+   "p": "1.94207206156223698669170411277e-1",
+   "log_likelihood": "-1.65784949022377363993356557929e+10"
+  }
+ },
+ {
+  "id": "baseline-1",
+  "operation": "geometric_baseline",
+  "survivors": [
+   35867767835,
+   35867767835,
+   35867767835,
+   34219180696,
+   31499003512,
+   31499003512,
+   29153217379,
+   27964785443,
+   19276199226,
+   19276199226,
+   16083462447,
+   12563239277,
+   12563239277,
+   11596043133,
+   10476315853,
+   10024174177,
+   10024174177,
+   10024174177,
+   10024174177,
+   9449212132,
+   7489796286,
+   3660074259,
+   2270645649
+  ],
+  "expected": {
+   "p": "7.91509495686070370635955642506e-2",
+   "log_likelihood": "-1.17446652072839836266634440322e+11"
+  }
+ },
+ {
+  "id": "baseline-2",
+  "operation": "geometric_baseline",
+  "survivors": [
+   5715411,
+   3981784,
+   3793673,
+   3455024,
+   3272845,
+   3006455,
+   916480,
+   842804,
+   842804,
+   805448,
+   805448,
+   805448,
+   805448,
+   805448,
+   803392,
+   778171,
+   557862,
+   538066,
+   538066,
+   538066,
+   495228,
+   296282,
+   289979,
+   236958,
+   236958
+  ],
+  "expected": {
+   "p": "1.56856223295775510864358644803e-1",
+   "log_likelihood": "-1.51728027763364372467792305719e+7"
+  }
+ },
+ {
+  "id": "baseline-3",
+  "operation": "geometric_baseline",
+  "survivors": [
+   67637801590,
+   62592014472,
+   62592014472,
+   38094341088,
+   38094341088,
+   38094341088,
+   16456319665,
+   15744407954
+  ],
+  "expected": {
+   "p": "1.60382017040540046843722989938e-1",
+   "log_likelihood": "-1.42464893304324105071507796607e+11"
+  }
+ },
+ {
+  "id": "baseline-4",
+  "operation": "geometric_baseline",
+  "survivors": [
+   513156,
+   513156,
+   489296,
+   416592,
+   396120,
+   380254
+  ],
+  "expected": {
+   "p": "5.70806418361737218251786695987e-2",
+   "log_likelihood": "-5.09571630690938951341632707322e+5"
+  }
+ },
+ {
+  "id": "baseline-5",
+  "operation": "geometric_baseline",
+  "survivors": [
+   469657968,
+   469657968,
+   234134709,
+   234134709,
+   214687474,
+   214687474,
+   210842447,
+   205156440,
+   204677538,
+   196008997
+  ],
+  "expected": {
+   "p": "1.11346387362154683489965602227e-1",
+   "log_likelihood": "-8.58504264092917335569587793624e+8"
+  }
+ },
+ {
+  "id": "baseline-6",
+  "operation": "geometric_baseline",
+  "survivors": [
+   1621721894,
+   1621721894,
+   1620770713,
+   1620770713,
+   1620770713,
+   1479126651,
+   1392907973,
+   1097061967,
+   1097061967,
+   982771300,
+   431066076,
+   431066076,
+   431066076,
+   417621811,
+   417621811,
+   401593421,
+   195382558,
+   143597856,
+   78137921,
+   78137921,
+   26013033,
+   26013033,
+   26013033,
+   26013033,
+   26013033
+  ],
+  "expected": {
+   "p": "9.23227344740457154708374031858e-2",
+   "log_likelihood": "-5.32139138919117160296941044086e+9"
+  }
+ },
+ {
+  "id": "baseline-7",
+  "operation": "geometric_baseline",
+  "survivors": [
+   806869360794,
+   763979537440,
+   334681650322,
+   334681650322,
+   150480429422,
+   144287003211,
+   131363651872,
+   52684551256,
+   50461130888,
+   48006504927,
+   43445363773,
+   43445363773,
+   42905388527,
+   32443913718,
+   24745392403,
+   24210539554,
+   24210539554,
+   24210539554,
+   23024675112
+  ],
+  "expected": {
+   "p": "2.54733839858295811804954927220e-1",
+   "log_likelihood": "-1.74618839180667959778923283447e+12"
+  }
+ },
+ {
+  "id": "baseline-8",
+  "operation": "geometric_baseline",
+  "survivors": [
+   4935219356,
+   3005985463,
+   1010400343,
+   1010400343,
+   1010400343,
+   991177992,
+   991177992,
+   895812772,
+   826142365,
+   768135799,
+   680847190,
+   671980657,
+   632965660,
+   570920986,
+   570920986,
+   570920986
+  ],
+  "expected": {
+   "p": "2.34987273216067955765065775034e-1",
+   "log_likelihood": "-1.01263269567151729852736705467e+10"
+  }
+ },
+ {
+  "id": "baseline-9",
+  "operation": "geometric_baseline",
+  "survivors": [
+   1202969,
+   1127968,
+   870092,
+   835190,
+   754368,
+   738897,
+   669163,
+   388464,
+   379892,
+   352997
+  ],
+  "expected": {
+   "p": "1.21999660399170202739972984079e-1",
+   "log_likelihood": "-2.58399405618620836147587804069e+6"
+  }
+ },
+ {
+  "id": "baseline-10",
+  "operation": "geometric_baseline",
+  "survivors": [
+   39709331,
+   37399703,
+   35037622,
+   34102543,
+   14766179,
+   11697719,
+   7800697,
+   7722801,
+   7722801,
+   7722801,
+   7722801,
+   2905977,
+   2905977,
+   1863661,
+   1863661,
+   1672746,
+   1672746,
+   1672746,
+   826362,
+   826362,
+   826362
+  ],
+  "expected": {
+   "p": "1.70827619817154946516849162066e-1",
+   "log_likelihood": "-1.04064794899824477045498441582e+8"
+  }
+ },
+ {
+  "id": "baseline-11",
+  "operation": "geometric_baseline",
+  "survivors": [
+   83,
+   65,
+   65,
+   22,
+   20,
+   18,
+   18,
+   17,
+   5,
+   3,
+   2,
+   2,
+   2,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "expected": {
+   "p": "2.56965944272445820433436532508e-1",
+   "log_likelihood": "-1.84064588351722521975467414104e+2"
+  }
+ },
+ {
+  "id": "baseline-12",
+  "operation": "geometric_baseline",
+  "survivors": [
+   796393865267,
+   796393865267,
+   796393865267,
+   559465748609,
+   559465748609,
+   299923809184,
+   278395732399,
+   182093846478,
+   73295511721,
+   73295511721
+  ],
+  "expected": {
+   "p": "1.66542606938962543225768202539e-1",
+   "log_likelihood": "-1.95538940905048709462902398721e+12"
+  }
+ },
+ {
+  "id": "baseline-13",
+  "operation": "geometric_baseline",
+  "survivors": [
+   1982271635,
+   1848158129,
+   1848158129,
+   1672047609,
+   1672047609
+  ],
+  "expected": {
+   "p": "4.22037014235833891032732097508e-2",
+   "log_likelihood": "-1.28551941454471429971463642302e+9"
+  }
+ },
+ {
+  "id": "baseline-14",
+  "operation": "geometric_baseline",
+  "survivors": [
+   13682292,
+   13682292,
+   12830163,
+   12830163,
+   6841549,
+   6573638,
+   6573638,
+   6573638,
+   6573638,
+   6341118,
+   6341118,
+   5940502,
+   5619337,
+   5251978
+  ],
+  "expected": {
+   "p": "7.63594053883602492778145712340e-2",
+   "log_likelihood": "-2.97852576954641732021398812971e+7"
+  }
+ },
+ {
+  "id": "baseline-15",
+  "operation": "geometric_baseline",
+  "survivors": [
+   327202069,
+   327202069,
+   327202069,
+   327202069,
+   317171621,
+   317171621,
+   317171621,
+   309715385,
+   179956603,
+   179956603
+  ],
+  "expected": {
+   "p": "5.35439006979738549914892267371e-2",
+   "log_likelihood": "-5.74255902961781650127168519996e+8"
+  }
+ },
+ {
+  "id": "baseline-16",
+  "operation": "geometric_baseline",
+  "survivors": [
+   6928798,
+   6928798,
+   6928798,
+   6429502
+  ],
+  "expected": {
+   "p": "2.40203279125758897863669860198e-2",
+   "log_likelihood": "-2.35505306603286556710178354438e+6"
+  }
+ },
+ {
+  "id": "baseline-17",
+  "operation": "geometric_baseline",
+  "survivors": [
+   2,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "expected": {
+   "p": "4e-1",
+   "log_likelihood": "-3.36505833504628217998359671245e+0"
+  }
+ },
+ {
+  "id": "baseline-18",
+  "operation": "geometric_baseline",
+  "survivors": [
+   436941011406,
+   394223631305,
+   394223631305
+  ],
+  "expected": {
+   "p": "5.13946069236886937705626543353e-2",
+   "log_likelihood": "-1.68395023202804349603613915793e+11"
+  }
+ },
+ {
+  "id": "baseline-19",
+  "operation": "geometric_baseline",
+  "survivors": [
+   3013062702,
+   2921101765,
+   2921101765,
+   2921101765,
+   2821903772,
+   1379706235,
+   1316171654,
+   1079869907,
+   1079869907,
+   1048811607,
+   956483138,
+   956483138,
+   824524527,
+   824524527,
+   769706995,
+   769706995,
+   769706995,
+   311901832,
+   238184672
+  ],
+  "expected": {
+   "p": "1.03983554905476539036910395386e-1",
+   "log_likelihood": "-8.90632807113452464231096570235e+9"
+  }
+ },
+ {
+  "id": "baseline-20",
+  "operation": "geometric_baseline",
+  "survivors": [
+   79232570785,
+   79232570785,
+   36886642452,
+   26280287339
+  ],
+  "expected": {
+   "p": "2.71061171573619487526053876603e-1",
+   "log_likelihood": "-1.14146284387194735310837734555e+11"
+  }
+ },
+ {
+  "id": "baseline-21",
+  "operation": "geometric_baseline",
+  "survivors": [
+   831438,
+   819633,
+   318352,
+   294198,
+   294198,
+   285956,
+   181236,
+   170311,
+   170311,
+   157342,
+   142116,
+   142116,
+   141682,
+   139149,
+   135895,
+   129041,
+   129041,
+   71367,
+   71367,
+   70124,
+   70124,
+   64462,
+   64462,
+   62799,
+   24954
+  ],
+  "expected": {
+   "p": "1.62705176003486176342419987411e-1",
+   "log_likelihood": "-2.20142099872831844228250275249e+6"
+  }
+ },
+ {
+  "id": "baseline-22",
+  "operation": "geometric_baseline",
+  "survivors": [
+   344366,
+   326232,
+   222401,
+   222401,
+   209651,
+   93758,
+   93758,
+   91638,
+   84996,
+   84412,
+   61283,
+   58452,
+   58452,
+   31588,
+   31588,
+   29350
+  ],
+  "expected": {
+   "p": "1.56337345953500190572989454961e-1",
+   "log_likelihood": "-8.73585076029471164510958193950e+5"
+  }
+ },
+ {
+  "id": "baseline-23",
+  "operation": "geometric_baseline",
+  "survivors": [
+   333341157202,
+   316751201804,
+   292575397595,
+   276972324641,
+   269786826426,
+   264905496467,
+   264905496467,
+   259248290224,
+   83206223232,
+   77153740340,
+   34299258815,
+   31730898581,
+   30296378372,
+   25821795687,
+   9491261308,
+   8041360517,
+   8041360517
+  ],
+  "expected": {
+   "p": "1.26157214215962635897772368410e-1",
+   "log_likelihood": "-9.77302747780500292957014427072e+11"
+  }
+ },
+ {
+  "id": "baseline-24",
+  "operation": "geometric_baseline",
+  "survivors": [
+   37190121,
+   34684821,
+   23301094,
+   12422820,
+   10826931,
+   10826931,
+   4783164,
+   4783164,
+   4783164,
+   4783164,
+   4783164,
+   4783164,
+   4658592,
+   1954254,
+   1805866,
+   1805866,
+   1734392,
+   1734392,
+   1712772,
+   531064,
+   513189,
+   281610,
+   210092,
+   203486
+  ],
+  "expected": {
+   "p": "2.11480549358095851441632939388e-1",
+   "log_likelihood": "-9.02297518056867673362780446711e+7"
+  }
+ },
+ {
+  "id": "baseline-25",
+  "operation": "geometric_baseline",
+  "survivors": [
+   227988,
+   121772,
+   91165,
+   91165,
+   89348,
+   89348,
+   83754,
+   62012,
+   62012,
+   56217,
+   25035,
+   24650,
+   24650,
+   12126,
+   10241
+  ],
+  "expected": {
+   "p": "2.05181287585677913237508504187e-1",
+   "log_likelihood": "-5.38582284869259837339284703666e+5"
+  }
+ },
+ {
+  "id": "baseline-26",
+  "operation": "geometric_baseline",
+  "survivors": [
+   43571812,
+   43571812,
+   43571812,
+   26742451,
+   26742451,
+   26742451,
+   26390862,
+   25331912,
+   21766024,
+   20685627,
+   11791963
+  ],
+  "expected": {
+   "p": "1.04156198148820276000553675742e-1",
+   "log_likelihood": "-1.01945844409625399297532210028e+8"
+  }
+ },
+ {
+  "id": "baseline-27",
+  "operation": "geometric_baseline",
+  "survivors": [
+   9,
+   8,
+   6,
+   6,
+   4,
+   4,
+   4,
+   1,
+   1,
+   1,
+   0,
+   0
+  ],
+  "expected": {
+   "p": "2.04545454545454545454545454545e-1",
+   "log_likelihood": "-2.22921405442480379326136071708e+1"
+  }
+ },
+ {
+  "id": "baseline-28",
+  "operation": "geometric_baseline",
+  "survivors": [
+   10424756122,
+   4974682264,
+   4733344860,
+   4733344860,
+   3712515510,
+   3415566313,
+   3415566313,
+   3415566313,
+   3100926219,
+   2837559119,
+   2837559119,
+   2837559119,
+   1464025583,
+   717205991,
+   717205991,
+   717205991,
+   686970742,
+   683518041,
+   678449911,
+   668973893,
+   668973893
+  ],
+  "expected": {
+   "p": "1.71839919648351274290355405588e-1",
+   "log_likelihood": "-2.60467515761171547714472955182e+10"
+  }
+ },
+ {
+  "id": "baseline-29",
+  "operation": "geometric_baseline",
+  "survivors": [
+   637760561576,
+   436135550032,
+   403018964222,
+   403018964222,
+   403018964222,
+   182765230598,
+   182765230598,
+   167699185865,
+   167699185865,
+   167699185865,
+   98236602087,
+   46315154849,
+   38569111578,
+   38569111578
+  ],
+  "expected": {
+   "p": "1.79683662731926989895425789606e-1",
+   "log_likelihood": "-1.57035604066193827901432611245e+12"
+  }
+ },
+ {
+  "id": "baseline-30",
+  "operation": "geometric_baseline",
+  "survivors": [
+   89,
+   85,
+   85,
+   71,
+   70,
+   70,
+   70,
+   70,
+   65,
+   63,
+   63,
+   60,
+   60,
+   58,
+   55,
+   38,
+   19,
+   18,
+   17,
+   16
+  ],
+  "expected": {
+   "p": "6.48312611012433392539964476021e-2",
+   "log_likelihood": "-2.70306414114881032891926657467e+2"
+  }
+ },
+ {
+  "id": "baseline-31",
+  "operation": "geometric_baseline",
+  "survivors": [
+   76279,
+   73958,
+   73061,
+   73061,
+   73061,
+   71899,
+   42767,
+   40660,
+   38697,
+   34945,
+   34945,
+   12717,
+   12717,
+   12258,
+   11591,
+   11569,
+   11569
+  ],
+  "expected": {
+   "p": "9.32172259556170185181183690227e-2",
+   "log_likelihood": "-2.15140972319213881120748442782e+5"
+  }
+ },
+ {
+  "id": "baseline-32",
+  "operation": "geometric_baseline",
+  "survivors": [
+   48851,
+   18499,
+   18499,
+   18499,
+   18499,
+   17261,
+   16360,
+   13628,
+   13096,
+   12277,
+   11867,
+   5701,
+   5701,
+   2313,
+   836,
+   836,
+   819,
+   819,
+   740,
+   740,
+   580,
+   580,
+   580,
+   580,
+   580
+  ],
+  "expected": {
+   "p": "2.11565517332059379122637085216e-1",
+   "log_likelihood": "-1.17736435781902430863665523449e+5"
+  }
+ },
+ {
+  "id": "baseline-33",
+  "operation": "geometric_baseline",
+  "survivors": [
+   913825531,
+   913825531,
+   615776381,
+   554454413,
+   509398766,
+   509398766,
+   257324818,
+   257324818,
+   257324818,
+   223340913,
+   223340913,
+   221880546,
+   221880546,
+   221880546,
+   206649711
+  ],
+  "expected": {
+   "p": "1.19840457491839064530711821721e-1",
+   "log_likelihood": "-2.16333954827899745901953510010e+9"
+  }
+ },
+ {
+  "id": "baseline-34",
+  "operation": "geometric_baseline",
+  "survivors": [
+   421,
+   379,
+   358,
+   239,
+   225,
+   221
+  ],
+  "expected": {
+   "p": "1.23304562268803945745992601726e-1",
+   "log_likelihood": "-6.05748551397372957537814857120e+2"
+  }
+ },
+ {
+  "id": "baseline-35",
+  "operation": "geometric_baseline",
+  "survivors": [
+   6,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "expected": {
+   "p": "6.66666666666666666666666666667e-1",
+   "log_likelihood": "-5.72862751465331536605381440355e+0"
+  }
+ },
+ {
+  "id": "baseline-36",
+  "operation": "geometric_baseline",
+  "survivors": [
+   693134482799,
+   451303821849,
+   181217354878,
+   181217354878,
+   181217354878,
+   181217354878,
+   181217354878,
+   130616741750,
+   48690829213,
+   31496657984,
+   22780523029,
+   22535137498,
+   7267043450,
+   4302483042,
+   3958573384,
+   3580135883
+  ],
+  "expected": {
+   "p": "2.96943563898393251543568163715e-1",
+   "log_likelihood": "-1.41246712016741086382673155181e+12"
+  }
+ },
+ {
+  "id": "baseline-37",
+  "operation": "geometric_baseline",
+  "survivors": [
+   7107,
+   6564,
+   2666,
+   2641,
+   1745
+  ],
+  "expected": {
+   "p": "2.82537675202866476973337548741e-1",
+   "log_likelihood": "-1.12982507748490674560332215007e+4"
+  }
+ },
+ {
+  "id": "baseline-38",
+  "operation": "geometric_baseline",
+  "survivors": [
+   74736792,
+   52787567,
+   40738522,
+   33055232,
+   33055232,
+   32312704,
+   32312704,
+   27890978,
+   26337237,
+   12178001,
+   8041331,
+   6475736,
+   6475736,
+   5352113,
+   5002789,
+   4700467,
+   4477486,
+   4477486,
+   4477486
+  ],
+  "expected": {
+   "p": "1.71193755129299795299124605756e-1",
+   "log_likelihood": "-1.87874173074371353441115702065e+8"
+  }
+ },
+ {
+  "id": "baseline-39",
+  "operation": "geometric_baseline",
+  "survivors": [
+   404,
+   401,
+   401,
+   366,
+   366,
+   366,
+   183,
+   147,
+   147,
+   147
+  ],
+  "expected": {
+   "p": "9.24128011506652283351312477526e-2",
+   "log_likelihood": "-8.56784122285958814731880364822e+2"
+  }
+ },
+ {
+  "id": "baseline-40",
+  "operation": "geometric_baseline",
+  "survivors": [
+   7463898935,
+   7463898935,
+   6853575353,
+   5973300744,
+   5973300744,
+   5973300744,
+   5973300744,
+   5897802541,
+   5513282048,
+   5003713072,
+   3523644836,
+   1354430876,
+   1354430876,
+   1137595369,
+   1137595369,
+   761296308,
+   761296308,
+   456053848,
+   425398016
+  ],
+  "expected": {
+   "p": "9.69814856388126945376474689259e-2",
+   "log_likelihood": "-2.31080751599872161944377427641e+10"
+  }
+ },
+ {
+  "id": "baseline-41",
+  "operation": "geometric_baseline",
+  "survivors": [
+   4505,
+   3474,
+   2691,
+   2691,
+   2691,
+   2524,
+   2373,
+   1707,
+   1707,
+   1707,
+   1546,
+   1297,
+   1173,
+   1173,
+   1173,
+   1119,
+   957,
+   950,
+   433,
+   361,
+   361,
+   361,
+   329
+  ],
+  "expected": {
+   "p": "1.12944231081300373235246389355e-1",
+   "log_likelihood": "-1.30380318506184285330632196779e+4"
+  }
+ },
+ {
+  "id": "baseline-42",
+  "operation": "geometric_baseline",
+  "survivors": [
+   99733739,
+   81347166,
+   81347166,
+   49611874,
+   49611874,
+   49611874,
+   49340499,
+   45942147,
+   43414353,
+   39809715,
+   39809715,
+   30787187
+  ],
+  "expected": {
+   "p": "1.09511958193622892051855474560e-1",
+   "log_likelihood": "-2.17515997153660592343427095582e+8"
+  }
+ },
+ {
+  "id": "baseline-43",
+  "operation": "geometric_baseline",
+  "survivors": [
+   142499,
+   140328,
+   140328,
+   140328,
+   140328,
+   136615,
+   136615,
+   136615,
+   136615,
+   136615,
+   129943
+  ],
+  "expected": {
+   "p": "9.05337569201794523846949208515e-3",
+   "log_likelihood": "-7.15701690162464531923736718330e+4"
+  }
+ },
+ {
+  "id": "baseline-44",
+  "operation": "geometric_baseline",
+  "survivors": [
+   759,
+   759,
+   272,
+   254,
+   254,
+   238,
+   238,
+   238,
+   214,
+   214
+  ],
+  "expected": {
+   "p": "1.68939863608183508989460632362e-1",
+   "log_likelihood": "-1.46525320881623246436909851318e+3"
+  }
+ },
+ {
+  "id": "baseline-45",
+  "operation": "geometric_baseline",
+  "survivors": [
+   7058,
+   7058,
+   2896,
+   2773,
+   2773,
+   2482,
+   1591,
+   1591,
+   1569,
+   1569,
+   723,
+   687,
+   687,
+   687,
+   634
+  ],
+  "expected": {
+   "p": "1.88144329896907216494845360825e-1",
+   "log_likelihood": "-1.65093413179132352621437601612e+4"
+  }
+ },
+ {
+  "id": "baseline-46",
+  "operation": "geometric_baseline",
+  "survivors": [
+   1920779,
+   1920779,
+   1912781,
+   1787406,
+   1765083,
+   1765083,
+   1620906,
+   1620906,
+   1513135,
+   1513135,
+   1513135,
+   1290997,
+   1267303,
+   667123,
+   659164,
+   659164,
+   659164,
+   449301,
+   291116,
+   291116,
+   225127,
+   225127
+  ],
+  "expected": {
+   "p": "6.69881837589608664076689083738e-2",
+   "log_likelihood": "-6.22129790875392138369521242078e+6"
+  }
+ },
+ {
+  "id": "baseline-47",
+  "operation": "geometric_baseline",
+  "survivors": [
+   895380513,
+   826906185,
+   826906185,
+   795170867
+  ],
+  "expected": {
+   "p": "3.93103427631058547875288415357e-2",
+   "log_likelihood": "-4.22518912191107586106319639517e+8"
+  }
+ },
+ {
+  "id": "baseline-48",
+  "operation": "geometric_baseline",
+  "survivors": [
+   13486,
+   13165,
+   13165,
+   13165,
+   13165,
+   12120,
+   12105,
+   4844
+  ],
+  "expected": {
+   "p": "9.56280222637793097343174248376e-2",
+   "log_likelihood": "-2.85002263241506716150666591476e+4"
+  }
+ },
+ {
+  "id": "baseline-49",
+  "operation": "geometric_baseline",
+  "survivors": [
+   4,
+   3,
+   3,
+   3,
+   2,
+   2,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "expected": {
+   "p": "2.22222222222222222222222222222e-1",
+   "log_likelihood": "-9.53471158303778138108496163517e+0"
+  }
+ },
+ {
+  "id": "baseline-50",
+  "operation": "geometric_baseline",
+  "survivors": [
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "expected": {
+   "p": "5e-1",
+   "log_likelihood": "-1.38629436111989061883446424292e+0"
+  }
+ },
+ {
+  "id": "baseline-51",
+  "operation": "geometric_baseline",
+  "survivors": [
+   7,
+   6,
+   5,
+   4,
+   4,
+   4,
+   4,
+   3,
+   2,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "expected": {
+   "p": "1.75e-1",
+   "log_likelihood": "-1.85490575927764112082735278086e+1"
+  }
+ },
+ {
+  "id": "baseline-52",
+  "operation": "geometric_baseline",
+  "survivors": [
+   3353328116,
+   3353328116,
+   3073544101,
+   2723354153,
+   2719518338,
+   2719518338,
+   2719518338
+  ],
+  "expected": {
+   "p": "3.53243169995604673857417963498e-2",
+   "log_likelihood": "-2.74142364796687580380847600026e+9"
+  }
+ },
+ {
+  "id": "baseline-53",
+  "operation": "geometric_baseline",
+  "survivors": [
+   82,
+   77,
+   72,
+   65,
+   64,
+   64,
+   57,
+   39,
+   29,
+   29,
+   24,
+   24,
+   23,
+   22,
+   21,
+   20
+  ],
+  "expected": {
+   "p": "8.95953757225433526011560693642e-2",
+   "log_likelihood": "-2.08707663201717288774239101905e+2"
+  }
+ },
+ {
+  "id": "baseline-54",
+  "operation": "geometric_baseline",
+  "survivors": [
+   12607007,
+   12607007,
+   12607007,
+   11907971,
+   11907971,
+   11815500,
+   11784872
+  ],
+  "expected": {
+   "p": "1.11927492479047298931282944181e-2",
+   "log_likelihood": "-4.51094928730745362641625746422e+6"
+  }
+ },
+ {
+  "id": "baseline-55",
+  "operation": "geometric_baseline",
+  "survivors": [
+   39808834,
+   36894992,
+   25914825,
+   10167596,
+   9381567,
+   6746494,
+   6659814,
+   2386463,
+   1995969,
+   1908468,
+   1391843
+  ],
+  "expected": {
+   "p": "2.70799598508503385704194230485e-1",
+   "log_likelihood": "-8.28566233082924556315210213167e+7"
+  }
+ },
+ {
+  "id": "baseline-56",
+  "operation": "geometric_baseline",
+  "survivors": [
+   438917,
+   310512,
+   202453,
+   131903,
+   73681,
+   43255,
+   43255,
+   25008,
+   25008,
+   17885,
+   16189,
+   16189,
+   8915,
+   8778
+  ],
+  "expected": {
+   "p": "3.17875063739219758049616825676e-1",
+   "log_likelihood": "-8.46079492314869324301708171438e+5"
+  }
+ },
+ {
+  "id": "baseline-57",
+  "operation": "geometric_baseline",
+  "survivors": [
+   16738,
+   16738,
+   15143
+  ],
+  "expected": {
+   "p": "4.76460747998566136933922810372e-2",
+   "log_likelihood": "-6.41149224250683373221645506009e+3"
+  }
+ },
+ {
+  "id": "baseline-58",
+  "operation": "geometric_baseline",
+  "survivors": [
+   6,
+   6,
+   5,
+   4,
+   3,
+   2,
+   2,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "expected": {
+   "p": "2e-1",
+   "log_likelihood": "-1.50120727061456363859956381668e+1"
+  }
+ },
+ {
+  "id": "baseline-59",
+  "operation": "geometric_baseline",
+  "survivors": [
+   694043768,
+   694043768,
+   399875844,
+   365251503,
+   288593298,
+   88446658,
+   41332214,
+   20691812,
+   17563178,
+   16459425,
+   15097074,
+   14810123
+  ],
+  "expected": {
+   "p": "2.57149246582721858714496102724e-1",
+   "log_likelihood": "-1.50573966914776232306687334772e+9"
+  }
+ },
+ {
+  "id": "baseline-60",
+  "operation": "geometric_baseline",
+  "survivors": [
+   400,
+   400,
+   400
+  ],
+  "expected": null
+ },
+ {
+  "id": "baseline-61",
+  "operation": "geometric_baseline",
+  "survivors": [
+   27,
+   0,
+   0
+  ],
+  "expected": null
+ },
+ {
+  "id": "baseline-62",
+  "operation": "geometric_baseline",
+  "survivors": [
+   27,
+   0,
+   0,
+   0
+  ],
+  "expected": null
+ },
+ {
+  "id": "baseline-63",
+  "operation": "geometric_baseline",
+  "survivors": [
+   1,
+   0,
+   0
+  ],
+  "expected": null
+ },
+ {
+  "id": "baseline-64",
+  "operation": "geometric_baseline",
+  "survivors": [
+   2,
+   1,
+   1,
+   1
+  ],
+  "expected": {
+   "p": "2.5e-1",
+   "log_likelihood": "-2.24934057847523340115212126090e+0"
+  }
+ },
+ {
+  "id": "baseline-65",
+  "operation": "geometric_baseline",
+  "survivors": [
+   1000000000000000000,
+   999999999999999999,
+   3
+  ],
+  "expected": {
+   "p": "4.99999999999999998750000000000e-1",
+   "log_likelihood": "-1.38629436111989061814131706236e+18"
+  }
+ }
+]

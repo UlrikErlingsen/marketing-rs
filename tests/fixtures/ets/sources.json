@@ -1,0 +1,38 @@
+{
+  "data_use": "No input datasets from publications are used or distributed.",
+  "later_entries": [
+    {
+      "date": "2026-11-24",
+      "note": "The immediate damping convention rests on Gardner and McKenzie (1985), equations 4-8 on pages 1238-1239, and the additive-error state-space form on Hyndman, Koehler, Snyder and Grose (2002), both listed under sources."
+    }
+  ],
+  "sources": [
+    {
+      "authors": [
+        "Rob J Hyndman",
+        "Anne B Koehler",
+        "Ralph D Snyder",
+        "Simone Grose"
+      ],
+      "doi": "10.1016/S0169-2070(01)00110-8",
+      "doi_url": "https://doi.org/10.1016/S0169-2070(01)00110-8",
+      "primary_bytes_sha256": "9ce14eda5de1d6823507fea91cdcab91663b942e951ab48c415e669c32a4e889",
+      "primary_url": "https://robjhyndman.com/papers/hksg.pdf",
+      "publication": "International Journal of Forecasting 18, 439-454, 2002",
+      "title": "A state space framework for automatic forecasting using exponential smoothing methods",
+      "verification": "Page 441 distinguishes delayed and immediate damping. Table 2 uses alpha times its trend smoothing coefficient in the innovation update. Additive likelihood is concentrated over all innovations."
+    },
+    {
+      "authors": [
+        "Everette S Gardner Jr",
+        "Ed McKenzie"
+      ],
+      "doi": "10.1287/mnsc.31.10.1237",
+      "doi_url": "https://doi.org/10.1287/mnsc.31.10.1237",
+      "publication": "Management Science 31, 1237-1246, 1985",
+      "title": "Forecasting Trends in Time Series",
+      "verification": "Publisher DOI and Crossref metadata verified independently. Author-hosted primary text examined. Equations 4-8 on pages 1238-1239 damp the first forecast increment and identify innovation trend gain as alpha times the component smoothing coefficient."
+    }
+  ],
+  "verification_date": "2026-11-09"
+}

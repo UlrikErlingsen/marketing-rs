@@ -1,4 +1,5 @@
 {
+  "licence": "The data in this folder were generated for this crate and are under MIT OR Apache-2.0; a third-party licence file here keeps its own terms.",
   "format": "bgnbd-near-one-reference-v2",
   "source": "https://doi.org/10.1287/mksc.1040.0098",
   "cases": 22,
@@ -34,8 +35,8 @@
       "bytes": 231
     },
     "validate.py": {
-      "sha256": "412edb0bc07c0762fc965c39542c89509ea58091138167e7c74831a8801b7cfa",
-      "bytes": 1578
+      "sha256": "6dd64177a4aa96a40db732df4cc63ad2914684cf853329c610aee587e0666fb7",
+      "bytes": 1633
     },
     "validation.json": {
       "sha256": "0d5864a09d54430745719d1b2e6cfcafaa544be5b89edc6ae9e860ea4db3030a",

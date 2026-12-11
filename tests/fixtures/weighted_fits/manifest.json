@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "data_origin": "Synthetic histories from an integer-arithmetic weekly simulation; no customer data and no published numerical observations.",
+  "models": [
+    "Fader, Hardie and Lee (2005), Marketing Science 24(2), 275-284, DOI 10.1287/mksc.1040.0098.",
+    "Fader, Hardie and Shang (2010), Marketing Science 29(6), 1086-1108, DOI 10.1287/mksc.1100.0580."
+  ],
+  "generator": {
+    "path": "tools/reference/weighted_fits/generate.py",
+    "sha256": "98c4f92045902ef256aff9753557e5bb57b2c46e884e13513afa196b9952a2ab"
+  },
+  "python": "3.14.4",
+  "python_implementation": "CPython",
+  "packages": {
+    "mpmath": "1.3.0"
+  },
+  "mpmath_backend": "python",
+  "route_one": "closed forms with log-gamma at 50 digits, maximum by Newton's method on the score from numerical differentiation",
+  "route_two": "numerical integration over the mixing densities at 40 digits, likelihood and score at route one's maximum",
+  "route_agreement": "likelihood relative 1e-30 or better and route two's score below 1e-25 times (1 + |mean log likelihood|) for every case",
+  "max_likelihood_disagreement": {
+    "case": "bgnbd-B-counts",
+    "relative": "1.53e-40"
+  },
+  "max_route_two_score": {
+    "case": "bgbb-A-tiny_scale",
+    "relative": "1.73e-41"
+  },
+  "case_count": 22,
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "LICENSE-mpmath": {
+      "bytes": 1537,
+      "sha256": "c26cae81da4508e5e249985777a33821f183223ebb74d7f8cfbf90fe7eef2fb7"
+    },
+    "README.md": {
+      "bytes": 4632,
+      "sha256": "1060a50a2f7aa7a57b3db2c806e58a7a0567b0386a94b4055ea9cf23f2eab435"
+    },
+    "expected.json": {
+      "bytes": 47571,
+      "sha256": "1a71b102780939fe9f9bfcb834f784b56c59e1fbd1178a3a1781a4cde2ca972c"
+    },
+    "inputs.json": {
+      "bytes": 1014419,
+      "sha256": "067bedca72d01fcdb0bd7f43a51982df10ba2649e26a5a9267a68fa7f5a2c810"
+    },
+    "requirements.txt": {
+      "bytes": 14,
+      "sha256": "a699f46ed76bd216f1081b6b2330e4fb45d7c8c5a5354b208694d6590a5a8645"
+    }
+  }
+}

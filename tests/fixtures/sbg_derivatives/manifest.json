@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "data_origin": "Synthetic cohorts from exact rational arithmetic and Python's integer random draws, and invented cohorts; no customer data and no published numerical observations.",
+  "model": "Fader and Hardie (2007), Journal of Interactive Marketing 21(1), 76-90, DOI 10.1002/dir.20074.",
+  "generator": {
+    "path": "tools/reference/sbg_derivatives/generate.py",
+    "sha256": "92a391ca70c83f9dbce28ff2cd0d237c9d6dbc8d7ca54d563bc170495c78fb68"
+  },
+  "python": "3.13.18",
+  "python_implementation": "CPython",
+  "packages": {
+    "mpmath": "1.4.1"
+  },
+  "mpmath_backend": "python",
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "LICENSE-mpmath": {
+      "bytes": 1537,
+      "sha256": "01cb9dc26c9afd5804c2ebf72f9ef03b5fd48972875ed59a483a45f441971f1e"
+    },
+    "README.md": {
+      "bytes": 2511,
+      "sha256": "101f7d10620d528686b752ca859ca9467e1260c4cf6cb5ad13be2ee788fcd16f"
+    },
+    "expected.json": {
+      "bytes": 193966,
+      "sha256": "a41bc6f034e507af9b5e1e85dba895b1e1f14bd31c3c7fc01709a280b72597f4"
+    },
+    "inputs.json": {
+      "bytes": 306366,
+      "sha256": "2bb9c6211a54683779fd2d9afaf389b4f408673ce4bfd6aaffa00d58fdd8ae89"
+    },
+    "requirements.txt": {
+      "bytes": 14,
+      "sha256": "947062fb767d3dc8a5b3dc4876d67269d9f36510931af227b09f9eb202cd21a9"
+    }
+  }
+}

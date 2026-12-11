@@ -1,0 +1,3245 @@
+{
+  "schema": 1,
+  "function": "sbg::discounted_series",
+  "cases": [
+    {
+      "id": "base-1-tightest",
+      "alpha_bits": "3ff83a5cceb4aad4",
+      "beta_bits": "3fc0cd7286801504",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 30,
+      "relative_tolerance_bits": "3e353fc7dff38ba5",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.514248664325966e0, beta 1.3126975600622626e-1, discount 1e-1, tolerance 4.947451780914346e-9",
+      "outcome": {
+        "value_bits": "401dd1e9b98b59ba",
+        "series_terms": 174,
+        "remaining_upper_bound_bits": "3e63cd30e565eb34",
+        "value": "7.454993151788978e0"
+      }
+    },
+    {
+      "id": "base-1-next-below",
+      "alpha_bits": "3ff83a5cceb4aad4",
+      "beta_bits": "3fc0cd7286801504",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 30,
+      "relative_tolerance_bits": "3e353fc7dff38ba4",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.514248664325966e0, beta 1.3126975600622626e-1, discount 1e-1, tolerance 4.9474517809143456e-9",
+      "outcome": {
+        "value_bits": "401dd1e9b9c48755",
+        "series_terms": 175,
+        "remaining_upper_bound_bits": "3e61de41aab05e60",
+        "value": "7.454993155117184e0"
+      }
+    },
+    {
+      "id": "base-2-tightest",
+      "alpha_bits": "404047ff107a5ead",
+      "beta_bits": "3faef49a8104522c",
+      "discount_bits": "3fd3333333333333",
+      "renewal": null,
+      "relative_tolerance_bits": "3d29f648a83fc472",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.25624714467534e1, beta 6.045992684281418e-2, discount 3e-1, tolerance 4.611785826334337e-14",
+      "outcome": {
+        "value_bits": "3ff005fce9007d81",
+        "series_terms": 13,
+        "remaining_upper_bound_bits": "3d29f19f6fb444b8",
+        "value": "1.001461897052508e0"
+      }
+    },
+    {
+      "id": "base-2-next-below",
+      "alpha_bits": "404047ff107a5ead",
+      "beta_bits": "3faef49a8104522c",
+      "discount_bits": "3fd3333333333333",
+      "renewal": null,
+      "relative_tolerance_bits": "3d29f648a83fc471",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.25624714467534e1, beta 6.045992684281418e-2, discount 3e-1, tolerance 4.6117858263343364e-14",
+      "outcome": {
+        "value_bits": "3ff005fce9007d8e",
+        "series_terms": 14,
+        "remaining_upper_bound_bits": "3d0593463e96e72e",
+        "value": "1.0014618970525109e0"
+      }
+    },
+    {
+      "id": "base-3-tightest",
+      "alpha_bits": "3fbf170555563f20",
+      "beta_bits": "3fe5e1d707cad423",
+      "discount_bits": "3fa999999999999a",
+      "renewal": 3,
+      "relative_tolerance_bits": "3e63e741d0da9c19",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.214450200407069e-1, beta 6.838183548158024e-1, discount 5e-2, tolerance 3.707287464282331e-8",
+      "outcome": {
+        "value_bits": "40309906db82665a",
+        "series_terms": 343,
+        "remaining_upper_bound_bits": "3ea4a59dbc784c1e",
+        "value": "1.6597760886512653e1"
+      }
+    },
+    {
+      "id": "base-3-next-below",
+      "alpha_bits": "3fbf170555563f20",
+      "beta_bits": "3fe5e1d707cad423",
+      "discount_bits": "3fa999999999999a",
+      "renewal": 3,
+      "relative_tolerance_bits": "3e63e741d0da9c18",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.214450200407069e-1, beta 6.838183548158024e-1, discount 5e-2, tolerance 3.7072874642823306e-8",
+      "outcome": {
+        "value_bits": "40309906dc00341c",
+        "series_terms": 344,
+        "remaining_upper_bound_bits": "3ea3a826fab31d16",
+        "value": "1.659776091580362e1"
+      }
+    },
+    {
+      "id": "base-4-tightest",
+      "alpha_bits": "3fd2e14d626bc71d",
+      "beta_bits": "401022a504184289",
+      "discount_bits": "3fa999999999999a",
+      "renewal": 4,
+      "relative_tolerance_bits": "3d2c90caf1ef32aa",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.9500136004854643e-1, beta 4.033832611065585e0, discount 5e-2, tolerance 5.074269306213818e-14",
+      "outcome": {
+        "value_bits": "402e093fdefa8ced",
+        "series_terms": 607,
+        "remaining_upper_bound_bits": "3d6ac5563f2e0989",
+        "value": "1.5018065422138955e1"
+      }
+    },
+    {
+      "id": "base-4-next-below",
+      "alpha_bits": "3fd2e14d626bc71d",
+      "beta_bits": "401022a504184289",
+      "discount_bits": "3fa999999999999a",
+      "renewal": 4,
+      "relative_tolerance_bits": "3d2c90caf1ef32a9",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.9500136004854643e-1, beta 4.033832611065585e0, discount 5e-2, tolerance 5.074269306213817e-14",
+      "outcome": {
+        "value_bits": "402e093fdefa8cfd",
+        "series_terms": 608,
+        "remaining_upper_bound_bits": "3d697bda6f2d4cef",
+        "value": "1.5018065422138983e1"
+      }
+    },
+    {
+      "id": "base-5-tightest",
+      "alpha_bits": "40625860f6769440",
+      "beta_bits": "3fd4c90ba9728a05",
+      "discount_bits": "3fb999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3dc52d6f1dce7bb3",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.467618362728117e2, beta 3.247708468208262e-1, discount 1e-1, tolerance 3.85216058060837e-11",
+      "outcome": {
+        "value_bits": "3ff0084a2ab05d80",
+        "series_terms": 7,
+        "remaining_upper_bound_bits": "3dc53863e0d4c390",
+        "value": "1.0020238559280585e0"
+      }
+    },
+    {
+      "id": "base-5-next-below",
+      "alpha_bits": "40625860f6769440",
+      "beta_bits": "3fd4c90ba9728a05",
+      "discount_bits": "3fb999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3dc52d6f1dce7bb2",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.467618362728117e2, beta 3.247708468208262e-1, discount 1e-1, tolerance 3.8521605806083696e-11",
+      "outcome": {
+        "value_bits": "3ff0084a2ab0600d",
+        "series_terms": 8,
+        "remaining_upper_bound_bits": "3d7981234f9f8bd4",
+        "value": "1.0020238559282035e0"
+      }
+    },
+    {
+      "id": "base-6-tightest",
+      "alpha_bits": "3fc553d38679dcb5",
+      "beta_bits": "3fb0119949e85527",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 2,
+      "relative_tolerance_bits": "3dec6ea1bd99fef0",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.6662067476474865e-1, beta 6.276853613265541e-2, discount 1e-1, tolerance 2.068711580517402e-10",
+      "outcome": {
+        "value_bits": "401d940798fa9797",
+        "series_terms": 228,
+        "remaining_upper_bound_bits": "3e1a47c8b05e6ad1",
+        "value": "7.394560232443744e0"
+      }
+    },
+    {
+      "id": "base-6-next-below",
+      "alpha_bits": "3fc553d38679dcb5",
+      "beta_bits": "3fb0119949e85527",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 2,
+      "relative_tolerance_bits": "3dec6ea1bd99feef",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.6662067476474865e-1, beta 6.276853613265541e-2, discount 1e-1, tolerance 2.0687115805174016e-10",
+      "outcome": {
+        "value_bits": "401d940798fcfac2",
+        "series_terms": 229,
+        "remaining_upper_bound_bits": "3e17dfb8b6f7edea",
+        "value": "7.394560232582707e0"
+      }
+    },
+    {
+      "id": "base-7-tightest",
+      "alpha_bits": "4024dc34adb9621d",
+      "beta_bits": "402973caa02383b2",
+      "discount_bits": "3fa999999999999a",
+      "renewal": 8,
+      "relative_tolerance_bits": "3e087c752015fc6b",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.043008940589885e1, beta 1.2726155285201319e1, discount 5e-2, tolerance 7.126411129367759e-10",
+      "outcome": {
+        "value_bits": "3ffe051927b5e637",
+        "series_terms": 112,
+        "remaining_upper_bound_bits": "3e16f8947eeeda9f",
+        "value": "1.8762446929162147e0"
+      }
+    },
+    {
+      "id": "base-7-next-below",
+      "alpha_bits": "4024dc34adb9621d",
+      "beta_bits": "402973caa02383b2",
+      "discount_bits": "3fa999999999999a",
+      "renewal": 8,
+      "relative_tolerance_bits": "3e087c752015fc6a",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.043008940589885e1, beta 1.2726155285201319e1, discount 5e-2, tolerance 7.126411129367758e-10",
+      "outcome": {
+        "value_bits": "3ffe051927b9f422",
+        "series_terms": 113,
+        "remaining_upper_bound_bits": "3e1445a2f39c62ef",
+        "value": "1.8762446929752135e0"
+      }
+    },
+    {
+      "id": "base-8-tightest",
+      "alpha_bits": "40211e2fe022bd4b",
+      "beta_bits": "4045930e0e2655ae",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": null,
+      "relative_tolerance_bits": "3e49426289f45d73",
+      "max_terms": 1000000,
+      "inputs": "alpha 8.558959011307385e0, beta 4.314886643287478e1, discount 1.8e-3, tolerance 1.1762285644216523e-8",
+      "outcome": {
+        "value_bits": "401a853fc6afbb0d",
+        "series_terms": 546,
+        "remaining_upper_bound_bits": "3e74ef1e512b6391",
+        "value": "6.630126099086522e0"
+      }
+    },
+    {
+      "id": "base-8-next-below",
+      "alpha_bits": "40211e2fe022bd4b",
+      "beta_bits": "4045930e0e2655ae",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": null,
+      "relative_tolerance_bits": "3e49426289f45d72",
+      "max_terms": 1000000,
+      "inputs": "alpha 8.558959011307385e0, beta 4.314886643287478e1, discount 1.8e-3, tolerance 1.1762285644216521e-8",
+      "outcome": {
+        "value_bits": "401a853fc6b21a76",
+        "series_terms": 547,
+        "remaining_upper_bound_bits": "3e7498c21b04a7f6",
+        "value": "6.630126099224631e0"
+      }
+    },
+    {
+      "id": "base-9-tightest",
+      "alpha_bits": "3ff3e8d5b22a0975",
+      "beta_bits": "40087e27a96b5479",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3d3b1438e9754fd1",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.2443444213427857e0, beta 3.061599086368514e0, discount 5e-2, tolerance 9.620391028655998e-14",
+      "outcome": {
+        "value_bits": "4012e85b6fbeca57",
+        "series_terms": 515,
+        "remaining_upper_bound_bits": "3d5ffd995ed0aa3e",
+        "value": "4.726911302585527e0"
+      }
+    },
+    {
+      "id": "base-9-next-below",
+      "alpha_bits": "3ff3e8d5b22a0975",
+      "beta_bits": "40087e27a96b5479",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3d3b1438e9754fd0",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.2443444213427857e0, beta 3.061599086368514e0, discount 5e-2, tolerance 9.620391028655997e-14",
+      "outcome": {
+        "value_bits": "4012e85b6fbeca6c",
+        "series_terms": 516,
+        "remaining_upper_bound_bits": "3d5e64e4978dadba",
+        "value": "4.726911302585545e0"
+      }
+    },
+    {
+      "id": "base-10-tightest",
+      "alpha_bits": "40b2065af6c53447",
+      "beta_bits": "408687a2b2a34658",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3e29a26ced679909",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.614355327916396e3, beta 7.209544422870486e2, discount 5e-2, tolerance 2.984245610381512e-9",
+      "outcome": {
+        "value_bits": "3ff25d1cf28bcb39",
+        "series_terms": 12,
+        "remaining_upper_bound_bits": "3e2d6be9050fbdf9",
+        "value": "1.1477326845603797e0"
+      }
+    },
+    {
+      "id": "base-10-next-below",
+      "alpha_bits": "40b2065af6c53447",
+      "beta_bits": "408687a2b2a34658",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3e29a26ced679908",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.614355327916396e3, beta 7.209544422870486e2, discount 5e-2, tolerance 2.9842456103815114e-9",
+      "outcome": {
+        "value_bits": "3ff25d1cf28d540d",
+        "series_terms": 13,
+        "remaining_upper_bound_bits": "3dfeb09ec12055e0",
+        "value": "1.1477326845827094e0"
+      }
+    },
+    {
+      "id": "base-11-tightest",
+      "alpha_bits": "4006c8b4c81567fc",
+      "beta_bits": "3fa4a394b9ef8594",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3e1b1ad47c958af5",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.8480010634930277e0, beta 4.0310523698063566e-2, discount 5e-2, tolerance 1.5777072862882254e-9",
+      "outcome": {
+        "value_bits": "3ff05139844c655b",
+        "series_terms": 137,
+        "remaining_upper_bound_bits": "3e1ba46d9f22dac0",
+        "value": "1.0198302429110615e0"
+      }
+    },
+    {
+      "id": "base-11-next-below",
+      "alpha_bits": "4006c8b4c81567fc",
+      "beta_bits": "3fa4a394b9ef8594",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3e1b1ad47c958af4",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.8480010634930277e0, beta 4.0310523698063566e-2, discount 5e-2, tolerance 1.5777072862882252e-9",
+      "outcome": {
+        "value_bits": "3ff0513984518d9c",
+        "series_terms": 138,
+        "remaining_upper_bound_bits": "3e19c9421ba200e6",
+        "value": "1.0198302429861092e0"
+      }
+    },
+    {
+      "id": "base-12-tightest",
+      "alpha_bits": "3fbfd41208917490",
+      "beta_bits": "401c1d5d7b2fd19f",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": 3,
+      "relative_tolerance_bits": "3e2197661164b4a5",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.2432968815979195e-1, beta 7.028676914971952e0, discount 1.23e-2, tolerance 2.047908630130195e-9",
+      "outcome": {
+        "value_bits": "40502bb183d71f9b",
+        "series_terms": 1603,
+        "remaining_upper_bound_bits": "3e81c7701f80ac8d",
+        "value": "6.468270965583945e1"
+      }
+    },
+    {
+      "id": "base-12-next-below",
+      "alpha_bits": "3fbfd41208917490",
+      "beta_bits": "401c1d5d7b2fd19f",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": 3,
+      "relative_tolerance_bits": "3e2197661164b4a4",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.2432968815979195e-1, beta 7.028676914971952e0, discount 1.23e-2, tolerance 2.0479086301301946e-9",
+      "outcome": {
+        "value_bits": "40502bb183d8d9fd",
+        "series_terms": 1604,
+        "remaining_upper_bound_bits": "3e818fc9ecdfbafc",
+        "value": "6.468270965744883e1"
+      }
+    },
+    {
+      "id": "base-13-tightest",
+      "alpha_bits": "3fcd2da26846c7d7",
+      "beta_bits": "3ffc1494bedb548a",
+      "discount_bits": "3f947ae147ae147b",
+      "renewal": 3,
+      "relative_tolerance_bits": "3da155bb86182dbc",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.279551514780553e-1, beta 1.7550246672956598e0, discount 2e-2, tolerance 7.882996504216234e-12",
+      "outcome": {
+        "value_bits": "403e7556eabd8043",
+        "series_terms": 1249,
+        "remaining_upper_bound_bits": "3df07ff058ea7ec3",
+        "value": "3.0458357497467897e1"
+      }
+    },
+    {
+      "id": "base-13-next-below",
+      "alpha_bits": "3fcd2da26846c7d7",
+      "beta_bits": "3ffc1494bedb548a",
+      "discount_bits": "3f947ae147ae147b",
+      "renewal": 3,
+      "relative_tolerance_bits": "3da155bb86182dbb",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.279551514780553e-1, beta 1.7550246672956598e0, discount 2e-2, tolerance 7.882996504216232e-12",
+      "outcome": {
+        "value_bits": "403e7556eabd8562",
+        "series_terms": 1250,
+        "remaining_upper_bound_bits": "3df02c5cf6497a8e",
+        "value": "3.0458357497472555e1"
+      }
+    },
+    {
+      "id": "base-14-tightest",
+      "alpha_bits": "3fe0068d034558fb",
+      "beta_bits": "400f1c3be6fe2731",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 147,
+      "relative_tolerance_bits": "3d72427d86f7425e",
+      "max_terms": 1000000,
+      "inputs": "alpha 5.007996620068121e-1, beta 3.8887861295997017e0, discount 8e-3, tolerance 1.0379453609189535e-12",
+      "outcome": {
+        "value_bits": "40589370e2ce220f",
+        "series_terms": 3297,
+        "remaining_upper_bound_bits": "3ddc0bc9baa95c93",
+        "value": "9.830376501207523e1"
+      }
+    },
+    {
+      "id": "base-14-next-below",
+      "alpha_bits": "3fe0068d034558fb",
+      "beta_bits": "400f1c3be6fe2731",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 147,
+      "relative_tolerance_bits": "3d72427d86f7425d",
+      "max_terms": 1000000,
+      "inputs": "alpha 5.007996620068121e-1, beta 3.8887861295997017e0, discount 8e-3, tolerance 1.0379453609189533e-12",
+      "outcome": {
+        "value_bits": "40589370e2ce2239",
+        "series_terms": 3298,
+        "remaining_upper_bound_bits": "3ddbd1c55578f035",
+        "value": "9.830376501207583e1"
+      }
+    },
+    {
+      "id": "base-15-tightest",
+      "alpha_bits": "3fb06345f1fb523b",
+      "beta_bits": "3fc9128b4862e49b",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 1,
+      "relative_tolerance_bits": "3e70908d67ae0ac1",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.401478917843743e-2, beta 1.9587842020499555e-1, discount 8e-3, tolerance 6.170815851188651e-8",
+      "outcome": {
+        "value_bits": "4051d47b17620117",
+        "series_terms": 2056,
+        "remaining_upper_bound_bits": "3ed27590ff3afc4c",
+        "value": "7.132001289911965e1"
+      }
+    },
+    {
+      "id": "base-15-next-below",
+      "alpha_bits": "3fb06345f1fb523b",
+      "beta_bits": "3fc9128b4862e49b",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 1,
+      "relative_tolerance_bits": "3e70908d67ae0ac0",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.401478917843743e-2, beta 1.9587842020499555e-1, discount 8e-3, tolerance 6.17081585118865e-8",
+      "outcome": {
+        "value_bits": "4051d47b178781f1",
+        "series_terms": 2057,
+        "remaining_upper_bound_bits": "3ed24fea7bd74c10",
+        "value": "7.132001293404734e1"
+      }
+    },
+    {
+      "id": "base-16-tightest",
+      "alpha_bits": "40111378ad3e8035",
+      "beta_bits": "3feb78f44ead64a1",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": null,
+      "relative_tolerance_bits": "3ddc607f45feea48",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.269015032710787e0, beta 8.585149323145239e-1, discount 1.8e-3, tolerance 1.0323471374534525e-10",
+      "outcome": {
+        "value_bits": "3ff4303149f45354",
+        "series_terms": 1186,
+        "remaining_upper_bound_bits": "3de1e70a5cae3497",
+        "value": "1.2617657555430997e0"
+      }
+    },
+    {
+      "id": "base-16-next-below",
+      "alpha_bits": "40111378ad3e8035",
+      "beta_bits": "3feb78f44ead64a1",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": null,
+      "relative_tolerance_bits": "3ddc607f45feea47",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.269015032710787e0, beta 8.585149323145239e-1, discount 1.8e-3, tolerance 1.0323471374534523e-10",
+      "outcome": {
+        "value_bits": "3ff4303149f4576e",
+        "series_terms": 1187,
+        "remaining_upper_bound_bits": "3de1ce655928564e",
+        "value": "1.2617657555433328e0"
+      }
+    },
+    {
+      "id": "base-17-tightest",
+      "alpha_bits": "40197666ecfb44da",
+      "beta_bits": "3fc82452846bd2a1",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 5,
+      "relative_tolerance_bits": "3e6d585bc7446df1",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.365627005420913e0, beta 1.8860846963766156e-1, discount 1e-1, tolerance 5.46596020964188e-8",
+      "outcome": {
+        "value_bits": "3fe6a4f4c0e9161e",
+        "series_terms": 55,
+        "remaining_upper_bound_bits": "3e64c4046172906f",
+        "value": "7.07636238840397e-1"
+      }
+    },
+    {
+      "id": "base-17-next-below",
+      "alpha_bits": "40197666ecfb44da",
+      "beta_bits": "3fc82452846bd2a1",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 5,
+      "relative_tolerance_bits": "3e6d585bc7446df0",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.365627005420913e0, beta 1.8860846963766156e-1, discount 1e-1, tolerance 5.465960209641879e-8",
+      "outcome": {
+        "value_bits": "3fe6a4f4c29d6eb3",
+        "series_terms": 56,
+        "remaining_upper_bound_bits": "3e610b75e95d7252",
+        "value": "7.076362420152321e-1"
+      }
+    },
+    {
+      "id": "base-18-tightest",
+      "alpha_bits": "4048cb69296da8ec",
+      "beta_bits": "3fb8efba3d7eb14c",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3dc3ba42cdf55eb6",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.9589146784348344e1, beta 9.74079513677612e-2, discount 1e-3, tolerance 3.588426235393845e-11",
+      "outcome": {
+        "value_bits": "3ff00833f5b14989",
+        "series_terms": 12,
+        "remaining_upper_bound_bits": "3dc3c45a0e54e2ce",
+        "value": "1.0020026776661288e0"
+      }
+    },
+    {
+      "id": "base-18-next-below",
+      "alpha_bits": "4048cb69296da8ec",
+      "beta_bits": "3fb8efba3d7eb14c",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3dc3ba42cdf55eb5",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.9589146784348344e1, beta 9.74079513677612e-2, discount 1e-3, tolerance 3.588426235393844e-11",
+      "outcome": {
+        "value_bits": "3ff00833f5b149a6",
+        "series_terms": 13,
+        "remaining_upper_bound_bits": "3d9ce377ea914f00",
+        "value": "1.0020026776661353e0"
+      }
+    },
+    {
+      "id": "base-19-tightest",
+      "alpha_bits": "3fd93b3ae359777e",
+      "beta_bits": "400b9ef31700dcfd",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": null,
+      "relative_tolerance_bits": "3d55d8dac254d3c6",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.9424011423204053e-1, beta 3.4526120946062506e0, discount 1.8e-3, tolerance 3.104657935049757e-13",
+      "outcome": {
+        "value_bits": "4059b38cb544e409",
+        "series_terms": 15097,
+        "remaining_upper_bound_bits": "3dc18a4b9bbaae99",
+        "value": "1.0280546313979734e2"
+      }
+    },
+    {
+      "id": "base-19-next-below",
+      "alpha_bits": "3fd93b3ae359777e",
+      "beta_bits": "400b9ef31700dcfd",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": null,
+      "relative_tolerance_bits": "3d55d8dac254d3c5",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.9424011423204053e-1, beta 3.4526120946062506e0, discount 1.8e-3, tolerance 3.1046579350497565e-13",
+      "outcome": {
+        "value_bits": "4059b38cb544e40d",
+        "series_terms": 15098,
+        "remaining_upper_bound_bits": "3dc1821c3d440be5",
+        "value": "1.028054631397974e2"
+      }
+    },
+    {
+      "id": "base-20-tightest",
+      "alpha_bits": "3f5e7e122b27e1f1",
+      "beta_bits": "4090105227475b07",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": null,
+      "relative_tolerance_bits": "3d4419d5625ef591",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.8611123492729943e-3, beta 1.0280802279614743e3, discount 1.8e-3, tolerance 1.42825571710396e-13",
+      "outcome": {
+        "value_bits": "40816144d73923c5",
+        "series_terms": 16444,
+        "remaining_upper_bound_bits": "3dd5d5a5d25712ff",
+        "value": "5.561586136306802e2"
+      }
+    },
+    {
+      "id": "base-20-next-below",
+      "alpha_bits": "3f5e7e122b27e1f1",
+      "beta_bits": "4090105227475b07",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": null,
+      "relative_tolerance_bits": "3d4419d5625ef590",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.8611123492729943e-3, beta 1.0280802279614743e3, discount 1.8e-3, tolerance 1.4282557171039598e-13",
+      "outcome": {
+        "value_bits": "40816144d73923c6",
+        "series_terms": 16445,
+        "remaining_upper_bound_bits": "3dd5cb9a9676d69d",
+        "value": "5.561586136306803e2"
+      }
+    },
+    {
+      "id": "base-21-tightest",
+      "alpha_bits": "404ea5e106d5f6d6",
+      "beta_bits": "3fa8eccfce94cf20",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": null,
+      "relative_tolerance_bits": "3dcf22eb82367950",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.129592976996871e1, beta 4.8681730239336085e-2, discount 1.8e-3, tolerance 5.6636792718048484e-11",
+      "outcome": {
+        "value_bits": "3ff0034d0d24aa8f",
+        "series_terms": 10,
+        "remaining_upper_bound_bits": "3dcf29513a2d19c3",
+        "value": "1.0008059037597012e0"
+      }
+    },
+    {
+      "id": "base-21-next-below",
+      "alpha_bits": "404ea5e106d5f6d6",
+      "beta_bits": "3fa8eccfce94cf20",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": null,
+      "relative_tolerance_bits": "3dcf22eb8236794f",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.129592976996871e1, beta 4.8681730239336085e-2, discount 1.8e-3, tolerance 5.663679271804848e-11",
+      "outcome": {
+        "value_bits": "3ff0034d0d24aaca",
+        "series_terms": 11,
+        "remaining_upper_bound_bits": "3da0013acae8c98e",
+        "value": "1.0008059037597143e0"
+      }
+    },
+    {
+      "id": "base-22-tightest",
+      "alpha_bits": "4001b3d8901d2171",
+      "beta_bits": "401429f00bf6b786",
+      "discount_bits": "3f947ae147ae147b",
+      "renewal": null,
+      "relative_tolerance_bits": "3d838ba156a2cf16",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.2128154047861064e0, beta 5.040954768117336e0, discount 2e-2, tolerance 2.2220581944276797e-12",
+      "outcome": {
+        "value_bits": "40117dc5dee71c87",
+        "series_terms": 910,
+        "remaining_upper_bound_bits": "3da55d8700d84ec9",
+        "value": "4.372825129371569e0"
+      }
+    },
+    {
+      "id": "base-22-next-below",
+      "alpha_bits": "4001b3d8901d2171",
+      "beta_bits": "401429f00bf6b786",
+      "discount_bits": "3f947ae147ae147b",
+      "renewal": null,
+      "relative_tolerance_bits": "3d838ba156a2cf15",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.2128154047861064e0, beta 5.040954768117336e0, discount 2e-2, tolerance 2.2220581944276793e-12",
+      "outcome": {
+        "value_bits": "40117dc5dee71d5d",
+        "series_terms": 911,
+        "remaining_upper_bound_bits": "3da4e554d9a16f38",
+        "value": "4.372825129371759e0"
+      }
+    },
+    {
+      "id": "base-23-tightest",
+      "alpha_bits": "3fec9dd4e8ad5aec",
+      "beta_bits": "401053152bcb7eed",
+      "discount_bits": "3fb999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3da2a5ea1592fbf8",
+      "max_terms": 1000000,
+      "inputs": "alpha 8.942665619350385e-1, beta 4.081135448737524e0, discount 1e-1, tolerance 8.480175480399613e-12",
+      "outcome": {
+        "value_bits": "4014c8b046277ded",
+        "series_terms": 237,
+        "remaining_upper_bound_bits": "3dc8394bfbd83ce1",
+        "value": "5.1959849320987646e0"
+      }
+    },
+    {
+      "id": "base-23-next-below",
+      "alpha_bits": "3fec9dd4e8ad5aec",
+      "beta_bits": "401053152bcb7eed",
+      "discount_bits": "3fb999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3da2a5ea1592fbf7",
+      "max_terms": 1000000,
+      "inputs": "alpha 8.942665619350385e-1, beta 4.081135448737524e0, discount 1e-1, tolerance 8.480175480399612e-12",
+      "outcome": {
+        "value_bits": "4014c8b046278f79",
+        "series_terms": 238,
+        "remaining_upper_bound_bits": "3dc5f09f190394c7",
+        "value": "5.195984932102754e0"
+      }
+    },
+    {
+      "id": "base-24-tightest",
+      "alpha_bits": "4039030c5ba006c6",
+      "beta_bits": "4040101a5ca075da",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3e3d32ba3345a17a",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.5011907316750488e1, beta 3.2125804499006065e1, discount 5e-2, tolerance 6.798224917336992e-9",
+      "outcome": {
+        "value_bits": "40018aebe0f073af",
+        "series_terms": 49,
+        "remaining_upper_bound_bits": "3e5001b4e1da28a4",
+        "value": "2.1928327153568357e0"
+      }
+    },
+    {
+      "id": "base-24-next-below",
+      "alpha_bits": "4039030c5ba006c6",
+      "beta_bits": "4040101a5ca075da",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3e3d32ba3345a179",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.5011907316750488e1, beta 3.2125804499006065e1, discount 5e-2, tolerance 6.798224917336991e-9",
+      "outcome": {
+        "value_bits": "40018aebe1030a5a",
+        "series_terms": 50,
+        "remaining_upper_bound_bits": "3e473c55d09db5a9",
+        "value": "2.1928327158978336e0"
+      }
+    },
+    {
+      "id": "base-25-tightest",
+      "alpha_bits": "409e4160a20b3b12",
+      "beta_bits": "3f19d8d108d1effc",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 42,
+      "relative_tolerance_bits": "3db1213bbe97650a",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.9363443681483081e3, beta 9.859824986507831e-5, discount 1e-1, tolerance 1.5579478603000568e-11",
+      "outcome": {
+        "value_bits": "3f95a68eb6303d8a",
+        "series_terms": 8,
+        "remaining_upper_bound_bits": "3d572deba22f8bef",
+        "value": "2.1143178815746157e-2"
+      }
+    },
+    {
+      "id": "base-25-next-below",
+      "alpha_bits": "409e4160a20b3b12",
+      "beta_bits": "3f19d8d108d1effc",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 42,
+      "relative_tolerance_bits": "3db1213bbe976509",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.9363443681483081e3, beta 9.859824986507831e-5, discount 1e-1, tolerance 1.5579478603000564e-11",
+      "outcome": {
+        "value_bits": "3f95a68eb6303e5f",
+        "series_terms": 9,
+        "remaining_upper_bound_bits": "3d00a47ecfec7d87",
+        "value": "2.1143178815746896e-2"
+      }
+    },
+    {
+      "id": "base-26-tightest",
+      "alpha_bits": "40408a090967f884",
+      "beta_bits": "3fea455e96282153",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3e52343f94f0e71a",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.307840077950189e1, beta 8.209679539441289e-1, discount 5e-2, tolerance 1.6953884792782277e-8",
+      "outcome": {
+        "value_bits": "3ff0638ed82a15f1",
+        "series_terms": 10,
+        "remaining_upper_bound_bits": "3e52a58560dceaa4",
+        "value": "1.0243061489030618e0"
+      }
+    },
+    {
+      "id": "base-26-next-below",
+      "alpha_bits": "40408a090967f884",
+      "beta_bits": "3fea455e96282153",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3e52343f94f0e719",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.307840077950189e1, beta 8.209679539441289e-1, discount 5e-2, tolerance 1.6953884792782274e-8",
+      "outcome": {
+        "value_bits": "3ff0638ed8371864",
+        "series_terms": 11,
+        "remaining_upper_bound_bits": "3e30430ffaf29ef0",
+        "value": "1.024306149092376e0"
+      }
+    },
+    {
+      "id": "base-27-tightest",
+      "alpha_bits": "403de10f5ea253fd",
+      "beta_bits": "3fdd7a4b092cbdc8",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 2,
+      "relative_tolerance_bits": "3dfd92786f81a277",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.9879140772467498e1, beta 4.605891790006038e-1, discount 8e-3, tolerance 4.303314228452798e-10",
+      "outcome": {
+        "value_bits": "3fa9e072d4214901",
+        "series_terms": 19,
+        "remaining_upper_bound_bits": "3db7e9d92786fd58",
+        "value": "5.054053153493677e-2"
+      }
+    },
+    {
+      "id": "base-27-next-below",
+      "alpha_bits": "403de10f5ea253fd",
+      "beta_bits": "3fdd7a4b092cbdc8",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 2,
+      "relative_tolerance_bits": "3dfd92786f81a276",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.9879140772467498e1, beta 4.605891790006038e-1, discount 8e-3, tolerance 4.3033142284527975e-10",
+      "outcome": {
+        "value_bits": "3fa9e072d4217080",
+        "series_terms": 20,
+        "remaining_upper_bound_bits": "3da348f4cc7709c1",
+        "value": "5.054053153500693e-2"
+      }
+    },
+    {
+      "id": "base-28-tightest",
+      "alpha_bits": "3fb67cf267031535",
+      "beta_bits": "40191e8c9a9f9d95",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3d490b174f46fe52",
+      "max_terms": 1000000,
+      "inputs": "alpha 8.784403815214577e-2, beta 6.279833236686859e0, discount 8e-3, tolerance 1.779435225120439e-13",
+      "outcome": {
+        "value_bits": "405911bdd0d9202e",
+        "series_terms": 3642,
+        "remaining_upper_bound_bits": "3db39e8ca745448a",
+        "value": "1.0027721043780977e2"
+      }
+    },
+    {
+      "id": "base-28-next-below",
+      "alpha_bits": "3fb67cf267031535",
+      "beta_bits": "40191e8c9a9f9d95",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3d490b174f46fe51",
+      "max_terms": 1000000,
+      "inputs": "alpha 8.784403815214577e-2, beta 6.279833236686859e0, discount 8e-3, tolerance 1.7794352251204386e-13",
+      "outcome": {
+        "value_bits": "405911bdd0d92038",
+        "series_terms": 3643,
+        "remaining_upper_bound_bits": "3db37691633073f4",
+        "value": "1.0027721043780991e2"
+      }
+    },
+    {
+      "id": "base-29-tightest",
+      "alpha_bits": "3ff539aa19e345d0",
+      "beta_bits": "400739b506f49c0b",
+      "discount_bits": "3fd3333333333333",
+      "renewal": 6,
+      "relative_tolerance_bits": "3da03fe2844149a9",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.3265782366982997e0, beta 2.9031773131750973e0, discount 3e-1, tolerance 7.389439869867702e-12",
+      "outcome": {
+        "value_bits": "4005b6ccd00344aa",
+        "series_terms": 87,
+        "remaining_upper_bound_bits": "3db60d583e5725b5",
+        "value": "2.7142578364369756e0"
+      }
+    },
+    {
+      "id": "base-29-next-below",
+      "alpha_bits": "3ff539aa19e345d0",
+      "beta_bits": "400739b506f49c0b",
+      "discount_bits": "3fd3333333333333",
+      "renewal": 6,
+      "relative_tolerance_bits": "3da03fe2844149a8",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.3265782366982997e0, beta 2.9031773131750973e0, discount 3e-1, tolerance 7.3894398698677e-12",
+      "outcome": {
+        "value_bits": "4005b6ccd0036cd1",
+        "series_terms": 88,
+        "remaining_upper_bound_bits": "3db0bab54b0c1582",
+        "value": "2.7142578364415404e0"
+      }
+    },
+    {
+      "id": "base-30-tightest",
+      "alpha_bits": "402c75bf9db6c4b4",
+      "beta_bits": "3f9e36acc09cb6d2",
+      "discount_bits": "3fd3333333333333",
+      "renewal": null,
+      "relative_tolerance_bits": "3d3955151054ec88",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.4229977539597122e1, beta 2.9505442863572658e-2, discount 3e-1, tolerance 8.99985958043371e-14",
+      "outcome": {
+        "value_bits": "3ff006e54a8c3287",
+        "series_terms": 20,
+        "remaining_upper_bound_bits": "3d3958208c3d4508",
+        "value": "1.0016835128800794e0"
+      }
+    },
+    {
+      "id": "base-30-next-below",
+      "alpha_bits": "402c75bf9db6c4b4",
+      "beta_bits": "3f9e36acc09cb6d2",
+      "discount_bits": "3fd3333333333333",
+      "renewal": null,
+      "relative_tolerance_bits": "3d3955151054ec87",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.4229977539597122e1, beta 2.9505442863572658e-2, discount 3e-1, tolerance 8.999859580433708e-14",
+      "outcome": {
+        "value_bits": "3ff006e54a8c32bd",
+        "series_terms": 21,
+        "remaining_upper_bound_bits": "3d264f13ab2702d9",
+        "value": "1.0016835128800914e0"
+      }
+    },
+    {
+      "id": "base-31-tightest",
+      "alpha_bits": "3fd7174f744d871e",
+      "beta_bits": "4041c203331777f0",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": 14,
+      "relative_tolerance_bits": "3d69068aee09652a",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.607977519769622e-1, beta 3.551572264333652e1, discount 1e-3, tolerance 7.112691207846514e-13",
+      "outcome": {
+        "value_bits": "407a0544b1c624df",
+        "series_terms": 26584,
+        "remaining_upper_bound_bits": "3df4596fa00b3343",
+        "value": "4.16329271100998e2"
+      }
+    },
+    {
+      "id": "base-31-next-below",
+      "alpha_bits": "3fd7174f744d871e",
+      "beta_bits": "4041c203331777f0",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": 14,
+      "relative_tolerance_bits": "3d69068aee096529",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.607977519769622e-1, beta 3.551572264333652e1, discount 1e-3, tolerance 7.112691207846513e-13",
+      "outcome": {
+        "value_bits": "407a0544b1c624e4",
+        "series_terms": 26585,
+        "remaining_upper_bound_bits": "3df454294b1442b3",
+        "value": "4.163292711009983e2"
+      }
+    },
+    {
+      "id": "base-32-tightest",
+      "alpha_bits": "3feebfb3060af6c5",
+      "beta_bits": "4033a27ddd3ffe79",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 156,
+      "relative_tolerance_bits": "3e075c18d6e6876b",
+      "max_terms": 1000000,
+      "inputs": "alpha 9.609007947944624e-1, beta 1.963473303615908e1, discount 1e-1, tolerance 6.798583205092492e-10",
+      "outcome": {
+        "value_bits": "4024cd73b9bc5f4d",
+        "series_terms": 214,
+        "remaining_upper_bound_bits": "3e3e5f13bb0e30ba",
+        "value": "1.0401273540730154e1"
+      }
+    },
+    {
+      "id": "base-32-next-below",
+      "alpha_bits": "3feebfb3060af6c5",
+      "beta_bits": "4033a27ddd3ffe79",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 156,
+      "relative_tolerance_bits": "3e075c18d6e6876a",
+      "max_terms": 1000000,
+      "inputs": "alpha 9.609007947944624e-1, beta 1.963473303615908e1, discount 1e-1, tolerance 6.798583205092491e-10",
+      "outcome": {
+        "value_bits": "4024cd73b9c1e173",
+        "series_terms": 215,
+        "remaining_upper_bound_bits": "3e3b8ad196f330ae",
+        "value": "1.0401273541371415e1"
+      }
+    },
+    {
+      "id": "base-33-tightest",
+      "alpha_bits": "3fecdbf5a43b5d75",
+      "beta_bits": "3ff34885d952c268",
+      "discount_bits": "3f947ae147ae147b",
+      "renewal": 2,
+      "relative_tolerance_bits": "3d997fb220d28b42",
+      "max_terms": 1000000,
+      "inputs": "alpha 9.01850529447002e-1, beta 1.2052057732763846e0, discount 2e-2, tolerance 5.797758551767139e-12",
+      "outcome": {
+        "value_bits": "401a525a6b97abbe",
+        "series_terms": 1125,
+        "remaining_upper_bound_bits": "3dc4f950ed6aeef5",
+        "value": "6.58042305100656e0"
+      }
+    },
+    {
+      "id": "base-33-next-below",
+      "alpha_bits": "3fecdbf5a43b5d75",
+      "beta_bits": "3ff34885d952c268",
+      "discount_bits": "3f947ae147ae147b",
+      "renewal": 2,
+      "relative_tolerance_bits": "3d997fb220d28b41",
+      "max_terms": 1000000,
+      "inputs": "alpha 9.01850529447002e-1, beta 1.2052057732763846e0, discount 2e-2, tolerance 5.7977585517671386e-12",
+      "outcome": {
+        "value_bits": "401a525a6b97aefe",
+        "series_terms": 1126,
+        "remaining_upper_bound_bits": "3dc48bd3c0154655",
+        "value": "6.580423051007299e0"
+      }
+    },
+    {
+      "id": "base-34-tightest",
+      "alpha_bits": "4005c6c2a6b1c3e1",
+      "beta_bits": "402e9d93fa910d5d",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": 217,
+      "relative_tolerance_bits": "3d419b0008c67832",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.7220509551047916e0, beta 1.530776961346299e1, discount 1e-3, tolerance 1.2509438301611157e-13",
+      "outcome": {
+        "value_bits": "405b55a6459d512e",
+        "series_terms": 19800,
+        "remaining_upper_bound_bits": "3dae13ce73b76ea6",
+        "value": "1.0933827343333243e2"
+      }
+    },
+    {
+      "id": "base-34-next-below",
+      "alpha_bits": "4005c6c2a6b1c3e1",
+      "beta_bits": "402e9d93fa910d5d",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": 217,
+      "relative_tolerance_bits": "3d419b0008c67831",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.7220509551047916e0, beta 1.530776961346299e1, discount 1e-3, tolerance 1.2509438301611154e-13",
+      "outcome": {
+        "value_bits": "405b55a6459d512f",
+        "series_terms": 19801,
+        "remaining_upper_bound_bits": "3dae0b11b7249678",
+        "value": "1.0933827343333245e2"
+      }
+    },
+    {
+      "id": "base-35-tightest",
+      "alpha_bits": "4065ccca612336a1",
+      "beta_bits": "3fd3cccc6aee3b20",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 66,
+      "relative_tolerance_bits": "3d7a7710f9e67063",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.743997045219194e2, beta 3.093749088520088e-1, discount 8e-3, tolerance 1.5043669228495453e-12",
+      "outcome": {
+        "value_bits": "3fd80819ff80ec2f",
+        "series_terms": 28,
+        "remaining_upper_bound_bits": "3d63dfd2515bf9ea",
+        "value": "3.754944796707517e-1"
+      }
+    },
+    {
+      "id": "base-35-next-below",
+      "alpha_bits": "4065ccca612336a1",
+      "beta_bits": "3fd3cccc6aee3b20",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 66,
+      "relative_tolerance_bits": "3d7a7710f9e67062",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.743997045219194e2, beta 3.093749088520088e-1, discount 8e-3, tolerance 1.5043669228495451e-12",
+      "outcome": {
+        "value_bits": "3fd80819ff80ec4b",
+        "series_terms": 29,
+        "remaining_upper_bound_bits": "3d4b7d18b7425cdc",
+        "value": "3.754944796707533e-1"
+      }
+    },
+    {
+      "id": "base-36-tightest",
+      "alpha_bits": "3fdeb995a4571b54",
+      "beta_bits": "3fe65b22c19c0e0f",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": 40,
+      "relative_tolerance_bits": "3d472acbb8fb6ae0",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.800771813283309e-1, beta 6.986249715268417e-1, discount 1.23e-2, tolerance 1.646126510477474e-13",
+      "outcome": {
+        "value_bits": "404b15f322dfbdd8",
+        "series_terms": 2282,
+        "remaining_upper_bound_bits": "3da39a22792aefc0",
+        "value": "5.417148242878801e1"
+      }
+    },
+    {
+      "id": "base-36-next-below",
+      "alpha_bits": "3fdeb995a4571b54",
+      "beta_bits": "3fe65b22c19c0e0f",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": 40,
+      "relative_tolerance_bits": "3d472acbb8fb6adf",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.800771813283309e-1, beta 6.986249715268417e-1, discount 1.23e-2, tolerance 1.6461265104774737e-13",
+      "outcome": {
+        "value_bits": "404b15f322dfbde8",
+        "series_terms": 2283,
+        "remaining_upper_bound_bits": "3da35c23022ba306",
+        "value": "5.4171482428788124e1"
+      }
+    },
+    {
+      "id": "base-37-tightest",
+      "alpha_bits": "404baa30d781b232",
+      "beta_bits": "3faf32011a0c09af",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3dc28ae7519c5a1a",
+      "max_terms": 1000000,
+      "inputs": "alpha 5.5329615534141695e1, beta 6.0928377561157425e-2, discount 5e-2, tolerance 3.372877862539679e-11",
+      "outcome": {
+        "value_bits": "3ff0045ee0c7d719",
+        "series_terms": 9,
+        "remaining_upper_bound_bits": "3dc28ff4937ae951",
+        "value": "1.001067045258827e0"
+      }
+    },
+    {
+      "id": "base-37-next-below",
+      "alpha_bits": "404baa30d781b232",
+      "beta_bits": "3faf32011a0c09af",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3dc28ae7519c5a19",
+      "max_terms": 1000000,
+      "inputs": "alpha 5.5329615534141695e1, beta 6.0928377561157425e-2, discount 5e-2, tolerance 3.3728778625396786e-11",
+      "outcome": {
+        "value_bits": "3ff0045ee0c7dab2",
+        "series_terms": 10,
+        "remaining_upper_bound_bits": "3d91fbfb6a6f184d",
+        "value": "1.0010670452590316e0"
+      }
+    },
+    {
+      "id": "base-38-tightest",
+      "alpha_bits": "3fb656aaa479c08f",
+      "beta_bits": "3fd4854e30612562",
+      "discount_bits": "3fa999999999999a",
+      "renewal": 183,
+      "relative_tolerance_bits": "3e6ede4925a2b982",
+      "max_terms": 1000000,
+      "inputs": "alpha 8.725992694394534e-2, beta 3.206363174873187e-1, discount 5e-2, tolerance 5.7496696030461605e-8",
+      "outcome": {
+        "value_bits": "4034cf49f2ce3b8e",
+        "series_terms": 340,
+        "remaining_upper_bound_bits": "3eb412e2f55607f3",
+        "value": "2.0809722113942875e1"
+      }
+    },
+    {
+      "id": "base-38-next-below",
+      "alpha_bits": "3fb656aaa479c08f",
+      "beta_bits": "3fd4854e30612562",
+      "discount_bits": "3fa999999999999a",
+      "renewal": 183,
+      "relative_tolerance_bits": "3e6ede4925a2b981",
+      "max_terms": 1000000,
+      "inputs": "alpha 8.725992694394534e-2, beta 3.206363174873187e-1, discount 5e-2, tolerance 5.74966960304616e-8",
+      "outcome": {
+        "value_bits": "4034cf49f3c2e68a",
+        "series_terms": 341,
+        "remaining_upper_bound_bits": "3eb31d5c349e80f4",
+        "value": "2.0809722170909062e1"
+      }
+    },
+    {
+      "id": "base-39-tightest",
+      "alpha_bits": "3fa778c9c2f20473",
+      "beta_bits": "3fad8d3f469aff7b",
+      "discount_bits": "3f947ae147ae147b",
+      "renewal": null,
+      "relative_tolerance_bits": "3dd702d4dfcdea21",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.5843415305179123e-2, beta 5.771825539477412e-2, discount 2e-2, tolerance 8.371375116643414e-11",
+      "outcome": {
+        "value_bits": "40386f150d4ef0c9",
+        "series_terms": 1162,
+        "remaining_upper_bound_bits": "3e2192009db05f43",
+        "value": "2.4433914977810478e1"
+      }
+    },
+    {
+      "id": "base-39-next-below",
+      "alpha_bits": "3fa778c9c2f20473",
+      "beta_bits": "3fad8d3f469aff7b",
+      "discount_bits": "3f947ae147ae147b",
+      "renewal": null,
+      "relative_tolerance_bits": "3dd702d4dfcdea20",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.5843415305179123e-2, beta 5.771825539477412e-2, discount 2e-2, tolerance 8.371375116643413e-11",
+      "outcome": {
+        "value_bits": "40386f150d4f1cdf",
+        "series_terms": 1163,
+        "remaining_upper_bound_bits": "3e2139a1d5e1893e",
+        "value": "2.4433914977850574e1"
+      }
+    },
+    {
+      "id": "base-40-tightest",
+      "alpha_bits": "401dc797a21adcf6",
+      "beta_bits": "3fed805511c00d45",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": 2,
+      "relative_tolerance_bits": "3d6f4e4ec82532ad",
+      "max_terms": 1000000,
+      "inputs": "alpha 7.444914372338863e0, beta 9.219155642207758e-1, discount 1.23e-2, tolerance 8.897668981017163e-13",
+      "outcome": {
+        "value_bits": "3fd2f64b5412a946",
+        "series_terms": 262,
+        "remaining_upper_bound_bits": "3d528ceddb4d325d",
+        "value": "2.96282608129918e-1"
+      }
+    },
+    {
+      "id": "base-40-next-below",
+      "alpha_bits": "401dc797a21adcf6",
+      "beta_bits": "3fed805511c00d45",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": 2,
+      "relative_tolerance_bits": "3d6f4e4ec82532ac",
+      "max_terms": 1000000,
+      "inputs": "alpha 7.444914372338863e0, beta 9.219155642207758e-1, discount 1.23e-2, tolerance 8.897668981017162e-13",
+      "outcome": {
+        "value_bits": "3fd2f64b5412a97e",
+        "series_terms": 263,
+        "remaining_upper_bound_bits": "3d51d2861909d937",
+        "value": "2.9628260812992113e-1"
+      }
+    },
+    {
+      "id": "base-41-tightest",
+      "alpha_bits": "3fdb7e75bccd49a8",
+      "beta_bits": "40202f721982c026",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3d9b9232895ec53f",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.295935004967313e-1, beta 8.092667386255993e0, discount 8e-3, tolerance 6.26893862030441e-12",
+      "outcome": {
+        "value_bits": "4048c14ebd61025e",
+        "series_terms": 3033,
+        "remaining_upper_bound_bits": "3df554337f59d60a",
+        "value": "4.9510215446822926e1"
+      }
+    },
+    {
+      "id": "base-41-next-below",
+      "alpha_bits": "3fdb7e75bccd49a8",
+      "beta_bits": "40202f721982c026",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3d9b9232895ec53e",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.295935004967313e-1, beta 8.092667386255993e0, discount 8e-3, tolerance 6.268938620304409e-12",
+      "outcome": {
+        "value_bits": "4048c14ebd6103b9",
+        "series_terms": 3034,
+        "remaining_upper_bound_bits": "3df52819d3b1c65e",
+        "value": "4.951021544682539e1"
+      }
+    },
+    {
+      "id": "base-42-tightest",
+      "alpha_bits": "4014519794415a5f",
+      "beta_bits": "3fc636e466dfbce6",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": 12,
+      "relative_tolerance_bits": "3d2ade41611ae6f1",
+      "max_terms": 1000000,
+      "inputs": "alpha 5.079679790963012e0, beta 1.7355017684119572e-1, discount 1e-3, tolerance 4.7727484381005145e-14",
+      "outcome": {
+        "value_bits": "4005d31cd9d594f3",
+        "series_terms": 5711,
+        "remaining_upper_bound_bits": "3d42531ca031a5b5",
+        "value": "2.7280823725037577e0"
+      }
+    },
+    {
+      "id": "base-42-next-below",
+      "alpha_bits": "4014519794415a5f",
+      "beta_bits": "3fc636e466dfbce6",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": 12,
+      "relative_tolerance_bits": "3d2ade41611ae6f0",
+      "max_terms": 1000000,
+      "inputs": "alpha 5.079679790963012e0, beta 1.7355017684119572e-1, discount 1e-3, tolerance 4.772748438100514e-14",
+      "outcome": {
+        "value_bits": "4005d31cd9d594f3",
+        "series_terms": 5712,
+        "remaining_upper_bound_bits": "3d424a44d3ce4ab6",
+        "value": "2.7280823725037577e0"
+      }
+    },
+    {
+      "id": "base-43-tightest",
+      "alpha_bits": "3fcacac54f137a29",
+      "beta_bits": "4036f2a9b6628909",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 26,
+      "relative_tolerance_bits": "3d25b1cc436b38ac",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.09313071833962e-1, beta 2.2947902106338947e1, discount 1e-1, tolerance 3.853721441772317e-14",
+      "outcome": {
+        "value_bits": "40252255d1aad400",
+        "series_terms": 320,
+        "remaining_upper_bound_bits": "3d5ca7ea47634121",
+        "value": "1.0567060997107546e1"
+      }
+    },
+    {
+      "id": "base-43-next-below",
+      "alpha_bits": "3fcacac54f137a29",
+      "beta_bits": "4036f2a9b6628909",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 26,
+      "relative_tolerance_bits": "3d25b1cc436b38ab",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.09313071833962e-1, beta 2.2947902106338947e1, discount 1e-1, tolerance 3.8537214417723163e-14",
+      "outcome": {
+        "value_bits": "40252255d1aad415",
+        "series_terms": 321,
+        "remaining_upper_bound_bits": "3d5a0938df326c5b",
+        "value": "1.0567060997107584e1"
+      }
+    },
+    {
+      "id": "base-44-tightest",
+      "alpha_bits": "3fc2e4c55dac6b5d",
+      "beta_bits": "3ff6de9f2da59314",
+      "discount_bits": "3f947ae147ae147b",
+      "renewal": null,
+      "relative_tolerance_bits": "3db9192b9ae46084",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.4760653566267026e-1, beta 1.4293510230137985e0, discount 2e-2, tolerance 2.2826790527886396e-11",
+      "outcome": {
+        "value_bits": "403f8d08bc164c85",
+        "series_terms": 1209,
+        "remaining_upper_bound_bits": "3e08befcf113ba35",
+        "value": "3.1550914531177586e1"
+      }
+    },
+    {
+      "id": "base-44-next-below",
+      "alpha_bits": "3fc2e4c55dac6b5d",
+      "beta_bits": "3ff6de9f2da59314",
+      "discount_bits": "3f947ae147ae147b",
+      "renewal": null,
+      "relative_tolerance_bits": "3db9192b9ae46083",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.4760653566267026e-1, beta 1.4293510230137985e0, discount 2e-2, tolerance 2.2826790527886393e-11",
+      "outcome": {
+        "value_bits": "403f8d08bc165bef",
+        "series_terms": 1210,
+        "remaining_upper_bound_bits": "3e084203c2d0b223",
+        "value": "3.1550914531191605e1"
+      }
+    },
+    {
+      "id": "base-45-tightest",
+      "alpha_bits": "3f18c646a8a0908a",
+      "beta_bits": "3f80e716d56892b7",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": null,
+      "relative_tolerance_bits": "3e79b19dd178165d",
+      "max_terms": 1000000,
+      "inputs": "alpha 9.450727716903327e-5, beta 8.253267657957293e-3, discount 1.23e-2, tolerance 9.571691738521154e-8",
+      "outcome": {
+        "value_bits": "40545634ef91b383",
+        "series_terms": 1322,
+        "remaining_upper_bound_bits": "3ee0543a7c0a04c3",
+        "value": "8.134698094586024e1"
+      }
+    },
+    {
+      "id": "base-45-next-below",
+      "alpha_bits": "3f18c646a8a0908a",
+      "beta_bits": "3f80e716d56892b7",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": null,
+      "relative_tolerance_bits": "3e79b19dd178165c",
+      "max_terms": 1000000,
+      "inputs": "alpha 9.450727716903327e-5, beta 8.253267657957293e-3, discount 1.23e-2, tolerance 9.571691738521153e-8",
+      "outcome": {
+        "value_bits": "40545634eff7490c",
+        "series_terms": 1323,
+        "remaining_upper_bound_bits": "3ee0216fa3bd059f",
+        "value": "8.134698104046782e1"
+      }
+    },
+    {
+      "id": "base-46-tightest",
+      "alpha_bits": "40481915fe5818a1",
+      "beta_bits": "4023137fd2bff65c",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 33,
+      "relative_tolerance_bits": "3e621ca73226579d",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.8195983689323164e1, beta 9.538084588940528e0, discount 8e-3, tolerance 3.373609149257266e-8",
+      "outcome": {
+        "value_bits": "3febf5a4e8c43f51",
+        "series_terms": 36,
+        "remaining_upper_bound_bits": "3e5fa66b91f39be6",
+        "value": "8.737358614180072e-1"
+      }
+    },
+    {
+      "id": "base-46-next-below",
+      "alpha_bits": "40481915fe5818a1",
+      "beta_bits": "4023137fd2bff65c",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 33,
+      "relative_tolerance_bits": "3e621ca73226579c",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.8195983689323164e1, beta 9.538084588940528e0, discount 8e-3, tolerance 3.373609149257265e-8",
+      "outcome": {
+        "value_bits": "3febf5a4e8d81341",
+        "series_terms": 37,
+        "remaining_upper_bound_bits": "3e535cf86fef9ff7",
+        "value": "8.73735861562274e-1"
+      }
+    },
+    {
+      "id": "base-47-tightest",
+      "alpha_bits": "3fd1657ba235882c",
+      "beta_bits": "4040e467378dfff0",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3e5944eb0b16c17c",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.718190273354846e-1, beta 3.378439993318159e1, discount 1e-3, tolerance 2.3533787090684313e-8",
+      "outcome": {
+        "value_bits": "407d54cb693b1e72",
+        "series_terms": 16642,
+        "remaining_upper_bound_bits": "3ee7296a8b559bc4",
+        "value": "4.692996609029134e2"
+      }
+    },
+    {
+      "id": "base-47-next-below",
+      "alpha_bits": "3fd1657ba235882c",
+      "beta_bits": "4040e467378dfff0",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3e5944eb0b16c17b",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.718190273354846e-1, beta 3.378439993318159e1, discount 1e-3, tolerance 2.353378709068431e-8",
+      "outcome": {
+        "value_bits": "407d54cb693e14a4",
+        "series_terms": 16643,
+        "remaining_upper_bound_bits": "3ee7236569451822",
+        "value": "4.692996609139466e2"
+      }
+    },
+    {
+      "id": "base-48-tightest",
+      "alpha_bits": "3fdfde9eb3134ac3",
+      "beta_bits": "3fb34c5b2e872ee6",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 42,
+      "relative_tolerance_bits": "3de810f27efb7474",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.9796264159992293e-1, beta 7.538385282458257e-2, discount 1e-1, tolerance 1.7510465255825527e-10",
+      "outcome": {
+        "value_bits": "4023c73dffa9d3a6",
+        "series_terms": 227,
+        "remaining_upper_bound_bits": "3e1dbfceea75c638",
+        "value": "9.889144887429051e0"
+      }
+    },
+    {
+      "id": "base-48-next-below",
+      "alpha_bits": "3fdfde9eb3134ac3",
+      "beta_bits": "3fb34c5b2e872ee6",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 42,
+      "relative_tolerance_bits": "3de810f27efb7473",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.9796264159992293e-1, beta 7.538385282458257e-2, discount 1e-1, tolerance 1.7510465255825524e-10",
+      "outcome": {
+        "value_bits": "4023c73dffab2d2a",
+        "series_terms": 228,
+        "remaining_upper_bound_bits": "3e1afea0103903b3",
+        "value": "9.889144887586173e0"
+      }
+    },
+    {
+      "id": "base-49-tightest",
+      "alpha_bits": "3fe44aae93d9f3bc",
+      "beta_bits": "3fdc14904568fd69",
+      "discount_bits": "3f947ae147ae147b",
+      "renewal": 43,
+      "relative_tolerance_bits": "3d47cb895660c3d3",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.341164481851744e-1, beta 4.3875510004359924e-1, discount 2e-2, tolerance 1.6907410122705966e-13",
+      "outcome": {
+        "value_bits": "40414060c8254819",
+        "series_terms": 1392,
+        "remaining_upper_bound_bits": "3d99a0f502953ba3",
+        "value": "3.450295354671852e1"
+      }
+    },
+    {
+      "id": "base-49-next-below",
+      "alpha_bits": "3fe44aae93d9f3bc",
+      "beta_bits": "3fdc14904568fd69",
+      "discount_bits": "3f947ae147ae147b",
+      "renewal": 43,
+      "relative_tolerance_bits": "3d47cb895660c3d2",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.341164481851744e-1, beta 4.3875510004359924e-1, discount 2e-2, tolerance 1.6907410122705963e-13",
+      "outcome": {
+        "value_bits": "40414060c8254828",
+        "series_terms": 1393,
+        "remaining_upper_bound_bits": "3d991d77f67c33a2",
+        "value": "3.450295354671863e1"
+      }
+    },
+    {
+      "id": "base-50-tightest",
+      "alpha_bits": "3fa4e31f5ec9316c",
+      "beta_bits": "3f339515434ecda7",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3e05e79cba7a29e9",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.079530746512003e-2, beta 2.988030349186606e-4, discount 1e-3, tolerance 6.375117005082177e-10",
+      "outcome": {
+        "value_bits": "401a0064df164cae",
+        "series_terms": 20869,
+        "remaining_upper_bound_bits": "3e31cc74640258b7",
+        "value": "6.500384793983512e0"
+      }
+    },
+    {
+      "id": "base-50-next-below",
+      "alpha_bits": "3fa4e31f5ec9316c",
+      "beta_bits": "3f339515434ecda7",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3e05e79cba7a29e8",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.079530746512003e-2, beta 2.988030349186606e-4, discount 1e-3, tolerance 6.375117005082176e-10",
+      "outcome": {
+        "value_bits": "401a0064df165ee3",
+        "series_terms": 20870,
+        "remaining_upper_bound_bits": "3e31c7e4d3550e76",
+        "value": "6.500384793987652e0"
+      }
+    },
+    {
+      "id": "base-51-tightest",
+      "alpha_bits": "403b837270b14681",
+      "beta_bits": "3ffdd7060e3795f8",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3e042010012b8107",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.7513464968948487e1, beta 1.8649960093838427e0, discount 5e-2, tolerance 5.857216953986415e-10",
+      "outcome": {
+        "value_bits": "3ff110f13c45688c",
+        "series_terms": 16,
+        "remaining_upper_bound_bits": "3e05775ffbd1ed01",
+        "value": "1.0666363100376968e0"
+      }
+    },
+    {
+      "id": "base-51-next-below",
+      "alpha_bits": "403b837270b14681",
+      "beta_bits": "3ffdd7060e3795f8",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3e042010012b8106",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.7513464968948487e1, beta 1.8649960093838427e0, discount 5e-2, tolerance 5.857216953986414e-10",
+      "outcome": {
+        "value_bits": "3ff110f13c462f71",
+        "series_terms": 17,
+        "remaining_upper_bound_bits": "3def13c437708c8e",
+        "value": "1.0666363100490026e0"
+      }
+    },
+    {
+      "id": "base-52-tightest",
+      "alpha_bits": "3fd62b9331046460",
+      "beta_bits": "3fb7e7dbe0945eda",
+      "discount_bits": "3f947ae147ae147b",
+      "renewal": null,
+      "relative_tolerance_bits": "3dbab7dd441aadf2",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.464096049006624e-1, beta 9.338163597964969e-2, discount 2e-2, tolerance 2.4300079532359138e-11",
+      "outcome": {
+        "value_bits": "401178a4094d885e",
+        "series_terms": 1153,
+        "remaining_upper_bound_bits": "3ddd2cc2929f8312",
+        "value": "4.367813248975009e0"
+      }
+    },
+    {
+      "id": "base-52-next-below",
+      "alpha_bits": "3fd62b9331046460",
+      "beta_bits": "3fb7e7dbe0945eda",
+      "discount_bits": "3f947ae147ae147b",
+      "renewal": null,
+      "relative_tolerance_bits": "3dbab7dd441aadf1",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.464096049006624e-1, beta 9.338163597964969e-2, discount 2e-2, tolerance 2.4300079532359134e-11",
+      "outcome": {
+        "value_bits": "401178a4094d9183",
+        "series_terms": 1154,
+        "remaining_upper_bound_bits": "3ddc981cdec95b2c",
+        "value": "4.367813248977089e0"
+      }
+    },
+    {
+      "id": "base-53-tightest",
+      "alpha_bits": "3fa80f6f168b073e",
+      "beta_bits": "400567385a10bcbd",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3de10f1aee4a237b",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.699275160011361e-2, beta 2.6754004513128096e0, discount 8e-3, tolerance 1.241205950040808e-10",
+      "outcome": {
+        "value_bits": "405abbab9c103eda",
+        "series_terms": 2841,
+        "remaining_upper_bound_bits": "3e4c80a345cde78f",
+        "value": "1.069323492201469e2"
+      }
+    },
+    {
+      "id": "base-53-next-below",
+      "alpha_bits": "3fa80f6f168b073e",
+      "beta_bits": "400567385a10bcbd",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3de10f1aee4a237a",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.699275160011361e-2, beta 2.6754004513128096e0, discount 8e-3, tolerance 1.2412059500408079e-10",
+      "outcome": {
+        "value_bits": "405abbab9c105bce",
+        "series_terms": 2842,
+        "remaining_upper_bound_bits": "3e4c469bb96381f3",
+        "value": "1.0693234922025223e2"
+      }
+    },
+    {
+      "id": "base-54-tightest",
+      "alpha_bits": "3fbe1d3fca08b541",
+      "beta_bits": "3fe951619c430f3c",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": 1,
+      "relative_tolerance_bits": "3d8131bc5f003142",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.1763380701514327e-1, beta 7.911842395774111e-1, discount 1.8e-3, tolerance 1.9547633843137423e-12",
+      "outcome": {
+        "value_bits": "40702a1ec67504f6",
+        "series_terms": 14734,
+        "remaining_upper_bound_bits": "3e015e50f0fc5b8c",
+        "value": "2.586325134821958e2"
+      }
+    },
+    {
+      "id": "base-54-next-below",
+      "alpha_bits": "3fbe1d3fca08b541",
+      "beta_bits": "3fe951619c430f3c",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": 1,
+      "relative_tolerance_bits": "3d8131bc5f003141",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.1763380701514327e-1, beta 7.911842395774111e-1, discount 1.8e-3, tolerance 1.954763384313742e-12",
+      "outcome": {
+        "value_bits": "40702a1ec6750506",
+        "series_terms": 14735,
+        "remaining_upper_bound_bits": "3e01564ab07d9134",
+        "value": "2.586325134821967e2"
+      }
+    },
+    {
+      "id": "base-55-tightest",
+      "alpha_bits": "4005888dbbcbe795",
+      "beta_bits": "3f3b4bcd78b6dcdb",
+      "discount_bits": "3fa999999999999a",
+      "renewal": 1,
+      "relative_tolerance_bits": "3e687b4ec9cb7b54",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.6916765853502036e0, beta 4.1650549311662643e-4, discount 5e-2, tolerance 4.560066566515204e-8",
+      "outcome": {
+        "value_bits": "3f2ea81d228c60ca",
+        "series_terms": 152,
+        "remaining_upper_bound_bits": "3da7743784b0d391",
+        "value": "2.338920178537373e-4"
+      }
+    },
+    {
+      "id": "base-55-next-below",
+      "alpha_bits": "4005888dbbcbe795",
+      "beta_bits": "3f3b4bcd78b6dcdb",
+      "discount_bits": "3fa999999999999a",
+      "renewal": 1,
+      "relative_tolerance_bits": "3e687b4ec9cb7b53",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.6916765853502036e0, beta 4.1650549311662643e-4, discount 5e-2, tolerance 4.560066566515203e-8",
+      "outcome": {
+        "value_bits": "3f2ea81d23a55175",
+        "series_terms": 153,
+        "remaining_upper_bound_bits": "3da5f2cd542b2556",
+        "value": "2.3389201835278717e-4"
+      }
+    },
+    {
+      "id": "base-56-tightest",
+      "alpha_bits": "404a1b999706a4d8",
+      "beta_bits": "3fbf72a2d07441c1",
+      "discount_bits": "3fd3333333333333",
+      "renewal": null,
+      "relative_tolerance_bits": "3e3eae227c12d882",
+      "max_terms": 1000000,
+      "inputs": "alpha 5.2215624693149664e1, beta 1.2284295644008748e-1, discount 3e-1, tolerance 7.143293901856975e-9",
+      "outcome": {
+        "value_bits": "3ff00784c5fa6c21",
+        "series_terms": 6,
+        "remaining_upper_bound_bits": "3e3ebc8d4365d924",
+        "value": "1.0018356069110796e0"
+      }
+    },
+    {
+      "id": "base-56-next-below",
+      "alpha_bits": "404a1b999706a4d8",
+      "beta_bits": "3fbf72a2d07441c1",
+      "discount_bits": "3fd3333333333333",
+      "renewal": null,
+      "relative_tolerance_bits": "3e3eae227c12d881",
+      "max_terms": 1000000,
+      "inputs": "alpha 5.2215624693149664e1, beta 1.2284295644008748e-1, discount 3e-1, tolerance 7.143293901856974e-9",
+      "outcome": {
+        "value_bits": "3ff00784c6048fd9",
+        "series_terms": 7,
+        "remaining_upper_bound_bits": "3e00e632b78b360b",
+        "value": "1.0018356070586292e0"
+      }
+    },
+    {
+      "id": "base-57-tightest",
+      "alpha_bits": "4042ac4ef84e389a",
+      "beta_bits": "3fcc47544d36429f",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": 115,
+      "relative_tolerance_bits": "3e21a6815351f363",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.73461599714221e1, beta 2.209267975818152e-1, discount 1e-3, tolerance 2.0547782594868005e-9",
+      "outcome": {
+        "value_bits": "40090f2095425778",
+        "series_terms": 130,
+        "remaining_upper_bound_bits": "3e3ba4da1d18936d",
+        "value": "3.132386365973556e0"
+      }
+    },
+    {
+      "id": "base-57-next-below",
+      "alpha_bits": "4042ac4ef84e389a",
+      "beta_bits": "3fcc47544d36429f",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": 115,
+      "relative_tolerance_bits": "3e21a6815351f362",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.73461599714221e1, beta 2.209267975818152e-1, discount 1e-3, tolerance 2.0547782594868e-9",
+      "outcome": {
+        "value_bits": "40090f2095428886",
+        "series_terms": 131,
+        "remaining_upper_bound_bits": "3e37f411a1575324",
+        "value": "3.1323863659791327e0"
+      }
+    },
+    {
+      "id": "base-58-tightest",
+      "alpha_bits": "4042cb9813dcd0fe",
+      "beta_bits": "3fbb8f41a88e3ccf",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": null,
+      "relative_tolerance_bits": "3e133597c367be38",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.759057853967714e1, beta 1.0765467038276032e-1, discount 1.23e-2, tolerance 1.1181311550438828e-9",
+      "outcome": {
+        "value_bits": "3ff00be66c2a1e58",
+        "series_terms": 10,
+        "remaining_upper_bound_bits": "3e1343e126b42ae0",
+        "value": "1.002905294912031e0"
+      }
+    },
+    {
+      "id": "base-58-next-below",
+      "alpha_bits": "4042cb9813dcd0fe",
+      "beta_bits": "3fbb8f41a88e3ccf",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": null,
+      "relative_tolerance_bits": "3e133597c367be37",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.759057853967714e1, beta 1.0765467038276032e-1, discount 1.23e-2, tolerance 1.1181311550438826e-9",
+      "outcome": {
+        "value_bits": "3ff00be66c2a4d18",
+        "series_terms": 11,
+        "remaining_upper_bound_bits": "3dedb1800e8cac55",
+        "value": "1.0029052949146884e0"
+      }
+    },
+    {
+      "id": "base-59-tightest",
+      "alpha_bits": "40131b04117bfbad",
+      "beta_bits": "3ff97cdb9cf07137",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": 57,
+      "relative_tolerance_bits": "3d62b27b3470f104",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.7763827068255695e0, beta 1.5929828768194747e0, discount 1.23e-2, tolerance 5.314061711712967e-13",
+      "outcome": {
+        "value_bits": "4028aecf44c9c4d2",
+        "series_terms": 1257,
+        "remaining_upper_bound_bits": "3d9cd770418181ec",
+        "value": "1.2341425084714874e1"
+      }
+    },
+    {
+      "id": "base-59-next-below",
+      "alpha_bits": "40131b04117bfbad",
+      "beta_bits": "3ff97cdb9cf07137",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": 57,
+      "relative_tolerance_bits": "3d62b27b3470f103",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.7763827068255695e0, beta 1.5929828768194747e0, discount 1.23e-2, tolerance 5.314061711712966e-13",
+      "outcome": {
+        "value_bits": "4028aecf44c9c4ff",
+        "series_terms": 1258,
+        "remaining_upper_bound_bits": "3d9c635227b720a6",
+        "value": "1.2341425084714954e1"
+      }
+    },
+    {
+      "id": "base-60-tightest",
+      "alpha_bits": "3f599245410ad80c",
+      "beta_bits": "402a1ebe77789ea9",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 15,
+      "relative_tolerance_bits": "3e7b1c76b85ea910",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.5607525166792006e-3, beta 1.306004689547929e1, discount 8e-3, tolerance 1.0099704014660364e-7",
+      "outcome": {
+        "value_bits": "405f6da797078f08",
+        "series_terms": 2021,
+        "remaining_upper_bound_bits": "3eeaa079f3686373",
+        "value": "1.257133538793388e2"
+      }
+    },
+    {
+      "id": "base-60-next-below",
+      "alpha_bits": "3f599245410ad80c",
+      "beta_bits": "402a1ebe77789ea9",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 15,
+      "relative_tolerance_bits": "3e7b1c76b85ea90f",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.5607525166792006e-3, beta 1.306004689547929e1, discount 8e-3, tolerance 1.0099704014660363e-7",
+      "outcome": {
+        "value_bits": "405f6da79773c199",
+        "series_terms": 2022,
+        "remaining_upper_bound_bits": "3eea6a5f4861a713",
+        "value": "1.257133539801056e2"
+      }
+    },
+    {
+      "id": "base-61-tightest",
+      "alpha_bits": "3fdf56f34809e4a8",
+      "beta_bits": "3ff58cab46cbc08f",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": 3,
+      "relative_tolerance_bits": "3d63216dbe185062",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.8968202624343826e-1, beta 1.3468430295434108e0, discount 1e-3, tolerance 5.43723808407076e-13",
+      "outcome": {
+        "value_bits": "405824913cdae56d",
+        "series_terms": 26165,
+        "remaining_upper_bound_bits": "3dccdddd7bc5cf54",
+        "value": "9.657136460663396e1"
+      }
+    },
+    {
+      "id": "base-61-next-below",
+      "alpha_bits": "3fdf56f34809e4a8",
+      "beta_bits": "3ff58cab46cbc08f",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": 3,
+      "relative_tolerance_bits": "3d63216dbe185061",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.8968202624343826e-1, beta 1.3468430295434108e0, discount 1e-3, tolerance 5.437238084070759e-13",
+      "outcome": {
+        "value_bits": "405824913cdae571",
+        "series_terms": 26166,
+        "remaining_upper_bound_bits": "3dccd65833fa927b",
+        "value": "9.657136460663402e1"
+      }
+    },
+    {
+      "id": "base-62-tightest",
+      "alpha_bits": "3fd063170e6e109c",
+      "beta_bits": "40435e7871ad691f",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 5,
+      "relative_tolerance_bits": "3e1289f6717c35fd",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.560479775349991e-1, beta 3.8738050660775336e1, discount 8e-3, tolerance 1.0791069756002594e-9",
+      "outcome": {
+        "value_bits": "4057c688fa66cac3",
+        "series_terms": 2495,
+        "remaining_upper_bound_bits": "3e7b8c5c43b07876",
+        "value": "9.510211048162732e1"
+      }
+    },
+    {
+      "id": "base-62-next-below",
+      "alpha_bits": "3fd063170e6e109c",
+      "beta_bits": "40435e7871ad691f",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 5,
+      "relative_tolerance_bits": "3e1289f6717c35fc",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.560479775349991e-1, beta 3.8738050660775336e1, discount 8e-3, tolerance 1.0791069756002592e-9",
+      "outcome": {
+        "value_bits": "4057c688fa67aaa0",
+        "series_terms": 2496,
+        "remaining_upper_bound_bits": "3e7b53aef6fa01c4",
+        "value": "9.510211048244173e1"
+      }
+    },
+    {
+      "id": "base-63-tightest",
+      "alpha_bits": "3fe68ae52fdeffcc",
+      "beta_bits": "401cce9d7fe44217",
+      "discount_bits": "3fa999999999999a",
+      "renewal": 7,
+      "relative_tolerance_bits": "3e0a9a3b4458e963",
+      "max_terms": 1000000,
+      "inputs": "alpha 7.044549880010833e-1, beta 7.2017726882045485e0, discount 5e-2, tolerance 7.742336847112716e-10",
+      "outcome": {
+        "value_bits": "402913a457c8c24d",
+        "series_terms": 391,
+        "remaining_upper_bound_bits": "3e44d8d26b0bb7ad",
+        "value": "1.2538363211876595e1"
+      }
+    },
+    {
+      "id": "base-63-next-below",
+      "alpha_bits": "3fe68ae52fdeffcc",
+      "beta_bits": "401cce9d7fe44217",
+      "discount_bits": "3fa999999999999a",
+      "renewal": 7,
+      "relative_tolerance_bits": "3e0a9a3b4458e962",
+      "max_terms": 1000000,
+      "inputs": "alpha 7.044549880010833e-1, beta 7.2017726882045485e0, discount 5e-2, tolerance 7.742336847112715e-10",
+      "outcome": {
+        "value_bits": "402913a457ccb911",
+        "series_terms": 392,
+        "remaining_upper_bound_bits": "3e43d1d83f79dec6",
+        "value": "1.2538363212338057e1"
+      }
+    },
+    {
+      "id": "base-64-tightest",
+      "alpha_bits": "3ff694cdd83b7901",
+      "beta_bits": "3fbfcb57d94f4971",
+      "discount_bits": "3fd3333333333333",
+      "renewal": null,
+      "relative_tolerance_bits": "3e010c501db3719a",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.411329121263009e0, beta 1.2419652038014363e-1, discount 3e-1, tolerance 4.961649384768594e-10",
+      "outcome": {
+        "value_bits": "3ff1b463d3a77e4b",
+        "series_terms": 57,
+        "remaining_upper_bound_bits": "3e02dd4a02915ad4",
+        "value": "1.106540514730926e0"
+      }
+    },
+    {
+      "id": "base-64-next-below",
+      "alpha_bits": "3ff694cdd83b7901",
+      "beta_bits": "3fbfcb57d94f4971",
+      "discount_bits": "3fd3333333333333",
+      "renewal": null,
+      "relative_tolerance_bits": "3e010c501db37199",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.411329121263009e0, beta 1.2419652038014363e-1, discount 3e-1, tolerance 4.961649384768592e-10",
+      "outcome": {
+        "value_bits": "3ff1b463d3affc85",
+        "series_terms": 58,
+        "remaining_upper_bound_bits": "3dfc4f6d86b8d549",
+        "value": "1.1065405148545164e0"
+      }
+    },
+    {
+      "id": "base-65-tightest",
+      "alpha_bits": "3f792e78a6699df5",
+      "beta_bits": "405276a1354608e7",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3e6d07f886a6bdad",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.147834100012063e-3, beta 7.385358936156591e1, discount 8e-3, tolerance 5.4074704564236656e-8",
+      "outcome": {
+        "value_bits": "405f569da1ed326d",
+        "series_terms": 2098,
+        "remaining_upper_bound_bits": "3edc6e4d305e07ac",
+        "value": "1.2535337112582938e2"
+      }
+    },
+    {
+      "id": "base-65-next-below",
+      "alpha_bits": "3f792e78a6699df5",
+      "beta_bits": "405276a1354608e7",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3e6d07f886a6bdac",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.147834100012063e-3, beta 7.385358936156591e1, discount 8e-3, tolerance 5.407470456423665e-8",
+      "outcome": {
+        "value_bits": "405f569da226f60b",
+        "series_terms": 2099,
+        "remaining_upper_bound_bits": "3edc34844b3de438",
+        "value": "1.2535337117962642e2"
+      }
+    },
+    {
+      "id": "base-66-tightest",
+      "alpha_bits": "3fd767eb0e9f9fb7",
+      "beta_bits": "3fc94c22d896d5a3",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3d29a2af67aa76ca",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.657176630790632e-1, beta 1.9763598991054918e-1, discount 5e-2, tolerance 4.553777615799532e-14",
+      "outcome": {
+        "value_bits": "400f84d0760dfd73",
+        "series_terms": 594,
+        "remaining_upper_bound_bits": "3d493156fc30c954",
+        "value": "3.939850733091299e0"
+      }
+    },
+    {
+      "id": "base-66-next-below",
+      "alpha_bits": "3fd767eb0e9f9fb7",
+      "beta_bits": "3fc94c22d896d5a3",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3d29a2af67aa76c9",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.657176630790632e-1, beta 1.9763598991054918e-1, discount 5e-2, tolerance 4.553777615799531e-14",
+      "outcome": {
+        "value_bits": "400f84d0760dfd83",
+        "series_terms": 595,
+        "remaining_upper_bound_bits": "3d47fa71a364f731",
+        "value": "3.939850733091306e0"
+      }
+    },
+    {
+      "id": "base-67-tightest",
+      "alpha_bits": "3fa9777c058f0838",
+      "beta_bits": "40220f50668367fd",
+      "discount_bits": "3fb999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3de299f9751114c6",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.9739719084314904e-2, beta 9.029910281697079e0, discount 1e-1, tolerance 1.353434539210649e-10",
+      "outcome": {
+        "value_bits": "40254e57b3c770bc",
+        "series_terms": 237,
+        "remaining_upper_bound_bits": "3e18c52a024f230d",
+        "value": "1.065301286515784e1"
+      }
+    },
+    {
+      "id": "base-67-next-below",
+      "alpha_bits": "3fa9777c058f0838",
+      "beta_bits": "40220f50668367fd",
+      "discount_bits": "3fb999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3de299f9751114c5",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.9739719084314904e-2, beta 9.029910281697079e0, discount 1e-1, tolerance 1.3534345392106488e-10",
+      "outcome": {
+        "value_bits": "40254e57b3c890e8",
+        "series_terms": 238,
+        "remaining_upper_bound_bits": "3e16838650d03e1c",
+        "value": "1.0653012865288886e1"
+      }
+    },
+    {
+      "id": "base-68-tightest",
+      "alpha_bits": "3fa81d7202bad7e9",
+      "beta_bits": "3feae76aa46217fa",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": 1,
+      "relative_tolerance_bits": "3e59c90afe51fdc0",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.709965022395563e-2, beta 8.407490931137993e-1, discount 1.23e-2, tolerance 2.4014454331770972e-8",
+      "outcome": {
+        "value_bits": "405082709f0faec0",
+        "series_terms": 1422,
+        "remaining_upper_bound_bits": "3eba9b41f7486f84",
+        "value": "6.603812386065965e1"
+      }
+    },
+    {
+      "id": "base-68-next-below",
+      "alpha_bits": "3fa81d7202bad7e9",
+      "beta_bits": "3feae76aa46217fa",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": 1,
+      "relative_tolerance_bits": "3e59c90afe51fdbf",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.709965022395563e-2, beta 8.407490931137993e-1, discount 1.23e-2, tolerance 2.401445433177097e-8",
+      "outcome": {
+        "value_bits": "405082709f245f3f",
+        "series_terms": 1423,
+        "remaining_upper_bound_bits": "3eba484641ca269f",
+        "value": "6.60381238799282e1"
+      }
+    },
+    {
+      "id": "base-69-tightest",
+      "alpha_bits": "403505de579a1529",
+      "beta_bits": "3fcf88d1370398bb",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3db3c9344b2484f5",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.1022923922651135e1, beta 2.463628309844291e-1, discount 8e-3, tolerance 1.7995220501581966e-11",
+      "outcome": {
+        "value_bits": "3ff031f8ad161083",
+        "series_terms": 21,
+        "remaining_upper_bound_bits": "3db406fe85f2ccbe",
+        "value": "1.012200046651771e0"
+      }
+    },
+    {
+      "id": "base-69-next-below",
+      "alpha_bits": "403505de579a1529",
+      "beta_bits": "3fcf88d1370398bb",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3db3c9344b2484f4",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.1022923922651135e1, beta 2.463628309844291e-1, discount 8e-3, tolerance 1.7995220501581963e-11",
+      "outcome": {
+        "value_bits": "3ff031f8ad1611c2",
+        "series_terms": 22,
+        "remaining_upper_bound_bits": "3da37e985f220301",
+        "value": "1.012200046651842e0"
+      }
+    },
+    {
+      "id": "base-70-tightest",
+      "alpha_bits": "4081a72f4570c7c8",
+      "beta_bits": "4095cd6daa926ba6",
+      "discount_bits": "3fb999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3dea4800baf8ba02",
+      "max_terms": 1000000,
+      "inputs": "alpha 5.648980816660851e2, beta 1.3953570959928707e3, discount 1e-1, tolerance 1.9122134213375903e-10",
+      "outcome": {
+        "value_bits": "4006af96a7f78d1d",
+        "series_terms": 56,
+        "remaining_upper_bound_bits": "3e02a1b5514db070",
+        "value": "2.8357365724965704e0"
+      }
+    },
+    {
+      "id": "base-70-next-below",
+      "alpha_bits": "4081a72f4570c7c8",
+      "beta_bits": "4095cd6daa926ba6",
+      "discount_bits": "3fb999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3dea4800baf8ba01",
+      "max_terms": 1000000,
+      "inputs": "alpha 5.648980816660851e2, beta 1.3953570959928707e3, discount 1e-1, tolerance 1.91221342133759e-10",
+      "outcome": {
+        "value_bits": "4006af96a7f8c52d",
+        "series_terms": 57,
+        "remaining_upper_bound_bits": "3df8614900ca72f0",
+        "value": "2.835736572532048e0"
+      }
+    },
+    {
+      "id": "base-71-tightest",
+      "alpha_bits": "402472001ed5e733",
+      "beta_bits": "402dd29865c273ff",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": 54,
+      "relative_tolerance_bits": "3d35070f844994dd",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.0222657168971272e1, beta 1.4911318950640633e1, discount 1e-3, tolerance 7.470497293404703e-14",
+      "outcome": {
+        "value_bits": "401d35bad36af811",
+        "series_terms": 1816,
+        "remaining_upper_bound_bits": "3d6331b4858cd267",
+        "value": "7.302470496562834e0"
+      }
+    },
+    {
+      "id": "base-71-next-below",
+      "alpha_bits": "402472001ed5e733",
+      "beta_bits": "402dd29865c273ff",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": 54,
+      "relative_tolerance_bits": "3d35070f844994dc",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.0222657168971272e1, beta 1.4911318950640633e1, discount 1e-3, tolerance 7.470497293404702e-14",
+      "outcome": {
+        "value_bits": "401d35bad36af812",
+        "series_terms": 1817,
+        "remaining_upper_bound_bits": "3d63124db5803453",
+        "value": "7.302470496562835e0"
+      }
+    },
+    {
+      "id": "base-72-tightest",
+      "alpha_bits": "3fe43c2d5b1443ff",
+      "beta_bits": "401054bbf6cd0484",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": 12,
+      "relative_tolerance_bits": "3dca86bff0fca3e2",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.323458460702794e-1, beta 4.082748276007923e0, discount 1.8e-3, tolerance 4.82511792009028e-11",
+      "outcome": {
+        "value_bits": "40589d7c2ab1fdf0",
+        "series_terms": 11824,
+        "remaining_upper_bound_bits": "3e346799a5699a68",
+        "value": "9.846070353872324e1"
+      }
+    },
+    {
+      "id": "base-72-next-below",
+      "alpha_bits": "3fe43c2d5b1443ff",
+      "beta_bits": "401054bbf6cd0484",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": 12,
+      "relative_tolerance_bits": "3dca86bff0fca3e1",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.323458460702794e-1, beta 4.082748276007923e0, discount 1.8e-3, tolerance 4.8251179200902794e-11",
+      "outcome": {
+        "value_bits": "40589d7c2ab1ffcf",
+        "series_terms": 11825,
+        "remaining_upper_bound_bits": "3e345defa4d0fb4a",
+        "value": "9.846070353873004e1"
+      }
+    },
+    {
+      "id": "base-73-tightest",
+      "alpha_bits": "4028e5d81feae36a",
+      "beta_bits": "401f0d81aad93c3f",
+      "discount_bits": "3fa999999999999a",
+      "renewal": 3,
+      "relative_tolerance_bits": "3e272eb7df02db7f",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.2448914525435345e1, beta 7.763189954289429e0, discount 5e-2, tolerance 2.698797400912679e-9",
+      "outcome": {
+        "value_bits": "3fea061ff72dbbeb",
+        "series_terms": 60,
+        "remaining_upper_bound_bits": "3e22da654ae25ac8",
+        "value": "8.132476642330152e-1"
+      }
+    },
+    {
+      "id": "base-73-next-below",
+      "alpha_bits": "4028e5d81feae36a",
+      "beta_bits": "401f0d81aad93c3f",
+      "discount_bits": "3fa999999999999a",
+      "renewal": 3,
+      "relative_tolerance_bits": "3e272eb7df02db7e",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.2448914525435345e1, beta 7.763189954289429e0, discount 5e-2, tolerance 2.6987974009126786e-9",
+      "outcome": {
+        "value_bits": "3fea061ff739ec58",
+        "series_terms": 61,
+        "remaining_upper_bound_bits": "3e1e7911f7357772",
+        "value": "8.13247664321703e-1"
+      }
+    },
+    {
+      "id": "base-74-tightest",
+      "alpha_bits": "4031a9d3676fd7ba",
+      "beta_bits": "3ffd9d166a141246",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 1,
+      "relative_tolerance_bits": "3e1935b9edbf61fe",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.7663382019811003e1, beta 1.8508514541328096e0, discount 8e-3, tolerance 1.467407465495469e-9",
+      "outcome": {
+        "value_bits": "3fbc64c91a5c5d6d",
+        "series_terms": 30,
+        "remaining_upper_bound_bits": "3de65e69034ab44b",
+        "value": "1.1091286557745202e-1"
+      }
+    },
+    {
+      "id": "base-74-next-below",
+      "alpha_bits": "4031a9d3676fd7ba",
+      "beta_bits": "3ffd9d166a141246",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 1,
+      "relative_tolerance_bits": "3e1935b9edbf61fd",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.7663382019811003e1, beta 1.8508514541328096e0, discount 8e-3, tolerance 1.4674074654954688e-9",
+      "outcome": {
+        "value_bits": "3fbc64c91a5d474e",
+        "series_terms": 31,
+        "remaining_upper_bound_bits": "3ddc8cbf2186a4c8",
+        "value": "1.1091286557828292e-1"
+      }
+    },
+    {
+      "id": "base-75-tightest",
+      "alpha_bits": "3f31f3c2e678e7dc",
+      "beta_bits": "40323474b98f04fa",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3d5aeeecf309271b",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.739287215011135e-4, beta 1.820490607968984e1, discount 5e-2, tolerance 3.827452567901229e-13",
+      "outcome": {
+        "value_bits": "4034ff0e384bce54",
+        "series_terms": 586,
+        "remaining_upper_bound_bits": "3da1aa19a76072dd",
+        "value": "2.0996310728556935e1"
+      }
+    },
+    {
+      "id": "base-75-next-below",
+      "alpha_bits": "3f31f3c2e678e7dc",
+      "beta_bits": "40323474b98f04fa",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3d5aeeecf309271a",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.739287215011135e-4, beta 1.820490607968984e1, discount 5e-2, tolerance 3.8274525679012284e-13",
+      "outcome": {
+        "value_bits": "4034ff0e384bceb2",
+        "series_terms": 587,
+        "remaining_upper_bound_bits": "3da0d2c29922dda1",
+        "value": "2.099631072855727e1"
+      }
+    },
+    {
+      "id": "base-76-tightest",
+      "alpha_bits": "3fdbee388dfffd01",
+      "beta_bits": "3fa05cc8b1d284bb",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 39,
+      "relative_tolerance_bits": "3e3083488cfce101",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.364148508756927e-1, beta 3.195788546259722e-2, discount 1e-1, tolerance 3.844691856377928e-9",
+      "outcome": {
+        "value_bits": "4023e87e5fab1160",
+        "series_terms": 196,
+        "remaining_upper_bound_bits": "3e648bd8268cd4dc",
+        "value": "9.954089154846486e0"
+      }
+    },
+    {
+      "id": "base-76-next-below",
+      "alpha_bits": "3fdbee388dfffd01",
+      "beta_bits": "3fa05cc8b1d284bb",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 39,
+      "relative_tolerance_bits": "3e3083488cfce100",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.364148508756927e-1, beta 3.195788546259722e-2, discount 1e-1, tolerance 3.844691856377927e-9",
+      "outcome": {
+        "value_bits": "4023e87e5fc8e5ce",
+        "series_terms": 197,
+        "remaining_upper_bound_bits": "3e62a4c6cc98ce86",
+        "value": "9.954089158319132e0"
+      }
+    },
+    {
+      "id": "base-77-tightest",
+      "alpha_bits": "3fce2cfeaeb04108",
+      "beta_bits": "3fa621ec83af8427",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": null,
+      "relative_tolerance_bits": "3df7226cdfca21ed",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.357481339427141e-1, beta 4.322756869783744e-2, discount 1.23e-2, tolerance 3.3665090141755616e-10",
+      "outcome": {
+        "value_bits": "4017ac3fd629eb43",
+        "series_terms": 1697,
+        "remaining_upper_bound_bits": "3e211d4570a705b7",
+        "value": "5.918212267216236e0"
+      }
+    },
+    {
+      "id": "base-77-next-below",
+      "alpha_bits": "3fce2cfeaeb04108",
+      "beta_bits": "3fa621ec83af8427",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": null,
+      "relative_tolerance_bits": "3df7226cdfca21ec",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.357481339427141e-1, beta 4.322756869783744e-2, discount 1.23e-2, tolerance 3.366509014175561e-10",
+      "outcome": {
+        "value_bits": "4017ac3fd62a55b7",
+        "series_terms": 1698,
+        "remaining_upper_bound_bits": "3e20e76f5532ec6f",
+        "value": "5.918212267240441e0"
+      }
+    },
+    {
+      "id": "base-78-tightest",
+      "alpha_bits": "3fe47dfa529d1d1d",
+      "beta_bits": "4013fad08e189a3f",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 3,
+      "relative_tolerance_bits": "3dda264049036ef2",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.403781522321058e-1, beta 4.994936199428195e0, discount 8e-3, tolerance 9.513103000950092e-11",
+      "outcome": {
+        "value_bits": "403ed10aa20fdb6c",
+        "series_terms": 2595,
+        "remaining_upper_bound_bits": "3e292eaec8b2c7ed",
+        "value": "3.08165684975351e1"
+      }
+    },
+    {
+      "id": "base-78-next-below",
+      "alpha_bits": "3fe47dfa529d1d1d",
+      "beta_bits": "4013fad08e189a3f",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 3,
+      "relative_tolerance_bits": "3dda264049036ef1",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.403781522321058e-1, beta 4.994936199428195e0, discount 8e-3, tolerance 9.51310300095009e-11",
+      "outcome": {
+        "value_bits": "403ed10aa20ff4ff",
+        "series_terms": 2596,
+        "remaining_upper_bound_bits": "3e28f9f1ea7fe749",
+        "value": "3.081656849755836e1"
+      }
+    },
+    {
+      "id": "base-79-tightest",
+      "alpha_bits": "3fd66861a1f6cfd5",
+      "beta_bits": "3fc42eff91931cfa",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3dd92240992419cc",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.501209336930036e-1, beta 1.5768427475106944e-1, discount 8e-3, tolerance 9.143622515845351e-11",
+      "outcome": {
+        "value_bits": "40246e5286af420f",
+        "series_terms": 2716,
+        "remaining_upper_bound_bits": "3e100c0eef539a59",
+        "value": "1.0215473374265484e1"
+      }
+    },
+    {
+      "id": "base-79-next-below",
+      "alpha_bits": "3fd66861a1f6cfd5",
+      "beta_bits": "3fc42eff91931cfa",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3dd92240992419cb",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.501209336930036e-1, beta 1.5768427475106944e-1, discount 8e-3, tolerance 9.14362251584535e-11",
+      "outcome": {
+        "value_bits": "40246e5286af525b",
+        "series_terms": 2717,
+        "remaining_upper_bound_bits": "3e0fd5dbc5074954",
+        "value": "1.0215473374272895e1"
+      }
+    },
+    {
+      "id": "base-80-tightest",
+      "alpha_bits": "3f7c42f3b337d511",
+      "beta_bits": "409f899f481e1390",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 1,
+      "relative_tolerance_bits": "3e6557ea56f3e145",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.899787858391863e-3, beta 2.0184055485438766e3, discount 8e-3, tolerance 3.9755216779974855e-8",
+      "outcome": {
+        "value_bits": "405f7cb8510bc29f",
+        "series_terms": 2138,
+        "remaining_upper_bound_bits": "3ed5005a9fdf0871",
+        "value": "1.2594874979160748e2"
+      }
+    },
+    {
+      "id": "base-80-next-below",
+      "alpha_bits": "3f7c42f3b337d511",
+      "beta_bits": "409f899f481e1390",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 1,
+      "relative_tolerance_bits": "3e6557ea56f3e144",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.899787858391863e-3, beta 2.0184055485438766e3, discount 8e-3, tolerance 3.975521677997485e-8",
+      "outcome": {
+        "value_bits": "405f7cb851366dfd",
+        "series_terms": 2139,
+        "remaining_upper_bound_bits": "3ed4d5acf8d13749",
+        "value": "1.2594874983134646e2"
+      }
+    },
+    {
+      "id": "base-81-tightest",
+      "alpha_bits": "3fc3ee42573293c4",
+      "beta_bits": "3fd237820805c874",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 43,
+      "relative_tolerance_bits": "3d5610bc6d685d7b",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.5570859201139176e-1, beta 2.846379354806523e-1, discount 1e-1, tolerance 3.1356784082773625e-13",
+      "outcome": {
+        "value_bits": "402547160f678212",
+        "series_terms": 299,
+        "remaining_upper_bound_bits": "3d8d57050ce79e73",
+        "value": "1.063884018076445e1"
+      }
+    },
+    {
+      "id": "base-81-next-below",
+      "alpha_bits": "3fc3ee42573293c4",
+      "beta_bits": "3fd237820805c874",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 43,
+      "relative_tolerance_bits": "3d5610bc6d685d7a",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.5570859201139176e-1, beta 2.846379354806523e-1, discount 1e-1, tolerance 3.135678408277362e-13",
+      "outcome": {
+        "value_bits": "402547160f6782b8",
+        "series_terms": 300,
+        "remaining_upper_bound_bits": "3d8aa915fac9089e",
+        "value": "1.0638840180764745e1"
+      }
+    },
+    {
+      "id": "base-82-tightest",
+      "alpha_bits": "403bb7a3a31cfac8",
+      "beta_bits": "3fccf2c21871b5df",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3d7283eb550a5fce",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.7717340654921628e1, beta 2.2615839189113182e-1, discount 1e-3, tolerance 1.0524735008766546e-12",
+      "outcome": {
+        "value_bits": "3ff022a2c0dff0ae",
+        "series_terms": 22,
+        "remaining_upper_bound_bits": "3d72ab6e0c1e69da",
+        "value": "1.0084559950037533e0"
+      }
+    },
+    {
+      "id": "base-82-next-below",
+      "alpha_bits": "403bb7a3a31cfac8",
+      "beta_bits": "3fccf2c21871b5df",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3d7283eb550a5fcd",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.7717340654921628e1, beta 2.2615839189113182e-1, discount 1e-3, tolerance 1.0524735008766544e-12",
+      "outcome": {
+        "value_bits": "3ff022a2c0dff0b0",
+        "series_terms": 23,
+        "remaining_upper_bound_bits": "3d602d69601cffe6",
+        "value": "1.0084559950037537e0"
+      }
+    },
+    {
+      "id": "base-83-tightest",
+      "alpha_bits": "4019694b8c29d3b7",
+      "beta_bits": "404bb2a6988b8c2f",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 149,
+      "relative_tolerance_bits": "3e608817e576f2df",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.3528272533921415e0, beta 5.539570910276267e1, discount 8e-3, tolerance 3.0792531798234204e-8",
+      "outcome": {
+        "value_bits": "403c2aa35473b75c",
+        "series_terms": 970,
+        "remaining_upper_bound_bits": "3ead1a37d10860f2",
+        "value": "2.8166554716349637e1"
+      }
+    },
+    {
+      "id": "base-83-next-below",
+      "alpha_bits": "4019694b8c29d3b7",
+      "beta_bits": "404bb2a6988b8c2f",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": 149,
+      "relative_tolerance_bits": "3e608817e576f2de",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.3528272533921415e0, beta 5.539570910276267e1, discount 8e-3, tolerance 3.07925317982342e-8",
+      "outcome": {
+        "value_bits": "403c2aa354911f13",
+        "series_terms": 971,
+        "remaining_upper_bound_bits": "3eacb749feea0bcb",
+        "value": "2.8166554723196054e1"
+      }
+    },
+    {
+      "id": "base-84-tightest",
+      "alpha_bits": "40112f56b9fe9cda",
+      "beta_bits": "3fc48bda3d4098bf",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3df5e52359c52b40",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.296229273000074e0, beta 1.6051795950733624e-1, discount 5e-2, tolerance 3.1861521213923035e-10",
+      "outcome": {
+        "value_bits": "3ff0b9b104db9a02",
+        "series_terms": 109,
+        "remaining_upper_bound_bits": "3df6e33eb0e49be5",
+        "value": "1.0453348340757889e0"
+      }
+    },
+    {
+      "id": "base-84-next-below",
+      "alpha_bits": "40112f56b9fe9cda",
+      "beta_bits": "3fc48bda3d4098bf",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3df5e52359c52b3f",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.296229273000074e0, beta 1.6051795950733624e-1, discount 5e-2, tolerance 3.186152121392303e-10",
+      "outcome": {
+        "value_bits": "3ff0b9b104dca65c",
+        "series_terms": 110,
+        "remaining_upper_bound_bits": "3df4f70ca4730dab",
+        "value": "1.0453348340910429e0"
+      }
+    },
+    {
+      "id": "base-85-tightest",
+      "alpha_bits": "3f799d3bd0482f5a",
+      "beta_bits": "3f1cbc9f548f8cbb",
+      "discount_bits": "3fa999999999999a",
+      "renewal": 3,
+      "relative_tolerance_bits": "3d4bf2744055494d",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.253465315704998e-3, beta 1.0962221598691511e-4, discount 5e-2, tolerance 1.985759919455588e-13",
+      "outcome": {
+        "value_bits": "4034b328352dbf77",
+        "series_terms": 599,
+        "remaining_upper_bound_bits": "3d9210f45949a9c1",
+        "value": "2.069983227126019e1"
+      }
+    },
+    {
+      "id": "base-85-next-below",
+      "alpha_bits": "3f799d3bd0482f5a",
+      "beta_bits": "3f1cbc9f548f8cbb",
+      "discount_bits": "3fa999999999999a",
+      "renewal": 3,
+      "relative_tolerance_bits": "3d4bf2744055494c",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.253465315704998e-3, beta 1.0962221598691511e-4, discount 5e-2, tolerance 1.9857599194555877e-13",
+      "outcome": {
+        "value_bits": "4034b328352dbfab",
+        "series_terms": 600,
+        "remaining_upper_bound_bits": "3d9134ac37ed9ff6",
+        "value": "2.0699832271260373e1"
+      }
+    },
+    {
+      "id": "base-86-tightest",
+      "alpha_bits": "3fb1c462edaf9bb0",
+      "beta_bits": "3fe25b9c23a02b47",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": 35,
+      "relative_tolerance_bits": "3e119e9c96ff4588",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.940286925201522e-2, beta 5.736828513921431e-1, discount 1.8e-3, tolerance 1.025594355959068e-9",
+      "outcome": {
+        "value_bits": "407d79b7d2a97996",
+        "series_terms": 11377,
+        "remaining_upper_bound_bits": "3ea03ac2c14ddc15",
+        "value": "4.716073786373248e2"
+      }
+    },
+    {
+      "id": "base-86-next-below",
+      "alpha_bits": "3fb1c462edaf9bb0",
+      "beta_bits": "3fe25b9c23a02b47",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": 35,
+      "relative_tolerance_bits": "3e119e9c96ff4587",
+      "max_terms": 1000000,
+      "inputs": "alpha 6.940286925201522e-2, beta 5.736828513921431e-1, discount 1.8e-3, tolerance 1.0255943559590678e-9",
+      "outcome": {
+        "value_bits": "407d79b7d2a9b3c8",
+        "series_terms": 11378,
+        "remaining_upper_bound_bits": "3ea0334539673b3e",
+        "value": "4.7160737863817167e2"
+      }
+    },
+    {
+      "id": "base-87-tightest",
+      "alpha_bits": "3fc1fe81e10e1db2",
+      "beta_bits": "3fa598ff8a54c7df",
+      "discount_bits": "3fd3333333333333",
+      "renewal": 49,
+      "relative_tolerance_bits": "3d3ffe089353d9a2",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.4057944764156854e-1, beta 4.2182908664827094e-2, discount 3e-1, tolerance 1.1365954702468941e-13",
+      "outcome": {
+        "value_bits": "4011210d79b784ec",
+        "series_terms": 113,
+        "remaining_upper_bound_bits": "3d611d111f67d9e7",
+        "value": "4.2822779672871825e0"
+      }
+    },
+    {
+      "id": "base-87-next-below",
+      "alpha_bits": "3fc1fe81e10e1db2",
+      "beta_bits": "3fa598ff8a54c7df",
+      "discount_bits": "3fd3333333333333",
+      "renewal": 49,
+      "relative_tolerance_bits": "3d3ffe089353d9a1",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.4057944764156854e-1, beta 4.2182908664827094e-2, discount 3e-1, tolerance 1.136595470246894e-13",
+      "outcome": {
+        "value_bits": "4011210d79b78567",
+        "series_terms": 114,
+        "remaining_upper_bound_bits": "3d5a4e396f72def5",
+        "value": "4.282277967287292e0"
+      }
+    },
+    {
+      "id": "base-88-tightest",
+      "alpha_bits": "4007874173d309b7",
+      "beta_bits": "404dfde0ac462883",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": null,
+      "relative_tolerance_bits": "3df41af102e1911e",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.941042809369914e0, beta 5.998341897416778e1, discount 1.8e-3, tolerance 2.925697487064787e-10",
+      "outcome": {
+        "value_bits": "403d14bb67f625e7",
+        "series_terms": 6258,
+        "remaining_upper_bound_bits": "3e4245709658291a",
+        "value": "2.908098459014391e1"
+      }
+    },
+    {
+      "id": "base-88-next-below",
+      "alpha_bits": "4007874173d309b7",
+      "beta_bits": "404dfde0ac462883",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": null,
+      "relative_tolerance_bits": "3df41af102e1911d",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.941042809369914e0, beta 5.998341897416778e1, discount 1.8e-3, tolerance 2.9256974870647866e-10",
+      "outcome": {
+        "value_bits": "403d14bb67f636b1",
+        "series_terms": 6259,
+        "remaining_upper_bound_bits": "3e423adcdce7a3b8",
+        "value": "2.908098459015918e1"
+      }
+    },
+    {
+      "id": "base-89-tightest",
+      "alpha_bits": "4011cae12d07d0bd",
+      "beta_bits": "403ce1981e6ab0f3",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 11,
+      "relative_tolerance_bits": "3da3fe0ef62ad08c",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.448124602891935e0, beta 2.8881227398917826e1, discount 1e-1, tolerance 9.091498120941673e-12",
+      "outcome": {
+        "value_bits": "4014a7814ca7d405",
+        "series_terms": 193,
+        "remaining_upper_bound_bits": "3dc9ced7c903aa3e",
+        "value": "5.163579175704403e0"
+      }
+    },
+    {
+      "id": "base-89-next-below",
+      "alpha_bits": "4011cae12d07d0bd",
+      "beta_bits": "403ce1981e6ab0f3",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 11,
+      "relative_tolerance_bits": "3da3fe0ef62ad08b",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.448124602891935e0, beta 2.8881227398917826e1, discount 1e-1, tolerance 9.091498120941672e-12",
+      "outcome": {
+        "value_bits": "4014a7814ca7e66d",
+        "series_terms": 194,
+        "remaining_upper_bound_bits": "3dc7052c65d49a1c",
+        "value": "5.1635791757085885e0"
+      }
+    },
+    {
+      "id": "base-90-tightest",
+      "alpha_bits": "407483b8df201947",
+      "beta_bits": "3f76534c5912cf34",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": 1,
+      "relative_tolerance_bits": "3d52f5234e38f66d",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.282326346639497e2, beta 5.450533136514047e-3, discount 1e-3, tolerance 2.6940327259754495e-13",
+      "outcome": {
+        "value_bits": "3ef1772ad1ad83b7",
+        "series_terms": 9,
+        "remaining_upper_bound_bits": "3c54b1a7759eae9d",
+        "value": "1.6656396023665312e-5"
+      }
+    },
+    {
+      "id": "base-90-next-below",
+      "alpha_bits": "407483b8df201947",
+      "beta_bits": "3f76534c5912cf34",
+      "discount_bits": "3f50624dd2f1a9fc",
+      "renewal": 1,
+      "relative_tolerance_bits": "3d52f5234e38f66c",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.282326346639497e2, beta 5.450533136514047e-3, discount 1e-3, tolerance 2.694032725975449e-13",
+      "outcome": {
+        "value_bits": "3ef1772ad1ad83b7",
+        "series_terms": 10,
+        "remaining_upper_bound_bits": "3c01aa64b1cfa56f",
+        "value": "1.6656396023665312e-5"
+      }
+    },
+    {
+      "id": "base-91-tightest",
+      "alpha_bits": "40486fbe5b864094",
+      "beta_bits": "401b555d2327547a",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": null,
+      "relative_tolerance_bits": "3e30d316587c1305",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.887299675040518e1, beta 6.833363103175651e0, discount 1.23e-2, tolerance 3.917273068208344e-9",
+      "outcome": {
+        "value_bits": "3ff24062f9506b9c",
+        "series_terms": 16,
+        "remaining_upper_bound_bits": "3e33312d8cc435f1",
+        "value": "1.1407193888505622e0"
+      }
+    },
+    {
+      "id": "base-91-next-below",
+      "alpha_bits": "40486fbe5b864094",
+      "beta_bits": "401b555d2327547a",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": null,
+      "relative_tolerance_bits": "3e30d316587c1304",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.887299675040518e1, beta 6.833363103175651e0, discount 1.23e-2, tolerance 3.917273068208343e-9",
+      "outcome": {
+        "value_bits": "3ff24062f951928e",
+        "series_terms": 17,
+        "remaining_upper_bound_bits": "3e176acf4bc16caa",
+        "value": "1.140719388867328e0"
+      }
+    },
+    {
+      "id": "base-92-tightest",
+      "alpha_bits": "3fc3c91ad157b884",
+      "beta_bits": "3fe31df1d0bb00e4",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 96,
+      "relative_tolerance_bits": "3d236bc3f6c436c1",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.545747301274255e-1, beta 5.974053456084474e-1, discount 1e-1, tolerance 3.449855320932899e-14",
+      "outcome": {
+        "value_bits": "4025a5e5cd3a501e",
+        "series_terms": 323,
+        "remaining_upper_bound_bits": "3d5a46cf784291d9",
+        "value": "1.0824018872612267e1"
+      }
+    },
+    {
+      "id": "base-92-next-below",
+      "alpha_bits": "3fc3c91ad157b884",
+      "beta_bits": "3fe31df1d0bb00e4",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 96,
+      "relative_tolerance_bits": "3d236bc3f6c436c0",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.545747301274255e-1, beta 5.974053456084474e-1, discount 1e-1, tolerance 3.449855320932898e-14",
+      "outcome": {
+        "value_bits": "4025a5e5cd3a5031",
+        "series_terms": 324,
+        "remaining_upper_bound_bits": "3d57e1065d5b2307",
+        "value": "1.0824018872612301e1"
+      }
+    },
+    {
+      "id": "base-93-tightest",
+      "alpha_bits": "3fa0d4ba5481b4a0",
+      "beta_bits": "4008f25b112923c7",
+      "discount_bits": "3fb999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3df8d8dfc19d7785",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.287298471045941e-2, beta 3.1183377590827805e0, discount 1e-1, tolerance 3.615738278359712e-10",
+      "outcome": {
+        "value_bits": "40251bab476d1603",
+        "series_terms": 227,
+        "remaining_upper_bound_bits": "3e3063ced23c4a34",
+        "value": "1.0554041130129013e1"
+      }
+    },
+    {
+      "id": "base-93-next-below",
+      "alpha_bits": "3fa0d4ba5481b4a0",
+      "beta_bits": "4008f25b112923c7",
+      "discount_bits": "3fb999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3df8d8dfc19d7784",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.287298471045941e-2, beta 3.1183377590827805e0, discount 1e-1, tolerance 3.6157382783597116e-10",
+      "outcome": {
+        "value_bits": "40251bab477010c7",
+        "series_terms": 228,
+        "remaining_upper_bound_bits": "3e2dcba5b1c328f8",
+        "value": "1.0554041130475879e1"
+      }
+    },
+    {
+      "id": "base-94-tightest",
+      "alpha_bits": "3fd208779c0408aa",
+      "beta_bits": "3fd917aba5c29c82",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": null,
+      "relative_tolerance_bits": "3e1c5b566137b62e",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.8176679836190976e-1, beta 3.920697325469932e-1, discount 1.23e-2, tolerance 1.6505822306779036e-9",
+      "outcome": {
+        "value_bits": "40324202957e4017",
+        "series_terms": 1565,
+        "remaining_upper_bound_bits": "3e602ddf43066a18",
+        "value": "1.8257851928065147e1"
+      }
+    },
+    {
+      "id": "base-94-next-below",
+      "alpha_bits": "3fd208779c0408aa",
+      "beta_bits": "3fd917aba5c29c82",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": null,
+      "relative_tolerance_bits": "3e1c5b566137b62d",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.8176679836190976e-1, beta 3.920697325469932e-1, discount 1.23e-2, tolerance 1.6505822306779034e-9",
+      "outcome": {
+        "value_bits": "40324202957fd2a0",
+        "series_terms": 1566,
+        "remaining_upper_bound_bits": "3e5ff59e5ba5a599",
+        "value": "1.825785192843125e1"
+      }
+    },
+    {
+      "id": "base-95-tightest",
+      "alpha_bits": "403b6d16285325fa",
+      "beta_bits": "3fc8ae88797666d7",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": null,
+      "relative_tolerance_bits": "3dcd76a8f0e2fbd9",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.742611934690465e1, beta 1.9282632761751614e-1, discount 1.8e-3, tolerance 5.359382218471369e-11",
+      "outcome": {
+        "value_bits": "3ff01dd4ddec32a8",
+        "series_terms": 17,
+        "remaining_upper_bound_bits": "3dcdad92dae5228b",
+        "value": "1.0072830838063656e0"
+      }
+    },
+    {
+      "id": "base-95-next-below",
+      "alpha_bits": "403b6d16285325fa",
+      "beta_bits": "3fc8ae88797666d7",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": null,
+      "relative_tolerance_bits": "3dcd76a8f0e2fbd8",
+      "max_terms": 1000000,
+      "inputs": "alpha 2.742611934690465e1, beta 1.9282632761751614e-1, discount 1.8e-3, tolerance 5.3593822184713685e-11",
+      "outcome": {
+        "value_bits": "3ff01dd4ddec334a",
+        "series_terms": 18,
+        "remaining_upper_bound_bits": "3db5fed10bddf2fa",
+        "value": "1.0072830838064015e0"
+      }
+    },
+    {
+      "id": "base-96-tightest",
+      "alpha_bits": "3fa8cd65b1537242",
+      "beta_bits": "4043a4c24ea29679",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3e4d95aa26b07e34",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.844205655692636e-2, beta 3.928717978419167e1, discount 8e-3, tolerance 1.3776415749550844e-8",
+      "outcome": {
+        "value_bits": "405dbd5164bf9c09",
+        "series_terms": 2254,
+        "remaining_upper_bound_bits": "3ebb7ea96702f293",
+        "value": "1.1895809286796442e2"
+      }
+    },
+    {
+      "id": "base-96-next-below",
+      "alpha_bits": "3fa8cd65b1537242",
+      "beta_bits": "4043a4c24ea29679",
+      "discount_bits": "3f80624dd2f1a9fc",
+      "renewal": null,
+      "relative_tolerance_bits": "3e4d95aa26b07e33",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.844205655692636e-2, beta 3.928717978419167e1, discount 8e-3, tolerance 1.3776415749550842e-8",
+      "outcome": {
+        "value_bits": "405dbd5164cd92e5",
+        "series_terms": 2255,
+        "remaining_upper_bound_bits": "3ebb46a6da818f1c",
+        "value": "1.1895809288096969e2"
+      }
+    },
+    {
+      "id": "base-97-tightest",
+      "alpha_bits": "3faa449f1bad676d",
+      "beta_bits": "402feace01ecda1a",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 6,
+      "relative_tolerance_bits": "3d2f2716421eec0b",
+      "max_terms": 1000000,
+      "inputs": "alpha 5.1304790619453346e-2, beta 1.5958602962648957e1, discount 1e-1, tolerance 5.5338282195665885e-14",
+      "outcome": {
+        "value_bits": "402592388e6c810a",
+        "series_terms": 319,
+        "remaining_upper_bound_bits": "3d64efe78f087942",
+        "value": "1.0785587740655064e1"
+      }
+    },
+    {
+      "id": "base-97-next-below",
+      "alpha_bits": "3faa449f1bad676d",
+      "beta_bits": "402feace01ecda1a",
+      "discount_bits": "3fb999999999999a",
+      "renewal": 6,
+      "relative_tolerance_bits": "3d2f2716421eec0a",
+      "max_terms": 1000000,
+      "inputs": "alpha 5.1304790619453346e-2, beta 1.5958602962648957e1, discount 1e-1, tolerance 5.533828219566588e-14",
+      "outcome": {
+        "value_bits": "402592388e6c8126",
+        "series_terms": 320,
+        "remaining_upper_bound_bits": "3d6307e7bd875b4a",
+        "value": "1.0785587740655114e1"
+      }
+    },
+    {
+      "id": "base-98-tightest",
+      "alpha_bits": "3fa4b1995b6e620e",
+      "beta_bits": "3fac1e3d7621eedc",
+      "discount_bits": "3fd3333333333333",
+      "renewal": 60,
+      "relative_tolerance_bits": "3da86d2e78ecb008",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.041747323134724e-2, beta 5.491821353004209e-2, discount 3e-1, tolerance 1.110788178355614e-11",
+      "outcome": {
+        "value_bits": "401148de412c8b88",
+        "series_terms": 96,
+        "remaining_upper_bound_bits": "3dca632f6ea97990",
+        "value": "4.321160333961309e0"
+      }
+    },
+    {
+      "id": "base-98-next-below",
+      "alpha_bits": "3fa4b1995b6e620e",
+      "beta_bits": "3fac1e3d7621eedc",
+      "discount_bits": "3fd3333333333333",
+      "renewal": 60,
+      "relative_tolerance_bits": "3da86d2e78ecb007",
+      "max_terms": 1000000,
+      "inputs": "alpha 4.041747323134724e-2, beta 5.491821353004209e-2, discount 3e-1, tolerance 1.1107881783556138e-11",
+      "outcome": {
+        "value_bits": "401148de412cbc3a",
+        "series_terms": 97,
+        "remaining_upper_bound_bits": "3dc44af135e50eb8",
+        "value": "4.321160333972381e0"
+      }
+    },
+    {
+      "id": "base-99-tightest",
+      "alpha_bits": "40288335753f4d3a",
+      "beta_bits": "4028eb21f2f400f5",
+      "discount_bits": "3f947ae147ae147b",
+      "renewal": null,
+      "relative_tolerance_bits": "3dd20f3b44346fde",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.225626722715116e1, beta 1.2459243385587323e1, discount 2e-2, tolerance 6.57000712958669e-11",
+      "outcome": {
+        "value_bits": "400076edcaf6a01b",
+        "series_terms": 113,
+        "remaining_upper_bound_bits": "3de29576e89e44db",
+        "value": "2.0580707413210013e0"
+      }
+    },
+    {
+      "id": "base-99-next-below",
+      "alpha_bits": "40288335753f4d3a",
+      "beta_bits": "4028eb21f2f400f5",
+      "discount_bits": "3f947ae147ae147b",
+      "renewal": null,
+      "relative_tolerance_bits": "3dd20f3b44346fdd",
+      "max_terms": 1000000,
+      "inputs": "alpha 1.225626722715116e1, beta 1.2459243385587323e1, discount 2e-2, tolerance 6.570007129586689e-11",
+      "outcome": {
+        "value_bits": "400076edcaf6b555",
+        "series_terms": 114,
+        "remaining_upper_bound_bits": "3de0960beaa3d0ce",
+        "value": "2.0580707413234145e0"
+      }
+    },
+    {
+      "id": "base-100-tightest",
+      "alpha_bits": "4075faa27aca9d16",
+      "beta_bits": "3f503e279861951d",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": null,
+      "relative_tolerance_bits": "3cf4fffc2812fcf9",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.5166466788431114e2, beta 9.91381327844216e-4, discount 1.23e-2, tolerance 4.662923681275759e-15",
+      "outcome": {
+        "value_bits": "3ff00002eda8ed0a",
+        "series_terms": 7,
+        "remaining_upper_bound_bits": "3cf48f06d55678dd",
+        "value": "1.0000027927006294e0"
+      }
+    },
+    {
+      "id": "base-100-next-below",
+      "alpha_bits": "4075faa27aca9d16",
+      "beta_bits": "3f503e279861951d",
+      "discount_bits": "3f8930be0ded288d",
+      "renewal": null,
+      "relative_tolerance_bits": "3cf4fffc2812fcf8",
+      "max_terms": 1000000,
+      "inputs": "alpha 3.5166466788431114e2, beta 9.91381327844216e-4, discount 1.23e-2, tolerance 4.662923681275758e-15",
+      "outcome": {
+        "value_bits": "3ff00002eda8ed0a",
+        "series_terms": 8,
+        "remaining_upper_bound_bits": "3c95cecccbf153f4",
+        "value": "1.0000027927006294e0"
+      }
+    },
+    {
+      "id": "refusal-0",
+      "alpha_bits": "3fe6872b020c49ba",
+      "beta_bits": "3ff2e978d4fdf3b6",
+      "discount_bits": "3fb999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3d16849b86a12b9b",
+      "max_terms": 50,
+      "inputs": "alpha 7.04e-1, beta 1.182e0, discount 1e-1, tolerance 2e-14",
+      "outcome": {
+        "refusal": "sBG discounted-series precision was not reached within the term cap; no estimate is shown."
+      }
+    },
+    {
+      "id": "refusal-1",
+      "alpha_bits": "3ff0000000000000",
+      "beta_bits": "4008000000000000",
+      "discount_bits": "3f5d7dbf487fcb92",
+      "renewal": null,
+      "relative_tolerance_bits": "3d16849b86a12b9b",
+      "max_terms": 4000,
+      "inputs": "alpha 1e0, beta 3e0, discount 1.8e-3, tolerance 2e-14",
+      "outcome": {
+        "refusal": "sBG discounted-series precision was not reached within the term cap; no estimate is shown."
+      }
+    },
+    {
+      "id": "refusal-2",
+      "alpha_bits": "4000000000000000",
+      "beta_bits": "401c000000000000",
+      "discount_bits": "3fa999999999999a",
+      "renewal": null,
+      "relative_tolerance_bits": "3c670ef54646d497",
+      "max_terms": 1000000,
+      "inputs": "alpha 2e0, beta 7e0, discount 5e-2, tolerance 1e-17",
+      "outcome": {
+        "refusal": "sBG discounted-series precision was not reached within the term cap; no estimate is shown."
+      }
+    }
+  ]
+}

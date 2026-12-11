@@ -1,0 +1,24 @@
+{
+  "format": "cholesky-solver-reference-v1",
+  "inputs": {
+    "keys.json": "967b957cadfb71ce6c66fa36054dfb96d8931fc01c56262bddc8471584319e4e"
+  },
+  "routes": {
+    "condition.json": "route 1: exact rational inverse (Python integers), norms at 60 digits in mpmath; route 2: mpmath LU inverse and norms at 90 digits; agreement within 1e-40 relative",
+    "bits.json": "emulation of the documented operation order in Python binary64 arithmetic"
+  },
+  "largest_route_disagreement": "2.78e-61",
+  "conditions": 79,
+  "bit_systems": 512,
+  "native_calls_for_expected_answers": 0,
+  "files": {
+    "condition.json": {
+      "sha256": "3103512c861aa83b54666d68ad607529bcc8405df34ed3cce5435a3e13290975",
+      "bytes": 7319
+    },
+    "bits.json": {
+      "sha256": "d500d723626d69ce253fad7f937b66c76f69fcd375b58b475689b5f5bc4712d4",
+      "bytes": 209548
+    }
+  }
+}

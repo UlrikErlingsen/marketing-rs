@@ -1,0 +1,416 @@
+{
+  "citations": [
+    {
+      "authors": [
+        "Colombo, R.",
+        "Jiang, W."
+      ],
+      "doi": "10.1002/(SICI)1520-6653(199922)13:3<2::AID-DIR1>3.0.CO;2-H",
+      "issue": 3,
+      "journal": "Journal of Interactive Marketing",
+      "pages": "2-12",
+      "title": "A stochastic RFM model",
+      "volume": 13,
+      "year": 1999
+    },
+    {
+      "authors": [
+        "Fader, P. S.",
+        "Hardie, B. G. S.",
+        "Lee, K. L."
+      ],
+      "doi": "10.1509/jmkr.2005.42.4.415",
+      "issue": 4,
+      "journal": "Journal of Marketing Research",
+      "pages": "415-430",
+      "title": "RFM and CLV: Using Iso-Value Curves for Customer Base Analysis",
+      "volume": 42,
+      "year": 2005
+    },
+    {
+      "authors": [
+        "Fader, P. S.",
+        "Hardie, B. G. S."
+      ],
+      "equations": [
+        1,
+        3,
+        5
+      ],
+      "title": "The Gamma-Gamma Model of Monetary Value",
+      "url": "https://www.brucehardie.com/notes/025/gamma_gamma.pdf",
+      "use": "Mathematical derivation only; no observations or prose redistributed.",
+      "year": 2013
+    }
+  ],
+  "counts": {
+    "fixed_positive_frequency": 60,
+    "independent_optimizer_starts": 1,
+    "population_only": 12,
+    "reference_optimizer_starts": 4,
+    "synthetic_fits": 1,
+    "synthetic_histories": 1000
+  },
+  "domain_qualifications": {
+    "conditional_mean": "Finite only for p*x+q>1; otherwise unbounded/null and API refusal.",
+    "counts": {
+      "finite_conditional_reference_agreement": 40,
+      "finite_population_only": 5,
+      "finite_q_one_source_equation_only": 15,
+      "unbounded_conditional": 5,
+      "unbounded_population_only": 7
+    },
+    "likelihood_normalization": "Negative weighted average, denominator sum(weights). Total LL is negative NLL times sum(weights).",
+    "nonfinite_json": "Nonfinite raw values use null, an explicit status, and a symbolic string. No JSON numeric NaN or Infinity.",
+    "population_mean": "Finite only for q>1; otherwise unbounded/null and API refusal.",
+    "q_below_one": "Finite posterior expectations may coexist with unbounded population expectations. Raw reference means outside the finite posterior domain are diagnostic only.",
+    "q_one": "All 15 q=1 conditional keys use exact rational/source-equation means. Raw Lifetimes NaN is null with status nan. They do not claim reference agreement.",
+    "reference_terminology": "The reference API calls predictions profit. Keys use expected average value and make no profit or margin assumption.",
+    "x_zero": "Separate population-only cases have no fictitious average or likelihood."
+  },
+  "files": {
+    "LICENSE": {
+      "bytes": 306,
+      "sha256": "c850320fade069d8d5bd7c5bc9edd053969de86968ebd72b3437e0ec34cbc777"
+    },
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "README.md": {
+      "bytes": 7006,
+      "sha256": "643900f2876202a789cb3b26ca39d8a2b5757c9c6f3b9284a1e2cd9a2ffec21f"
+    },
+    "THIRD_PARTY_NOTICES.md": {
+      "bytes": 1407,
+      "sha256": "15790b9072c8186077fffc489a3e60a69fc589495b6cf90ec7541200a68f62c4"
+    },
+    "fixed.json": {
+      "bytes": 70009,
+      "sha256": "f81b2731ec35ff42a3899bf5c24f3eaf218ca57f51d269afda03b57afba1a2da"
+    },
+    "generate.py": {
+      "bytes": 19536,
+      "sha256": "848fd1965ee66fc47e00eb810b848ea79327455944864966b74130b2bec5aca3"
+    },
+    "generation_metadata.json": {
+      "bytes": 4372,
+      "sha256": "10ea07c18d8e91fd71c018076859736907c510a118098cec645dc395e3c81298"
+    },
+    "requirements.txt": {
+      "bytes": 942,
+      "sha256": "3273c57183c3b1e2af42f94cb539408453d5a6ee81e1dba17bc2e4323aba9ae5"
+    },
+    "synthetic_fit.json": {
+      "bytes": 123054,
+      "sha256": "1570fa2a5babc1dc988d9018c5510fa5457e2e282053dcf7bc657eac1fb70f32"
+    },
+    "transformations.json": {
+      "bytes": 2124,
+      "sha256": "f354f5481b31a93ace3005cf035cb8d848a41c5411a78d6e7712380c0de54018"
+    },
+    "validate.py": {
+      "bytes": 7930,
+      "sha256": "b713f96a65e29fd23d890b6823aceb2ca9fee63b207b44f7a4f15fa999eadf7f"
+    }
+  },
+  "fit_qualification": {
+    "evidence": "Independent converged optimum, positive local NLL Hessian, high-precision stationarity and several converged reference starts.",
+    "failed_start_message": "Desired error not necessarily achieved due to precision loss.",
+    "failed_start_natural": [
+      5.0,
+      8.0,
+      40.0
+    ],
+    "failed_start_status": 2,
+    "global_optimum_claim": false,
+    "independent_optimizer_success": true,
+    "reference_failed_starts": 1,
+    "reference_successful_starts": 3,
+    "selection_excludes_failure": true
+  },
+  "hash_convention": "files hashes every payload file except manifest.json and SHA256SUMS. SHA256SUMS hashes the payload plus manifest.json and excludes itself. SHA256SUMS SHA-256 is the external bundle seal.",
+  "license": "MIT OR Apache-2.0",
+  "mpmath_decimal_precision": 80,
+  "optimizer_settings": {
+    "independent": {
+      "gradient_termination_norm": "Euclidean norm, SciPy trust-region default",
+      "method": "trust-exact",
+      "objective": "SciPy beta-prime logpdf with a=p*x, b=q, scale=v/x; analytic source-equation score and Hessian.",
+      "options": {
+        "gtol": 1e-10,
+        "maxiter": 2000
+      },
+      "start_natural": [
+        2.0,
+        3.0,
+        12.0
+      ],
+      "tol": 1e-10,
+      "version_pinned_defaults": {
+        "eta": 0.15,
+        "initial_trust_radius": 1.0,
+        "max_trust_radius": 1000.0
+      }
+    },
+    "initial_params_semantics": "Lifetimes initial_params are log parameters, not natural parameters.",
+    "parameter_coordinates": "log(p), log(q), log(v)",
+    "penalizer_coef": 0.0,
+    "q_constraint": false,
+    "reference": {
+      "bounds": null,
+      "jac": true,
+      "method_argument": null,
+      "options": {
+        "disp": false,
+        "gtol": 1e-08,
+        "maxiter": 2000
+      },
+      "resolved_method": "BFGS",
+      "selection": "Smallest average unpenalized NLL among successful runs; first run breaks ties.",
+      "starts_natural": [
+        [
+          1.0,
+          2.0,
+          10.0
+        ],
+        [
+          3.0,
+          4.0,
+          20.0
+        ],
+        [
+          0.5,
+          1.5,
+          5.0
+        ],
+        [
+          5.0,
+          8.0,
+          40.0
+        ]
+      ],
+      "tol": 1e-08,
+      "version_pinned_defaults": {
+        "c1": 0.0001,
+        "c2": 0.9,
+        "norm": "infinity",
+        "xrtol": 0.0
+      }
+    }
+  },
+  "package_versions": {
+    "Lifetimes": "0.11.3",
+    "autograd": "1.8.0",
+    "dill": "0.4.1",
+    "mpmath": "1.3.0",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "python-dateutil": "4.0.0",
+    "pytz": "2026.6",
+    "scipy": "1.16.2",
+    "tzdata": "2026.6"
+  },
+  "reference": {
+    "dependency_wheels": [
+      {
+        "bytes": 584221,
+        "filename": "Lifetimes-0.11.3-py3-none-any.whl",
+        "sha256": "261e3dc89977c2b60767ca6728aaa29d429de0c814635070a749c36555895da8"
+      },
+      {
+        "bytes": 51478,
+        "filename": "autograd-1.8.0-py3-none-any.whl",
+        "sha256": "4ab9084294f814cf56c280adbe19612546a35574d67c574b04933c7d2ecb7d78"
+      },
+      {
+        "bytes": 120019,
+        "filename": "dill-0.4.1-py3-none-any.whl",
+        "sha256": "1e1ce33e978ae97fcfcff5638477032b801c46c7c65cf717f95fbc2248f79a9d"
+      },
+      {
+        "bytes": 536198,
+        "filename": "mpmath-1.3.0-py3-none-any.whl",
+        "sha256": "a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c"
+      },
+      {
+        "bytes": 5076765,
+        "filename": "numpy-2.2.6-cp313-cp313-macosx_14_0_arm64.whl",
+        "sha256": "f1372f041402e37e5e633e586f62aa53de2eac8d98cbfb822806ce4bbefcb74d"
+      },
+      {
+        "bytes": 11281573,
+        "filename": "pandas-2.2.3-cp313-cp313-macosx_11_0_arm64.whl",
+        "sha256": "3508d914817e153ad359d7e069d752cdd736a247c322d932eb89e6bc84217f28"
+      },
+      {
+        "bytes": 92853,
+        "filename": "python_dateutil-4.0.0-py3-none-any.whl",
+        "sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c"
+      },
+      {
+        "bytes": 506321,
+        "filename": "pytz-2026.6-py2.py3-none-any.whl",
+        "sha256": "7fed3fee8fd6bd4a2b7b75a8d56021d0624127bf69bd5691f115db929ac570b3"
+      },
+      {
+        "bytes": 20855689,
+        "filename": "scipy-1.16.2-cp313-cp313-macosx_14_0_arm64.whl",
+        "sha256": "e52729ffd45b68777c5319560014d6fd251294200625d9d70fd8626516fc49f5"
+      },
+      {
+        "bytes": 348210,
+        "filename": "tzdata-2026.6-py2.py3-none-any.whl",
+        "sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec"
+      }
+    ],
+    "installed_dependency_file_checks": {
+      "Lifetimes-0.11.3-py3-none-any.whl": {
+        "files_checked": 12,
+        "installed_python_and_native_library_files_match": true
+      },
+      "autograd-1.8.0-py3-none-any.whl": {
+        "files_checked": 37,
+        "installed_python_and_native_library_files_match": true
+      },
+      "dill-0.4.1-py3-none-any.whl": {
+        "files_checked": 46,
+        "installed_python_and_native_library_files_match": true
+      },
+      "mpmath-1.3.0-py3-none-any.whl": {
+        "files_checked": 87,
+        "installed_python_and_native_library_files_match": true
+      },
+      "numpy-2.2.6-cp313-cp313-macosx_14_0_arm64.whl": {
+        "files_checked": 430,
+        "installed_python_and_native_library_files_match": true
+      },
+      "pandas-2.2.3-cp313-cp313-macosx_11_0_arm64.whl": {
+        "files_checked": 1455,
+        "installed_python_and_native_library_files_match": true
+      },
+      "python_dateutil-4.0.0-py3-none-any.whl": {
+        "files_checked": 21,
+        "installed_python_and_native_library_files_match": true
+      },
+      "pytz-2026.6-py2.py3-none-any.whl": {
+        "files_checked": 6,
+        "installed_python_and_native_library_files_match": true
+      },
+      "scipy-1.16.2-cp313-cp313-macosx_14_0_arm64.whl": {
+        "files_checked": 1078,
+        "installed_python_and_native_library_files_match": true
+      },
+      "tzdata-2026.6-py2.py3-none-any.whl": {
+        "files_checked": 22,
+        "installed_python_and_native_library_files_match": true
+      }
+    },
+    "installed_distribution_files_match_wheel": true,
+    "license": "MIT",
+    "package": "Lifetimes",
+    "provenance_method": "Downloaded pinned source archive and relevant files; installed fitter, base fitter and utilities match pinned file bytes. Recorded downloaded wheel SHA-256 values; requirements pin those wheel hashes.",
+    "repository": "https://github.com/CamDavidsonPilon/lifetimes",
+    "reproducibility_platform": "CPython 3.13.5, macOS arm64",
+    "source_commit": "bd3ae6e13bc82b46fca7ce93130b2cfce4e8d7cf",
+    "source_files_and_archive": {
+      "base_fitter": {
+        "bytes": 5044,
+        "installed_matches": true,
+        "installed_sha256": "77a75fc3763c63943884f2d70c4386f28e3e23c80b1d34ec36469607f0816b8c",
+        "sha256": "77a75fc3763c63943884f2d70c4386f28e3e23c80b1d34ec36469607f0816b8c",
+        "url": "https://raw.githubusercontent.com/CamDavidsonPilon/lifetimes/bd3ae6e13bc82b46fca7ce93130b2cfce4e8d7cf/lifetimes/fitters/__init__.py"
+      },
+      "gamma_gamma_fitter": {
+        "bytes": 10047,
+        "installed_matches": true,
+        "installed_sha256": "47568cfa16a9c9f45b7b09148e58836bb0ddac9c600200410d0f125393ce65d0",
+        "sha256": "47568cfa16a9c9f45b7b09148e58836bb0ddac9c600200410d0f125393ce65d0",
+        "url": "https://raw.githubusercontent.com/CamDavidsonPilon/lifetimes/bd3ae6e13bc82b46fca7ce93130b2cfce4e8d7cf/lifetimes/fitters/gamma_gamma_fitter.py"
+      },
+      "license": {
+        "bytes": 1094,
+        "sha256": "eabba5d927630ba270781bd2704815fd9ec942bceb418ffc05b43fec4d4ac2cc",
+        "url": "https://raw.githubusercontent.com/CamDavidsonPilon/lifetimes/bd3ae6e13bc82b46fca7ce93130b2cfce4e8d7cf/LICENSE.txt"
+      },
+      "source_archive": {
+        "bytes": 633857,
+        "sha256": "71f9737f9f8b5833992bfeb5810b8766d421b4abd8103ef64f327ea3b2ea7838",
+        "url": "https://codeload.github.com/CamDavidsonPilon/lifetimes/zip/bd3ae6e13bc82b46fca7ce93130b2cfce4e8d7cf"
+      },
+      "utils": {
+        "bytes": 26592,
+        "installed_matches": true,
+        "installed_sha256": "036f46b5b2aef3ba39868f9ad38b9e7e11dc19d14775def9c47babc2fc02f4c4",
+        "sha256": "036f46b5b2aef3ba39868f9ad38b9e7e11dc19d14775def9c47babc2fc02f4c4",
+        "url": "https://raw.githubusercontent.com/CamDavidsonPilon/lifetimes/bd3ae6e13bc82b46fca7ce93130b2cfce4e8d7cf/lifetimes/utils.py"
+      }
+    },
+    "version": "0.11.3"
+  },
+  "runtime": {
+    "architecture": "arm64",
+    "implementation": "CPython",
+    "operating_system": "Darwin",
+    "python": "3.13.5",
+    "release": "27.0.0"
+  },
+  "schema_version": 1,
+  "scope": "Likelihood values use installed Lifetimes and 80-digit equation 1. Finite means use exact rational equation 3 or 5 and installed Lifetimes where valid. q=1 conditional means are source-equation keys, not Lifetimes agreement. Unbounded expectations require refusal. No invalid-input, solver-failure or extreme-overflow implementation keys are claimed.",
+  "synthetic_generation": {
+    "bit_generator": "PCG64",
+    "customers": 1000,
+    "data_rescaling": null,
+    "draw_order": [
+      "x = rng.integers(1, 16, size=1000, dtype=int64)",
+      "nu = rng.gamma(shape=q, scale=1/v, size=1000)",
+      "m = rng.gamma(shape=p*x, scale=1/(nu*x), size=1000)"
+    ],
+    "latent_rate_sha256_little_endian_float64": "57b7d78d420102441fa63d0fa3cf27e72f7b5803ec12c7f2e82b579872aa3c6d",
+    "parameterization": "nu has Gamma shape q and rate v; m given nu,x has Gamma shape p*x and rate nu*x. x is independent of nu.",
+    "parameters": {
+      "p": 2.4,
+      "q": 4.2,
+      "v": 18.0
+    },
+    "seed": 20261109024
+  },
+  "title": "Fresh synthetic gamma-gamma spending keys",
+  "tolerance_freeze": "Declared in generator before fitting and before any target implementation comparison. No target implementation was called or inspected.",
+  "tolerances": {
+    "fit_average_nll_log_gradient_infinity_norm": 1e-07,
+    "fit_conditional_mean": {
+      "absolute": 2e-05,
+      "relative": 2e-05
+    },
+    "fit_parameters": {
+      "absolute": 2e-05,
+      "relative": 2e-05
+    },
+    "fit_total_log_likelihood": {
+      "absolute": 2e-07,
+      "relative": 2e-11
+    },
+    "fixed_log_likelihood": {
+      "absolute": 2e-10,
+      "relative": 2e-12
+    },
+    "fixed_mean": {
+      "absolute": 2e-10,
+      "relative": 2e-12
+    },
+    "independent_average_nll_log_gradient_infinity_norm": 2e-09,
+    "justification": "Fixed tolerances cover double-precision log-gamma cancellation on this bounded grid. Fit tolerances allow termination-level parameter movement along the p/v tradeoff while requiring an independently stationary optimum and a tightly matched objective. These constants are declared before any fit or implementation comparison."
+  },
+  "validation_decimal_precision": 90,
+  "verification": {
+    "independent_serialized_key_validation": "validate.py independently checks every fixed likelihood and mean, weighted and rescaled cases, both fitted total objectives, all 2000 fitted predictions and high-precision numerical stationarity.",
+    "reference_source_and_wheel_checks": "Relevant installed source files match both pinned commit and downloaded wheel; all installed Lifetimes package Python files match downloaded wheel.",
+    "separate_process_regeneration": "All four generated JSON files match byte for byte.",
+    "strict_json": true
+  }
+}

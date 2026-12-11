@@ -1,0 +1,2248 @@
+[
+  {
+    "id": "f01_h01",
+    "independent": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "-0.00039988503731976993697298765967877734357986355121067872388418056",
+      "probability_active": "0.99992499250431122302605244559220488797152528949029514739886713"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.0",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-0.00039988503731976993697298765967877734357986355121067872388418056",
+      "probability_active": "0.99992499250431122302605244559220488797152528949029514739886713"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.0,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      },
+      "log_likelihood": {
+        "absolute_error": 1.4371099796295361e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": -0.00039988503731991365,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.1102230246251565e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.9999249925043111,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f01_h02",
+    "independent": {
+      "expected_purchases": "0.093441707655207618161120061219715060192433029559608690465383281",
+      "log_likelihood": "-1.2402854839298647742382945776375475153697915619978834294842504",
+      "probability_active": "0.2393834748966262594250940178556953844701996841982689301528975"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.093441707655207618161120061219715060192433029559608690465383281",
+      "exposure_relative_error": "1.395635707e-96",
+      "log_likelihood": "-1.2402854839298647742382945776375475153697915619978834294842504",
+      "probability_active": "0.2393834748966262594250940178556953844701996841982689301528975"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 1.1102230246251565e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.09344170765520751,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 4.440892098500626e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": -1.2402854839298643,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.6653345369377348e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.2393834748966261,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f01_h03",
+    "independent": {
+      "expected_purchases": "0.0000089950265143408322277249143886095631424930352691868443322561285",
+      "log_likelihood": "-0.91721298999402002798893328183892713562258944113154195031603442",
+      "probability_active": "0.99994748911074755498584951111852671325728634353619850830674067"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.0000089950265143408322277249143886095631424930352691868443322561285",
+      "exposure_relative_error": "1.428734775e-96",
+      "log_likelihood": "-0.91721298999402002798893328183892713562258944113154195031603442",
+      "probability_active": "0.99994748911074755498584951111852671325728634353619850830674067"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 1.2975748540965462e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": 8.995026515638407e-06,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": -0.91721298999402,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.1102230246251565e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.9999474891107477,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f01_h04",
+    "independent": {
+      "expected_purchases": "2.2062677621578464143991960063516221274720221749642108510161125",
+      "log_likelihood": "-8.1845154127580225920021636970023132139112924020306428396319149",
+      "probability_active": "1.0"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "2.2062677621578464143991960063516221274720221749642108510161125",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-8.1845154127580225920021636970023132139112924020306428396319149",
+      "probability_active": "1.0"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 4.440892098500626e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": 2.206267762157851,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 1.7763568394002505e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -8.184515412758024,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": 1.0,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f01_h05",
+    "independent": {
+      "expected_purchases": "0.0000000037999999991450001123595117583087424435973238058318181395429207",
+      "log_likelihood": "-7.2169313864588170019679377074761512106590238306427209883147201",
+      "probability_active": "0.99999999996249999688964233766417615524340947002153134138633324"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.0000000037999999991450001123595117583087424435973238058318181395429207",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-7.2169313864588170019679377074761512106590238306427209883147201",
+      "probability_active": "0.99999999996249999688964233766417615524340947002153134138633324"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 3.1512591163074036e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 3.800000314270911e-09,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 2.6645352591003757e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -7.216931386458819,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 2.220446049250313e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.9999999999625002,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f01_h06",
+    "independent": {
+      "expected_purchases": "0.000017951851330006903022435973556330399579000358989699016266830196",
+      "log_likelihood": "-7.2207807739546645633016787951942971654703635243260462711044953",
+      "probability_active": "0.000000095468830476163517542698490320393691926645401404724418713246633"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.000017951851330006903022435973556330399579000358989699016266830196",
+      "exposure_relative_error": "1.068358675e-96",
+      "log_likelihood": "-7.2207807739546645633016787951942971654703635243260462711044953",
+      "probability_active": "0.000000095468830476163517542698490320393691926645401404724418713246633"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 9.825582188149884e-20,
+        "qualified": true,
+        "status": "finite",
+        "value": 1.7951851330007e-05,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 6.217248937900877e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -7.2207807739546706,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.3234889800848443e-23,
+        "qualified": true,
+        "status": "finite",
+        "value": 9.54688304761635e-08,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f01_h07",
+    "independent": {
+      "expected_purchases": "0.000000000014084697095679960809864222656534919372951970161295629171039438",
+      "log_likelihood": "-3.7917679943205853468982811934376509174321114830587471039214101",
+      "probability_active": "0.00000025251998917381323187998474842174959042085719763887292613186275"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.000000000014084697095679960809864222656534919372951970161295629171039438",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-3.7917679943205853468982811934376509174321114830587471039214101",
+      "probability_active": "0.00000025251998917381323187998474842174959042085719763887292613186275"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 5.601402151919145e-23,
+        "qualified": true,
+        "status": "finite",
+        "value": 1.4084697095623947e-11,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 1.3322676295501878e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -3.791767994320584,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 4.235164736271502e-22,
+        "qualified": true,
+        "status": "finite",
+        "value": 2.5251998917381365e-07,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f01_h08",
+    "independent": {
+      "expected_purchases": "0.38123045984829025939446543276634552666404852378973610339225571",
+      "log_likelihood": "-18.453510194788258058832808274743695142529269534638227185251932",
+      "probability_active": "0.013733161473324254096991517306897662550289983970425354054717682"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.38123045984829025939446543276634552666404852378973610339225571",
+      "exposure_relative_error": "1.265789009e-96",
+      "log_likelihood": "-18.453510194788258058832808274743695142529269534638227185251932",
+      "probability_active": "0.013733161473324254096991517306897662550289983970425354054717682"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 1.1379786002407855e-14,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.38123045984827886,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 2.842170943040401e-14,
+        "qualified": true,
+        "status": "finite",
+        "value": -18.45351019478823,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 3.885780586188048e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.013733161473323865,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f02_h01",
+    "independent": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "-0.00019995239067079415503327792531754928391735201410709882005977599",
+      "probability_active": "0.99966674442688294237201677961028991513941023808525730408728568"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.0",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-0.00019995239067079415503327792531754928391735201410709882005977599",
+      "probability_active": "0.99966674442688294237201677961028991513941023808525730408728568"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": null,
+        "qualified": false,
+        "status": "nan",
+        "value": null,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      },
+      "log_likelihood": {
+        "absolute_error": 1.8393489856216583e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": -0.00019995239067061021,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.1102230246251565e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.9996667444268829,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f02_h02",
+    "independent": {
+      "expected_purchases": "0.017167707869813275758454780551392610397042439840414592087844909",
+      "log_likelihood": "-0.55377325026170148456283829043550165609462120541411334852093784",
+      "probability_active": "0.03428641454317951631885481622917446777007195741821310597324796"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.017167707869813275758454780551392610397042439840414592087844909",
+      "exposure_relative_error": "1.551405742e-96",
+      "log_likelihood": "-0.55377325026170148456283829043550165609462120541411334852093784",
+      "probability_active": "0.03428641454317951631885481622917446777007195741821310597324796"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": null,
+        "qualified": false,
+        "status": "nan",
+        "value": null,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      },
+      "log_likelihood": {
+        "absolute_error": 1.9984014443252818e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -0.5537732502617034,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 4.85722573273506e-17,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.034286414543179565,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f02_h03",
+    "independent": {
+      "expected_purchases": "0.0000034272762772659371737322349476797050713350831845519964462744381",
+      "log_likelihood": "-1.6098807120978074353333050759544773128012477813260909581327227",
+      "probability_active": "0.99976671643303719693472720567241426658496461855680299353786446"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.0000034272762772659371737322349476797050713350831845519964462744381",
+      "exposure_relative_error": "1.42873662e-96",
+      "log_likelihood": "-1.6098807120978074353333050759544773128012477813260909581327227",
+      "probability_active": "0.99976671643303719693472720567241426658496461855680299353786446"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": null,
+        "qualified": false,
+        "status": "nan",
+        "value": null,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      },
+      "log_likelihood": {
+        "absolute_error": 4.440892098500626e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": -1.609880712097807,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 5.551115123125783e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.9997667164330366,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f02_h04",
+    "independent": {
+      "expected_purchases": "1.4837860597879863222787202767191372472928507004387973295226299",
+      "log_likelihood": "-9.2811589148833126103027769887363965907044458605643343395136089",
+      "probability_active": "1.0"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "1.4837860597879863222787202767191372472928507004387973295226299",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-9.2811589148833126103027769887363965907044458605643343395136089",
+      "probability_active": "1.0"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": null,
+        "qualified": false,
+        "status": "nan",
+        "value": null,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      },
+      "log_likelihood": {
+        "absolute_error": 1.7763568394002505e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -9.281158914883314,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": 1.0,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f02_h05",
+    "independent": {
+      "expected_purchases": "0.0000000029333333317333333143203666473321356866542089033985731283611466",
+      "log_likelihood": "-8.0547132546144089045509072240520689946897291388086100465116423",
+      "probability_active": "0.99999999990909090155572384636033989786032335699433964256713424"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.0000000029333333317333333143203666473321356866542089033985731283611466",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-8.0547132546144089045509072240520689946897291388086100465116423",
+      "probability_active": "0.99999999990909090155572384636033989786032335699433964256713424"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": null,
+        "qualified": false,
+        "status": "nan",
+        "value": null,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      },
+      "log_likelihood": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": -8.05471325461441,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.9999999999090909,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f02_h06",
+    "independent": {
+      "expected_purchases": "0.000021859054743082245396693553241929964571882792017463622904873767",
+      "log_likelihood": "-9.961068998304931574482182489605353210731072576617053123916664",
+      "probability_active": "0.0000004660828263803049718815773935138038598690542162260976061818359"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.000021859054743082245396693553241929964571882792017463622904873767",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-9.961068998304931574482182489605353210731072576617053123916664",
+      "probability_active": "0.0000004660828263803049718815773935138038598690542162260976061818359"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": null,
+        "qualified": false,
+        "status": "nan",
+        "value": null,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      },
+      "log_likelihood": {
+        "absolute_error": 1.2434497875801753e-14,
+        "qualified": true,
+        "status": "finite",
+        "value": -9.961068998304944,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 4.923379005915621e-21,
+        "qualified": true,
+        "status": "finite",
+        "value": 4.660828263803099e-07,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f02_h07",
+    "independent": {
+      "expected_purchases": "0.00000000000052910177406911705588332137917728482040471251391754497095745392",
+      "log_likelihood": "-3.7050202172095346699934287502424787501602058586421901710685106",
+      "probability_active": "0.0000000078899195879682707454831948470217969346669112967738590445363926"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.00000000000052910177406911705588332137917728482040471251391754497095745392",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-3.7050202172095346699934287502424787501602058586421901710685106",
+      "probability_active": "0.0000000078899195879682707454831948470217969346669112967738590445363926"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": null,
+        "qualified": false,
+        "status": "nan",
+        "value": null,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      },
+      "log_likelihood": {
+        "absolute_error": 1.3322676295501878e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -3.7050202172095332,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 2.812414082680294e-23,
+        "qualified": true,
+        "status": "finite",
+        "value": 7.889919587968243e-09,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f02_h08",
+    "independent": {
+      "expected_purchases": "0.40263344630359536656266476489996874795526690129555440553533615",
+      "log_likelihood": "-23.05868106427055565146746170216160102283473819974457800988119",
+      "probability_active": "0.021446706430603305460448065929791404675037361621796685492125508"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.40263344630359536656266476489996874795526690129555440553533615",
+      "exposure_relative_error": "1.560530578e-96",
+      "log_likelihood": "-23.05868106427055565146746170216160102283473819974457800988119",
+      "probability_active": "0.021446706430603305460448065929791404675037361621796685492125508"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": null,
+        "qualified": false,
+        "status": "nan",
+        "value": null,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      },
+      "log_likelihood": {
+        "absolute_error": 1.0658141036401503e-14,
+        "qualified": true,
+        "status": "finite",
+        "value": -23.058681064270566,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.0408340855860843e-17,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.021446706430603316,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f03_h01",
+    "independent": {
+      "equal_rate_relative_integral_error": "1.057930127e-68",
+      "expected_purchases": "0.0",
+      "log_likelihood": "-0.00052481628751250950198608713597319261723624097674146247864034946",
+      "probability_active": "0.99955003940484968417298168505931010502558819343709787918512693"
+    },
+    "independent_crosscheck": {
+      "equal_rate_relative_integral_error": "4.071052525e-95",
+      "expected_purchases": "0.0",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-0.00052481628751250950198608713597319261723624097674146247864034946",
+      "probability_active": "0.99955003940484968417298168505931010502558819343709787918512693"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.0,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      },
+      "log_likelihood": {
+        "absolute_error": 1.042568809062061e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -0.000524816287513552,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.9995500394048497,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f03_h02",
+    "independent": {
+      "equal_rate_relative_integral_error": "0.0",
+      "expected_purchases": "0.0014526914709338984796473471986710564632897001616485445907718997",
+      "log_likelihood": "-0.77211361340800166673379874682439604550073759566245595969155704",
+      "probability_active": "0.0019977208632850172014166375592119165147822187479012063422369396"
+    },
+    "independent_crosscheck": {
+      "equal_rate_relative_integral_error": "0.0",
+      "expected_purchases": "0.0014526914709338984796473471986710564632897001616485445907718997",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-0.77211361340800166673379874682439604550073759566245595969155704",
+      "probability_active": "0.0019977208632850172014166375592119165147822187479012063422369396"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 3.903127820947816e-18,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.0014526914709338946,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 1.6653345369377348e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -0.772113613408,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 6.938893903907228e-18,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.0019977208632850105,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f03_h03",
+    "independent": {
+      "equal_rate_relative_integral_error": "1.308804017e-69",
+      "expected_purchases": "0.0000077456050402784998554224808493762289374101150033973045371584138",
+      "log_likelihood": "-0.64526682904694693448428520318116038375690334690924056107526881",
+      "probability_active": "0.99968501537399449227850839158405401692899811076073734220312788"
+    },
+    "independent_crosscheck": {
+      "equal_rate_relative_integral_error": "1.703604573e-93",
+      "expected_purchases": "0.0000077456050402784998554224808493762289374101150033973045371584138",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-0.64526682904694693448428520318116038375690334690924056107526881",
+      "probability_active": "0.99968501537399449227850839158405401692899811076073734220312788"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 1.847565205210025e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 7.745605040093743e-06,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 1.7763568394002505e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -0.6452668290469488,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.1102230246251565e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.9996850153739946,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f03_h04",
+    "independent": {
+      "equal_rate_relative_integral_error": "0.0",
+      "expected_purchases": "1.8543370664748321107216309786014307054254918162160164664257374",
+      "log_likelihood": "-9.3106475552966089918322349480318146548327754901126692105091151",
+      "probability_active": "1.0"
+    },
+    "independent_crosscheck": {
+      "equal_rate_relative_integral_error": "0.0",
+      "expected_purchases": "1.8543370664748321107216309786014307054254918162160164664257374",
+      "exposure_relative_error": "1.026718255e-96",
+      "log_likelihood": "-9.3106475552966089918322349480318146548327754901126692105091151",
+      "probability_active": "1.0"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 3.552713678800501e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": 1.8543370664748358,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 1.7763568394002505e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -9.31064755529661,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": 1.0,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f03_h05",
+    "independent": {
+      "equal_rate_relative_integral_error": "2.847945347e-63",
+      "expected_purchases": "0.0000000042499999961750001130318379518416163322887635756171988552217846",
+      "log_likelihood": "-8.4549814450888887741953963398000496017851091780508722869373138",
+      "probability_active": "0.99999999984999998756206934198763602743001106856052665630850672"
+    },
+    "independent_crosscheck": {
+      "equal_rate_relative_integral_error": "7.565484367e-88",
+      "expected_purchases": "0.0000000042499999961750001130318379518416163322887635756171988552217846",
+      "exposure_relative_error": "1.395248281e-96",
+      "log_likelihood": "-8.4549814450888887741953963398000496017851091780508722869373138",
+      "probability_active": "0.99999999984999998756206934198763602743001106856052665630850672"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 3.5483407835291557e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 4.2500003510090786e-09,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 1.7763568394002505e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -8.45498144508889,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 2.220446049250313e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.9999999998500002,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f03_h06",
+    "independent": {
+      "equal_rate_relative_integral_error": "1.985236757e-71",
+      "expected_purchases": "0.000000026026281317090490933606837013310125453278076225579148531609876",
+      "log_likelihood": "-6.6564454987445934283474849174712546057859737772098434354452705",
+      "probability_active": "0.0000000020885952285083383032825653754013998564827591423756111440551839"
+    },
+    "independent_crosscheck": {
+      "equal_rate_relative_integral_error": "0.0",
+      "expected_purchases": "0.000000026026281317090490933606837013310125453278076225579148531609876",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-6.6564454987445934283474849174712546057859737772098434354452705",
+      "probability_active": "0.0000000020885952285083383032825653754013998564827591423756111440551839"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 2.0514079191315086e-22,
+        "qualified": true,
+        "status": "finite",
+        "value": 2.6026281317090696e-08,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 1.7763568394002505e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -6.656445498744596,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 4.1359030627651384e-25,
+        "qualified": true,
+        "status": "finite",
+        "value": 2.0885952285083386e-09,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f03_h07",
+    "independent": {
+      "equal_rate_relative_integral_error": "1.330590135e-71",
+      "expected_purchases": "0.00000000000000011130601127504645264005169405688063307710301433324160349577445",
+      "log_likelihood": "-2.1158414469430377498033279313481795567373284061863432340844239",
+      "probability_active": "0.0000000000013682739374649355111446552632708649033449650152290558594941148"
+    },
+    "independent_crosscheck": {
+      "equal_rate_relative_integral_error": "0.0",
+      "expected_purchases": "0.00000000000000011130601127504645264005169405688063307710301433324160349577445",
+      "exposure_relative_error": "1.463049986e-96",
+      "log_likelihood": "-2.1158414469430377498033279313481795567373284061863432340844239",
+      "probability_active": "0.0000000000013682739374649355111446552632708649033449650152290558594941148"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 1.4409037471927544e-28,
+        "qualified": true,
+        "status": "finite",
+        "value": 1.1130601127490237e-16,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 8.881784197001252e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": -2.1158414469430387,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 4.0389678347315804e-27,
+        "qualified": true,
+        "status": "finite",
+        "value": 1.3682739374649396e-12,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f03_h08",
+    "independent": {
+      "equal_rate_relative_integral_error": "0.0",
+      "expected_purchases": "0.063381947761898768946247493145026274061231642066211214343056262",
+      "log_likelihood": "-19.353395168740005281294447373376371927214188026123473160349836",
+      "probability_active": "0.0039200938964363693776887917135929335410991969418001225809240748"
+    },
+    "independent_crosscheck": {
+      "equal_rate_relative_integral_error": "2.678237536e-96",
+      "expected_purchases": "0.063381947761898768946247493145026274061231642066211214343056262",
+      "exposure_relative_error": "1.046261642e-96",
+      "log_likelihood": "-19.353395168740005281294447373376371927214188026123473160349836",
+      "probability_active": "0.0039200938964363693776887917135929335410991969418001225809240748"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 4.85722573273506e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.06338194776189926,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 3.552713678800501e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -19.353395168740008,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 2.42861286636753e-17,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.003920093896436393,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f04_h01",
+    "independent": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "-0.000089982003329409940353408248959198237581655903572521065952667692",
+      "probability_active": "0.99980003099595063823601505623773175904486298115131530004071046"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.0",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-0.000089982003329409940353408248959198237581655903572521065952667692",
+      "probability_active": "0.99980003099595063823601505623773175904486298115131530004071046"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.0,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      },
+      "log_likelihood": {
+        "absolute_error": 8.46761896711179e-17,
+        "qualified": true,
+        "status": "finite",
+        "value": -8.998200332932527e-05,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 4.440892098500626e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.9998000309959502,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f04_h02",
+    "independent": {
+      "expected_purchases": "0.02376093133863539266505621100831643718658707036871201143986884",
+      "log_likelihood": "-0.32886615974345028291592251967855791746462105997954772930076668",
+      "probability_active": "0.13468469658426395029767704332369219190758851437557950723399456"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.02376093133863539266505621100831643718658707036871201143986884",
+      "exposure_relative_error": "1.528546531e-96",
+      "log_likelihood": "-0.32886615974345028291592251967855791746462105997954772930076668",
+      "probability_active": "0.13468469658426395029767704332369219190758851437557950723399456"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 1.0046746511116478e-08,
+        "qualified": false,
+        "status": "finite",
+        "value": 0.023760921291888882,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 6.106226635438361e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": -0.3288661597434497,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.1102230246251565e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.13468469658426385,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f04_h03",
+    "independent": {
+      "expected_purchases": "0.0000028990113387123040354493716283531619366217437888021401407245647",
+      "log_likelihood": "-2.4082955636491995879187382798182166374947453802330360887734311",
+      "probability_active": "0.99986001378979948739923477501249567132652079983151305606765507"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.0000028990113387123040354493716283531619366217437888021401407245647",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-2.4082955636491995879187382798182166374947453802330360887734311",
+      "probability_active": "0.99986001378979948739923477501249567132652079983151305606765507"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 3.201844601967059e-07,
+        "qualified": false,
+        "status": "finite",
+        "value": 3.2191957989090097e-06,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 4.440892098500626e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": -2.4082955636492,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.1102230246251565e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.9998600137897994,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f04_h04",
+    "independent": {
+      "expected_purchases": "1.4481296819577386551644916245617362424752697242530826762978095",
+      "log_likelihood": "-9.9377709092251476184731941471713198131866269434986785600358415",
+      "probability_active": "1.0"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "1.4481296819577386551644916245617362424752697242530826762978095",
+      "exposure_relative_error": "1.770641234e-96",
+      "log_likelihood": "-9.9377709092251476184731941471713198131866269434986785600358415",
+      "probability_active": "1.0"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 2.294977876404758e-06,
+        "qualified": false,
+        "status": "finite",
+        "value": 1.4481273869798623,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 1.7763568394002505e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -9.937770909225149,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": 1.0,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f04_h05",
+    "independent": {
+      "expected_purchases": "0.0000000026538461526213018230204033467212526447301687148915921468478509",
+      "log_likelihood": "-8.6111957827299561911113543193933912443604225087693239684622241",
+      "probability_active": "0.99999999992307691670979394903211108009806624490960110185752981"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.0000000026538461526213018230204033467212526447301687148915921468478509",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-8.6111957827299561911113543193933912443604225087693239684622241",
+      "probability_active": "0.99999999992307691670979394903211108009806624490960110185752981"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 2.6538461526213018e-09,
+        "qualified": false,
+        "status": "finite",
+        "value": 0.0,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      },
+      "log_likelihood": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": -8.611195782729956,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.9999999999230769,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f04_h06",
+    "independent": {
+      "expected_purchases": "0.00003521117335173740424087572227198676362922719580801260949723937",
+      "log_likelihood": "-10.794719664558723521785830112013300973895175389423551714893718",
+      "probability_active": "0.00000077050175329983678543323893735719201966308068363064424537204497"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.00003521117335173740424087572227198676362922719580801260949723937",
+      "exposure_relative_error": "9.849375106e-97",
+      "log_likelihood": "-10.794719664558723521785830112013300973895175389423551714893718",
+      "probability_active": "0.00000077050175329983678543323893735719201966308068363064424537204497"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 6.439431643077628e-12,
+        "qualified": true,
+        "status": "finite",
+        "value": 3.521116691230576e-05,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": -10.794719664558723,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 7.411538288475128e-22,
+        "qualified": true,
+        "status": "finite",
+        "value": 7.705017532998361e-07,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f04_h07",
+    "independent": {
+      "expected_purchases": "0.000000000020642483211404665328934063202563535441991287076498621194635931",
+      "log_likelihood": "-4.8979663669866967270480957051019808371238698447262689950390865",
+      "probability_active": "0.0000004254921319932559495519282163277293747121761627217118686793111"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.000000000020642483211404665328934063202563535441991287076498621194635931",
+      "exposure_relative_error": "1.463038346e-96",
+      "log_likelihood": "-4.8979663669866967270480957051019808371238698447262689950390865",
+      "probability_active": "0.0000004254921319932559495519282163277293747121761627217118686793111"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 1.899652974579455e-13,
+        "qualified": true,
+        "status": "finite",
+        "value": 2.0832448508862612e-11,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 8.881784197001252e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": -4.897966366986697,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.0587911840678754e-22,
+        "qualified": true,
+        "status": "finite",
+        "value": 4.2549213199325586e-07,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f04_h08",
+    "independent": {
+      "expected_purchases": "0.36702854652958482546606609873061687649113056336744311752413961",
+      "log_likelihood": "-23.253042710696166445816121325245282160372236545728427308244644",
+      "probability_active": "0.01829084819997188402397918011782967401118003638047318470550917"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.36702854652958482546606609873061687649113056336744311752413961",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-23.253042710696166445816121325245282160372236545728427308244644",
+      "probability_active": "0.01829084819997188402397918011782967401118003638047318470550917"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 3.5471060161329504e-07,
+        "qualified": false,
+        "status": "finite",
+        "value": 0.36702890124018644,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 1.0658141036401503e-14,
+        "qualified": true,
+        "status": "finite",
+        "value": -23.253042710696157,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.0061396160665481e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.018290848199971784,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f05_h01",
+    "independent": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "-0.00021995600718562254603584464586259705204561949390051806947251681",
+      "probability_active": "0.99980001800063264654920703302485427548125937493721834032976705"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.0",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-0.00021995600718562254603584464586259705204561949390051806947251681",
+      "probability_active": "0.99980001800063264654920703302485427548125937493721834032976705"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.0,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      },
+      "log_likelihood": {
+        "absolute_error": 1.0942581476353075e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -0.00021995600718671682,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.1102230246251565e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.9998000180006328,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f05_h02",
+    "independent": {
+      "expected_purchases": "0.029726018217452118214535404461418819037900760774989237158367297",
+      "log_likelihood": "-0.70516293225827657391171536435856137965000200309917923477257462",
+      "probability_active": "0.068930489271666972628395307317155216613058051483165901103273098"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.029726018217452118214535404461418819037900760774989237158367297",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-0.70516293225827657391171536435856137965000200309917923477257462",
+      "probability_active": "0.068930489271666972628395307317155216613058051483165901103273098"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 1.2567786502465372e-08,
+        "qualified": false,
+        "status": "finite",
+        "value": 0.029726005649665616,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 3.3306690738754696e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": -0.7051629322582769,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.3877787807814457e-17,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.06893048927166699,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f05_h03",
+    "independent": {
+      "expected_purchases": "0.0000041985681189800404580125537656314224408172707495356737744466402",
+      "log_likelihood": "-1.5146076682597464104134715583667270049476550493118301126476924",
+      "probability_active": "0.99986000742156097800530924561043537849416464228669745300013785"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.0000041985681189800404580125537656314224408172707495356737744466402",
+      "exposure_relative_error": "2.857471335e-96",
+      "log_likelihood": "-1.5146076682597464104134715583667270049476550493118301126476924",
+      "probability_active": "0.99986000742156097800530924561043537849416464228669745300013785"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 4.6371542214968146e-07,
+        "qualified": false,
+        "status": "finite",
+        "value": 4.662283541129722e-06,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 4.440892098500626e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": -1.514607668259747,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.1102230246251565e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.9998600074215611,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f05_h04",
+    "independent": {
+      "expected_purchases": "1.6596542421895047212192295049438499056591095870791472294191546",
+      "log_likelihood": "-8.8867348547648648429110426571911218657285058801770971229306911",
+      "probability_active": "1.0"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "1.6596542421895047212192295049438499056591095870791472294191546",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-8.8867348547648648429110426571911218657285058801770971229306911",
+      "probability_active": "1.0"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 2.630146443527437e-06,
+        "qualified": false,
+        "status": "finite",
+        "value": 1.659651612043061,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 1.7763568394002505e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -8.886734854764864,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": 1.0,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f05_h05",
+    "independent": {
+      "expected_purchases": "0.0000000031538461523905326591445360647103390550528080392442609816655587",
+      "log_likelihood": "-7.7327724709366671650586839212257612998343487687882577282779927",
+      "probability_active": "0.99999999992307691669242708225093041066007131908120127317060205"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.0000000031538461523905326591445360647103390550528080392442609816655587",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-7.7327724709366671650586839212257612998343487687882577282779927",
+      "probability_active": "0.99999999992307691669242708225093041066007131908120127317060205"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 3.1538461523905328e-09,
+        "qualified": false,
+        "status": "finite",
+        "value": 0.0,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      },
+      "log_likelihood": {
+        "absolute_error": 8.881784197001252e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": -7.732772470936668,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 2.220446049250313e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.9999999999230771,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f05_h06",
+    "independent": {
+      "expected_purchases": "0.000013187889438735330916079714080235313513383351809801404229601402",
+      "log_likelihood": "-9.0659503708514401243049414885605816063656488174310916259102154",
+      "probability_active": "0.00000026796850189976860432863129361893385815582666483681218582635917"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.000013187889438735330916079714080235313513383351809801404229601402",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-9.0659503708514401243049414885605816063656488174310916259102154",
+      "probability_active": "0.00000026796850189976860432863129361893385815582666483681218582635917"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 3.0261953052224556e-13,
+        "qualified": true,
+        "status": "finite",
+        "value": 1.3187889741354861e-05,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 5.329070518200751e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -9.065950370851445,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.5881867761018131e-21,
+        "qualified": true,
+        "status": "finite",
+        "value": 2.6796850189977017e-07,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f05_h07",
+    "independent": {
+      "expected_purchases": "0.0000000000015496743831699908319355305211136196808904054794568800527113442",
+      "log_likelihood": "-3.8089825420864102748578477008730846622917724694339974899231125",
+      "probability_active": "0.000000025244945543457742739636414463453107822049931109838000889194855"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.0000000000015496743831699908319355305211136196808904054794568800527113442",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-3.8089825420864102748578477008730846622917724694339974899231125",
+      "probability_active": "0.000000025244945543457742739636414463453107822049931109838000889194855"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 1.426109214410781e-14,
+        "qualified": true,
+        "status": "finite",
+        "value": 1.5639354753140987e-12,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 2.220446049250313e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -3.808982542086408,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 8.602678370551488e-23,
+        "qualified": true,
+        "status": "finite",
+        "value": 2.5244945543457657e-08,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f05_h08",
+    "independent": {
+      "expected_purchases": "0.32345346367959991879493061129850218919813368632067586868844965",
+      "log_likelihood": "-21.321209133498678111732459018737910247593430085687315186057675",
+      "probability_active": "0.015717848089220500953725434946542912928729238153211729982008133"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.32345346367959991879493061129850218919813368632067586868844965",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-21.321209133498678111732459018737910247593430085687315186057675",
+      "probability_active": "0.015717848089220500953725434946542912928729238153211729982008133"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 1.428298659900129e-07,
+        "qualified": false,
+        "status": "finite",
+        "value": 0.32345332084973394,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 7.105427357601002e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -21.32120913349867,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 4.5102810375396984e-17,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.015717848089220457,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f06_h01",
+    "independent": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "-0.19310951357113786995117087406152346115156676750043190814822218",
+      "probability_active": "0.99457022246176982310420483097212834963911774561553675594777802"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.0",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-0.19310951357113786995117087406152346115156676750043190814822218",
+      "probability_active": "0.99457022246176982310420483097212834963911774561553675594777802"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.0,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      },
+      "log_likelihood": {
+        "absolute_error": 4.996003610813204e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": -0.19310951357113737,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.1102230246251565e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.99457022246177,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f06_h02",
+    "independent": {
+      "expected_purchases": "0.0000000070858385389326455543616865565891514484227293499397674915619562",
+      "log_likelihood": "-3.5298964579069178843204696991874782053423548604194908957400267",
+      "probability_active": "0.0000000041424187802253340993179341404108746499020655438114511266155999"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.0000000070858385389326455543616865565891514484227293499397674915619562",
+      "exposure_relative_error": "1.312743196e-96",
+      "log_likelihood": "-3.5298964579069178843204696991874782053423548604194908957400267",
+      "probability_active": "0.0000000041424187802253340993179341404108746499020655438114511266155999"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 6.28657265540301e-23,
+        "qualified": true,
+        "status": "finite",
+        "value": 7.085838538932583e-09,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 1.3322676295501878e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -3.5298964579069168,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 2.481541837659083e-24,
+        "qualified": true,
+        "status": "finite",
+        "value": 4.142418780225331e-09,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f06_h03",
+    "independent": {
+      "expected_purchases": "0.0024905331554831696895717639342006927545434996287369100074929152",
+      "log_likelihood": "5.0389942969673328868004017109430108109220885048473207851125458",
+      "probability_active": "0.99623755830003429960224480636025096780954804637931946815934941"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.0024905331554831696895717639342006927545434996287369100074929152",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "5.0389942969673328868004017109430108109220885048473207851125458",
+      "probability_active": "0.99623755830003429960224480636025096780954804637931946815934941"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 1.691355389077387e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.002490533155483339,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": 5.038994296967333,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.1102230246251565e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.9962375583000342,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f06_h04",
+    "independent": {
+      "expected_purchases": "4.1461378519655795950908959199503179447439410971783474551312291",
+      "log_likelihood": "-22.342875686232054520671017716545786059593063608142811395013954",
+      "probability_active": "1.0"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "4.1461378519655795950908959199503179447439410971783474551312291",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-22.342875686232054520671017716545786059593063608142811395013954",
+      "probability_active": "1.0"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 7.105427357601002e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": 4.1461378519655865,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": -22.342875686232055,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": 1.0,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f06_h05",
+    "independent": {
+      "expected_purchases": "0.000000007485963816724239208819038846476760260349922832792826164414022",
+      "log_likelihood": "-22.05332036937371762149975749404570490949708306838928129300503",
+      "probability_active": "0.99999999997512437604068605573446631194223123582500848866980413"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.000000007485963816724239208819038846476760260349922832792826164414022",
+      "exposure_relative_error": "4.185744842e-96",
+      "log_likelihood": "-22.05332036937371762149975749404570490949708306838928129300503",
+      "probability_active": "0.99999999997512437604068605573446631194223123582500848866980413"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 5.704559591752595e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 7.485964387180198e-09,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 3.552713678800501e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -22.053320369373715,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 0.0,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.9999999999751243,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f06_h06",
+    "independent": {
+      "expected_purchases": "0.000000016901087685881891812504267075835790634005469400786030904477064",
+      "log_likelihood": "-15.226394347279981126372620842933646201679471033145272753914967",
+      "probability_active": "0.000000000014969524646883345523735200116688888579295232877775749915887677"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.000000016901087685881891812504267075835790634005469400786030904477064",
+      "exposure_relative_error": "1.867602925e-96",
+      "log_likelihood": "-15.226394347279981126372620842933646201679471033145272753914967",
+      "probability_active": "0.000000000014969524646883345523735200116688888579295232877775749915887677"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 6.948317145445432e-23,
+        "qualified": true,
+        "status": "finite",
+        "value": 1.6901087685881963e-08,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 3.552713678800501e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -15.226394347279985,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.1309109937248425e-25,
+        "qualified": true,
+        "status": "finite",
+        "value": 1.4969524646883458e-11,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f06_h07",
+    "independent": {
+      "expected_purchases": "1.1263716853405458042309925281486863507119836023023740376271317e-24",
+      "log_likelihood": "2.8585564339725016822279095716064578697794857011499210138349984",
+      "probability_active": "1.1264077291083339518218795107525430729688559421414106828777247e-20"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "1.1263716853405458042309925281486863507119836023023740376271317e-24",
+      "exposure_relative_error": "2.926053573e-96",
+      "log_likelihood": "2.8585564339725016822279095716064578697794857011499210138349984",
+      "probability_active": "1.1264077291083339518218795107525430729688559421414106828777247e-20"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 8.709862126616202e-36,
+        "qualified": true,
+        "status": "finite",
+        "value": 1.1263716853318359e-24,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 6.217248937900877e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": 2.8585564339724954,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 6.168994353115365e-35,
+        "qualified": true,
+        "status": "finite",
+        "value": 1.1264077291083401e-20,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "f06_h08",
+    "independent": {
+      "expected_purchases": "0.22954544515887622249477515530228092081505744301577580795159284",
+      "log_likelihood": "-28.774895392710162334043236876002253749131411824401696788651556",
+      "probability_active": "0.0060684904012828343214692363767879849861258944164495523259206388"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.22954544515887622249477515530228092081505744301577580795159284",
+      "exposure_relative_error": "1.108142951e-96",
+      "log_likelihood": "-28.774895392710162334043236876002253749131411824401696788651556",
+      "probability_active": "0.0060684904012828343214692363767879849861258944164495523259206388"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 6.106226635438361e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.22954544515887684,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 7.105427357601002e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -28.77489539271017,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 3.0357660829594124e-17,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.006068490401282804,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "scale_1e-06",
+    "independent": {
+      "expected_purchases": "0.09344170765520763132120657884158093875906099634739985376199688",
+      "log_likelihood": "-1.2402854839298647668649967497951770331143281387657180621253193",
+      "probability_active": "0.23938347489662626937832526734280928000280900872805472948018155"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.09344170765520763132120657884158093875906099634739985376199688",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "-1.2402854839298647668649967497951770331143281387657180621253193",
+      "probability_active": "0.23938347489662626937832526734280928000280900872805472948018155"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 1.6653345369377348e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.0934417076552078,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 2.220446049250313e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -1.240285483929867,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.2490009027033011e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.2393834748966275,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "scale_1e+06",
+    "independent": {
+      "expected_purchases": "0.093441707655207618161120061219715060192433029559608690465383281",
+      "log_likelihood": "-1.2402854839298647742382945776375475153697915619978834294842504",
+      "probability_active": "0.2393834748966262594250940178556953844701996841982689301528975"
+    },
+    "independent_crosscheck": {
+      "expected_purchases": "0.093441707655207618161120061219715060192433029559608690465383281",
+      "exposure_relative_error": "1.463430107e-96",
+      "log_likelihood": "-1.2402854839298647742382945776375475153697915619978834294842504",
+      "probability_active": "0.2393834748966262594250940178556953844701996841982689301528975"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 4.0245584642661925e-16,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.09344170765520722,
+        "warning_types": []
+      },
+      "log_likelihood": {
+        "absolute_error": 4.884981308350689e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": -1.2402854839298598,
+        "warning_types": []
+      },
+      "probability_active": {
+        "absolute_error": 1.3322676295501878e-15,
+        "qualified": true,
+        "status": "finite",
+        "value": 0.23938347489662493,
+        "warning_types": []
+      }
+    }
+  },
+  {
+    "id": "extreme_scale_1e-300",
+    "independent": {
+      "equal_rate_relative_integral_error": "2.885528926e-71",
+      "expected_purchases": "1.0058369316437469888679394357395907510102792462619617302180622",
+      "log_likelihood": "1380.1346072982775219353684208219356362504562245262487641008155",
+      "probability_active": "0.7290254848987493490244326741475069687675150320479834994681515"
+    },
+    "independent_crosscheck": {
+      "equal_rate_relative_integral_error": "4.475350471e-96",
+      "expected_purchases": "1.0058369316437469888679394357395907510102792462619617302180622",
+      "exposure_relative_error": "0.0",
+      "log_likelihood": "1380.1346072982775219353684208219356362504562245262487641008155",
+      "probability_active": "0.7290254848987493490244326741475069687675150320479834994681515"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": 1.005836931643747,
+        "qualified": false,
+        "status": "finite",
+        "value": 0.0,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      },
+      "log_likelihood": {
+        "absolute_error": null,
+        "qualified": false,
+        "status": "positive_infinity",
+        "value": null,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      },
+      "probability_active": {
+        "absolute_error": 0.7290254848987493,
+        "qualified": false,
+        "status": "finite",
+        "value": 0.0,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      }
+    }
+  },
+  {
+    "id": "extreme_scale_1e+308",
+    "independent": {
+      "equal_rate_relative_integral_error": "2.198307015e-1074",
+      "expected_purchases": "1.0058369316437469888679394357395907510102792462619617302180622",
+      "log_likelihood": "-1419.8088657824820298023491316627146321633189836506020893217747",
+      "probability_active": "0.7290254848987493490244326741475069687675150320479834994681515"
+    },
+    "independent_crosscheck": {
+      "equal_rate_relative_integral_error": "6.818988536e-1099",
+      "expected_purchases": "1.0058369316437469888679394357395907510102792462619617302180622",
+      "exposure_relative_error": "9.760050456e-97",
+      "log_likelihood": "-1419.8088657824820298023491316627146321633189836506020893217747",
+      "probability_active": "0.7290254848987493490244326741475069687675150320479834994681515"
+    },
+    "precision_absolute_difference": {
+      "expected_purchases": "0.0",
+      "log_likelihood": "0.0",
+      "probability_active": "0.0"
+    },
+    "raw_package": {
+      "expected_purchases": {
+        "absolute_error": null,
+        "qualified": false,
+        "status": "nan",
+        "value": null,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      },
+      "log_likelihood": {
+        "absolute_error": null,
+        "qualified": false,
+        "status": "nan",
+        "value": null,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      },
+      "probability_active": {
+        "absolute_error": null,
+        "qualified": false,
+        "status": "nan",
+        "value": null,
+        "warning_types": [
+          "RuntimeWarning"
+        ]
+      }
+    }
+  }
+]

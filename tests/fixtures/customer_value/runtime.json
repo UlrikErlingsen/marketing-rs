@@ -1,0 +1,7 @@
+{
+ "python": "3.13.5 | packaged by Anaconda, Inc. | (main, Jun 12 2025, 11:23:37) [Clang 14.0.6 ]",
+ "decimal_digits_route_2": 2500,
+ "random_seed": 20051105,
+ "routes_run": "both",
+ "dropped_bit_ties": "53 rows found by search_ties.py, standard library only, seed 20251114"
+}

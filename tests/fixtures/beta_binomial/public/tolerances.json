@@ -1,0 +1,57 @@
+{
+  "comparison_rule": "abs(actual-reference) <= atol + rtol*abs(reference). Qualified SciPy values only. Underflow and unsupported statuses use explicit rules, never an ordinary zero PMF tolerance. Independent decimal strings are validation evidence, not replacements for SciPy doubles.",
+  "frozen_before_target_comparison": true,
+  "outputs": {
+    "cdf_or_sf": {
+      "atol": 0,
+      "rationale": "Relative tolerance retains small tail sensitivity; exact endpoint probabilities use equality.",
+      "rtol": 3e-11
+    },
+    "interval_endpoint": {
+      "atol": 3e-14,
+      "rationale": "Double endpoint rounding and inverse-CDF error. Endpoint CDF residual is checked separately, including loss of resolution near 1.",
+      "rtol": 3e-12
+    },
+    "interval_tail_residual": {
+      "atol": 3e-12,
+      "rationale": "Checks requested tail mass at each recorded endpoint. Endpoints that cannot represent requested coverage are explicitly qualified.",
+      "rtol": 0
+    },
+    "logpmf": {
+      "atol": 2e-09,
+      "rationale": "Absolute log error bounds relative mass error without weakening tiny-mass comparisons. Large scalar diagnostics must earn the same qualification.",
+      "rtol": 0
+    },
+    "moment": {
+      "atol": 0,
+      "rationale": "Closed-form rational expressions checked at 90 and 130 decimal digits; allows ordinary binary64 operation ordering.",
+      "rtol": 3e-13
+    },
+    "mp_precision_stability": {
+      "rationale": "Independent equations evaluated at 90 and 130 decimal digits. This is an oracle consistency check, not an implementation tolerance.",
+      "relative_bound": "1e-60"
+    },
+    "normalization": {
+      "atol": 5e-10,
+      "rationale": "Full finite PMF sums only at N<=1000; accumulated binary64 log-beta rounding.",
+      "rtol": 0
+    },
+    "pmf": {
+      "atol": 0,
+      "rationale": "Relative error preserves very small nonzero mass. Allows cancellation in double log-beta at bounded N<=1000; independent agreement is recorded per value.",
+      "rtol": 5e-10
+    },
+    "posterior_shape": {
+      "atol": 0,
+      "rationale": "The recorded rounded binary64 conjugate updates must agree exactly.",
+      "rtol": 0
+    },
+    "summed_moment": {
+      "atol": 1e-12,
+      "rationale": "PMF-derived moments at bounded N<=1000, centered variance to reduce cancellation.",
+      "rtol": 8e-10
+    }
+  },
+  "policy": "Tolerances do not expand for reference failures. Preserve raw finite outputs and mark those that fail independent checks as unqualified. No Rust has been read or executed.",
+  "target_comparisons_performed": false
+}

@@ -1,0 +1,1884 @@
+[
+ {
+  "id": "long_1e-12_n100",
+  "log_likelihood": -2.5576582017416305,
+  "probability_alive": 0.9932367149758454,
+  "expected_future_purchases": 9.645287482403061,
+  "discounted_expected_remaining": [
+   9.35371107719894
+  ],
+  "log_likelihood_digits": "-2.557658201741630492886472472839268084485",
+  "route_disagreement": "1.8e-80"
+ },
+ {
+  "id": "long_1e-12_n10000",
+  "log_likelihood": -5.763152925607762,
+  "probability_alive": 0.999930024491428,
+  "expected_future_purchases": 9.996153307900373,
+  "discounted_expected_remaining": [
+   9.99231573842596
+  ],
+  "log_likelihood_digits": "-5.76315292560776224511073102327430901929",
+  "route_disagreement": "2.35e-78"
+ },
+ {
+  "id": "long_1e-12_n10010_tx10000",
+  "log_likelihood": -15.330518180286965,
+  "probability_alive": 5.1523842087027385e-43,
+  "expected_future_purchases": 5.145619288944607e-42,
+  "discounted_expected_remaining": [
+   5.143645829755484e-42
+  ],
+  "log_likelihood_digits": "-15.33051818028696523968774610789638949273",
+  "route_disagreement": "7.89e-79"
+ },
+ {
+  "id": "long_1e-10_n1000",
+  "log_likelihood": -4.153010446903024,
+  "probability_alive": 0.9993024414549079,
+  "expected_future_purchases": 9.961828027895857,
+  "discounted_expected_remaining": [
+   9.924533505929428
+  ],
+  "log_likelihood_digits": "-4.153010446903024454776062117484415058504",
+  "route_disagreement": "4.67e-79"
+ },
+ {
+  "id": "long_1e-5_n1000000",
+  "log_likelihood": -8.986729480661397,
+  "probability_alive": 0.99999930000245,
+  "expected_future_purchases": 9.999961500231098,
+  "discounted_expected_remaining": [
+   9.999923001478454
+  ],
+  "log_likelihood_digits": "-8.986729480661397974300878705677500161841",
+  "route_disagreement": "4.04e-76"
+ },
+ {
+  "id": "long_1e-3_n1000000",
+  "log_likelihood": -9.00069235292588,
+  "probability_alive": 0.99999930000245,
+  "expected_future_purchases": 9.999961490331147,
+  "discounted_expected_remaining": [
+   9.999922991578542
+  ],
+  "log_likelihood_digits": "-9.000692352925878752141150929866222988469",
+  "route_disagreement": "4.04e-76"
+ },
+ {
+  "id": "tiny_beta_active",
+  "log_likelihood": -0.2876820724517809,
+  "probability_alive": 0.8,
+  "expected_future_purchases": 0.8,
+  "discounted_expected_remaining": [
+   3.8323672089497105
+  ],
+  "log_likelihood_digits": "-0.2876820724517809274392190059938274315035",
+  "route_disagreement": "6.6e-81"
+ },
+ {
+  "id": "tiny_beta_dropout",
+  "log_likelihood": -2.6390573296152584,
+  "probability_alive": 1.3125e-300,
+  "expected_future_purchases": 1.05e-300,
+  "discounted_expected_remaining": [
+   5.939049585735336e-300
+  ],
+  "log_likelihood_digits": "-2.639057329615258614522584864901356297713",
+  "route_disagreement": "3.0e-81"
+ },
+ {
+  "id": "grid_b1e-300_n1",
+  "log_likelihood": -0.22314355131420976,
+  "probability_alive": 0.8444444444444444,
+  "expected_future_purchases": 5.6234038414904886,
+  "discounted_expected_remaining": [
+   4.781309592324648
+  ],
+  "log_likelihood_digits": "-0.2231435513142097557662950903098345033746",
+  "route_disagreement": "1.23e-80"
+ },
+ {
+  "id": "grid_b1e-300_n10",
+  "log_likelihood": -1.0921821158778224,
+  "probability_alive": 0.9481481481481482,
+  "expected_future_purchases": 7.887500729986031,
+  "discounted_expected_remaining": [
+   7.026495823121449
+  ],
+  "log_likelihood_digits": "-1.092182115877822488700759348936740588848",
+  "route_disagreement": "6.42e-81"
+ },
+ {
+  "id": "grid_b1e-300_n1000",
+  "log_likelihood": -4.153010446183275,
+  "probability_alive": 0.9993024414549079,
+  "expected_future_purchases": 9.961828027896852,
+  "discounted_expected_remaining": [
+   9.92453350593042
+  ],
+  "log_likelihood_digits": "-4.153010446183274957552695380716980419741",
+  "route_disagreement": "4.67e-79"
+ },
+ {
+  "id": "grid_b1e-300_n100000",
+  "log_likelihood": -7.374795564875536,
+  "probability_alive": 0.9999930002449914,
+  "expected_future_purchases": 9.999615033106897,
+  "discounted_expected_remaining": [
+   9.99923015780326
+  ],
+  "log_likelihood_digits": "-7.374795564875536358133491256604091817921",
+  "route_disagreement": "1.76e-77"
+ },
+ {
+  "id": "grid_b1e-300_n1000000",
+  "log_likelihood": -8.986588435213221,
+  "probability_alive": 0.99999930000245,
+  "expected_future_purchases": 9.999961500331096,
+  "discounted_expected_remaining": [
+   9.999923001578452
+  ],
+  "log_likelihood_digits": "-8.986588435213220975631337782416275945989",
+  "route_disagreement": "4.04e-76"
+ },
+ {
+  "id": "grid_b1e-200_n1",
+  "log_likelihood": -0.22314355131420976,
+  "probability_alive": 0.8444444444444444,
+  "expected_future_purchases": 5.6234038414904886,
+  "discounted_expected_remaining": [
+   4.781309592324648
+  ],
+  "log_likelihood_digits": "-0.2231435513142097557662950903098345033746",
+  "route_disagreement": "1.23e-80"
+ },
+ {
+  "id": "grid_b1e-200_n10",
+  "log_likelihood": -1.0921821158778224,
+  "probability_alive": 0.9481481481481482,
+  "expected_future_purchases": 7.887500729986031,
+  "discounted_expected_remaining": [
+   7.026495823121449
+  ],
+  "log_likelihood_digits": "-1.092182115877822488700759348936740588848",
+  "route_disagreement": "8.55e-81"
+ },
+ {
+  "id": "grid_b1e-200_n1000",
+  "log_likelihood": -4.153010446183275,
+  "probability_alive": 0.9993024414549079,
+  "expected_future_purchases": 9.961828027896852,
+  "discounted_expected_remaining": [
+   9.92453350593042
+  ],
+  "log_likelihood_digits": "-4.153010446183274957552695380716980419741",
+  "route_disagreement": "4.66e-79"
+ },
+ {
+  "id": "grid_b1e-200_n100000",
+  "log_likelihood": -7.374795564875536,
+  "probability_alive": 0.9999930002449914,
+  "expected_future_purchases": 9.999615033106897,
+  "discounted_expected_remaining": [
+   9.99923015780326
+  ],
+  "log_likelihood_digits": "-7.374795564875536358133491256604091817921",
+  "route_disagreement": "1.76e-77"
+ },
+ {
+  "id": "grid_b1e-200_n1000000",
+  "log_likelihood": -8.986588435213221,
+  "probability_alive": 0.99999930000245,
+  "expected_future_purchases": 9.999961500331096,
+  "discounted_expected_remaining": [
+   9.999923001578452
+  ],
+  "log_likelihood_digits": "-8.986588435213220975631337782416275945989",
+  "route_disagreement": "4.04e-76"
+ },
+ {
+  "id": "grid_b1e-100_n1",
+  "log_likelihood": -0.22314355131420976,
+  "probability_alive": 0.8444444444444444,
+  "expected_future_purchases": 5.6234038414904886,
+  "discounted_expected_remaining": [
+   4.781309592324648
+  ],
+  "log_likelihood_digits": "-0.2231435513142097557662950903098345033746",
+  "route_disagreement": "1.23e-80"
+ },
+ {
+  "id": "grid_b1e-100_n10",
+  "log_likelihood": -1.0921821158778224,
+  "probability_alive": 0.9481481481481482,
+  "expected_future_purchases": 7.887500729986031,
+  "discounted_expected_remaining": [
+   7.026495823121449
+  ],
+  "log_likelihood_digits": "-1.092182115877822488700759348936740588848",
+  "route_disagreement": "6.42e-81"
+ },
+ {
+  "id": "grid_b1e-100_n1000",
+  "log_likelihood": -4.153010446183275,
+  "probability_alive": 0.9993024414549079,
+  "expected_future_purchases": 9.961828027896852,
+  "discounted_expected_remaining": [
+   9.92453350593042
+  ],
+  "log_likelihood_digits": "-4.153010446183274957552695380716980419741",
+  "route_disagreement": "4.67e-79"
+ },
+ {
+  "id": "grid_b1e-100_n100000",
+  "log_likelihood": -7.374795564875536,
+  "probability_alive": 0.9999930002449914,
+  "expected_future_purchases": 9.999615033106897,
+  "discounted_expected_remaining": [
+   9.99923015780326
+  ],
+  "log_likelihood_digits": "-7.374795564875536358133491256604091817921",
+  "route_disagreement": "1.76e-77"
+ },
+ {
+  "id": "grid_b1e-100_n1000000",
+  "log_likelihood": -8.986588435213221,
+  "probability_alive": 0.99999930000245,
+  "expected_future_purchases": 9.999961500331096,
+  "discounted_expected_remaining": [
+   9.999923001578452
+  ],
+  "log_likelihood_digits": "-8.986588435213220975631337782416275945989",
+  "route_disagreement": "4.04e-76"
+ },
+ {
+  "id": "grid_b1e-30_n1",
+  "log_likelihood": -0.22314355131420976,
+  "probability_alive": 0.8444444444444444,
+  "expected_future_purchases": 5.6234038414904886,
+  "discounted_expected_remaining": [
+   4.781309592324648
+  ],
+  "log_likelihood_digits": "-0.2231435513142097557662950903106678367079",
+  "route_disagreement": "1.23e-80"
+ },
+ {
+  "id": "grid_b1e-30_n10",
+  "log_likelihood": -1.0921821158778224,
+  "probability_alive": 0.9481481481481482,
+  "expected_future_purchases": 7.887500729986031,
+  "discounted_expected_remaining": [
+   7.026495823121449
+  ],
+  "log_likelihood_digits": "-1.092182115877822488700759348939400235865",
+  "route_disagreement": "1.07e-80"
+ },
+ {
+  "id": "grid_b1e-30_n1000",
+  "log_likelihood": -4.153010446183275,
+  "probability_alive": 0.9993024414549079,
+  "expected_future_purchases": 9.961828027896852,
+  "discounted_expected_remaining": [
+   9.92453350593042
+  ],
+  "log_likelihood_digits": "-4.153010446183274957552695380724177914713",
+  "route_disagreement": "4.69e-79"
+ },
+ {
+  "id": "grid_b1e-30_n100000",
+  "log_likelihood": -7.374795564875536,
+  "probability_alive": 0.9999930002449914,
+  "expected_future_purchases": 9.999615033106897,
+  "discounted_expected_remaining": [
+   9.99923015780326
+  ],
+  "log_likelihood_digits": "-7.374795564875536358133491256615893790282",
+  "route_disagreement": "1.76e-77"
+ },
+ {
+  "id": "grid_b1e-30_n1000000",
+  "log_likelihood": -8.986588435213221,
+  "probability_alive": 0.99999930000245,
+  "expected_future_purchases": 9.999961500331096,
+  "discounted_expected_remaining": [
+   9.999923001578452
+  ],
+  "log_likelihood_digits": "-8.986588435213220975631337782430380497143",
+  "route_disagreement": "4.04e-76"
+ },
+ {
+  "id": "grid_b1e-16_n1",
+  "log_likelihood": -0.22314355131420985,
+  "probability_alive": 0.8444444444444444,
+  "expected_future_purchases": 5.6234038414904886,
+  "discounted_expected_remaining": [
+   4.781309592324648
+  ],
+  "log_likelihood_digits": "-0.2231435513142098390996284236431657065875",
+  "route_disagreement": "1.23e-80"
+ },
+ {
+  "id": "grid_b1e-16_n10",
+  "log_likelihood": -1.0921821158778227,
+  "probability_alive": 0.9481481481481482,
+  "expected_future_purchases": 7.887500729986031,
+  "discounted_expected_remaining": [
+   7.026495823121449
+  ],
+  "log_likelihood_digits": "-1.092182115877822754665461061300235086301",
+  "route_disagreement": "9.62e-81"
+ },
+ {
+  "id": "grid_b1e-16_n1000",
+  "log_likelihood": -4.153010446183275,
+  "probability_alive": 0.9993024414549079,
+  "expected_future_purchases": 9.961828027896852,
+  "discounted_expected_remaining": [
+   9.92453350593042
+  ],
+  "log_likelihood_digits": "-4.153010446183275677302192610415559113713",
+  "route_disagreement": "4.69e-79"
+ },
+ {
+  "id": "grid_b1e-16_n100000",
+  "log_likelihood": -7.374795564875537,
+  "probability_alive": 0.9999930002449914,
+  "expected_future_purchases": 9.999615033106897,
+  "discounted_expected_remaining": [
+   9.99923015780326
+  ],
+  "log_likelihood_digits": "-7.374795564875537538330727410812410270968",
+  "route_disagreement": "1.76e-77"
+ },
+ {
+  "id": "grid_b1e-16_n1000000",
+  "log_likelihood": -8.986588435213223,
+  "probability_alive": 0.99999930000245,
+  "expected_future_purchases": 9.999961500331096,
+  "discounted_expected_remaining": [
+   9.999923001578452
+  ],
+  "log_likelihood_digits": "-8.986588435213222386086453238042152393537",
+  "route_disagreement": "4.04e-76"
+ },
+ {
+  "id": "grid_b1e-12_n1",
+  "log_likelihood": -0.2231435513150431,
+  "probability_alive": 0.8444444444444444,
+  "expected_future_purchases": 5.623403841487933,
+  "discounted_expected_remaining": [
+   4.781309592322475
+  ],
+  "log_likelihood_digits": "-0.2231435513150430890996280764350240161648",
+  "route_disagreement": "1.23e-80"
+ },
+ {
+  "id": "grid_b1e-12_n10",
+  "log_likelihood": -1.092182115880482,
+  "probability_alive": 0.9481481481481482,
+  "expected_future_purchases": 7.8875007299853275,
+  "discounted_expected_remaining": [
+   7.026495823120821
+  ],
+  "log_likelihood_digits": "-1.092182115880482135717882396948972673018",
+  "route_disagreement": "5.35e-81"
+ },
+ {
+  "id": "grid_b1e-12_n1000",
+  "log_likelihood": -4.153010446190472,
+  "probability_alive": 0.9993024414549079,
+  "expected_future_purchases": 9.961828027896841,
+  "discounted_expected_remaining": [
+   9.924533505930409
+  ],
+  "log_likelihood_digits": "-4.1530104461904724525249917333839643488",
+  "route_disagreement": "4.66e-79"
+ },
+ {
+  "id": "grid_b1e-12_n100000",
+  "log_likelihood": -7.3747955648873385,
+  "probability_alive": 0.9999930002449914,
+  "expected_future_purchases": 9.999615033106897,
+  "discounted_expected_remaining": [
+   9.99923015780326
+  ],
+  "log_likelihood_digits": "-7.374795564887338330495032706177698023823",
+  "route_disagreement": "1.76e-77"
+ },
+ {
+  "id": "grid_b1e-12_n1000000",
+  "log_likelihood": -8.986588435227326,
+  "probability_alive": 0.99999930000245,
+  "expected_future_purchases": 9.999961500331096,
+  "discounted_expected_remaining": [
+   9.999923001578452
+  ],
+  "log_likelihood_digits": "-8.986588435227325526785893407567144059709",
+  "route_disagreement": "4.04e-76"
+ },
+ {
+  "id": "grid_b1e-08_n1",
+  "log_likelihood": -0.22314355964754307,
+  "probability_alive": 0.8444444444444444,
+  "expected_future_purchases": 5.623403815929563,
+  "discounted_expected_remaining": [
+   4.781309570591423
+  ],
+  "log_likelihood_digits": "-0.2231435596475430543774068770721331563409",
+  "route_disagreement": "1.23e-80"
+ },
+ {
+  "id": "grid_b1e-08_n10",
+  "log_likelihood": -1.0921821424742926,
+  "probability_alive": 0.9481481481481482,
+  "expected_future_purchases": 7.88750072294362,
+  "discounted_expected_remaining": [
+   7.026495816847792
+  ],
+  "log_likelihood_digits": "-1.092182142474292601237756753649781183973",
+  "route_disagreement": "6.42e-81"
+ },
+ {
+  "id": "grid_b1e-08_n1000",
+  "log_likelihood": -4.153010518158225,
+  "probability_alive": 0.9993024414549079,
+  "expected_future_purchases": 9.961828027797353,
+  "discounted_expected_remaining": [
+   9.924533505831294
+  ],
+  "log_likelihood_digits": "-4.15301051815822461720366188911430148779",
+  "route_disagreement": "4.67e-79"
+ },
+ {
+  "id": "grid_b1e-08_n100000",
+  "log_likelihood": -7.37479568289526,
+  "probability_alive": 0.9999930002449914,
+  "expected_future_purchases": 9.999615033105897,
+  "discounted_expected_remaining": [
+   9.999230157802259
+  ],
+  "log_likelihood_digits": "-7.37479568289525991018596864339116082152",
+  "route_disagreement": "1.76e-77"
+ },
+ {
+  "id": "grid_b1e-08_n1000000",
+  "log_likelihood": -8.986588576258733,
+  "probability_alive": 0.99999930000245,
+  "expected_future_purchases": 9.999961500330997,
+  "discounted_expected_remaining": [
+   9.999923001578352
+  ],
+  "log_likelihood_digits": "-8.986588576258732457825121935171291211275",
+  "route_disagreement": "4.04e-76"
+ },
+ {
+  "id": "grid_b1e-05_n1",
+  "log_likelihood": -0.22315188461282107,
+  "probability_alive": 0.8444444444444444,
+  "expected_future_purchases": 5.6233782806801225,
+  "discounted_expected_remaining": [
+   4.781287859198016
+  ],
+  "log_likelihood_digits": "-0.2231518846128210597784252237935352014847",
+  "route_disagreement": "1.23e-80"
+ },
+ {
+  "id": "grid_b1e-05_n10",
+  "log_likelihood": -1.0922087122892947,
+  "probability_alive": 0.9481481481481482,
+  "expected_future_purchases": 7.887493687580953,
+  "discounted_expected_remaining": [
+   7.026489549470066
+  ],
+  "log_likelihood_digits": "-1.09220871228929461594965621044531661235",
+  "route_disagreement": "7.48e-81"
+ },
+ {
+  "id": "grid_b1e-05_n1000",
+  "log_likelihood": -4.153082421069679,
+  "probability_alive": 0.9993024414549079,
+  "expected_future_purchases": 9.961827928397971,
+  "discounted_expected_remaining": [
+   9.924533406804038
+  ],
+  "log_likelihood_digits": "-4.153082421069679278505560037820799653023",
+  "route_disagreement": "4.69e-79"
+ },
+ {
+  "id": "grid_b1e-05_n100000",
+  "log_likelihood": -7.374913584535784,
+  "probability_alive": 0.9999930002449914,
+  "expected_future_purchases": 9.999615032106949,
+  "discounted_expected_remaining": [
+   9.999230156803348
+  ],
+  "log_likelihood_digits": "-7.374913584535783665041402859389148232939",
+  "route_disagreement": "1.76e-77"
+ },
+ {
+  "id": "grid_b1e-05_n1000000",
+  "log_likelihood": -8.986729480661397,
+  "probability_alive": 0.99999930000245,
+  "expected_future_purchases": 9.999961500231098,
+  "discounted_expected_remaining": [
+   9.999923001478454
+  ],
+  "log_likelihood_digits": "-8.986729480661397974300878705677500161841",
+  "route_disagreement": "4.04e-76"
+ },
+ {
+  "id": "grid_b0.001_n1",
+  "log_likelihood": -0.22397653761810163,
+  "probability_alive": 0.8444444444444444,
+  "expected_future_purchases": 5.620848910167686,
+  "discounted_expected_remaining": [
+   4.7791372572077355
+  ],
+  "log_likelihood_digits": "-0.2239765376181016185415870523406803539135",
+  "route_disagreement": "1.24e-80"
+ },
+ {
+  "id": "grid_b0.001_n10",
+  "log_likelihood": -1.094841176146158,
+  "probability_alive": 0.9481481481481482,
+  "expected_future_purchases": 7.886796551722485,
+  "discounted_expected_remaining": [
+   7.02586851343275
+  ],
+  "log_likelihood_digits": "-1.094841176146157959309989704914540765661",
+  "route_disagreement": "1.07e-80"
+ },
+ {
+  "id": "grid_b0.001_n1000",
+  "log_likelihood": -4.160207308212824,
+  "probability_alive": 0.9993024414549079,
+  "expected_future_purchases": 9.961818078018627,
+  "discounted_expected_remaining": [
+   9.92452359330198
+  ],
+  "log_likelihood_digits": "-4.160207308212823497962826657171281998487",
+  "route_disagreement": "4.69e-79"
+ },
+ {
+  "id": "grid_b0.001_n100000",
+  "log_likelihood": -7.3865969037996795,
+  "probability_alive": 0.9999930002449914,
+  "expected_future_purchases": 9.999614933111948,
+  "discounted_expected_remaining": [
+   9.99923005781216
+  ],
+  "log_likelihood_digits": "-7.386596903799679924301001264939544405963",
+  "route_disagreement": "1.76e-77"
+ },
+ {
+  "id": "grid_b0.001_n1000000",
+  "log_likelihood": -9.00069235292588,
+  "probability_alive": 0.99999930000245,
+  "expected_future_purchases": 9.999961490331147,
+  "discounted_expected_remaining": [
+   9.999922991578542
+  ],
+  "log_likelihood_digits": "-9.000692352925878752141150929866222988469",
+  "route_disagreement": "4.04e-76"
+ },
+ {
+  "id": "drop_b1e-300_2_1_1",
+  "log_likelihood": -2.0838958920292163,
+  "probability_alive": 2.153482880755608e-300,
+  "expected_future_purchases": 1.0360797285814858e-299,
+  "discounted_expected_remaining": [
+   8.869411822324558e-300
+  ],
+  "log_likelihood_digits": "-2.083895892029216222150262307908136400738",
+  "route_disagreement": "2.56e-80"
+ },
+ {
+  "id": "drop_b1e-300_8_3_3",
+  "log_likelihood": -2.7568291765230475,
+  "probability_alive": 1.6803339721382958e-302,
+  "expected_future_purchases": 6.224142558025028e-302,
+  "discounted_expected_remaining": [
+   5.501003249327792e-302
+  ],
+  "log_likelihood_digits": "-2.756829176523047562197990687747138414387",
+  "route_disagreement": "1.11e-80"
+ },
+ {
+  "id": "drop_b1e-300_30_10_10",
+  "log_likelihood": -4.051546745260938,
+  "probability_alive": 1.3091391504528877e-308,
+  "expected_future_purchases": 4.3188529673179425e-308,
+  "discounted_expected_remaining": [
+   4.0230045725711387e-308
+  ],
+  "log_likelihood_digits": "-4.051546745260938679375468829388133433672",
+  "route_disagreement": "1.98e-80"
+ },
+ {
+  "id": "drop_b1e-300_120_100_100",
+  "log_likelihood": -7.553904758380885,
+  "probability_alive": 2.1e-322,
+  "expected_future_purchases": 1.73e-321,
+  "discounted_expected_remaining": [
+   1.685e-321
+  ],
+  "log_likelihood_digits": "-7.553904758380885507469894223590953759126",
+  "route_disagreement": "4.16e-80"
+ },
+ {
+  "id": "drop_b1e-300_10020_10000_10000",
+  "log_likelihood": -15.330518180277465,
+  "probability_alive": 0.0,
+  "expected_future_purchases": 0.0,
+  "discounted_expected_remaining": [
+   0.0
+  ],
+  "log_likelihood_digits": "-15.3305181802774658894022179754919708905",
+  "route_disagreement": "5.43e-78"
+ },
+ {
+  "id": "drop_b1e-300_1000000_999990_999990",
+  "log_likelihood": -23.15876043707865,
+  "probability_alive": 0.0,
+  "expected_future_purchases": 0.0,
+  "discounted_expected_remaining": [
+   0.0
+  ],
+  "log_likelihood_digits": "-23.15876043707865233385751668874376705105",
+  "route_disagreement": "4.06e-76"
+ },
+ {
+  "id": "drop_b1e-300_50_40_35",
+  "log_likelihood": -711.753229876186,
+  "probability_alive": 4.345118296951495e-06,
+  "expected_future_purchases": 2.907949189550756e-05,
+  "discounted_expected_remaining": [
+   2.7620160830135488e-05
+  ],
+  "log_likelihood_digits": "-711.7532298761859143835123764149942033718",
+  "route_disagreement": "3.43e-80"
+ },
+ {
+  "id": "drop_b1e-300_1000000_999995_999000",
+  "log_likelihood": -8589.170174720424,
+  "probability_alive": 1.4058683700935752e-09,
+  "expected_future_purchases": 1.4044580793935995e-08,
+  "discounted_expected_remaining": [
+   1.4044526723843629e-08
+  ],
+  "log_likelihood_digits": "-8589.170174720424383298463792484628658246",
+  "route_disagreement": "4.06e-76"
+ },
+ {
+  "id": "drop_b1e-12_2_1_1",
+  "log_likelihood": -2.083895892027582,
+  "probability_alive": 2.1534828807493155e-12,
+  "expected_future_purchases": 1.0360797285781345e-11,
+  "discounted_expected_remaining": [
+   8.869411822295869e-12
+  ],
+  "log_likelihood_digits": "-2.083895892027582023016066992423389989442",
+  "route_disagreement": "2.59e-80"
+ },
+ {
+  "id": "drop_b1e-12_8_3_3",
+  "log_likelihood": -2.7568291765244073,
+  "probability_alive": 1.68033397213996e-14,
+  "expected_future_purchases": 6.224142558030515e-14,
+  "discounted_expected_remaining": [
+   5.5010032493326414e-14
+  ],
+  "log_likelihood_digits": "-2.756829176524407471735633005199002119786",
+  "route_disagreement": "1.16e-80"
+ },
+ {
+  "id": "drop_b1e-12_30_10_10",
+  "log_likelihood": -4.051546745263513,
+  "probability_alive": 1.3091391504560408e-20,
+  "expected_future_purchases": 4.318852967328206e-20,
+  "discounted_expected_remaining": [
+   4.0230045725806994e-20
+  ],
+  "log_likelihood_digits": "-4.05154674526351277513351083693652600437",
+  "route_disagreement": "2.41e-80"
+ },
+ {
+  "id": "drop_b1e-12_120_100_100",
+  "log_likelihood": -7.553904758385777,
+  "probability_alive": 2.1242838685434005e-34,
+  "expected_future_purchases": 1.730426746732151e-33,
+  "discounted_expected_remaining": [
+   1.6852602787822478e-33
+  ],
+  "log_likelihood_digits": "-7.553904758385776881183807953286450469958",
+  "route_disagreement": "4.69e-80"
+ },
+ {
+  "id": "drop_b1e-12_10020_10000_10000",
+  "log_likelihood": -15.330518180286965,
+  "probability_alive": 1.6991178042962946e-71,
+  "expected_future_purchases": 1.6951941500865606e-70,
+  "discounted_expected_remaining": [
+   1.6945446525157995e-70
+  ],
+  "log_likelihood_digits": "-15.33051818028696523968774610789638949273",
+  "route_disagreement": "5.43e-78"
+ },
+ {
+  "id": "drop_b1e-12_1000000_999990_999990",
+  "log_likelihood": -23.158760437092756,
+  "probability_alive": 5.184149301874355e-61,
+  "expected_future_purchases": 5.184081130684057e-60,
+  "discounted_expected_remaining": [
+   5.184061172541506e-60
+  ],
+  "log_likelihood_digits": "-23.15876043709275687401202121355890293708",
+  "route_disagreement": "4.06e-76"
+ },
+ {
+  "id": "drop_b1e-12_50_40_35",
+  "log_likelihood": -48.60872309390265,
+  "probability_alive": 4.345118296955514e-06,
+  "expected_future_purchases": 2.907949189553388e-05,
+  "discounted_expected_remaining": [
+   2.7620160830160492e-05
+  ],
+  "log_likelihood_digits": "-48.60872309390264561335584556978969570223",
+  "route_disagreement": "3.76e-80"
+ },
+ {
+  "id": "drop_b1e-12_1000000_999995_999000",
+  "log_likelihood": -7926.0256679381455,
+  "probability_alive": 1.4058683700935823e-09,
+  "expected_future_purchases": 1.4044580793936066e-08,
+  "discounted_expected_remaining": [
+   1.40445267238437e-08
+  ],
+  "log_likelihood_digits": "-7926.025667938145851435803910686865825336",
+  "route_disagreement": "4.06e-76"
+ },
+ {
+  "id": "drop_b1e-05_2_1_1",
+  "log_likelihood": -2.0838795504197405,
+  "probability_alive": 2.1534199561465e-05,
+  "expected_future_purchases": 0.00010360462167646894,
+  "discounted_expected_remaining": [
+   8.869124942757395e-05
+  ],
+  "log_likelihood_digits": "-2.083879550419740306834303982809703113993",
+  "route_disagreement": "2.32e-80"
+ },
+ {
+  "id": "drop_b1e-05_8_3_3",
+  "log_likelihood": -2.756842775570978,
+  "probability_alive": 1.6803506129817504e-07,
+  "expected_future_purchases": 6.224197432114503e-07,
+  "discounted_expected_remaining": [
+   5.5010517479831e-07
+  ],
+  "log_likelihood_digits": "-2.756842775570977754778480108853821452095",
+  "route_disagreement": "8.08e-81"
+ },
+ {
+  "id": "drop_b1e-05_30_10_10",
+  "log_likelihood": -4.051572486160284,
+  "probability_alive": 1.309170681200887e-13,
+  "expected_future_purchases": 4.318955603045037e-13,
+  "discounted_expected_remaining": [
+   4.0231001775853714e-13
+  ],
+  "log_likelihood_digits": "-4.05157248616028350899560817123098548468",
+  "route_disagreement": "2.38e-80"
+ },
+ {
+  "id": "drop_b1e-05_120_100_100",
+  "log_likelihood": -7.553953672055157,
+  "probability_alive": 2.124355176728003e-27,
+  "expected_future_purchases": 1.7304846911001615e-26,
+  "discounted_expected_remaining": [
+   1.6853167107242364e-26
+  ],
+  "log_likelihood_digits": "-7.553953672055157534492579480902949374325",
+  "route_disagreement": "4.72e-80"
+ },
+ {
+  "id": "drop_b1e-05_10020_10000_10000",
+  "log_likelihood": -15.330613173716957,
+  "probability_alive": 1.6991780498542416e-64,
+  "expected_future_purchases": 1.6952542548319754e-63,
+  "discounted_expected_remaining": [
+   1.694604734232651e-63
+  ],
+  "log_likelihood_digits": "-15.33061317371695756328913956845396299905",
+  "route_disagreement": "5.43e-78"
+ },
+ {
+  "id": "drop_b1e-05_1000000_999990_999990",
+  "log_likelihood": -23.15890148241683,
+  "probability_alive": 5.184295960902747e-54,
+  "expected_future_purchases": 5.184227787732051e-53,
+  "discounted_expected_remaining": [
+   5.184207829024886e-53
+  ],
+  "log_likelihood_digits": "-23.15890148241682882152425028374237790978",
+  "route_disagreement": "4.06e-76"
+ },
+ {
+  "id": "drop_b1e-05_50_40_35",
+  "log_likelihood": -32.49064632477003,
+  "probability_alive": 4.3451584791153356e-06,
+  "expected_future_purchases": 2.907975513303604e-05,
+  "discounted_expected_remaining": [
+   2.7620410857298937e-05
+  ],
+  "log_likelihood_digits": "-32.49064632477003382333982180061505357887",
+  "route_disagreement": "2.77e-80"
+ },
+ {
+  "id": "drop_b1e-05_1000000_999995_999000",
+  "log_likelihood": -7909.907638538093,
+  "probability_alive": 1.4058684405142994e-09,
+  "expected_future_purchases": 1.4044581497296368e-08,
+  "discounted_expected_remaining": [
+   1.4044527427201296e-08
+  ],
+  "log_likelihood_digits": "-7909.907638538093226046200248446269971472",
+  "route_disagreement": "4.06e-76"
+ },
+ {
+  "id": "drop_b0.001_2_1_1",
+  "log_likelihood": -2.082265503562201,
+  "probability_alive": 0.002147208569999117,
+  "expected_future_purchases": 0.010327383129906822,
+  "discounted_expected_remaining": [
+   0.008840807468695375
+  ],
+  "log_likelihood_digits": "-2.082265503562200976479466584709632540394",
+  "route_disagreement": "2.42e-80"
+ },
+ {
+  "id": "drop_b0.001_8_3_3",
+  "log_likelihood": -2.7581886118234062,
+  "probability_alive": 1.6819978573934798e-05,
+  "expected_future_purchases": 6.22962863917162e-05,
+  "discounted_expected_remaining": [
+   5.505851941325466e-05
+  ],
+  "log_likelihood_digits": "-2.758188611823406148876661543023153908979",
+  "route_disagreement": "1.24e-80"
+ },
+ {
+  "id": "drop_b0.001_30_10_10",
+  "log_likelihood": -4.054120258905015,
+  "probability_alive": 1.3122949981777247e-11,
+  "expected_future_purchases": 4.3291253619590325e-11,
+  "discounted_expected_remaining": [
+   4.032573291609524e-11
+  ],
+  "log_likelihood_digits": "-4.054120258905014619960662714376197016398",
+  "route_disagreement": "2.28e-80"
+ },
+ {
+  "id": "drop_b0.001_120_100_100",
+  "log_likelihood": -7.558795503667358,
+  "probability_alive": 2.1314248707244876e-25,
+  "expected_future_purchases": 1.7362294317205594e-24,
+  "discounted_expected_remaining": [
+   1.690911505879678e-24
+  ],
+  "log_likelihood_digits": "-7.558795503667358456522044843746883472932",
+  "route_disagreement": "4.42e-80"
+ },
+ {
+  "id": "drop_b0.001_10020_10000_10000",
+  "log_likelihood": -15.340016897170598,
+  "probability_alive": 1.705151602313857e-62,
+  "expected_future_purchases": 1.7012138449138072e-61,
+  "discounted_expected_remaining": [
+   1.7005620409540307e-61
+  ],
+  "log_likelihood_digits": "-15.34001689717059767161400562996652931224",
+  "route_disagreement": "5.43e-78"
+ },
+ {
+  "id": "drop_b0.001_1000000_999990_999990",
+  "log_likelihood": -23.172864343791257,
+  "probability_alive": 5.198831802153132e-52,
+  "expected_future_purchases": 5.198763432690255e-51,
+  "discounted_expected_remaining": [
+   5.198743418022454e-51
+  ],
+  "log_likelihood_digits": "-23.17286434379125901553164994965583675208",
+  "route_disagreement": "4.06e-76"
+ },
+ {
+  "id": "drop_b0.001_50_40_35",
+  "log_likelihood": -27.887345529368623,
+  "probability_alive": 4.3491380369919475e-06,
+  "expected_future_purchases": 2.9105825336168654e-05,
+  "discounted_expected_remaining": [
+   2.7645172748118233e-05
+  ],
+  "log_likelihood_digits": "-27.88734552936862494658968830187451801632",
+  "route_disagreement": "3.65e-80"
+ },
+ {
+  "id": "drop_b0.001_1000000_999995_999000",
+  "log_likelihood": -7905.309027378664,
+  "probability_alive": 1.4058754121799559e-09,
+  "expected_future_purchases": 1.4044651130112785e-08,
+  "discounted_expected_remaining": [
+   1.4044597059749633e-08
+  ],
+  "log_likelihood_digits": "-7905.309027378663982592366452840026329478",
+  "route_disagreement": "4.06e-76"
+ },
+ {
+  "id": "few_b1e-300_1000_1000_0",
+  "log_likelihood": -703.3033387411837,
+  "probability_alive": 0.9993024414549079,
+  "expected_future_purchases": 0.011939865794522794,
+  "discounted_expected_remaining": [
+   0.011895166007907014
+  ],
+  "log_likelihood_digits": "-703.3033387411836609139427231953761678227",
+  "route_disagreement": "4.64e-79"
+ },
+ {
+  "id": "few_b1e-300_1000_990_1",
+  "log_likelihood": -710.020669603517,
+  "probability_alive": 0.9922301808431537,
+  "expected_future_purchases": 0.021734835847465862,
+  "discounted_expected_remaining": [
+   0.02165346621222621
+  ],
+  "log_likelihood_digits": "-710.0206696035170724132711333569752071215",
+  "route_disagreement": "4.67e-79"
+ },
+ {
+  "id": "few_b1e-300_1000000_1000000_1",
+  "log_likelihood": -730.0592912141572,
+  "probability_alive": 0.99999930000245,
+  "expected_future_purchases": 2.199988890086173e-05,
+  "discounted_expected_remaining": [
+   2.199980420370755e-05
+  ],
+  "log_likelihood_digits": "-730.0592912141571618188261571884503585794",
+  "route_disagreement": "4.04e-76"
+ },
+ {
+  "id": "few_b1e-08_1000_1000_0",
+  "log_likelihood": -30.94849158405256,
+  "probability_alive": 0.9993024414549079,
+  "expected_future_purchases": 0.011939865794403539,
+  "discounted_expected_remaining": [
+   0.011895166007788206
+  ],
+  "log_likelihood_digits": "-30.94849158405256232116994318190380528043",
+  "route_disagreement": "4.66e-79"
+ },
+ {
+  "id": "few_b1e-08_1000_990_1",
+  "log_likelihood": -37.665822446395985,
+  "probability_alive": 0.9922301808431545,
+  "expected_future_purchases": 0.021734835847248793,
+  "discounted_expected_remaining": [
+   0.02165346621200995
+  ],
+  "log_likelihood_digits": "-37.66582244639598469867620354656594577459",
+  "route_disagreement": "4.64e-79"
+ },
+ {
+  "id": "few_b1e-08_1000000_1000000_1",
+  "log_likelihood": -57.704444057014086,
+  "probability_alive": 0.99999930000245,
+  "expected_future_purchases": 2.199988890086151e-05,
+  "discounted_expected_remaining": [
+   2.199980420370733e-05
+  ],
+  "log_likelihood_digits": "-57.70444405701408642550238120496415543055",
+  "route_disagreement": "4.04e-76"
+ },
+ {
+  "id": "small_alpha_1_1_1",
+  "log_likelihood": -691.4041365576361,
+  "probability_alive": 0.8444444444444444,
+  "expected_future_purchases": 2.2493615365961954,
+  "discounted_expected_remaining": [
+   1.9125238369298594
+  ],
+  "log_likelihood_digits": "-691.4041365576360793180826527758746865486",
+  "route_disagreement": "1.21e-80"
+ },
+ {
+  "id": "small_alpha_1_0_0",
+  "log_likelihood": 0.0,
+  "probability_alive": 0.6755555555555556,
+  "expected_future_purchases": 1.7994892292769567e-300,
+  "discounted_expected_remaining": [
+   1.5300190695438874e-300
+  ],
+  "log_likelihood_digits": "0.0",
+  "route_disagreement": "1.23e-80"
+ },
+ {
+  "id": "small_alpha_6_6_6",
+  "log_likelihood": -694.4694017830185,
+  "probability_alive": 0.9263157894736842,
+  "expected_future_purchases": 5.817325814985288,
+  "discounted_expected_remaining": [
+   5.094856056379463
+  ],
+  "log_likelihood_digits": "-694.469401783018507314147847860662492359",
+  "route_disagreement": "3.31e-81"
+ },
+ {
+  "id": "small_alpha_6_4_2",
+  "log_likelihood": -694.8531321548401,
+  "probability_alive": 0.6691779616264742,
+  "expected_future_purchases": 1.4008276209998018,
+  "discounted_expected_remaining": [
+   1.2268549700980647
+  ],
+  "log_likelihood_digits": "-694.8531321548400703790387956596991000445",
+  "route_disagreement": "1.72e-81"
+ },
+ {
+  "id": "small_alpha_12_3_0",
+  "log_likelihood": -0.5283520556827237,
+  "probability_alive": 0.49028546536634027,
+  "expected_future_purchases": 3.0808652280288752e-301,
+  "discounted_expected_remaining": [
+   2.7636604600285512e-301
+  ],
+  "log_likelihood_digits": "-0.5283520556827237273684894135375390749821",
+  "route_disagreement": "3.7e-80"
+ },
+ {
+  "id": "small_alpha_1000_1000_1000",
+  "log_likelihood": -705.4113283755523,
+  "probability_alive": 0.9993024414549079,
+  "expected_future_purchases": 9.946907666397255,
+  "discounted_expected_remaining": [
+   9.90966900242678
+  ],
+  "log_likelihood_digits": "-705.4113283755522903180024180774196780492",
+  "route_disagreement": "4.63e-79"
+ },
+ {
+  "id": "small_alpha_1000_990_990",
+  "log_likelihood": -712.6456361765637,
+  "probability_alive": 1.965477656622649e-20,
+  "expected_future_purchases": 1.9368431137729568e-19,
+  "discounted_expected_remaining": [
+   1.9295920713086766e-19
+  ],
+  "log_likelihood_digits": "-712.6456361765636675449960544660170581836",
+  "route_disagreement": "4.65e-79"
+ },
+ {
+  "id": "small_gamma_1_1_1",
+  "log_likelihood": -0.8109302162163288,
+  "probability_alive": 1.0,
+  "expected_future_purchases": 5.945945945945946,
+  "discounted_expected_remaining": [
+   5.945945945945946
+  ],
+  "log_likelihood_digits": "-0.8109302162163287845157118721353014230925",
+  "route_disagreement": "4.11e-80"
+ },
+ {
+  "id": "small_gamma_1_0_0",
+  "log_likelihood": -0.587786664902119,
+  "probability_alive": 1.0,
+  "expected_future_purchases": 3.243243243243243,
+  "discounted_expected_remaining": [
+   3.243243243243243
+  ],
+  "log_likelihood_digits": "-0.5877866649021189917419826276535815541551",
+  "route_disagreement": "4.29e-80"
+ },
+ {
+  "id": "small_gamma_6_6_6",
+  "log_likelihood": -2.4907189615818823,
+  "probability_alive": 1.0,
+  "expected_future_purchases": 8.275862068965518,
+  "discounted_expected_remaining": [
+   8.275862068965516
+  ],
+  "log_likelihood_digits": "-2.490718961581882277931258625888368719699",
+  "route_disagreement": "4.69e-80"
+ },
+ {
+  "id": "small_gamma_6_4_2",
+  "log_likelihood": -4.483566009061351,
+  "probability_alive": 1.0,
+  "expected_future_purchases": 3.67816091954023,
+  "discounted_expected_remaining": [
+   3.67816091954023
+  ],
+  "log_likelihood_digits": "-4.483566009061351748720465618220259380345",
+  "route_disagreement": "4.59e-80"
+ },
+ {
+  "id": "small_gamma_12_3_0",
+  "log_likelihood": -2.5763620583336624,
+  "probability_alive": 1.0,
+  "expected_future_purchases": 0.8163265306122449,
+  "discounted_expected_remaining": [
+   0.8163265306122448
+  ],
+  "log_likelihood_digits": "-2.576362058333662532390342059798327813052",
+  "route_disagreement": "4.26e-80"
+ },
+ {
+  "id": "small_gamma_1000_1000_1000",
+  "log_likelihood": -9.843611621563513,
+  "probability_alive": 1.0,
+  "expected_future_purchases": 9.98504039094445,
+  "discounted_expected_remaining": [
+   9.98504039094445
+  ],
+  "log_likelihood_digits": "-9.843611621563513138558355850857111068006",
+  "route_disagreement": "1.06e-79"
+ },
+ {
+  "id": "small_gamma_1000_990_990",
+  "log_likelihood": -62.465247373942674,
+  "probability_alive": 1.0,
+  "expected_future_purchases": 9.88530966390745,
+  "discounted_expected_remaining": [
+   9.88530966390745
+  ],
+  "log_likelihood_digits": "-62.46524737394267250884325752868088649337",
+  "route_disagreement": "1.06e-79"
+ },
+ {
+  "id": "small_delta_1_1_1",
+  "log_likelihood": -691.2297831704913,
+  "probability_alive": 0.5882352941176471,
+  "expected_future_purchases": 1.7507602849469537,
+  "discounted_expected_remaining": [
+   1.459984799167756
+  ],
+  "log_likelihood_digits": "-691.2297831704913015225001020381285298171",
+  "route_disagreement": "3.32e-80"
+ },
+ {
+  "id": "small_delta_1_0_0",
+  "log_likelihood": 0.0,
+  "probability_alive": 4.668534080298787e-301,
+  "expected_future_purchases": 7.579048852584216e-301,
+  "discounted_expected_remaining": [
+   6.3202805158777314e-301
+  ],
+  "log_likelihood_digits": "0.0",
+  "route_disagreement": "3.86e-80"
+ },
+ {
+  "id": "small_delta_6_6_6",
+  "log_likelihood": -694.242321700354,
+  "probability_alive": 0.8955223880597015,
+  "expected_future_purchases": 5.424997501092315,
+  "discounted_expected_remaining": [
+   4.679398176105773
+  ],
+  "log_likelihood_digits": "-694.2423217003539588667937802732808600067",
+  "route_disagreement": "3.6e-81"
+ },
+ {
+  "id": "small_delta_6_4_2",
+  "log_likelihood": -695.5969906148199,
+  "probability_alive": 0.4730632444734255,
+  "expected_future_purchases": 1.273678396900045,
+  "discounted_expected_remaining": [
+   1.0986269332288814
+  ],
+  "log_likelihood_digits": "-695.5969906148199478771940298475040104719",
+  "route_disagreement": "3.34e-81"
+ },
+ {
+  "id": "small_delta_12_3_0",
+  "log_likelihood": -693.1362585653839,
+  "probability_alive": 0.17513558703261178,
+  "expected_future_purchases": 0.11784143461276997,
+  "discounted_expected_remaining": [
+   0.10465940115921879
+  ],
+  "log_likelihood_digits": "-693.1362585653838809220632027820734550618",
+  "route_disagreement": "3.02e-80"
+ },
+ {
+  "id": "small_delta_1000_1000_1000",
+  "log_likelihood": -705.1935959755367,
+  "probability_alive": 0.9993004896572399,
+  "expected_future_purchases": 9.94681941501395,
+  "discounted_expected_remaining": [
+   9.909479398692138
+  ],
+  "log_likelihood_digits": "-705.1935959755367212379508675618474699029",
+  "route_disagreement": "5.05e-79"
+ },
+ {
+  "id": "small_delta_1000_990_990",
+  "log_likelihood": -712.4250817203967,
+  "probability_alive": 1.936441668221296e-20,
+  "expected_future_purchases": 1.90824004223454e-19,
+  "discounted_expected_remaining": [
+   1.9010765750647811e-19
+  ],
+  "log_likelihood_digits": "-712.4250817203967542593585213134545319543",
+  "route_disagreement": "5.02e-79"
+ },
+ {
+  "id": "small_alpha_beta_1_1_1",
+  "log_likelihood": -0.9162907318741551,
+  "probability_alive": 0.8444444444444444,
+  "expected_future_purchases": 5.6234038414848655,
+  "discounted_expected_remaining": [
+   4.781309592319867
+  ],
+  "log_likelihood_digits": "-0.9162907318741550651835272117680110714501",
+  "route_disagreement": "1.23e-80"
+ },
+ {
+  "id": "small_alpha_beta_1_0_0",
+  "log_likelihood": -0.5108256237659907,
+  "probability_alive": 0.562962962962963,
+  "expected_future_purchases": 3.748935894319495e-12,
+  "discounted_expected_remaining": [
+   3.187539728210057e-12
+  ],
+  "log_likelihood_digits": "-0.5108256237659906832055140963036619348781",
+  "route_disagreement": "1.32e-80"
+ },
+ {
+  "id": "small_alpha_beta_6_6_6",
+  "log_likelihood": -1.5193663337550987,
+  "probability_alive": 0.9263157894736842,
+  "expected_future_purchases": 7.271657268730398,
+  "discounted_expected_remaining": [
+   6.368570070473267
+  ],
+  "log_likelihood_digits": "-1.519366333755098593303881406195817269058",
+  "route_disagreement": "3.97e-81"
+ },
+ {
+  "id": "small_alpha_beta_6_4_2",
+  "log_likelihood": -31.725106598740417,
+  "probability_alive": 0.6080165350261911,
+  "expected_future_purchases": 1.5909937362164015,
+  "discounted_expected_remaining": [
+   1.3934038302863088
+  ],
+  "log_likelihood_digits": "-31.72510659874041572208410134962879615546",
+  "route_disagreement": "3.03e-81"
+ },
+ {
+  "id": "small_alpha_beta_12_3_0",
+  "log_likelihood": -1.2214992362452628,
+  "probability_alive": 0.4902854653661313,
+  "expected_future_purchases": 3.4659733815304297e-13,
+  "discounted_expected_remaining": [
+   3.1091180175302767e-13
+  ],
+  "log_likelihood_digits": "-1.221499236245262722412498814838924021425",
+  "route_disagreement": "4.32e-80"
+ },
+ {
+  "id": "small_alpha_beta_1000_1000_1000",
+  "log_likelihood": -4.8461576267507045,
+  "probability_alive": 0.9993024414549079,
+  "expected_future_purchases": 9.961828027896841,
+  "discounted_expected_remaining": [
+   9.924533505930409
+  ],
+  "log_likelihood_digits": "-4.846157626750704737830475381036925686759",
+  "route_disagreement": "4.66e-79"
+ },
+ {
+  "id": "small_alpha_beta_1000_990_990",
+  "log_likelihood": -12.097050085484952,
+  "probability_alive": 5.400734201803469e-34,
+  "expected_future_purchases": 5.330035360643401e-33,
+  "discounted_expected_remaining": [
+   5.3100810791317435e-33
+  ],
+  "log_likelihood_digits": "-12.09705008548495160479835407750081053516",
+  "route_disagreement": "4.71e-79"
+ },
+ {
+  "id": "small_gamma_delta_1_1_1",
+  "log_likelihood": -1.5040773967762742,
+  "probability_alive": 0.999999999999,
+  "expected_future_purchases": 5.945945945932735,
+  "discounted_expected_remaining": [
+   5.945945945930262
+  ],
+  "log_likelihood_digits": "-1.504077396776274093932943993593477991168",
+  "route_disagreement": "3.12e-80"
+ },
+ {
+  "id": "small_gamma_delta_1_0_0",
+  "log_likelihood": -0.25131442828090605,
+  "probability_alive": 0.3571428571425,
+  "expected_future_purchases": 1.1583011582985847,
+  "discounted_expected_remaining": [
+   1.158301158298103
+  ],
+  "log_likelihood_digits": "-0.2513144282809060718109418329142708573115",
+  "route_disagreement": "3.28e-80"
+ },
+ {
+  "id": "small_gamma_delta_6_6_6",
+  "log_likelihood": -3.183866142144111,
+  "probability_alive": 0.9999999999998334,
+  "expected_future_purchases": 8.27586206896009,
+  "discounted_expected_remaining": [
+   8.275862068957743
+  ],
+  "log_likelihood_digits": "-3.183866142144110920681821885217286469295",
+  "route_disagreement": "4.69e-80"
+ },
+ {
+  "id": "small_gamma_delta_6_4_2",
+  "log_likelihood": -5.176713189622419,
+  "probability_alive": 0.9999999999986722,
+  "expected_future_purchases": 3.6781609195335467,
+  "discounted_expected_remaining": [
+   3.678160919532504
+  ],
+  "log_likelihood_digits": "-5.17671318962241928035991854995193925717",
+  "route_disagreement": "5.27e-80"
+ },
+ {
+  "id": "small_gamma_delta_12_3_0",
+  "log_likelihood": -3.2695092388930576,
+  "probability_alive": 0.9999999999963464,
+  "expected_future_purchases": 0.8163265306090234,
+  "discounted_expected_remaining": [
+   0.8163265306088513
+  ],
+  "log_likelihood_digits": "-3.269509238893057417992442821193450045351",
+  "route_disagreement": "1.42e-80"
+ },
+ {
+  "id": "small_gamma_delta_1000_1000_1000",
+  "log_likelihood": -10.536758802130944,
+  "probability_alive": 0.999999999999999,
+  "expected_future_purchases": 9.985040390944395,
+  "discounted_expected_remaining": [
+   9.985040390944341
+  ],
+  "log_likelihood_digits": "-10.53675880213094291883613585117705633502",
+  "route_disagreement": "1.55e-79"
+ },
+ {
+  "id": "small_gamma_delta_1000_990_990",
+  "log_likelihood": -45.048919110781256,
+  "probability_alive": 1.3650694414819893e-08,
+  "expected_future_purchases": 1.3494134141786593e-07,
+  "discounted_expected_remaining": [
+   1.349413414178652e-07
+  ],
+  "log_likelihood_digits": "-45.04891911078125803164475886534240003392",
+  "route_disagreement": "1.49e-79"
+ },
+ {
+  "id": "small_all_1_1_1",
+  "log_likelihood": -1.3862943611198906,
+  "probability_alive": 0.9999999900000002,
+  "expected_future_purchases": 9.9999996778135,
+  "discounted_expected_remaining": [
+   9.99999963623153
+  ],
+  "log_likelihood_digits": "-1.386294361119890618834464242916353136151",
+  "route_disagreement": "3.37e-81"
+ },
+ {
+  "id": "small_all_1_0_0",
+  "log_likelihood": -0.2876820724517809,
+  "probability_alive": 0.3333333300000001,
+  "expected_future_purchases": 3.3333331926045015e-08,
+  "discounted_expected_remaining": [
+   3.333333178743845e-08
+  ],
+  "log_likelihood_digits": "-0.2876820724517809274392190059938274315035",
+  "route_disagreement": "3.77e-81"
+ },
+ {
+  "id": "small_all_6_6_6",
+  "log_likelihood": -1.3862944067865568,
+  "probability_alive": 0.9999999983333333,
+  "expected_future_purchases": 9.999999917750028,
+  "discounted_expected_remaining": [
+   9.999999889404226
+  ],
+  "log_likelihood_digits": "-1.386294406786556846417804064802704484969",
+  "route_disagreement": "2.02e-80"
+ },
+ {
+  "id": "small_all_6_4_2",
+  "log_likelihood": -22.802707407126245,
+  "probability_alive": 0.9999999866666668,
+  "expected_future_purchases": 3.3333332781388987,
+  "discounted_expected_remaining": [
+   3.333333268690298
+  ],
+  "log_likelihood_digits": "-22.80270740712624674039384168586952736313",
+  "route_disagreement": "2.28e-80"
+ },
+ {
+  "id": "small_all_12_3_0",
+  "log_likelihood": -1.3862944063186635,
+  "probability_alive": 0.9999999839678932,
+  "expected_future_purchases": 8.333333161449752e-09,
+  "discounted_expected_remaining": [
+   8.333333143889915e-09
+  ],
+  "log_likelihood_digits": "-1.386294406318663515500124171433432527589",
+  "route_disagreement": "9.43e-81"
+ },
+ {
+  "id": "small_all_1000_1000_1000",
+  "log_likelihood": -1.3862945108093074,
+  "probability_alive": 0.99999999999,
+  "expected_future_purchases": 9.999999999351642,
+  "discounted_expected_remaining": [
+   9.999999998810775
+  ],
+  "log_likelihood_digits": "-1.386294510809307336661301233061157437069",
+  "route_disagreement": "2.14e-79"
+ },
+ {
+  "id": "small_all_1000_990_990",
+  "log_likelihood": -26.7046801976993,
+  "probability_alive": 3.796369525215078e-22,
+  "expected_future_purchases": 3.7584058297572115e-21,
+  "discounted_expected_remaining": [
+   3.758405829553932e-21
+  ],
+  "log_likelihood_digits": "-26.70468019769930164784569604230025020761",
+  "route_disagreement": "2.22e-79"
+ },
+ {
+  "id": "small_beta_delta_1_1_1",
+  "log_likelihood": -690.4188529542749,
+  "probability_alive": 0.5882352941176471,
+  "expected_future_purchases": 2.9444604792289675,
+  "discounted_expected_remaining": [
+   2.4554289804184983
+  ],
+  "log_likelihood_digits": "-690.418852954274972737984390165993228394",
+  "route_disagreement": "3.09e-80"
+ },
+ {
+  "id": "small_beta_delta_1_0_0",
+  "log_likelihood": 0.0,
+  "probability_alive": 0.0,
+  "expected_future_purchases": 0.0,
+  "discounted_expected_remaining": [
+   0.0
+  ],
+  "log_likelihood_digits": "0.0",
+  "route_disagreement": "3.54e-80"
+ },
+ {
+  "id": "small_beta_delta_6_6_6",
+  "log_likelihood": -691.751602738772,
+  "probability_alive": 0.8955223880597015,
+  "expected_future_purchases": 6.55520531381988,
+  "discounted_expected_remaining": [
+   5.654272796127809
+  ],
+  "log_likelihood_digits": "-691.751602738772076588862521647392491287",
+  "route_disagreement": "2.35e-81"
+ },
+ {
+  "id": "small_beta_delta_6_4_2",
+  "log_likelihood": -1385.9475964590656,
+  "probability_alive": 0.3792475887965037,
+  "expected_future_purchases": 1.2338153275945083,
+  "discounted_expected_remaining": [
+   1.0642425535559419
+  ],
+  "log_likelihood_digits": "-1385.947596459065627757880960880919475145",
+  "route_disagreement": "1.71e-81"
+ },
+ {
+  "id": "small_beta_delta_12_3_0",
+  "log_likelihood": -1384.2138278865382,
+  "probability_alive": 0.14358016201691426,
+  "expected_future_purchases": 0.10758741211380957,
+  "discounted_expected_remaining": [
+   0.09555241890173993
+  ],
+  "log_likelihood_digits": "-1384.213827886538173759357842284354300332",
+  "route_disagreement": "3.03e-80"
+ },
+ {
+  "id": "small_beta_delta_1000_1000_1000",
+  "log_likelihood": -695.3499843539732,
+  "probability_alive": 0.9993004896572399,
+  "expected_future_purchases": 9.961721761320902,
+  "discounted_expected_remaining": [
+   9.92432580210608
+  ],
+  "log_likelihood_digits": "-695.3499843539732080993925117109903588349",
+  "route_disagreement": "5.06e-79"
+ },
+ {
+  "id": "small_beta_delta_1000_990_990",
+  "log_likelihood": -702.5980347663296,
+  "probability_alive": 5.34e-322,
+  "expected_future_purchases": 5.25e-321,
+  "discounted_expected_remaining": [
+   5.23e-321
+  ],
+  "log_likelihood_digits": "-702.598034766329654288304422293553742076",
+  "route_disagreement": "5.02e-79"
+ },
+ {
+  "id": "ordinary0_6_6_6",
+  "log_likelihood": -2.1883824072657196,
+  "probability_alive": 0.9300847457627118,
+  "expected_future_purchases": 0.8423409018228334,
+  "discounted_expected_remaining": [
+   5.897601159100866
+  ],
+  "log_likelihood_digits": "-2.188382407265719707476245942196694619428",
+  "route_disagreement": "2.38e-80"
+ },
+ {
+  "id": "ordinary0_6_5_3",
+  "log_likelihood": -5.6188934823265875,
+  "probability_alive": 0.7658826547453321,
+  "expected_future_purchases": 10.220274166670407,
+  "discounted_expected_remaining": [
+   2.8329043106533405
+  ],
+  "log_likelihood_digits": "-5.61889348232658720261087535125144321753",
+  "route_disagreement": "4.47e-81"
+ },
+ {
+  "id": "ordinary0_6_0_0",
+  "log_likelihood": -1.1625639054542736,
+  "probability_alive": 0.10775606065378,
+  "expected_future_purchases": 0.016265065759061132,
+  "discounted_expected_remaining": [
+   0.11387891822171811
+  ],
+  "log_likelihood_digits": "-1.162563905454273472415182313545720185623",
+  "route_disagreement": "2.23e-80"
+ },
+ {
+  "id": "ordinary0_52_40_12",
+  "log_likelihood": -31.05254770911695,
+  "probability_alive": 0.26067396990639596,
+  "expected_future_purchases": 2.636292363846023,
+  "discounted_expected_remaining": [
+   0.5784857013733361
+  ],
+  "log_likelihood_digits": "-31.05254770911695111824118744100449215764",
+  "route_disagreement": "7.29e-81"
+ },
+ {
+  "id": "ordinary0_520_520_1",
+  "log_likelihood": -17.29661270852009,
+  "probability_alive": 0.9987391104997707,
+  "expected_future_purchases": 0.004209648516332016,
+  "discounted_expected_remaining": [
+   0.04158265247110302
+  ],
+  "log_likelihood_digits": "-17.2966127085200890673754233538547550229",
+  "route_disagreement": "1.75e-78"
+ },
+ {
+  "id": "ordinary0_520_510_400",
+  "log_likelihood": -278.69814510213763,
+  "probability_alive": 0.00018361644277920948,
+  "expected_future_purchases": 0.007115327336195518,
+  "discounted_expected_remaining": [
+   0.0013941514171112463
+  ],
+  "log_likelihood_digits": "-278.6981451021376516928331934914287449422",
+  "route_disagreement": "1.18e-80"
+ },
+ {
+  "id": "ordinary1_6_6_6",
+  "log_likelihood": -2.784928708752103,
+  "probability_alive": 0.9686648501362398,
+  "expected_future_purchases": 0.8564897653111984,
+  "discounted_expected_remaining": [
+   7.34882316663267
+  ],
+  "log_likelihood_digits": "-2.784928708752103056996205864594963804913",
+  "route_disagreement": "1.85e-80"
+ },
+ {
+  "id": "ordinary1_6_5_3",
+  "log_likelihood": -5.659208020420406,
+  "probability_alive": 0.8938169517238729,
+  "expected_future_purchases": 16.413262687767176,
+  "discounted_expected_remaining": [
+   3.6464777970012734
+  ],
+  "log_likelihood_digits": "-5.659208020420406009565400126603379221255",
+  "route_disagreement": "1.85e-80"
+ },
+ {
+  "id": "ordinary1_6_0_0",
+  "log_likelihood": -0.740773272221974,
+  "probability_alive": 0.39262337771663736,
+  "expected_future_purchases": 0.02621055246337225,
+  "discounted_expected_remaining": [
+   0.22489085445531892
+  ],
+  "log_likelihood_digits": "-0.7407732722219739827924758365117215307103",
+  "route_disagreement": "1.89e-80"
+ },
+ {
+  "id": "ordinary1_52_40_12",
+  "log_likelihood": -30.429363334129576,
+  "probability_alive": 0.5525390613642124,
+  "expected_future_purchases": 6.185400730970376,
+  "discounted_expected_remaining": [
+   1.2480373751501983
+  ],
+  "log_likelihood_digits": "-30.42936333412957630182727149663829945409",
+  "route_disagreement": "3.04e-80"
+ },
+ {
+  "id": "ordinary1_520_520_1",
+  "log_likelihood": -11.75117946718478,
+  "probability_alive": 0.9995588291709825,
+  "expected_future_purchases": 0.0028567588434894003,
+  "discounted_expected_remaining": [
+   0.028444635721273797
+  ],
+  "log_likelihood_digits": "-11.75117946718477941554011795848536481496",
+  "route_disagreement": "5.84e-79"
+ },
+ {
+  "id": "ordinary1_520_510_400",
+  "log_likelihood": -278.4131512858796,
+  "probability_alive": 0.0005398846604717176,
+  "expected_future_purchases": 0.021333131997202184,
+  "discounted_expected_remaining": [
+   0.0041295089614912794
+  ],
+  "log_likelihood_digits": "-278.4131512858796059592116669927118010037",
+  "route_disagreement": "9.97e-81"
+ },
+ {
+  "id": "ordinary2_6_6_6",
+  "log_likelihood": -5.635363530431862,
+  "probability_alive": 0.974025974025974,
+  "expected_future_purchases": 0.5312868949232585,
+  "discounted_expected_remaining": [
+   4.518041744331062
+  ],
+  "log_likelihood_digits": "-5.635363530431861519629409179725505017905",
+  "route_disagreement": "1.19e-80"
+ },
+ {
+  "id": "ordinary2_6_5_3",
+  "log_likelihood": -5.00065108807147,
+  "probability_alive": 0.9306426332288401,
+  "expected_future_purchases": 12.502814385364413,
+  "discounted_expected_remaining": [
+   2.8778714176055136
+  ],
+  "log_likelihood_digits": "-5.00065108807146956620851182826259219753",
+  "route_disagreement": "6.12e-81"
+ },
+ {
+  "id": "ordinary2_6_0_0",
+  "log_likelihood": -1.2982929596438648,
+  "probability_alive": 0.5774510039648747,
+  "expected_future_purchases": 0.10499109162997722,
+  "discounted_expected_remaining": [
+   0.8928398936616769
+  ],
+  "log_likelihood_digits": "-1.29829295964386491469205999473379745862",
+  "route_disagreement": "1.51e-80"
+ },
+ {
+  "id": "ordinary2_52_40_12",
+  "log_likelihood": -28.99703533646747,
+  "probability_alive": 0.4459081856684128,
+  "expected_future_purchases": 4.887558363131048,
+  "discounted_expected_remaining": [
+   1.0129021779175555
+  ],
+  "log_likelihood_digits": "-28.99703533646746878833256450712846558914",
+  "route_disagreement": "1.25e-80"
+ },
+ {
+  "id": "ordinary2_520_520_1",
+  "log_likelihood": -19.21415763174553,
+  "probability_alive": 0.9992444276539478,
+  "expected_future_purchases": 0.007534359492206958,
+  "discounted_expected_remaining": [
+   0.07478972739829849
+  ],
+  "log_likelihood_digits": "-19.21415763174552844929921996306871529796",
+  "route_disagreement": "6.25e-79"
+ },
+ {
+  "id": "ordinary2_520_510_400",
+  "log_likelihood": -282.1605802190203,
+  "probability_alive": 0.00045650631288603395,
+  "expected_future_purchases": 0.017700719831597628,
+  "discounted_expected_remaining": [
+   0.003442405743240629
+  ],
+  "log_likelihood_digits": "-282.1605802190202694990866554761812915501",
+  "route_disagreement": "7.44e-81"
+ },
+ {
+  "id": "ordinary3_6_6_6",
+  "log_likelihood": -7.092499268035422,
+  "probability_alive": 0.5689655172413793,
+  "expected_future_purchases": 0.5596382136800452,
+  "discounted_expected_remaining": [
+   1.219681944805983
+  ],
+  "log_likelihood_digits": "-7.092499268035422641134623294865429797666",
+  "route_disagreement": "3.28e-80"
+ },
+ {
+  "id": "ordinary3_6_5_3",
+  "log_likelihood": -13.471775786859004,
+  "probability_alive": 0.07373994628767323,
+  "expected_future_purchases": 0.17519977295616548,
+  "discounted_expected_remaining": [
+   0.13172925009308598
+  ],
+  "log_likelihood_digits": "-13.47177578685900403983982710744227393511",
+  "route_disagreement": "3.6e-80"
+ },
+ {
+  "id": "ordinary3_6_0_0",
+  "log_likelihood": -0.11106589978620332,
+  "probability_alive": 4.001528087971473e-09,
+  "expected_future_purchases": 2.6239528445714576e-09,
+  "discounted_expected_remaining": [
+   5.7186729396142045e-09
+  ],
+  "log_likelihood_digits": "-0.1110658997862033200139815902168866711648",
+  "route_disagreement": "3.43e-80"
+ },
+ {
+  "id": "ordinary3_52_40_12",
+  "log_likelihood": -53.382144416252224,
+  "probability_alive": 0.001916097372949085,
+  "expected_future_purchases": 0.009577600238990227,
+  "discounted_expected_remaining": [
+   0.00400069168545049
+  ],
+  "log_likelihood_digits": "-53.3821444162522213783309381915117491197",
+  "route_disagreement": "2.15e-81"
+ },
+ {
+  "id": "ordinary3_520_520_1",
+  "log_likelihood": -89.37556586301123,
+  "probability_alive": 0.9904870624048706,
+  "expected_future_purchases": 0.02418999025223242,
+  "discounted_expected_remaining": [
+   0.22124268246715084
+  ],
+  "log_likelihood_digits": "-89.37556586301123772214490023390784032039",
+  "route_disagreement": "3.81e-80"
+ },
+ {
+  "id": "ordinary3_520_510_400",
+  "log_likelihood": -302.804274259155,
+  "probability_alive": 1.766052583683651e-05,
+  "expected_future_purchases": 0.0005667063046040434,
+  "discounted_expected_remaining": [
+   0.00012501945529858006
+  ],
+  "log_likelihood_digits": "-302.8042742591549979746310060111406844616",
+  "route_disagreement": "1.65e-80"
+ },
+ {
+  "id": "dert_long",
+  "log_likelihood": -5.763152925607762,
+  "probability_alive": 0.999930024491428,
+  "expected_future_purchases": 9.996153307900373,
+  "discounted_expected_remaining": [
+   483.789780123378,
+   9.99231573842596,
+   0.4999475228269016
+  ],
+  "log_likelihood_digits": "-5.76315292560776224511073102327430901929",
+  "route_disagreement": "2.35e-78"
+ },
+ {
+  "id": "dert_tiny_beta_dropout",
+  "log_likelihood": -2.6390573296152584,
+  "probability_alive": 1.3125e-300,
+  "expected_future_purchases": 7.112241190182367e-300,
+  "discounted_expected_remaining": [
+   3.0986872305802405e-299,
+   5.939049585735336e-300,
+   4.984080334662284e-301
+  ],
+  "log_likelihood_digits": "-2.639057329615258614522584864901356297713",
+  "route_disagreement": "2.99e-79"
+ },
+ {
+  "id": "dert_small_gamma",
+  "log_likelihood": -32.16151036200756,
+  "probability_alive": 5.249993574487137e-06,
+  "expected_future_purchases": 4.7312190383499625e-05,
+  "discounted_expected_remaining": [
+   0.002365609519171604,
+   4.7312190383497437e-05,
+   2.36560951917507e-06
+  ],
+  "log_likelihood_digits": "-32.16151036200756340976530183682622794176",
+  "route_disagreement": "3.06e-79"
+ },
+ {
+  "id": "dert_ordinary",
+  "log_likelihood": -5.6188934823265875,
+  "probability_alive": 0.7658826547453321,
+  "expected_future_purchases": 3.2163026917593225,
+  "discounted_expected_remaining": [
+   28.431831462440847,
+   2.8329043106533405,
+   0.1963339995757255
+  ],
+  "log_likelihood_digits": "-5.61889348232658720261087535125144321753",
+  "route_disagreement": "2.98e-79"
+ },
+ {
+  "id": "dert_million",
+  "log_likelihood": -9.00069235292588,
+  "probability_alive": 0.99999930000245,
+  "expected_future_purchases": 9.999961490331147,
+  "discounted_expected_remaining": [
+   499.8247989593662,
+   9.999922991578542,
+   0.4999994745022849
+  ],
+  "log_likelihood_digits": "-9.000692352925878752141150929866222988469",
+  "route_disagreement": "4.04e-76"
+ },
+ {
+  "id": "dert_tiny_beta_long",
+  "log_likelihood": -7.374795564875536,
+  "probability_alive": 0.9999930002449914,
+  "expected_future_purchases": 9.999615033106897,
+  "discounted_expected_remaining": [
+   498.2612673777553,
+   9.99923015780326,
+   0.49999475022836437
+  ],
+  "log_likelihood_digits": "-7.374795564875536358133491256604091817921",
+  "route_disagreement": "1.76e-77"
+ }
+]

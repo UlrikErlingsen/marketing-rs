@@ -1,0 +1,37 @@
+{
+  "licence": "The data in this folder were generated for this crate and are under MIT OR Apache-2.0; a third-party licence file here keeps its own terms.",
+  "schema": 1,
+  "independent": true,
+  "cases": 200,
+  "baseline_cases": 5,
+  "files": {
+    "LICENSE": {
+      "bytes": 457,
+      "sha256": "81b76cb4c97bfc91ad905b0dc58c3cd100abf21ae3cd32d42c233b0d2079640c"
+    },
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "README.md": {
+      "bytes": 2910,
+      "sha256": "b25cfc9e88bd8edfb999f03b38cdd676465da00b4b60ae1f307817af021258e9"
+    },
+    "baselines.json": {
+      "bytes": 1951,
+      "sha256": "9e4cda3c1cf34ca51ca5b465896e30b23fab7f43ca042438481c120234432aa1"
+    },
+    "cases.json": {
+      "bytes": 140338,
+      "sha256": "7c2c3a9b55bb1a48171b30e4651fc2475389ea00b6ce4ceae3a2370af88bae18"
+    },
+    "generate_independent.py": {
+      "bytes": 4491,
+      "sha256": "25f7caf606b4ab73428b3badd8426085ee584d9df3283f376df0762914e9a2a1"
+    }
+  }
+}

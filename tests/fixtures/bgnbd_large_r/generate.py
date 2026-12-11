@@ -9,6 +9,7 @@ no hypergeometric function and no native code is used here. validate.py checks t
 """
 import json
 import sys
+from random import Random
 
 import mpmath as mp
 
@@ -40,11 +41,16 @@ for a, b in [(0.8, 2.5), (2.0, 3.0)]:
         cases.append(case(f"homogeneous_a{a:g}_x{x}", 50000.0, 500000.0, a, b, x, tx, 52.0,
                           [13.0, 52.0, 260.0, 1040.0], "nearly homogeneous purchase rates"))
 cases.append(case("large_x", 500.0, 50.0, 1.5, 0.6, 1000, 51.0, 52.0, [1.0, 52.0, 260.0], "large r and large x"))
-for x, tx in [(0, 0.0), (2, 30.43)]:
-    cases.append(case(f"ordinary_small_r_x{x}", 0.243, 4.414, 0.793, 2.426, x, tx, 38.86, GRID_HORIZONS,
+# The parameters are the CDNOW estimates of Fader, Hardie and Lee (2005), Table 2, p. 281; long_series changes a to
+# 2.3. The two-repeat history is drawn from a fixed seed in eighths of a week, so both times are exact.
+draw = Random(2026112110)
+repeat_t = draw.randrange(290, 385) / 8
+repeat_tx = draw.randrange(80, 240) / 8
+for x, tx, t in [(0, 0.0, 39.0), (2, repeat_tx, repeat_t)]:
+    cases.append(case(f"ordinary_small_r_x{x}", 0.243, 4.414, 0.793, 2.426, x, tx, t, GRID_HORIZONS,
                       "ordinary fitted magnitudes"))
 cases.append(case("ordinary_r5", 5.0, 10.0, 2.0, 3.0, 4, 20.0, 30.0, GRID_HORIZONS, "ordinary fitted magnitudes"))
-cases.append(case("long_series", 0.243, 4.414, 2.3, 2.426, 0, 0.0, 38.86, [167000.0, 168000.0],
+cases.append(case("long_series", 0.243, 4.414, 2.3, 2.426, 0, 0.0, 39.0, [168000.0, 169000.0],
                   "either side of the 100000-term limit of the transformed series"))
 for a in [1.0 - 1.0 / 128.0, 1.0 + 1.0 / 128.0]:
     cases.append(case(f"near_one_a{a:g}", 200.0, 200.0, a, 2.5, 0, 0.0, 52.0, [13.0, 104.0, 260.0],

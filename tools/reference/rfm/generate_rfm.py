@@ -20,14 +20,14 @@ The documented rules:
   recency/frequency cell. A row missing recency or frequency has no nested
   monetary score.
 * segment() is "r-f-m" and total() is r + f + m when all three bands exist;
-  total() is None when the sum does not fit in a u8.
-* Errors: empty dimensions, unequal lengths, zero groups and a dimension
-  with no non-NaN value.
+  the sum always fits the u16 that total() returns.
+* Errors: unequal lengths and zero groups. Empty columns give an empty list,
+  and a column with no non-NaN value gives every row a missing band on that
+  dimension.
 
 Readings chosen where the text leaves a point open (see README.md in this
 folder): in nested mode a row without a recency band has no frequency band;
-segment() is None when any band is missing; "a dimension with no usable
-value" means a column whose every entry is NaN.
+segment() is None when any band is missing.
 
 Usage: python3 tools/reference/rfm/generate_rfm.py [--out DIR]
 The default output folder is tests/fixtures/rfm under the repository root.
@@ -103,13 +103,8 @@ def score(recency, frequency, monetary, groups, nested):
     """Return a list of (r, f, m) with None for a missing band, or raise RfmError."""
     if len(recency) != len(frequency) or len(recency) != len(monetary):
         raise RfmError("unequal lengths")
-    if len(recency) == 0:
-        raise RfmError("empty dimensions")
     if groups == 0:
         raise RfmError("zero groups")
-    for column in (recency, frequency, monetary):
-        if all(math.isnan(v) for v in column):
-            raise RfmError("dimension with no usable value")
 
     all_rows = list(range(len(recency)))
     r_band = band_rows(recency, all_rows, groups, descending=False)
@@ -144,8 +139,7 @@ def segment(r, f, m):
 def total(r, f, m):
     if r is None or f is None or m is None:
         return None
-    s = r + f + m
-    return s if s <= 255 else None
+    return r + f + m
 
 
 # ---------------------------------------------------------------------------
@@ -321,21 +315,32 @@ def edge_cases():
     return cases
 
 
-def error_cases():
-    """Inputs that the documentation says must return an error."""
+def empty_and_unusable_cases():
+    """Inputs with empty columns or a column with no usable value, which answer with an empty list or
+    missing bands. Each runs with the one group count and mode given."""
     return [
         ("empty_dimensions", "All three columns are empty.", [], [], [], 5, False),
         ("empty_dimensions_nested", "All three columns are empty.", [], [], [], 5, True),
+        ("no_usable_recency", "Every recency value is NaN.", [NAN, NAN], [1.0, 2.0], [1.0, 2.0], 5, False),
+        ("no_usable_recency_nested", "Every recency value is NaN.", [NAN, NAN], [1.0, 2.0], [1.0, 2.0], 5, True),
+        ("no_usable_frequency", "Every frequency value is NaN.", [1.0, 2.0], [NAN, NAN], [1.0, 2.0], 5, True),
+        ("no_usable_frequency_independent", "Every frequency value is NaN.", [1.0, 2.0], [NAN, NAN], [1.0, 2.0], 5, False),
+        ("no_usable_monetary", "Every monetary value is NaN.", [1.0, 2.0], [1.0, 2.0], [NAN, NAN], 3, False),
+        ("no_usable_monetary_nested", "Every monetary value is NaN.", [1.0, 2.0], [1.0, 2.0], [NAN, NAN], 3, True),
+        ("single_row_all_nan", "One row, every value NaN.", [NAN], [NAN], [NAN], 1, True),
+        ("single_row_all_nan_independent", "One row, every value NaN.", [NAN], [NAN], [NAN], 1, False),
+    ]
+
+
+def error_cases():
+    """Inputs that the documentation says must return an error."""
+    return [
         ("unequal_lengths_frequency_short", "Frequency is one row shorter.", [1.0, 2.0, 3.0], [1.0, 2.0], [1.0, 2.0, 3.0], 5, False),
         ("unequal_lengths_monetary_long", "Monetary is one row longer.", [1.0, 2.0], [1.0, 2.0], [1.0, 2.0, 3.0], 5, True),
         ("unequal_lengths_recency_empty", "Recency is empty, the others are not.", [], [1.0], [1.0], 5, False),
         ("zero_groups", "Zero bands requested.", [1.0, 2.0], [1.0, 2.0], [1.0, 2.0], 0, False),
         ("zero_groups_nested", "Zero bands requested.", [1.0, 2.0], [1.0, 2.0], [1.0, 2.0], 0, True),
-        ("no_usable_recency", "Every recency value is NaN.", [NAN, NAN], [1.0, 2.0], [1.0, 2.0], 5, False),
-        ("no_usable_frequency", "Every frequency value is NaN.", [1.0, 2.0], [NAN, NAN], [1.0, 2.0], 5, True),
-        ("no_usable_monetary", "Every monetary value is NaN.", [1.0, 2.0], [1.0, 2.0], [NAN, NAN], 3, False),
-        ("no_usable_monetary_nested", "Every monetary value is NaN.", [1.0, 2.0], [1.0, 2.0], [NAN, NAN], 3, True),
-        ("single_row_all_nan", "One row, every value NaN.", [NAN], [NAN], [NAN], 1, True),
+        ("empty_zero_groups", "All three columns are empty and zero bands are requested.", [], [], [], 0, False),
     ]
 
 
@@ -417,6 +422,20 @@ def main() -> int:
                     }
                 )
 
+    for case_id, description, r, f, m, groups, nested in empty_and_unusable_cases():
+        cases.append(
+            {
+                "id": case_id,
+                "description": description,
+                "recency": [encode(v) for v in r],
+                "frequency": [encode(v) for v in f],
+                "monetary": [encode(v) for v in m],
+                "groups": groups,
+                "nested": nested,
+                "expected": expected_rows(r, f, m, groups, nested),
+            }
+        )
+
     errors = []
     for case_id, description, r, f, m, groups, nested in error_cases():
         try:
@@ -448,6 +467,7 @@ def main() -> int:
 
     generator_bytes = Path(__file__).read_bytes()
     manifest = {
+        "licence": "The data in this folder were generated for this crate and are under MIT OR Apache-2.0; a third-party licence file here keeps its own terms.",
         "generator": GENERATOR,
         "generator_sha256": hashlib.sha256(generator_bytes).hexdigest(),
         "python": "{}.{}.{}".format(*sys.version_info[:3]),

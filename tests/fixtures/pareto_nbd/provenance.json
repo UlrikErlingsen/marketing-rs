@@ -1,0 +1,13 @@
+{
+  "data_origin": "Original synthetic parameters, histories and independently simulated latent-rate customers. No external input dataset.",
+  "environment": "An existing independent temporary environment was reused. Actual installed metadata hashes and dependency binary hashes are included. Dependency binaries and source archives remain external.",
+  "fit_scope": "One synthetic well-conditioned local stationary optimum. No global optimality, parameter uncertainty or real-population validation claim.",
+  "frozen_tolerances_sha256": "66429daeb0c1741b2a70ff3bf71ea8fee7973c99af18b5c1f32d89fd8b3f4742",
+  "native_comparison_performed": false,
+  "original_license": "MIT OR Apache-2.0",
+  "precision_scope": "70/95-digit independent fixed-case integrals, 60-digit full fitted likelihood, independent quadrature score and Hessian. Decimal strings are not interval-certified arithmetic.",
+  "reference_source_match": "Every installed Lifetimes Python source file is checked against the pinned commit. The Pareto module also matches the downloaded wheel.",
+  "reproduction": "Generate all six numerical artifacts in separate Python processes with the same actual environment, then compare file bytes. Runtime identity is part of the replay.",
+  "schema": 1,
+  "sealed_inventory": "manifest.json hashes every other file; a separately retained seal hashes manifest.json. No source implementation or dependency binary is distributed."
+}

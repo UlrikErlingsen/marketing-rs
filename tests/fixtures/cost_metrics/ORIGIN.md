@@ -1,0 +1,5 @@
+These inputs and answers are original synthetic data created for the scalar ratio calculation. They contain no external datasets or worked examples. The generator uses exact Fraction arithmetic and an integer implementation of binary64 round-to-nearest, ties-to-even. It also calculates ideal mathematical answers independently with Decimal at 160 and 220 digits. Expected binary64 outputs model separate division and multiplication rounding. The ideal answer is not used to rewrite these outputs.
+
+The data and generator are licensed MIT OR Apache-2.0 under the accompanying notices. Copyright 2026 Ulrik Øhrn Erlingsen.
+
+Missing arguments use a dash. All other argument and result fields are hexadecimal binary64 bits. Nonfinite results compare by NaN category or exact infinity sign. Finite results, including signed zero, compare by exact bits. The input-only file has no expected answers. The answers file also records, for each case, the admission result: `ok`, or the check that refuses the case, for which the crate's function returns an error.

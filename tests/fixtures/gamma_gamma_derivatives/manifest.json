@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "data_origin": "Invented bases, bases from Python's integer random draws, and bases drawn from the model with Python's gammavariate and rounded to cents or to multiples of 1/1024; no customer data and no published numerical observations.",
+  "model": "Fader and Hardie (2013), The Gamma-Gamma Model of Monetary Value, technical note, equation 1b.",
+  "generator": {
+    "path": "tools/reference/gamma_gamma_derivatives/generate.py",
+    "sha256": "78013edc030d15da4ff80d6fdab0eba9f11e6f2b9885e10a6cfc453355704f0c"
+  },
+  "python": "3.13.18",
+  "python_implementation": "CPython",
+  "packages": {
+    "mpmath": "1.4.1"
+  },
+  "mpmath_backend": "python",
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "LICENSE-mpmath": {
+      "bytes": 1537,
+      "sha256": "01cb9dc26c9afd5804c2ebf72f9ef03b5fd48972875ed59a483a45f441971f1e"
+    },
+    "README.md": {
+      "bytes": 3924,
+      "sha256": "44d994994fd1d234c0b9adfb2655d3b967ce9e5e9cd387f1670f5bbeaf1c0f01"
+    },
+    "expected.json": {
+      "bytes": 131956,
+      "sha256": "5e5532b6d18ad60d2e1175d76393020e85d368a7cbb03b9963a74577b68228eb"
+    },
+    "inputs.json": {
+      "bytes": 23049,
+      "sha256": "96512c7399ace8286d5b58dc763bc97b9535c61a689caef7ec148f053adaf92e"
+    },
+    "requirements.txt": {
+      "bytes": 14,
+      "sha256": "947062fb767d3dc8a5b3dc4876d67269d9f36510931af227b09f9eb202cd21a9"
+    }
+  }
+}

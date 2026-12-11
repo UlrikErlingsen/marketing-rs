@@ -1,0 +1,248 @@
+[
+  {
+    "id": "zero_repeat_13w_1",
+    "probability_active": "1.0",
+    "expected_if_active": "4.688658882883305626905080901756098183779e-2",
+    "expected_purchases": "4.688658882883305626905080901756098183779e-2"
+  },
+  {
+    "id": "zero_repeat_13w_2",
+    "probability_active": "1.0",
+    "expected_if_active": "3.922604304188230996911674057699926400409e-2",
+    "expected_purchases": "3.922604304188230996911674057699926400409e-2"
+  },
+  {
+    "id": "zero_repeat_13w_3",
+    "probability_active": "1.0",
+    "expected_if_active": "1.291081224254149370574610119143243323824e-2",
+    "expected_purchases": "1.291081224254149370574610119143243323824e-2"
+  },
+  {
+    "id": "monthly_walk_1_month_1790",
+    "probability_active": "1.0",
+    "expected_if_active": "1.628624817427793624746403031768449819484",
+    "expected_purchases": "1.628624817427793624746403031768449819484"
+  },
+  {
+    "id": "monthly_walk_1_month_2500",
+    "probability_active": "1.0",
+    "expected_if_active": "1.828245157745548183677325943164293202054",
+    "expected_purchases": "1.828245157745548183677325943164293202054"
+  },
+  {
+    "id": "monthly_walk_1_month_3100",
+    "probability_active": "1.0",
+    "expected_if_active": "1.963592910835092747791680147810039591804",
+    "expected_purchases": "1.963592910835092747791680147810039591804"
+  },
+  {
+    "id": "monthly_walk_2_month_2867",
+    "probability_active": "1.0",
+    "expected_if_active": "1.150622577514007511290732322440394053336e+2",
+    "expected_purchases": "1.150622577514007511290732322440394053336e+2"
+  },
+  {
+    "id": "monthly_walk_2_month_3100",
+    "probability_active": "1.0",
+    "expected_if_active": "1.225315187027360262730819466356411379138e+2",
+    "expected_purchases": "1.225315187027360262730819466356411379138e+2"
+  },
+  {
+    "id": "lapsed_x200_h13",
+    "probability_active": "1.346209878971930702744033712546178847686e-503",
+    "expected_if_active": "5.148874079544730242183828037761704324495",
+    "expected_purchases": "6.931465151465622397345650997810976393316e-503"
+  },
+  {
+    "id": "lapsed_x200_h52",
+    "probability_active": "1.346209878971930702744033712546178847686e-503",
+    "expected_if_active": "2.000447620489005538746910409702259301814e+1",
+    "expected_purchases": "2.693022349068190908242311741904985568249e-502"
+  },
+  {
+    "id": "lapsed_x1000_h13",
+    "probability_active": "2.086261665422374562845361038071448672941e-1245",
+    "expected_if_active": "4.814707125979341495427098252268722029948e+1",
+    "expected_purchases": "1.004473890716663556141729688510407700473e-1243"
+  },
+  {
+    "id": "lapsed_subnormal_x125_h13",
+    "probability_active": "1.497253542440517958737213903598797760534e-314",
+    "expected_if_active": "3.220574303498588719788348861681653678283",
+    "expected_purchases": "4.822016284606165770843073536319695504642e-314"
+  },
+  {
+    "id": "lapsed_deep_normal_x121_h13",
+    "probability_active": "1.797148244291225604250906212227804551559e-304",
+    "expected_if_active": "3.117731501920047395489906536572445838064",
+    "expected_purchases": "5.603025694847059045740210216275530969218e-304"
+  },
+  {
+    "id": "tiny_b_x1_h13",
+    "probability_active": "6.346993301459747846711438706319659610985e-18",
+    "expected_if_active": "3.330268235691559725860477462585785988538e-1",
+    "expected_purchases": "2.113719018399850233260854354533602533221e-18"
+  },
+  {
+    "id": "direct_tail_low_rate_shape",
+    "probability_active": "1.0",
+    "expected_if_active": "2.524224364011134811009095708281508249151",
+    "expected_purchases": "2.524224364011134811009095708281508249151"
+  },
+  {
+    "id": "euler_tail_long_horizon",
+    "probability_active": "1.263190726204709714907956137631445727034e-1",
+    "expected_if_active": "9.07304991251470755462709520801960531643e+1",
+    "expected_purchases": "1.146099250788103138254362721449493872399e+1"
+  },
+  {
+    "id": "guard_input_632",
+    "probability_active": "1.0",
+    "expected_if_active": "1.916010824026313145010989043534436769812e-7",
+    "expected_purchases": "1.916010824026313145010989043534436769812e-7"
+  },
+  {
+    "id": "guard_input_1392",
+    "probability_active": "1.0",
+    "expected_if_active": "4.924218646214163527614188654724640822285e-5",
+    "expected_purchases": "4.924218646214163527614188654724640822285e-5"
+  },
+  {
+    "id": "guard_input_1424",
+    "probability_active": "1.0",
+    "expected_if_active": "2.570334833346309647073354835548937240553e-6",
+    "expected_purchases": "2.570334833346309647073354835548937240553e-6"
+  },
+  {
+    "id": "guard_input_4168",
+    "probability_active": "1.0",
+    "expected_if_active": "5.31075850040470988592894686456556068467e-7",
+    "expected_purchases": "5.31075850040470988592894686456556068467e-7"
+  },
+  {
+    "id": "guard_input_5200",
+    "probability_active": "1.0",
+    "expected_if_active": "1.827382615891892456247449793079689739502e-5",
+    "expected_purchases": "1.827382615891892456247449793079689739502e-5"
+  },
+  {
+    "id": "guard_input_6176",
+    "probability_active": "1.0",
+    "expected_if_active": "9.844616307146696765402203184285987778565e-8",
+    "expected_purchases": "9.844616307146696765402203184285987778565e-8"
+  },
+  {
+    "id": "guard_input_6944",
+    "probability_active": "1.0",
+    "expected_if_active": "5.180173082348013600755946417579238646909e-7",
+    "expected_purchases": "5.180173082348013600755946417579238646909e-7"
+  },
+  {
+    "id": "guard_input_8402",
+    "probability_active": "6.915325963675201859484725790734927635738e-1",
+    "expected_if_active": "1.269602853433320869511917877095924904026e-6",
+    "expected_purchases": "8.779717575903565705690792864093022797779e-7"
+  },
+  {
+    "id": "guard_input_8768",
+    "probability_active": "1.0",
+    "expected_if_active": "7.427260981567817586975656957558319188332e-7",
+    "expected_purchases": "7.427260981567817586975656957558319188332e-7"
+  },
+  {
+    "id": "guard_input_8856",
+    "probability_active": "1.0",
+    "expected_if_active": "1.326457597571185919208564258889187761145e-6",
+    "expected_purchases": "1.326457597571185919208564258889187761145e-6"
+  },
+  {
+    "id": "guard_input_12296",
+    "probability_active": "1.0",
+    "expected_if_active": "2.042777635478020050904552255215739849065e-7",
+    "expected_purchases": "2.042777635478020050904552255215739849065e-7"
+  },
+  {
+    "id": "guard_input_12680",
+    "probability_active": "1.0",
+    "expected_if_active": "5.785502881359521095405995017665206285308e-8",
+    "expected_purchases": "5.785502881359521095405995017665206285308e-8"
+  },
+  {
+    "id": "guard_input_14064",
+    "probability_active": "1.0",
+    "expected_if_active": "6.657120002695327184398854904817190687388e-6",
+    "expected_purchases": "6.657120002695327184398854904817190687388e-6"
+  },
+  {
+    "id": "guard_input_16066",
+    "probability_active": "9.927398792152331815733555137530400444524e-1",
+    "expected_if_active": "1.249817656927146654855069060544627236887e-5",
+    "expected_purchases": "1.240743829778921312643062326264767442974e-5"
+  },
+  {
+    "id": "guard_input_16104",
+    "probability_active": "1.0",
+    "expected_if_active": "3.753300516083151719100464334053927882456e-5",
+    "expected_purchases": "3.753300516083151719100464334053927882456e-5"
+  },
+  {
+    "id": "guard_input_17288",
+    "probability_active": "1.0",
+    "expected_if_active": "5.183637907290279055604271852257841113516e-8",
+    "expected_purchases": "5.183637907290279055604271852257841113516e-8"
+  },
+  {
+    "id": "guard_input_17392",
+    "probability_active": "1.0",
+    "expected_if_active": "2.397400283157247178082606644642876890378e-6",
+    "expected_purchases": "2.397400283157247178082606644642876890378e-6"
+  },
+  {
+    "id": "corner_wrong_x1_month1",
+    "probability_active": "9.999999999988054297896810804793135907642e-1",
+    "expected_if_active": "1.395399613973430353033333539915134238026e-1",
+    "expected_purchases": "1.395399613971763450222990360107836427759e-1"
+  },
+  {
+    "id": "corner_x1_month36",
+    "probability_active": "9.999999999988054297896810804793135907642e-1",
+    "expected_if_active": "5.023438610291426842484341642209579067712",
+    "expected_purchases": "5.023438610285425992367121631651361167229"
+  },
+  {
+    "id": "corner_correct_x4_month5",
+    "probability_active": "9.999999999991940576404653837865100522699e-1",
+    "expected_if_active": "1.564774267330072071084128520327366324961",
+    "expected_purchases": "1.564774267328810953218977471716990256382"
+  },
+  {
+    "id": "corner_x4_month36",
+    "probability_active": "9.999999999991940576404653837865100522699e-1",
+    "expected_if_active": "1.126637472473316268520425243459459267369e+1",
+    "expected_purchases": "1.126637472472408263657519982721945268849e+1"
+  },
+  {
+    "id": "corner_x0_13w",
+    "probability_active": "1.0",
+    "expected_if_active": "2.345190382811870645952154462863179329466e-1",
+    "expected_purchases": "2.345190382811870645952154462863179329466e-1"
+  },
+  {
+    "id": "corner_x0_month36",
+    "probability_active": "1.0",
+    "expected_if_active": "2.823892705452495689065417554495122417758",
+    "expected_purchases": "2.823892705452495689065417554495122417758"
+  },
+  {
+    "id": "repeat_short_1e-16",
+    "probability_active": "3.742513799104393663503088536932953067044e-1",
+    "expected_if_active": "7.200000000000000013699748353074188446344e-18",
+    "expected_purchases": "2.694609935355163442849373472155510333353e-18"
+  },
+  {
+    "id": "repeat_short_1e-12",
+    "probability_active": "3.742513799104393663503088536932953067044e-1",
+    "expected_if_active": "7.199999999999865632819546873583832513962e-14",
+    "expected_purchases": "2.694609935355113150619524489014984176707e-14"
+  }
+]

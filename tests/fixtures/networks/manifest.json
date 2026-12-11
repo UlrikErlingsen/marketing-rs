@@ -1,0 +1,480 @@
+{
+  "algorithms": {
+    "networkx_greedy": {
+      "backend": "networkx",
+      "best_n": null,
+      "cutoff": 1,
+      "entry_point": "greedy_modularity_communities",
+      "package": "networkx==3.7",
+      "stop_rule": "Stop before negative gain; accept zero gain. Stop at cutoff or exhaustion of connected merges.",
+      "tie_rule": "Heap priority is negative floating delta-Q; equal priority compares ordered current community-key pair lexicographically. The first key merges into the second; surviving keys are not necessarily minimum members.",
+      "trace": "Observed from the installed reference generator and checked against the public API; no algorithm source is packaged.",
+      "weight": "weight"
+    },
+    "networkx_louvain": {
+      "backend": "networkx",
+      "draw_capture": "Every getrandbits return, bit width and shuffle boundary; all node permutations and initial/final state hashes.",
+      "entry_points": [
+        "louvain_partitions",
+        "louvain_communities"
+      ],
+      "initial_partition": "singletons",
+      "max_level": null,
+      "package": "networkx==3.7",
+      "rng": "CPython random.Random MT19937",
+      "seeds": [
+        42,
+        2
+      ],
+      "stop_rule": "End a node-move level when no node moves. After a yielded level, stop when Q improvement <= threshold or no further aggregation improvement.",
+      "threshold": 1e-07,
+      "tie_rule": "Strict positive improvement over removal cost; equal candidate gain keeps the first candidate encountered in the recorded adjacency-derived insertion order.",
+      "visit_order": "Shuffle once per level; reuse that order for sweeps. Aggregated node orders follow the reference and are recorded as shuffle inputs.",
+      "weight": "weight"
+    },
+    "python_louvain": {
+      "draw_capture": "All shuffle inputs/outputs and before/after RNG-state hashes. Raw C-level draws are not exposed or claimed.",
+      "entry_points": [
+        "generate_dendrogram",
+        "best_partition",
+        "partition_at_level"
+      ],
+      "initial_partition": "singletons",
+      "internal_min_improvement": 1e-07,
+      "internal_pass_max": -1,
+      "maximum_levels": null,
+      "package": "python-louvain==0.16",
+      "part_init": null,
+      "public_modularity_check": "The public modularity function has no gamma parameter. It is an independent second float check only at gamma=1.",
+      "randomize": null,
+      "resolution_warning": "The internal stopping score is sum_c [resolution*L_c/m - (K_c/(2*m))^2], inconsistent with the gamma penalty in node moves away from 1. Each level records that internal score separately. Public q always evaluates the standard objective with the requested gamma.",
+      "rng": "NumPy RandomState MT19937",
+      "seeds": [
+        42,
+        2
+      ],
+      "stop_rule": "End a pass if the internal stopping-score improvement < 1e-7, or no modification. Retain an aggregate level only if its stopping-score improvement >= 1e-7.",
+      "tie_rule": "Strict positive move increase; equal positive candidate gains retain the first shuffled candidate.",
+      "visit_order": "Fresh shuffled node order each pass, plus shuffled neighbor-community/weight pairs on each visit.",
+      "weight": "weight"
+    }
+  },
+  "bundle_id": "synthetic-network-reference-2026-11-09-v1",
+  "bundle_version": "1.0.0",
+  "canonical_partition": "Sort vertices within each community numerically, then sort the nonempty communities lexicographically.",
+  "citations": [
+    {
+      "authors": "M. E. J. Newman and M. Girvan",
+      "doi": "10.1103/PhysRevE.69.026113",
+      "title": "Finding and evaluating community structure in networks",
+      "url": "https://doi.org/10.1103/PhysRevE.69.026113",
+      "year": 2004
+    },
+    {
+      "authors": "A. Clauset, M. E. J. Newman and C. Moore",
+      "doi": "10.1103/PhysRevE.70.066111",
+      "title": "Finding community structure in very large networks",
+      "url": "https://doi.org/10.1103/PhysRevE.70.066111",
+      "year": 2004
+    },
+    {
+      "authors": "V. D. Blondel, J.-L. Guillaume, R. Lambiotte and E. Lefebvre",
+      "doi": "10.1088/1742-5468/2008/10/P10008",
+      "title": "Fast unfolding of communities in large networks",
+      "url": "https://doi.org/10.1088/1742-5468/2008/10/P10008",
+      "year": 2008
+    }
+  ],
+  "construction_conventions": {
+    "edge_rule": "Counter of unordered distinct pairs, unit contribution per post, integer co-occurrence weights, no input self-loops.",
+    "explicit_graphs": "Undirected simple weighted synthetic graphs. Rational scalar variants are modularity tests rather than raw co-occurrence counts.",
+    "filter_order": [
+      "retain tokens with post frequency >= min_term_frequency",
+      "retain their pairs with count >= min_edge_weight",
+      "retain or drop isolates as explicitly recorded"
+    ],
+    "order": "Sort tokens by Python Unicode code-point order and sort unordered pair endpoints. Frozen graph node and edge lists are insertion order. Fixture-local vertex IDs prescribe no library stable IDs.",
+    "post_identity": "Every generic input record is one observation. Identical content under distinct post IDs counts repeatedly.",
+    "repeated_tokens": "Deduplicate each post with a set.",
+    "term_frequency": "Count posts containing the token, not raw repeated occurrences.",
+    "tokens": "Caller-prepared strings, compared exactly, no case folding, hashtag stripping, Unicode normalization or tokenization."
+  },
+  "data_origin": {
+    "author": "Ulrik Øhrn Erlingsen",
+    "description": "Original synthetic records and graphs for this reference bundle. The two-triple and prescribed four-cycle examples are explicit specification cases. No existing fixture or implementation-derived answer was copied.",
+    "kind": "synthetic_only",
+    "random_graphs": "Four frozen weighted graphs use documented CPython random.Random draws, seeds 101, 202, 303 and 404, and lexicographic unordered-pair enumeration."
+  },
+  "date": "2026-11-09",
+  "files": [
+    {
+      "bytes": 11358,
+      "path": "LICENSE-APACHE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "bytes": 1078,
+      "path": "LICENSE-MIT",
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    {
+      "bytes": 6481,
+      "path": "METHODS.md",
+      "sha256": "3155aec4afd8a11168dd484db648e540a8f5ad057779062f8fa14adae54cac81"
+    },
+    {
+      "bytes": 4167,
+      "path": "README.md",
+      "sha256": "001a4171841878dfe60e1aaa0be0bbd835548075ea3104f3fc24c31dd8db3ce1"
+    },
+    {
+      "bytes": 18910,
+      "path": "construction-expected.json",
+      "sha256": "a6ad12aadf52c38f964cf4fd3f9c8de71ba797b3e2b8b353d350e8be8142f526"
+    },
+    {
+      "bytes": 14152,
+      "path": "construction-input.json",
+      "sha256": "925bd253dae52a6e0a8f9dc11def9d9c5e6abca5116290b66b04e1663073bf45"
+    },
+    {
+      "bytes": 31099,
+      "path": "generator.py",
+      "sha256": "7d422f30c21de5d588ce429c328afdbb5e7af5d19ab0ac79d8a3b83dc7d0257a"
+    },
+    {
+      "bytes": 3634635,
+      "path": "graphs-expected.json",
+      "sha256": "1314f52c3910ebecd44f0a2644cc047f8d45d9a7e800318de5298b278836b7d4"
+    },
+    {
+      "bytes": 79027,
+      "path": "graphs-input.json",
+      "sha256": "79a1d7824086164e88e7a7581fb58cfd108b98d62ca7dd53e1ecc9b10ef0726e"
+    },
+    {
+      "bytes": 3113,
+      "path": "invalid-cases.json",
+      "sha256": "2302093cd304e0c6400c7a77afb79209d2479aa8aaf3a34264c9908d5e3fbcd9"
+    },
+    {
+      "bytes": 13809,
+      "path": "licenses/CPython-LICENSE.txt",
+      "sha256": "78b12c3a81360b357002334f0e70ea0e92eebf7a9b358805c03c48484945f3bb"
+    },
+    {
+      "bytes": 1763,
+      "path": "licenses/networkx-BSD-3-Clause.txt",
+      "sha256": "6025f323ea29dc2f0ee0abd9523bf910186f55b0e148e6ebf646c55566278e2e"
+    },
+    {
+      "bytes": 47786,
+      "path": "licenses/numpy-wheel-NOTICES.txt",
+      "sha256": "b4ae62887f4dd6e9430b1a8d7017a3ba84c5d7aa630b9d17ed6f25c21b0ec5b4"
+    },
+    {
+      "bytes": 1520,
+      "path": "licenses/python-louvain-BSD-3-Clause.txt",
+      "sha256": "dc5a43190fcd68c010cac97222402ea7df2f8a34c2340bb6edddcffc3ad8b1d0"
+    },
+    {
+      "bytes": 2826167,
+      "path": "random-schedules.json",
+      "sha256": "b9ced43238674d65cf33c72e6012cb1a9e6b3aaa6488fbf2e1e7c1d4ba9c17f7"
+    },
+    {
+      "bytes": 11846,
+      "path": "reference-source-hashes.json",
+      "sha256": "3b1ab96ade909b28be0dd82efd45c78f2a007570a618daf3c317617a76393921"
+    },
+    {
+      "bytes": 172,
+      "path": "requirements.txt",
+      "sha256": "3902bf17b7ffdbe7814af70f66c3611fcdff9c5f75cce2103ddf4d449b95d49e"
+    },
+    {
+      "bytes": 311,
+      "path": "statistics.json",
+      "sha256": "aff31fb64d42590e834bf315ca9b6b64d0237ee866c217d58eb75092c7cb2e08"
+    }
+  ],
+  "integrity": {
+    "algorithm": "SHA-256",
+    "file_hashes_exclude": [
+      "manifest.json",
+      "SHA256SUMS"
+    ],
+    "seal": "SHA256SUMS hashes all other files including this manifest; preserve its external SHA-256. Read-only permissions prevent accidental writes but are not a security boundary."
+  },
+  "library_assertions": {
+    "algorithm_independent": "The native implementation can use its own deterministic algorithm and RNG. Ambiguous heuristic partitions need not match across different algorithms or random schedules. Every returned partition must be valid and its claimed Q correct.",
+    "exact": [
+      "post/term/pair counts",
+      "retained graph under the declared policy",
+      "membership of declared partitions",
+      "rational fixed-partition Q",
+      "pinned reference partition for the exact named algorithm, ordering, runtime, settings and RNG"
+    ]
+  },
+  "license": {
+    "notices": [
+      "LICENSE-MIT",
+      "LICENSE-APACHE",
+      "licenses/networkx-BSD-3-Clause.txt",
+      "licenses/python-louvain-BSD-3-Clause.txt",
+      "licenses/numpy-wheel-NOTICES.txt",
+      "licenses/CPython-LICENSE.txt"
+    ],
+    "original_material": "MIT OR Apache-2.0",
+    "redistribution": "Only original generator/data/documentation and license notices are included. Reference algorithm sources and binaries are not bundled. Third-party notices retain their licenses."
+  },
+  "limits": {
+    "invalid_cases": "Descriptive validation contract examples, not reference exception tests. Nonfinite data appears only as symbolic strings. Empty-community policy remains a caller decision.",
+    "maximum_exhaustive_vertices": 8,
+    "maximum_fixture_vertices": 36,
+    "scope": "Positive finite weighted undirected simple graphs. No directed/multigraph/input-loop reference, text normalization, size-sufficiency threshold, performance claim or large-counter overflow execution.",
+    "weight_scalings": [
+      "7",
+      "1/4",
+      "1000000"
+    ]
+  },
+  "objective": {
+    "K_c": "Sum of weighted degrees in community",
+    "L_c": "Internal edge weight counted once",
+    "exact_arithmetic": "Python fractions.Fraction from integer or rational inputs. Separate community-sum and ordered-pair checks.",
+    "formula": "Q(gamma) = sum_c [L_c/m - gamma*(K_c/(2*m))^2]",
+    "m": "Total undirected edge weight counted once",
+    "resolutions": [
+      "1/2",
+      "1",
+      "2"
+    ],
+    "tolerance": {
+      "absolute": 1e-12,
+      "largest_observed_absolute_error": 2.220446049250313e-16,
+      "relative": 0,
+      "scope": "Small fixture Q values only. Counts and partitions are exact."
+    },
+    "undefined": "m=0 implies q=null and an explicit undefined status. Heuristics are skipped."
+  },
+  "provenance_file": "reference-source-hashes.json",
+  "reference_source_revisions": [
+    {
+      "commit": "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+      "license": "BSD-3-Clause",
+      "package": "networkx",
+      "repository": "https://github.com/networkx/networkx",
+      "tag": "networkx-3.7"
+    },
+    {
+      "commit": "e084d69569584423870e251ead602f537a62fd19",
+      "license": "BSD-3-Clause",
+      "package": "python-louvain",
+      "repository": "https://github.com/taynaud/python-louvain",
+      "tag": "0.16"
+    },
+    {
+      "commit": "98464cc0cbc1f211482a0756ded305bed1599f18",
+      "license": "BSD-3-Clause and notices",
+      "package": "numpy",
+      "repository": "https://github.com/numpy/numpy",
+      "tag": "v2.1.3"
+    },
+    {
+      "commit": "6cb20a219a860eaf687b2d968b41c480c7461909",
+      "license": "PSF-2.0 and notices",
+      "package": "CPython",
+      "repository": "https://github.com/python/cpython",
+      "tag": "v3.13.5"
+    }
+  ],
+  "required_exact_references": {
+    "aggregation": {
+      "both_louvain_Q": "101/144",
+      "both_louvain_community_counts": [
+        12,
+        7
+      ],
+      "declared_paired_triangles_Q": "17/24",
+      "gamma": "1",
+      "graph": "ring12_triangles_aggregation",
+      "partitions_differ": true,
+      "seed": 42
+    },
+    "cycle4": {
+      "both_louvain_seed_2": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "both_louvain_seed_42": [
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "edge_insertion_order": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "gamma_1_Q": "0",
+      "greedy_partition": [
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      "node_insertion_order": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "two_triples": {
+      "Q_by_gamma": {
+        "1": "11/26",
+        "1/2": "35/52",
+        "2": "-1/13"
+      },
+      "edges": [
+        [
+          "a",
+          "b",
+          2
+        ],
+        [
+          "a",
+          "c",
+          2
+        ],
+        [
+          "b",
+          "c",
+          2
+        ],
+        [
+          "c",
+          "d",
+          1
+        ],
+        [
+          "d",
+          "e",
+          2
+        ],
+        [
+          "d",
+          "f",
+          2
+        ],
+        [
+          "e",
+          "f",
+          2
+        ]
+      ],
+      "m": 13,
+      "one_community_Q_gamma_1": "0",
+      "weighted_degrees": [
+        4,
+        4,
+        5,
+        5,
+        4,
+        4
+      ]
+    }
+  },
+  "runtime": {
+    "architecture": "arm64",
+    "backend": "networkx",
+    "byteorder": "little",
+    "float_mantissa_bits": 53,
+    "implementation": "CPython",
+    "macos_release": "27.0.1",
+    "numpy_wheel_extension_links": "All 19 extension files link only to system libSystem and, where needed, Apple Accelerate. No bundled shared-library directory is present. The wheel notice also lists libraries for other wheel configurations.",
+    "operating_system": "Darwin",
+    "python_build_description": "3.13.5 | packaged by Anaconda, Inc. | (main, Jun 12 2025, 11:23:37) [Clang 14.0.6 ]",
+    "python_conda_distribution": {
+      "build": "h2eb94d5_100_cp313",
+      "build_number": 100,
+      "md5": "3ed285f818e71b4c0410e9820da1cf8a",
+      "name": "python",
+      "sha256": "76d24ed3893166a935c903dcc89f5244fbe92bd55372c6d403d8bc9be1642f96",
+      "subdir": "osx-arm64",
+      "url": "https://repo.anaconda.com/pkgs/main/osx-arm64/python-3.13.5-h2eb94d5_100_cp313.conda",
+      "version": "3.13.5"
+    },
+    "python_source_note": "Upstream CPython v3.13.5 is the source baseline. The actual Anaconda distribution build and installed RNG source/extension hashes are recorded; this does not claim the entire distribution is an unmodified upstream build.",
+    "pythonhashseed": "0",
+    "versions": {
+      "networkx": "3.7",
+      "numpy": "2.1.3",
+      "python": "3.13.5",
+      "python-louvain": "0.16"
+    }
+  },
+  "schema_version": 1,
+  "statistics": {
+    "brute_force_graphs": 26,
+    "construction_cases": 14,
+    "defined_fixed_partition_resolution_checks": 399,
+    "fixed_partition_resolution_checks": 471,
+    "frozen_graphs": 35,
+    "graphs_with_edges": 29,
+    "heuristic_runs": 435,
+    "invalid_cases": 14,
+    "louvain_rng_schedules": 348,
+    "maximum_vertices": 36
+  },
+  "validation": {
+    "independent_stdlib_checks": {
+      "checks": {
+        "all_q_checks": 1278,
+        "brute_force_graphs": 26,
+        "construction_cases": 14,
+        "defined_q_checks": 1206,
+        "graphs": 35,
+        "heuristic_runs": 435,
+        "independent_optimum_checks": 78
+      },
+      "imports": "Python standard library only; no generator or reference package import",
+      "maximum_absolute_float_q_error": 2.220446049250313e-16
+    },
+    "observer_equivalence": "Every instrumented Louvain run matched its plain integer-seed reference; final public APIs also matched recorded final levels.",
+    "optimality": "An independent subset dynamic search verified exhaustive optimal Q and the number of maximizing partitions at all three resolutions for each n<=8 graph. Heuristics were checked not to exceed these optima.",
+    "regeneration": "Two separate processes with the same frozen generator and environment produced byte-identical seven-file JSON outputs.",
+    "schedule_replay": {
+      "replayed_louvain_runs": 348,
+      "result": "All shuffle inputs matched; all schedules consumed exactly; all level partitions matched. RNG seeds were replaced with zero and recorded permutations alone drove replay.",
+      "shuffle_events": 4286
+    }
+  }
+}

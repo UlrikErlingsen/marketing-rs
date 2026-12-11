@@ -1,26 +1,40 @@
+//! The BG/NBD repeat history below is the seeded history of `tests/fixtures/bgnbd_synthetic_history`, written by
+//! `tools/reference/bgnbd_synthetic_history/generate.py`.
 use marketing::{bgbb, bgnbd, sbg};
+
+fn seeded_repeat_history() -> bgnbd::History {
+    let key: serde_json::Value =
+        serde_json::from_str(include_str!("fixtures/bgnbd_synthetic_history/key.json")).unwrap();
+    let h = &key["history"];
+    bgnbd::History {
+        repeat_purchases: h["x"].as_u64().unwrap().try_into().unwrap(),
+        last_repeat_age: h["tx"].as_f64().unwrap(),
+        observed_age: h["t"].as_f64().unwrap(),
+        weight: h["weight"].as_f64().unwrap(),
+    }
+}
 
 #[test]
 fn impossible_fixed_probability_histories_refuse_conditional_activity() {
     let h = bgbb::History {
-        n: 3,
-        tx: 2,
-        x: 1,
+        opportunities: 3,
+        last_repeat_opportunity: 2,
+        repeat_purchases: 1,
         weight: 1.,
     };
     assert_eq!(
         bgbb::history_probability_no_heterogeneity(h, 0., 0.2).unwrap(),
         0.
     );
-    assert!(bgbb::probability_alive_no_heterogeneity(h, 0., 0.2).is_err());
+    assert!(bgbb::probability_active_next_opportunity_no_heterogeneity(h, 0., 0.2).is_err());
 }
 
 #[test]
 fn bgnbd_refuses_unrepresentable_likelihoods_and_time_combinations() {
     let h = bgnbd::History {
-        x: 1,
-        tx: 1.,
-        t: 10.,
+        repeat_purchases: 1,
+        last_repeat_age: 1.,
+        observed_age: 10.,
         weight: 1.,
     };
     let p = bgnbd::Parameters {
@@ -37,9 +51,9 @@ fn bgnbd_refuses_unrepresentable_likelihoods_and_time_combinations() {
         b: 3.,
     };
     let h = bgnbd::History {
-        x: 1,
-        tx: 1e308,
-        t: 1e308,
+        repeat_purchases: 1,
+        last_repeat_age: 1e308,
+        observed_age: 1e308,
         weight: 1.,
     };
     assert!(bgnbd::predict(p, h, 0.).is_err());
@@ -54,13 +68,21 @@ fn sbg_refuses_parameter_overflow_and_nonfinite_calculated_values() {
     };
     assert!(sbg::survival(p, 1).is_err());
     assert!(sbg::retention(p, 1).is_err());
+    // Versions 0.2.1 and 0.2.2 refused these smallest normal shapes, because
+    // beta + 1 - 1 lost the shape and gave 0/0. The guarded renewal shift keeps
+    // it, so the calls now return their true values: survival and retention
+    // beta / (alpha + beta) = 0.5 exactly, and the likelihood within 1e-14 of
+    // -17779.225181362597, computed at 60 digits from the beta-geometric
+    // probabilities.
     let p = sbg::Parameters {
         alpha: f64::MIN_POSITIVE,
         beta: f64::MIN_POSITIVE,
     };
-    assert!(sbg::survival(p, 1).is_err());
-    assert!(sbg::retention(p, 1).is_err());
-    assert!(sbg::log_likelihood(p, &[100, 50, 25]).is_err());
+    assert_eq!(sbg::survival(p, 1).unwrap(), 0.5);
+    assert_eq!(sbg::retention(p, 1).unwrap(), 0.5);
+    let ll = sbg::log_likelihood(p, &[100, 50, 25]).unwrap();
+    let want = -17779.225181362597_f64;
+    assert!((ll - want).abs() <= 1e-14 * want.abs(), "{ll}");
     assert!(
         sbg::expected_lifetime(sbg::Parameters {
             alpha: 1. + f64::EPSILON,
@@ -78,12 +100,7 @@ fn invalid_parameters_histories_horizons_and_weights_are_errors() {
         a: 1.4,
         b: 3.2,
     };
-    let h = bgnbd::History {
-        x: 2,
-        tx: 30.43,
-        t: 38.86,
-        weight: 1.,
-    };
+    let h = seeded_repeat_history();
     for v in [0., -1., f64::NAN, f64::INFINITY] {
         assert!(bgnbd::predict(bgnbd::Parameters { r: v, ..p }, h, 1.).is_err());
         assert!(sbg::survival(sbg::Parameters { alpha: v, beta: 3. }, 1).is_err());
@@ -116,9 +133,19 @@ fn invalid_parameters_histories_horizons_and_weights_are_errors() {
         0.
     );
     for bad in [
-        bgnbd::History { tx: -1., ..h },
-        bgnbd::History { tx: 40., ..h },
-        bgnbd::History { t: 0., ..h },
+        bgnbd::History {
+            last_repeat_age: -1.,
+            ..h
+        },
+        // A last purchase after the end of observation.
+        bgnbd::History {
+            last_repeat_age: h.observed_age + 1.,
+            ..h
+        },
+        bgnbd::History {
+            observed_age: 0.,
+            ..h
+        },
         bgnbd::History { weight: -1., ..h },
     ] {
         assert!(bgnbd::fit(&[bad]).is_err());
@@ -148,27 +175,27 @@ fn invalid_parameters_histories_horizons_and_weights_are_errors() {
     );
     for bad in [
         bgbb::History {
-            n: 0,
-            tx: 0,
-            x: 0,
+            opportunities: 0,
+            last_repeat_opportunity: 0,
+            repeat_purchases: 0,
             weight: 1.,
         },
         bgbb::History {
-            n: 3,
-            tx: 2,
-            x: 3,
+            opportunities: 3,
+            last_repeat_opportunity: 2,
+            repeat_purchases: 3,
             weight: 1.,
         },
         bgbb::History {
-            n: 3,
-            tx: 4,
-            x: 2,
+            opportunities: 3,
+            last_repeat_opportunity: 4,
+            repeat_purchases: 2,
             weight: 1.,
         },
         bgbb::History {
-            n: 3,
-            tx: 2,
-            x: 1,
+            opportunities: 3,
+            last_repeat_opportunity: 2,
+            repeat_purchases: 1,
             weight: f64::NAN,
         },
     ] {
@@ -176,98 +203,42 @@ fn invalid_parameters_histories_horizons_and_weights_are_errors() {
     }
     assert!(bgbb::fit(&[]).is_err());
     let h = bgbb::History {
-        n: 3,
-        tx: 2,
-        x: 1,
+        opportunities: 3,
+        last_repeat_opportunity: 2,
+        repeat_purchases: 1,
         weight: 1.,
     };
     for q in [-1., 1.1, f64::NAN] {
-        assert!(bgbb::probability_alive_no_heterogeneity(h, 0.5, q).is_err());
-    }
-}
-
-#[test]
-fn checked_forecasts_refuse_failed_or_bounded_fit_attempts() {
-    let p = bgnbd::Parameters {
-        r: 0.8,
-        alpha: 7.5,
-        a: 1.4,
-        b: 3.2,
-    };
-    let h = bgnbd::History {
-        x: 2,
-        tx: 30.43,
-        t: 38.86,
-        weight: 1.,
-    };
-    let fit = bgnbd::Fit {
-        parameters: p,
-        log_likelihood: 0.,
-        converged: false,
-    };
-    assert!(fit.predict(h, 1.).is_err());
-    let fit = sbg::Fit {
-        parameters: sbg::Parameters {
-            alpha: 2.,
-            beta: 3.,
-        },
-        log_likelihood: 0.,
-        converged: false,
-    };
-    assert!(fit.survival(1).is_err());
-    assert!(fit.retention(1).is_err());
-    assert!(fit.expected_lifetime().is_err());
-    for (converged, at_bound) in [(false, false), (true, true)] {
-        let fit = bgbb::Fit {
-            parameters: bgbb::Parameters {
-                alpha: 1.,
-                beta: 1.,
-                gamma: 1.,
-                delta: 3.,
-            },
-            log_likelihood: 0.,
-            converged,
-            at_bound,
-            distinct_histories: 1,
-        };
-        assert!(bgbb::fit_problem(&fit).is_some());
-        assert!(
-            fit.predict(
-                bgbb::History {
-                    n: 3,
-                    tx: 2,
-                    x: 1,
-                    weight: 1.
-                },
-                1
-            )
-            .is_err()
-        );
+        assert!(bgbb::probability_active_next_opportunity_no_heterogeneity(h, 0.5, q).is_err());
     }
 }
 
 #[test]
 fn degenerate_no_purchase_or_no_churn_fits_cannot_forecast() {
     let h = bgnbd::History {
-        x: 0,
-        tx: 0.,
-        t: 10.,
+        repeat_purchases: 0,
+        last_repeat_age: 0.,
+        observed_age: 10.,
         weight: 100.,
     };
     let fit = bgnbd::fit(&[h]).unwrap();
-    assert!(!fit.converged);
+    assert!(!fit.converged());
     assert!(fit.predict(h, 1.).is_err());
     let fit = sbg::fit(&[100, 100, 100]).unwrap();
-    assert!(!fit.converged);
-    assert!(fit.survival(1).is_err());
+    assert!(!fit.converged());
+    // Nobody leaves: the fit keeps the limit model of no churn, and its checked forecast answers from that model
+    // with a warning that names the limit, not from the search's point.
+    let forecast = fit.survival(1).unwrap();
+    assert_eq!(forecast.value, 1.);
+    assert_eq!(forecast.warning, Some(marketing::ModelLimit::NoDropout));
     let h = bgbb::History {
-        n: 6,
-        tx: 0,
-        x: 0,
+        opportunities: 6,
+        last_repeat_opportunity: 0,
+        repeat_purchases: 0,
         weight: 100.,
     };
     let fit = bgbb::fit(&[h]).unwrap();
-    assert!(bgbb::fit_problem(&fit).is_some());
+    assert!(!fit.is_qualified());
     assert!(fit.predict(h, 1).is_err());
 }
 
@@ -280,9 +251,9 @@ fn individual_equations_ignore_frequency_weights_and_zero_repeat_activity_is_one
         b: 3.2,
     };
     let h = bgnbd::History {
-        x: 0,
-        tx: 0.,
-        t: 10.,
+        repeat_purchases: 0,
+        last_repeat_age: 0.,
+        observed_age: 10.,
         weight: 1.,
     };
     let a = bgnbd::predict(p, h, 10.).unwrap();
@@ -300,16 +271,18 @@ fn individual_equations_ignore_frequency_weights_and_zero_repeat_activity_is_one
         delta: 4.1,
     };
     let h = bgbb::History {
-        n: 6,
-        tx: 6,
-        x: 3,
+        opportunities: 6,
+        last_repeat_opportunity: 6,
+        repeat_purchases: 3,
         weight: 1.,
     };
-    assert!(bgbb::predict(p, h, 1).unwrap().probability_alive < 1.);
-    assert_eq!(
-        bgbb::predict(p, h, 0).unwrap().expected_future_purchases,
-        0.
+    assert!(
+        bgbb::predict(p, h, 1)
+            .unwrap()
+            .probability_active_next_opportunity
+            < 1.
     );
+    assert_eq!(bgbb::predict(p, h, 0).unwrap().expected_purchases, 0.);
     assert_eq!(
         bgbb::log_likelihood(p, h).unwrap(),
         bgbb::log_likelihood(p, bgbb::History { weight: 20., ..h }).unwrap()
@@ -319,16 +292,16 @@ fn individual_equations_ignore_frequency_weights_and_zero_repeat_activity_is_one
 #[test]
 fn overflowing_weighted_likelihood_cannot_be_a_successful_fit() {
     let h = bgnbd::History {
-        x: 1,
-        tx: 1.,
-        t: 10.,
+        repeat_purchases: 1,
+        last_repeat_age: 1.,
+        observed_age: 10.,
         weight: f64::MAX,
     };
     assert!(bgnbd::fit(&[h]).is_err());
     let h = bgbb::History {
-        n: 3,
-        tx: 2,
-        x: 1,
+        opportunities: 3,
+        last_repeat_opportunity: 2,
+        repeat_purchases: 1,
         weight: f64::MAX,
     };
     assert!(bgbb::fit(&[h]).is_err());
@@ -337,9 +310,9 @@ fn overflowing_weighted_likelihood_cannot_be_a_successful_fit() {
 #[test]
 fn zero_purchase_bgbb_history_requires_zero_last_purchase_time() {
     let h = bgbb::History {
-        n: 3,
-        tx: 2,
-        x: 0,
+        opportunities: 3,
+        last_repeat_opportunity: 2,
+        repeat_purchases: 0,
         weight: 1.,
     };
     let p = bgbb::Parameters {
@@ -353,71 +326,7 @@ fn zero_purchase_bgbb_history_requires_zero_last_purchase_time() {
     assert!(bgbb::predict(p, h, 1).is_err());
     assert!(bgbb::fit(&[h]).is_err());
     assert!(bgbb::history_probability_no_heterogeneity(h, 0.5, 0.2).is_err());
-    assert!(bgbb::probability_alive_no_heterogeneity(h, 0.5, 0.2).is_err());
-}
-
-#[test]
-fn nonfinite_fit_diagnostics_cannot_authorize_checked_forecasts() {
-    for log_likelihood in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
-        let fit = bgnbd::Fit {
-            parameters: bgnbd::Parameters {
-                r: 0.8,
-                alpha: 7.5,
-                a: 1.4,
-                b: 3.2,
-            },
-            log_likelihood,
-            converged: true,
-        };
-        assert!(
-            fit.predict(
-                bgnbd::History {
-                    x: 1,
-                    tx: 1.,
-                    t: 10.,
-                    weight: 1.
-                },
-                1.
-            )
-            .is_err()
-        );
-        let fit = sbg::Fit {
-            parameters: sbg::Parameters {
-                alpha: 2.,
-                beta: 3.,
-            },
-            log_likelihood,
-            converged: true,
-        };
-        assert!(fit.survival(1).is_err());
-        assert!(fit.retention(1).is_err());
-        assert!(fit.expected_lifetime().is_err());
-        let fit = bgbb::Fit {
-            parameters: bgbb::Parameters {
-                alpha: 1.8,
-                beta: 2.4,
-                gamma: 1.2,
-                delta: 4.1,
-            },
-            log_likelihood,
-            converged: true,
-            at_bound: false,
-            distinct_histories: 1,
-        };
-        assert!(bgbb::fit_problem(&fit).is_some());
-        assert!(
-            fit.predict(
-                bgbb::History {
-                    n: 3,
-                    tx: 2,
-                    x: 1,
-                    weight: 1.
-                },
-                1
-            )
-            .is_err()
-        );
-    }
+    assert!(bgbb::probability_active_next_opportunity_no_heterogeneity(h, 0.5, 0.2).is_err());
 }
 
 #[test]
@@ -429,50 +338,64 @@ fn zero_repeat_bgnbd_history_requires_zero_last_purchase_time() {
         b: 3.2,
     };
     let h = bgnbd::History {
-        x: 0,
-        tx: 1.,
-        t: 10.,
+        repeat_purchases: 0,
+        last_repeat_age: 1.,
+        observed_age: 10.,
         weight: 1.,
     };
     assert_eq!(
-        h.validate().unwrap_err().0,
+        h.validate().unwrap_err().to_string(),
         "BG/NBD: tx must be 0 when x = 0."
     );
     assert!(bgnbd::log_likelihood(p, h).is_err());
     assert!(bgnbd::predict(p, h, 1.).is_err());
     assert!(bgnbd::fit(&[h]).is_err());
     for tx in [0., -0.] {
-        let valid = bgnbd::History { tx, ..h };
+        let valid = bgnbd::History {
+            last_repeat_age: tx,
+            ..h
+        };
         assert!(valid.validate().is_ok());
         assert_eq!(bgnbd::predict(p, valid, 1.).unwrap().probability_active, 1.);
     }
 }
 
 #[test]
-fn bgbb_shape_lost_to_rounding_is_an_error_not_a_panic() {
-    // beta + n - x rounds to zero when beta is below about 1.1e-16 times n and every opportunity has a
-    // purchase. Before 0.2.1 the log-beta call panicked.
+fn bgbb_tiny_beta_with_every_opportunity_bought_answers() {
+    // Summed from left to right, beta + n - x rounds to zero when beta is below
+    // about 1.1e-16 times n and every opportunity has a purchase; that gave an
+    // error. Each shape is now beta plus an exact integer, so these histories
+    // answer. With alpha = gamma = delta = 1 and beta -> 0 the likelihood tends
+    // to 1 / (1 + n) when n = tx = x (only the path that stays alive counts), and
+    // to 1 / 12 for n = 5, tx = x = 2 (the dropout path right after
+    // opportunity 2: B(3, beta) / B(1, beta) -> 1 times B(2, 3) / B(1, 1)). The
+    // corrections are of relative order beta = 1e-17.
     let p = bgbb::Parameters {
         alpha: 1.,
         beta: 1e-17,
         gamma: 1.,
         delta: 1.,
     };
-    for (n, tx, x) in [(1, 1, 1), (5, 5, 5), (5, 2, 2)] {
+    for (n, tx, x, likelihood) in [(1, 1, 1, 0.5), (5, 5, 5, 1. / 6.), (5, 2, 2, 1. / 12.)] {
         let h = bgbb::History {
-            n,
-            tx,
-            x,
+            opportunities: n,
+            last_repeat_opportunity: tx,
+            repeat_purchases: x,
             weight: 1.,
         };
-        assert!(bgbb::log_likelihood(p, h).is_err(), "{n} {tx} {x}");
-        assert!(bgbb::predict(p, h, 3).is_err(), "{n} {tx} {x}");
+        let ll = bgbb::log_likelihood(p, h).unwrap();
+        let want = f64::ln(likelihood);
+        assert!(
+            (ll - want).abs() <= 1e-12 * want.abs(),
+            "{n} {tx} {x}: {ll} against {want}"
+        );
+        assert!(bgbb::predict(p, h, 3).is_ok(), "{n} {tx} {x}");
     }
-    // The same shape with a purchase missing keeps beta in the sum and still answers.
+    // The same shape with a purchase missing kept beta in the sum and answered before too.
     let h = bgbb::History {
-        n: 5,
-        tx: 4,
-        x: 3,
+        opportunities: 5,
+        last_repeat_opportunity: 4,
+        repeat_purchases: 3,
         weight: 1.,
     };
     assert!(bgbb::log_likelihood(p, h).unwrap().is_finite());

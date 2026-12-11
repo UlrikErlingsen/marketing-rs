@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "data_origin": "Invented bases and bases from Python's integer random draws, and quantiles of a beta prime law rounded to multiples of 1/1024; no customer data and no published numerical observations.",
+  "model": "Fader and Hardie (2013), The Gamma-Gamma Model of Monetary Value, technical note, equation 1b.",
+  "generator": {
+    "path": "tools/reference/gamma_gamma_limit_models/generate.py",
+    "sha256": "a9bef6944400ab5f45429b00ef41dd4eabf1faeeb3b494fad9fbcb86c0e169c4"
+  },
+  "python": "3.13.18",
+  "python_implementation": "CPython",
+  "packages": {
+    "mpmath": "1.4.1",
+    "python-flint": "0.9.0"
+  },
+  "mpmath_backend": "python",
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "LICENSE-mpmath": {
+      "bytes": 1537,
+      "sha256": "01cb9dc26c9afd5804c2ebf72f9ef03b5fd48972875ed59a483a45f441971f1e"
+    },
+    "README.md": {
+      "bytes": 8302,
+      "sha256": "a80135e134cee4ef5a2a8e79de4aac7b259fe76acae616f155b8f8765d698d9b"
+    },
+    "expected.json": {
+      "bytes": 25891,
+      "sha256": "f08c06b2f8676b5248913b229f62eb67d0e701613bf39749f1ede1ad9da1f5f5"
+    },
+    "expected_wide.json": {
+      "bytes": 32370,
+      "sha256": "57f10677c024bcd40892ce215ef18ddaa18e60c4ee25805a1b4d62473f43f0ab"
+    },
+    "inputs.json": {
+      "bytes": 12433,
+      "sha256": "e28d10c83f62698b9caf05237dcb3843806079b79970e161d1dc6871ffe0194f"
+    },
+    "inputs_wide.json": {
+      "bytes": 33708,
+      "sha256": "d20498efef9e38d9aef7929cc8afeb0e1cc4b3c778996ff131d9a25ef215a7a2"
+    },
+    "requirements.txt": {
+      "bytes": 34,
+      "sha256": "49ad714a8bc026c080248cac6b44461fae43ee67550c4cb32a3d5179caa9d758"
+    }
+  }
+}

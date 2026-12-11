@@ -1,0 +1,12 @@
+{
+  "brute_force_graphs": 26,
+  "construction_cases": 14,
+  "defined_fixed_partition_resolution_checks": 399,
+  "fixed_partition_resolution_checks": 471,
+  "frozen_graphs": 35,
+  "graphs_with_edges": 29,
+  "heuristic_runs": 435,
+  "invalid_cases": 14,
+  "louvain_rng_schedules": 348,
+  "maximum_vertices": 36
+}

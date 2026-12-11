@@ -1,0 +1,5 @@
+# CPython 3.13.5 is required by generator.py.
+# Exact release artifacts and source revisions are recorded in manifest.json.
+networkx==3.7
+numpy==2.1.3
+python-louvain==0.16

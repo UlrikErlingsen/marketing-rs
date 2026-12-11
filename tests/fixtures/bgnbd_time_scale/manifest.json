@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "data_origin": "Invented histories, and synthetic histories from a seeded generator that uses additions, multiplications and rounding only; no customer data and no published numerical observations.",
+  "model": "Fader, Hardie and Lee (2005), Marketing Science 24(2), 275-284, DOI 10.1287/mksc.1040.0098.",
+  "generator": {
+    "path": "tools/reference/bgnbd_time_scale/generate.py",
+    "sha256": "17cc0664fe63ebb7f56e129c4079e69107350207bb6e419dbacdc25469c350e4"
+  },
+  "bases_from": {
+    "path": "tools/reference/bgnbd_two_starts/generate.py",
+    "sha256": "b56a5eb057d904ffbdbfe989c5a0b164bf9488fbc5e6465faa9605bf7ef74120"
+  },
+  "routes_from": {
+    "path": "tools/reference/weighted_fits/generate.py",
+    "sha256": "98c4f92045902ef256aff9753557e5bb57b2c46e884e13513afa196b9952a2ab"
+  },
+  "python": "3.11.18",
+  "python_implementation": "CPython",
+  "packages": {
+    "mpmath": "1.4.1"
+  },
+  "mpmath_backend": "python",
+  "route_one": "closed forms with log-gamma at 50 digits from 24 starts in the base's own unit, maximum by Newton's method on the score from numerical differentiation, no condition on the crate's search box",
+  "route_two": "numerical integration over the mixing densities at 40 digits, likelihood and score at route one's maximum",
+  "route_agreement": "likelihood relative 1e-30 or better and route two's score below 1e-25 times (1 + |mean log likelihood|) for every case",
+  "max_likelihood_disagreement": {
+    "case": "bgnbd-time-scale-seconds-three-histories",
+    "relative": "1.52e-41"
+  },
+  "max_route_two_score": {
+    "case": "bgnbd-time-scale-seconds-three-histories",
+    "relative": "1.23e-42"
+  },
+  "case_count": 3,
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "LICENSE-mpmath": {
+      "bytes": 1537,
+      "sha256": "01cb9dc26c9afd5804c2ebf72f9ef03b5fd48972875ed59a483a45f441971f1e"
+    },
+    "README.md": {
+      "bytes": 2973,
+      "sha256": "5dec073861d7fa9d23418bcdee66e812d4024392ccb8c7f57be21fe2212a7e64"
+    },
+    "expected.json": {
+      "bytes": 6542,
+      "sha256": "9df6717464f2f08a4cfee72f5413d47728d09f532df586d55f308f81631e9a16"
+    },
+    "inputs.json": {
+      "bytes": 3934,
+      "sha256": "0edd1522f526674a1a84b2819ff6eceb4481923fd7fd45647b44ee6482ab1c68"
+    },
+    "requirements.txt": {
+      "bytes": 14,
+      "sha256": "947062fb767d3dc8a5b3dc4876d67269d9f36510931af227b09f9eb202cd21a9"
+    }
+  }
+}

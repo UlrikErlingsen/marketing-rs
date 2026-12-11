@@ -1,0 +1,4799 @@
+{
+ "schema": 1,
+ "bases": [
+  {
+   "id": "two_times_censored",
+   "family": "interior",
+   "note": "cancellations at two times and active customers at a third; an interior maximum",
+   "histories": [
+    {
+     "t": 1.0,
+     "cancelled": true,
+     "weight": 2.0
+    },
+    {
+     "t": 4.0,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 5.0,
+     "cancelled": false,
+     "weight": 3.0
+    }
+   ]
+  },
+  {
+   "id": "three_times_spread",
+   "family": "interior",
+   "note": "cancellations over two orders of magnitude; an interior maximum",
+   "histories": [
+    {
+     "t": 0.5,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.0,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.0,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 40.0,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 60.0,
+     "cancelled": false,
+     "weight": 2.0
+    }
+   ]
+  },
+  {
+   "id": "gamma_rates_60",
+   "family": "interior",
+   "note": "60 draws: gamma rates of shape 2 and mean 0.1, uniform observation up to 30 (seed 20261205)",
+   "histories": [
+    {
+     "t": 0.853515625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.369140625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.564453125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.400390625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.912109375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.701171875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 9.294921875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.4833984375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 18.0556640625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.1064453125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 3.4091796875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 10.626953125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 22.890625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 10.7802734375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.6416015625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 12.2421875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 8.3486328125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 15.3173828125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 10.671875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 21.1728515625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 15.6572265625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 6.5244140625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.0771484375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 20.810546875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 24.78125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.0234375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 8.62109375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 10.62109375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.849609375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 6.4033203125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 13.7900390625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.2421875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 9.8896484375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 6.3984375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 6.4931640625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 15.3720703125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 8.6396484375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.1474609375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 10.0693359375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.4169921875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 8.7822265625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 7.05078125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 3.18359375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 19.296875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.435546875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.693359375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 5.287109375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.8564453125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 25.4619140625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.830078125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 11.4521484375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 23.421875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 4.736328125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.037109375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 8.2666015625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.970703125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.99609375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 29.6357421875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 20.3955078125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.9794921875,
+     "cancelled": true,
+     "weight": 1.0
+    }
+   ]
+  },
+  {
+   "id": "gamma_rates_300",
+   "family": "interior",
+   "note": "300 draws: exponential rates of mean 0.25, uniform observation up to 12 (seed 20261206)",
+   "histories": [
+    {
+     "t": 0.3203125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.44140625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.8505859375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.7060546875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.2353515625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 10.8203125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.228515625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.1962890625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.189453125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.2412109375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 8.783203125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 3.1416015625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 9.3125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.62890625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.1015625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 6.5693359375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 6.23828125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.4990234375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.2333984375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.6455078125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.5556640625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.19140625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 9.7822265625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.2705078125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 7.568359375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.1982421875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 5.8642578125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.8310546875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.4541015625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.94921875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 9.171875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.6806640625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.2822265625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.78515625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 4.71484375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 10.388671875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.6220703125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 6.4248046875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 5.2138671875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 5.9619140625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.41796875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.09765625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.5654296875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.7177734375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.0107421875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.3896484375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 9.9091796875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 3.759765625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.3505859375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.3505859375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.2080078125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 10.1220703125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 10.2490234375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.998046875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.373046875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.3564453125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.4609375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 7.7587890625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 9.2021484375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 3.4765625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.4375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.08984375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.291015625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 6.1943359375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.95703125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 7.916015625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 10.6005859375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.4560546875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.642578125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.677734375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.6435546875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.3388671875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.49609375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.849609375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.244140625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.37109375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.5810546875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.9736328125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.3740234375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.58984375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.4677734375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.27734375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 5.6591796875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 7.8447265625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 5.54296875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.908203125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.1806640625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.03125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 10.2734375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 3.3759765625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.673828125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.1044921875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.46484375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 4.4697265625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 7.49609375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 4.1328125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.1513671875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.6552734375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.224609375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 6.1806640625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 9.673828125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.1650390625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 3.0556640625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.390625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.2509765625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 6.265625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.18359375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.6181640625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.4794921875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.6337890625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.0107421875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.349609375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.3251953125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.6240234375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.6865234375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.9052734375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.0244140625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.2490234375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 10.806640625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.7021484375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.8779296875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.736328125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 4.9306640625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 11.3876953125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 8.0869140625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.572265625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.7724609375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.8486328125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.1142578125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.177734375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.3544921875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.2060546875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 9.3466796875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.3095703125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 9.3720703125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 7.392578125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.1572265625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.9873046875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 8.337890625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 6.80078125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.6806640625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.7734375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.4755859375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 9.7080078125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.12890625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 5.7119140625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.9794921875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.51953125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.2275390625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.7421875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.123046875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.6455078125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.9580078125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.0380859375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.4677734375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 6.212890625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.4189453125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.2314453125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.2802734375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.091796875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.6611328125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 11.8828125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.68359375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 5.705078125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 3.6923828125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 7.1376953125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.3701171875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.9423828125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 4.3115234375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.775390625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.697265625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.236328125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.3232421875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.732421875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.4169921875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.6123046875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 4.4287109375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 8.29296875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.7099609375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.6083984375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.740234375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.986328125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 7.970703125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.615234375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 8.0576171875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 10.080078125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.537109375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.2666015625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.5517578125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.150390625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.1923828125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.49609375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.884765625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.3125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.82421875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.2275390625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.990234375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 3.0888671875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.03125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.0126953125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.716796875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 10.203125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 9.8427734375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.107421875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.658203125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.9453125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 6.2216796875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.00390625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.189453125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.869140625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.603515625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.9443359375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 6.458984375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.283203125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.9150390625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 6.5302734375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 9.640625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 4.4560546875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.083984375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.7255859375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.185546875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 10.966796875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 5.2001953125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 8.150390625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.744140625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.021484375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.12890625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.046875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.8671875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.2578125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.6552734375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.5595703125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.412109375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 6.166015625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.6513671875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.142578125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.8857421875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.7431640625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.3515625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 6.4873046875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.80078125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.1787109375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.9609375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.5556640625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.8701171875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 10.91015625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.8359375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.4033203125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.060546875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.7529296875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.1455078125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.3271484375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.259765625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.369140625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.8876953125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.18359375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.791015625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 5.97265625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.1064453125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.046875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.326171875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.505859375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.044921875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.0888671875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.541015625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.224609375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.626953125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.5966796875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.70703125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.2529296875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.919921875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.4619140625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.14453125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.689453125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 6.76171875,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.5087890625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 7.2197265625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 8.2548828125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.0458984375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.52734375,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.04296875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 10.0732421875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 4.337890625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.1630859375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.3095703125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 0.4765625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.55859375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.888671875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 10.8212890625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 6.873046875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.17578125,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 0.7099609375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.552734375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.3681640625,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.7001953125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 6.1240234375,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 10.982421875,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.689453125,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.03515625,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 8.3251953125,
+     "cancelled": false,
+     "weight": 1.0
+    }
+   ]
+  },
+  {
+   "id": "zero_weights",
+   "family": "weighted",
+   "note": "two_times_censored with zero weights (one a cancellation at t = 0) and a weight whose share rounds to zero in binary64; none of the four counts",
+   "histories": [
+    {
+     "t": 1.0,
+     "cancelled": true,
+     "weight": 2.0
+    },
+    {
+     "t": 4.0,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 5.0,
+     "cancelled": false,
+     "weight": 3.0
+    },
+    {
+     "t": 2.0,
+     "cancelled": true,
+     "weight": 0.0
+    },
+    {
+     "t": 0.0,
+     "cancelled": true,
+     "weight": 0.0
+    },
+    {
+     "t": 9.0,
+     "cancelled": false,
+     "weight": 0.0
+    },
+    {
+     "t": 7.0,
+     "cancelled": true,
+     "weight": 5e-324
+    }
+   ]
+  },
+  {
+   "id": "unequal_weights",
+   "family": "weighted",
+   "note": "weights over six orders of magnitude",
+   "histories": [
+    {
+     "t": 1.0,
+     "cancelled": true,
+     "weight": 1000.0
+    },
+    {
+     "t": 3.0,
+     "cancelled": true,
+     "weight": 0.001
+    },
+    {
+     "t": 6.0,
+     "cancelled": false,
+     "weight": 250.0
+    },
+    {
+     "t": 0.25,
+     "cancelled": true,
+     "weight": 7.5
+    }
+   ]
+  },
+  {
+   "id": "two_times_cancelled",
+   "family": "limit",
+   "note": "cancellations at two times only: the likelihood rises toward common dropout",
+   "histories": [
+    {
+     "t": 1.0,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.0,
+     "cancelled": true,
+     "weight": 1.0
+    }
+   ]
+  },
+  {
+   "id": "censored_limit",
+   "family": "limit",
+   "note": "two cancellations and one active customer, rising toward common dropout",
+   "histories": [
+    {
+     "t": 2.0,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.0,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 6.0,
+     "cancelled": false,
+     "weight": 1.0
+    }
+   ]
+  },
+  {
+   "id": "limit_near_one_time",
+   "family": "limit",
+   "note": "times close together, half cancelled: the rise toward common dropout at the upper wall of ln(alpha / m) is above 1e-6 of its scale",
+   "histories": [
+    {
+     "t": 3.0,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.25,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.5,
+     "cancelled": false,
+     "weight": 2.0
+    }
+   ]
+  },
+  {
+   "id": "no_cancellation",
+   "family": "no_cancellation",
+   "note": "no cancellation: the likelihood rises toward no dropout",
+   "histories": [
+    {
+     "t": 1.0,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 2.0,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 3.5,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 7.0,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 12.0,
+     "cancelled": false,
+     "weight": 1.0
+    }
+   ]
+  },
+  {
+   "id": "t0_local_maximum",
+   "family": "cancellation_at_zero",
+   "note": "a cancellation at t = 0: a local maximum, a saddle, and a rise without bound as alpha falls",
+   "histories": [
+    {
+     "t": 0.0,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.0,
+     "cancelled": true,
+     "weight": 2.0
+    },
+    {
+     "t": 5.0,
+     "cancelled": true,
+     "weight": 1.0
+    }
+   ]
+  },
+  {
+   "id": "t0_with_active",
+   "family": "cancellation_at_zero",
+   "note": "a cancellation at t = 0 and an active customer: no stationary point",
+   "histories": [
+    {
+     "t": 0.0,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.0,
+     "cancelled": false,
+     "weight": 1.0
+    }
+   ]
+  },
+  {
+   "id": "ratio_overflow",
+   "family": "extreme",
+   "note": "t / alpha overflows for the time 1e300 at the lower wall of ln(alpha / m)",
+   "histories": [
+    {
+     "t": 1e-300,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1e+300,
+     "cancelled": true,
+     "weight": 1e-305
+    },
+    {
+     "t": 2e-300,
+     "cancelled": true,
+     "weight": 1.0
+    }
+   ]
+  },
+  {
+   "id": "subnormal_ratio",
+   "family": "extreme",
+   "note": "t / alpha is subnormal for the time 5e-320",
+   "histories": [
+    {
+     "t": 5e-320,
+     "cancelled": false,
+     "weight": 1.0
+    },
+    {
+     "t": 1.0,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 3.0,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 4.0,
+     "cancelled": false,
+     "weight": 1.0
+    }
+   ]
+  },
+  {
+   "id": "large_times",
+   "family": "extreme",
+   "note": "two_times_censored with every time multiplied by 2^600",
+   "histories": [
+    {
+     "t": 4.149515568880993e+180,
+     "cancelled": true,
+     "weight": 2.0
+    },
+    {
+     "t": 1.6598062275523972e+181,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 2.0747577844404965e+181,
+     "cancelled": false,
+     "weight": 3.0
+    }
+   ]
+  },
+  {
+   "id": "small_times",
+   "family": "extreme",
+   "note": "two_times_censored with every time multiplied by 2^-600",
+   "histories": [
+    {
+     "t": 2.409919865102884e-181,
+     "cancelled": true,
+     "weight": 2.0
+    },
+    {
+     "t": 9.639679460411536e-181,
+     "cancelled": true,
+     "weight": 1.0
+    },
+    {
+     "t": 1.204959932551442e-180,
+     "cancelled": false,
+     "weight": 3.0
+    }
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "id": "two_times_censored/p0",
+   "base": "two_times_censored",
+   "z": [
+    0.0,
+    0.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_censored/p1",
+   "base": "two_times_censored",
+   "z": [
+    0.5,
+    -0.75
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_censored/p2",
+   "base": "two_times_censored",
+   "z": [
+    -3.0,
+    2.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_censored/p3",
+   "base": "two_times_censored",
+   "z": [
+    -11.5,
+    0.25
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_censored/p4",
+   "base": "two_times_censored",
+   "z": [
+    11.5,
+    -0.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_censored/p5",
+   "base": "two_times_censored",
+   "z": [
+    -12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_censored/p6",
+   "base": "two_times_censored",
+   "z": [
+    12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_censored/p7",
+   "base": "two_times_censored",
+   "z": [
+    -12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_censored/p8",
+   "base": "two_times_censored",
+   "z": [
+    12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_censored/p9",
+   "base": "two_times_censored",
+   "z": [
+    11.99995,
+    3.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_censored/p10",
+   "base": "two_times_censored",
+   "z": [
+    2.0,
+    -11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_censored/p11",
+   "base": "two_times_censored",
+   "z": [
+    -1.0,
+    11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_censored/p12",
+   "base": "two_times_censored",
+   "z": [
+    -11.9,
+    1.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_censored/common",
+   "base": "two_times_censored",
+   "z": [
+    10.806852819440055,
+    11.5
+   ],
+   "label": "point",
+   "note": "near common dropout: r / alpha = D / m at ln(alpha / m) = 11.5"
+  },
+  {
+   "id": "two_times_censored/max0",
+   "base": "two_times_censored",
+   "z": [
+    0.3655516498316992,
+    0.8361343209218338
+   ],
+   "label": "interior_maximum",
+   "note": "a local maximum, rounded to binary64"
+  },
+  {
+   "id": "two_times_censored/max0/early",
+   "base": "two_times_censored",
+   "z": [
+    0.3665516498316992,
+    0.8351343209218338
+   ],
+   "label": "stopped_early",
+   "note": "the maximum moved by (1e-3, -1e-3)"
+  },
+  {
+   "id": "two_times_censored/max0/near",
+   "base": "two_times_censored",
+   "z": [
+    0.36555936967934427,
+    0.8361266010741888
+   ],
+   "label": "near_maximum",
+   "note": "the maximum moved by (7.719847645076573e-06, -7.719847645076573e-06)"
+  },
+  {
+   "id": "two_times_censored/lower_wall_in",
+   "base": "two_times_censored",
+   "z": [
+    -3.1598062905951783,
+    -12.0
+   ],
+   "label": "wall_pointing_in",
+   "note": "on the lower wall, z0 at the root of its score, the score in ln(alpha / m) pointing in"
+  },
+  {
+   "id": "three_times_spread/p0",
+   "base": "three_times_spread",
+   "z": [
+    0.0,
+    0.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "three_times_spread/p1",
+   "base": "three_times_spread",
+   "z": [
+    0.5,
+    -0.75
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "three_times_spread/p2",
+   "base": "three_times_spread",
+   "z": [
+    -3.0,
+    2.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "three_times_spread/p3",
+   "base": "three_times_spread",
+   "z": [
+    -11.5,
+    0.25
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "three_times_spread/p4",
+   "base": "three_times_spread",
+   "z": [
+    11.5,
+    -0.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "three_times_spread/p5",
+   "base": "three_times_spread",
+   "z": [
+    -12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "three_times_spread/p6",
+   "base": "three_times_spread",
+   "z": [
+    12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "three_times_spread/p7",
+   "base": "three_times_spread",
+   "z": [
+    -12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "three_times_spread/p8",
+   "base": "three_times_spread",
+   "z": [
+    12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "three_times_spread/p9",
+   "base": "three_times_spread",
+   "z": [
+    11.99995,
+    3.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "three_times_spread/p10",
+   "base": "three_times_spread",
+   "z": [
+    2.0,
+    -11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "three_times_spread/p11",
+   "base": "three_times_spread",
+   "z": [
+    -1.0,
+    11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "three_times_spread/p12",
+   "base": "three_times_spread",
+   "z": [
+    -11.9,
+    1.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "three_times_spread/common",
+   "base": "three_times_spread",
+   "z": [
+    11.094534891891836,
+    11.5
+   ],
+   "label": "point",
+   "note": "near common dropout: r / alpha = D / m at ln(alpha / m) = 11.5"
+  },
+  {
+   "id": "three_times_spread/max0",
+   "base": "three_times_spread",
+   "z": [
+    -1.4162513698931405,
+    -3.8134747754719682
+   ],
+   "label": "interior_maximum",
+   "note": "a local maximum, rounded to binary64"
+  },
+  {
+   "id": "three_times_spread/max0/early",
+   "base": "three_times_spread",
+   "z": [
+    -1.4152513698931406,
+    -3.814474775471968
+   ],
+   "label": "stopped_early",
+   "note": "the maximum moved by (1e-3, -1e-3)"
+  },
+  {
+   "id": "three_times_spread/max0/near",
+   "base": "three_times_spread",
+   "z": [
+    -1.4162405802090703,
+    -3.8134855651560384
+   ],
+   "label": "near_maximum",
+   "note": "the maximum moved by (1.0789684070140522e-05, -1.0789684070140522e-05)"
+  },
+  {
+   "id": "gamma_rates_60/p0",
+   "base": "gamma_rates_60",
+   "z": [
+    0.0,
+    0.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_60/p1",
+   "base": "gamma_rates_60",
+   "z": [
+    0.5,
+    -0.75
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_60/p2",
+   "base": "gamma_rates_60",
+   "z": [
+    -3.0,
+    2.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_60/p3",
+   "base": "gamma_rates_60",
+   "z": [
+    -11.5,
+    0.25
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_60/p4",
+   "base": "gamma_rates_60",
+   "z": [
+    11.5,
+    -0.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_60/p5",
+   "base": "gamma_rates_60",
+   "z": [
+    -12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_60/p6",
+   "base": "gamma_rates_60",
+   "z": [
+    12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_60/p7",
+   "base": "gamma_rates_60",
+   "z": [
+    -12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_60/p8",
+   "base": "gamma_rates_60",
+   "z": [
+    12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_60/p9",
+   "base": "gamma_rates_60",
+   "z": [
+    11.99995,
+    3.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_60/p10",
+   "base": "gamma_rates_60",
+   "z": [
+    2.0,
+    -11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_60/p11",
+   "base": "gamma_rates_60",
+   "z": [
+    -1.0,
+    11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_60/p12",
+   "base": "gamma_rates_60",
+   "z": [
+    -11.9,
+    1.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_60/common",
+   "base": "gamma_rates_60",
+   "z": [
+    11.043241597504284,
+    11.5
+   ],
+   "label": "point",
+   "note": "near common dropout: r / alpha = D / m at ln(alpha / m) = 11.5"
+  },
+  {
+   "id": "gamma_rates_60/max0",
+   "base": "gamma_rates_60",
+   "z": [
+    0.5155975349078149,
+    0.6457703853038536
+   ],
+   "label": "interior_maximum",
+   "note": "a local maximum, rounded to binary64"
+  },
+  {
+   "id": "gamma_rates_60/max0/early",
+   "base": "gamma_rates_60",
+   "z": [
+    0.5165975349078149,
+    0.6447703853038536
+   ],
+   "label": "stopped_early",
+   "note": "the maximum moved by (1e-3, -1e-3)"
+  },
+  {
+   "id": "gamma_rates_60/max0/near",
+   "base": "gamma_rates_60",
+   "z": [
+    0.5156056660524759,
+    0.6457622541591925
+   ],
+   "label": "near_maximum",
+   "note": "the maximum moved by (8.131144660980964e-06, -8.131144660980964e-06)"
+  },
+  {
+   "id": "gamma_rates_300/p0",
+   "base": "gamma_rates_300",
+   "z": [
+    0.0,
+    0.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_300/p1",
+   "base": "gamma_rates_300",
+   "z": [
+    0.5,
+    -0.75
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_300/p2",
+   "base": "gamma_rates_300",
+   "z": [
+    -3.0,
+    2.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_300/p3",
+   "base": "gamma_rates_300",
+   "z": [
+    -11.5,
+    0.25
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_300/p4",
+   "base": "gamma_rates_300",
+   "z": [
+    11.5,
+    -0.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_300/p5",
+   "base": "gamma_rates_300",
+   "z": [
+    -12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_300/p6",
+   "base": "gamma_rates_300",
+   "z": [
+    12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_300/p7",
+   "base": "gamma_rates_300",
+   "z": [
+    -12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_300/p8",
+   "base": "gamma_rates_300",
+   "z": [
+    12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_300/p9",
+   "base": "gamma_rates_300",
+   "z": [
+    11.99995,
+    3.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_300/p10",
+   "base": "gamma_rates_300",
+   "z": [
+    2.0,
+    -11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_300/p11",
+   "base": "gamma_rates_300",
+   "z": [
+    -1.0,
+    11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_300/p12",
+   "base": "gamma_rates_300",
+   "z": [
+    -11.9,
+    1.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "gamma_rates_300/common",
+   "base": "gamma_rates_300",
+   "z": [
+    11.000224212420594,
+    11.5
+   ],
+   "label": "point",
+   "note": "near common dropout: r / alpha = D / m at ln(alpha / m) = 11.5"
+  },
+  {
+   "id": "gamma_rates_300/max0",
+   "base": "gamma_rates_300",
+   "z": [
+    0.09443568787214161,
+    0.10927584794154503
+   ],
+   "label": "interior_maximum",
+   "note": "a local maximum, rounded to binary64"
+  },
+  {
+   "id": "gamma_rates_300/max0/early",
+   "base": "gamma_rates_300",
+   "z": [
+    0.09543568787214161,
+    0.10827584794154503
+   ],
+   "label": "stopped_early",
+   "note": "the maximum moved by (1e-3, -1e-3)"
+  },
+  {
+   "id": "gamma_rates_300/max0/near",
+   "base": "gamma_rates_300",
+   "z": [
+    0.09444337072969397,
+    0.10926816508399267
+   ],
+   "label": "near_maximum",
+   "note": "the maximum moved by (7.682857552353061e-06, -7.682857552353061e-06)"
+  },
+  {
+   "id": "zero_weights/p0",
+   "base": "zero_weights",
+   "z": [
+    0.0,
+    0.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "zero_weights/p1",
+   "base": "zero_weights",
+   "z": [
+    0.5,
+    -0.75
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "zero_weights/p2",
+   "base": "zero_weights",
+   "z": [
+    -3.0,
+    2.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "zero_weights/p3",
+   "base": "zero_weights",
+   "z": [
+    -11.5,
+    0.25
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "zero_weights/p4",
+   "base": "zero_weights",
+   "z": [
+    11.5,
+    -0.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "zero_weights/p5",
+   "base": "zero_weights",
+   "z": [
+    -12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "zero_weights/p6",
+   "base": "zero_weights",
+   "z": [
+    12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "zero_weights/p7",
+   "base": "zero_weights",
+   "z": [
+    -12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "zero_weights/p8",
+   "base": "zero_weights",
+   "z": [
+    12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "zero_weights/p9",
+   "base": "zero_weights",
+   "z": [
+    11.99995,
+    3.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "zero_weights/p10",
+   "base": "zero_weights",
+   "z": [
+    2.0,
+    -11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "zero_weights/p11",
+   "base": "zero_weights",
+   "z": [
+    -1.0,
+    11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "zero_weights/p12",
+   "base": "zero_weights",
+   "z": [
+    -11.9,
+    1.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "zero_weights/common",
+   "base": "zero_weights",
+   "z": [
+    10.806852819440055,
+    11.5
+   ],
+   "label": "point",
+   "note": "near common dropout: r / alpha = D / m at ln(alpha / m) = 11.5"
+  },
+  {
+   "id": "zero_weights/max0",
+   "base": "zero_weights",
+   "z": [
+    0.3655516498316992,
+    0.8361343209218338
+   ],
+   "label": "interior_maximum",
+   "note": "a local maximum, rounded to binary64"
+  },
+  {
+   "id": "zero_weights/max0/early",
+   "base": "zero_weights",
+   "z": [
+    0.3665516498316992,
+    0.8351343209218338
+   ],
+   "label": "stopped_early",
+   "note": "the maximum moved by (1e-3, -1e-3)"
+  },
+  {
+   "id": "zero_weights/max0/near",
+   "base": "zero_weights",
+   "z": [
+    0.36555936967934427,
+    0.8361266010741888
+   ],
+   "label": "near_maximum",
+   "note": "the maximum moved by (7.719847645076573e-06, -7.719847645076573e-06)"
+  },
+  {
+   "id": "unequal_weights/p0",
+   "base": "unequal_weights",
+   "z": [
+    0.0,
+    0.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "unequal_weights/p1",
+   "base": "unequal_weights",
+   "z": [
+    0.5,
+    -0.75
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "unequal_weights/p2",
+   "base": "unequal_weights",
+   "z": [
+    -3.0,
+    2.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "unequal_weights/p3",
+   "base": "unequal_weights",
+   "z": [
+    -11.5,
+    0.25
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "unequal_weights/p4",
+   "base": "unequal_weights",
+   "z": [
+    11.5,
+    -0.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "unequal_weights/p5",
+   "base": "unequal_weights",
+   "z": [
+    -12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "unequal_weights/p6",
+   "base": "unequal_weights",
+   "z": [
+    12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "unequal_weights/p7",
+   "base": "unequal_weights",
+   "z": [
+    -12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "unequal_weights/p8",
+   "base": "unequal_weights",
+   "z": [
+    12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "unequal_weights/p9",
+   "base": "unequal_weights",
+   "z": [
+    11.99995,
+    3.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "unequal_weights/p10",
+   "base": "unequal_weights",
+   "z": [
+    2.0,
+    -11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "unequal_weights/p11",
+   "base": "unequal_weights",
+   "z": [
+    -1.0,
+    11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "unequal_weights/p12",
+   "base": "unequal_weights",
+   "z": [
+    -11.9,
+    1.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "unequal_weights/common",
+   "base": "unequal_weights",
+   "z": [
+    11.278346589173971,
+    11.5
+   ],
+   "label": "point",
+   "note": "near common dropout: r / alpha = D / m at ln(alpha / m) = 11.5"
+  },
+  {
+   "id": "unequal_weights/max0",
+   "base": "unequal_weights",
+   "z": [
+    0.48372977147635743,
+    0.2766073382311207
+   ],
+   "label": "interior_maximum",
+   "note": "a local maximum, rounded to binary64"
+  },
+  {
+   "id": "unequal_weights/max0/early",
+   "base": "unequal_weights",
+   "z": [
+    0.48472977147635743,
+    0.2756073382311207
+   ],
+   "label": "stopped_early",
+   "note": "the maximum moved by (1e-3, -1e-3)"
+  },
+  {
+   "id": "unequal_weights/max0/near",
+   "base": "unequal_weights",
+   "z": [
+    0.4837360882558428,
+    0.27660102145163534
+   ],
+   "label": "near_maximum",
+   "note": "the maximum moved by (6.316779485391537e-06, -6.316779485391537e-06)"
+  },
+  {
+   "id": "two_times_cancelled/p0",
+   "base": "two_times_cancelled",
+   "z": [
+    0.0,
+    0.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_cancelled/p1",
+   "base": "two_times_cancelled",
+   "z": [
+    0.5,
+    -0.75
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_cancelled/p2",
+   "base": "two_times_cancelled",
+   "z": [
+    -3.0,
+    2.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_cancelled/p3",
+   "base": "two_times_cancelled",
+   "z": [
+    -11.5,
+    0.25
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_cancelled/p4",
+   "base": "two_times_cancelled",
+   "z": [
+    11.5,
+    -0.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_cancelled/p5",
+   "base": "two_times_cancelled",
+   "z": [
+    -12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_cancelled/p6",
+   "base": "two_times_cancelled",
+   "z": [
+    12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_cancelled/p7",
+   "base": "two_times_cancelled",
+   "z": [
+    -12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_cancelled/p8",
+   "base": "two_times_cancelled",
+   "z": [
+    12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_cancelled/p9",
+   "base": "two_times_cancelled",
+   "z": [
+    11.99995,
+    3.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_cancelled/p10",
+   "base": "two_times_cancelled",
+   "z": [
+    2.0,
+    -11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_cancelled/p11",
+   "base": "two_times_cancelled",
+   "z": [
+    -1.0,
+    11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_cancelled/p12",
+   "base": "two_times_cancelled",
+   "z": [
+    -11.9,
+    1.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "two_times_cancelled/common",
+   "base": "two_times_cancelled",
+   "z": [
+    11.5,
+    11.5
+   ],
+   "label": "point",
+   "note": "near common dropout: r / alpha = D / m at ln(alpha / m) = 11.5"
+  },
+  {
+   "id": "two_times_cancelled/toward3",
+   "base": "two_times_cancelled",
+   "z": [
+    3.0327629401978156,
+    3.0
+   ],
+   "label": "toward_limit",
+   "note": "on the way to common dropout: z1 = 3.0, z0 at the root of its score"
+  },
+  {
+   "id": "two_times_cancelled/toward6",
+   "base": "two_times_cancelled",
+   "z": [
+    6.001682718956305,
+    6.0
+   ],
+   "label": "toward_limit",
+   "note": "on the way to common dropout: z1 = 6.0, z0 at the root of its score"
+  },
+  {
+   "id": "two_times_cancelled/toward9",
+   "base": "two_times_cancelled",
+   "z": [
+    9.000083911629353,
+    9.0
+   ],
+   "label": "toward_limit",
+   "note": "on the way to common dropout: z1 = 9.0, z0 at the root of its score"
+  },
+  {
+   "id": "censored_limit/p0",
+   "base": "censored_limit",
+   "z": [
+    0.0,
+    0.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "censored_limit/p1",
+   "base": "censored_limit",
+   "z": [
+    0.5,
+    -0.75
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "censored_limit/p2",
+   "base": "censored_limit",
+   "z": [
+    -3.0,
+    2.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "censored_limit/p3",
+   "base": "censored_limit",
+   "z": [
+    -11.5,
+    0.25
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "censored_limit/p4",
+   "base": "censored_limit",
+   "z": [
+    11.5,
+    -0.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "censored_limit/p5",
+   "base": "censored_limit",
+   "z": [
+    -12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "censored_limit/p6",
+   "base": "censored_limit",
+   "z": [
+    12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "censored_limit/p7",
+   "base": "censored_limit",
+   "z": [
+    -12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "censored_limit/p8",
+   "base": "censored_limit",
+   "z": [
+    12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "censored_limit/p9",
+   "base": "censored_limit",
+   "z": [
+    11.99995,
+    3.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "censored_limit/p10",
+   "base": "censored_limit",
+   "z": [
+    2.0,
+    -11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "censored_limit/p11",
+   "base": "censored_limit",
+   "z": [
+    -1.0,
+    11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "censored_limit/p12",
+   "base": "censored_limit",
+   "z": [
+    -11.9,
+    1.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "censored_limit/common",
+   "base": "censored_limit",
+   "z": [
+    11.094534891891836,
+    11.5
+   ],
+   "label": "point",
+   "note": "near common dropout: r / alpha = D / m at ln(alpha / m) = 11.5"
+  },
+  {
+   "id": "censored_limit/toward3",
+   "base": "censored_limit",
+   "z": [
+    2.623875981931766,
+    3.0
+   ],
+   "label": "toward_limit",
+   "note": "on the way to common dropout: z1 = 3.0, z0 at the root of its score"
+  },
+  {
+   "id": "censored_limit/toward6",
+   "base": "censored_limit",
+   "z": [
+    5.59603824338785,
+    6.0
+   ],
+   "label": "toward_limit",
+   "note": "on the way to common dropout: z1 = 6.0, z0 at the root of its score"
+  },
+  {
+   "id": "censored_limit/toward9",
+   "base": "censored_limit",
+   "z": [
+    8.594609849892729,
+    9.0
+   ],
+   "label": "toward_limit",
+   "note": "on the way to common dropout: z1 = 9.0, z0 at the root of its score"
+  },
+  {
+   "id": "limit_near_one_time/p0",
+   "base": "limit_near_one_time",
+   "z": [
+    0.0,
+    0.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "limit_near_one_time/p1",
+   "base": "limit_near_one_time",
+   "z": [
+    0.5,
+    -0.75
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "limit_near_one_time/p2",
+   "base": "limit_near_one_time",
+   "z": [
+    -3.0,
+    2.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "limit_near_one_time/p3",
+   "base": "limit_near_one_time",
+   "z": [
+    -11.5,
+    0.25
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "limit_near_one_time/p4",
+   "base": "limit_near_one_time",
+   "z": [
+    11.5,
+    -0.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "limit_near_one_time/p5",
+   "base": "limit_near_one_time",
+   "z": [
+    -12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "limit_near_one_time/p6",
+   "base": "limit_near_one_time",
+   "z": [
+    12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "limit_near_one_time/p7",
+   "base": "limit_near_one_time",
+   "z": [
+    -12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "limit_near_one_time/p8",
+   "base": "limit_near_one_time",
+   "z": [
+    12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "limit_near_one_time/p9",
+   "base": "limit_near_one_time",
+   "z": [
+    11.99995,
+    3.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "limit_near_one_time/p10",
+   "base": "limit_near_one_time",
+   "z": [
+    2.0,
+    -11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "limit_near_one_time/p11",
+   "base": "limit_near_one_time",
+   "z": [
+    -1.0,
+    11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "limit_near_one_time/p12",
+   "base": "limit_near_one_time",
+   "z": [
+    -11.9,
+    1.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "limit_near_one_time/common",
+   "base": "limit_near_one_time",
+   "z": [
+    10.806852819440055,
+    11.5
+   ],
+   "label": "point",
+   "note": "near common dropout: r / alpha = D / m at ln(alpha / m) = 11.5"
+  },
+  {
+   "id": "limit_near_one_time/toward3",
+   "base": "limit_near_one_time",
+   "z": [
+    2.331335590006748,
+    3.0
+   ],
+   "label": "toward_limit",
+   "note": "on the way to common dropout: z1 = 3.0, z0 at the root of its score"
+  },
+  {
+   "id": "limit_near_one_time/toward6",
+   "base": "limit_near_one_time",
+   "z": [
+    5.308095753031347,
+    6.0
+   ],
+   "label": "toward_limit",
+   "note": "on the way to common dropout: z1 = 6.0, z0 at the root of its score"
+  },
+  {
+   "id": "limit_near_one_time/toward9",
+   "base": "limit_near_one_time",
+   "z": [
+    8.30691476276077,
+    9.0
+   ],
+   "label": "toward_limit",
+   "note": "on the way to common dropout: z1 = 9.0, z0 at the root of its score"
+  },
+  {
+   "id": "limit_near_one_time/upper_wall",
+   "base": "limit_near_one_time",
+   "z": [
+    11.306855903568577,
+    12.0
+   ],
+   "label": "on_a_wall",
+   "note": "on the upper wall of ln(alpha / m), z0 at the root of its score"
+  },
+  {
+   "id": "limit_near_one_time/upper_wall/moved",
+   "base": "limit_near_one_time",
+   "z": [
+    11.356855903568578,
+    12.0
+   ],
+   "label": "wall_not_stationary",
+   "note": "the upper-wall point with z0 moved by 0.05"
+  },
+  {
+   "id": "no_cancellation/p0",
+   "base": "no_cancellation",
+   "z": [
+    0.0,
+    0.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "no_cancellation/p1",
+   "base": "no_cancellation",
+   "z": [
+    0.5,
+    -0.75
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "no_cancellation/p2",
+   "base": "no_cancellation",
+   "z": [
+    -3.0,
+    2.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "no_cancellation/p3",
+   "base": "no_cancellation",
+   "z": [
+    -11.5,
+    0.25
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "no_cancellation/p4",
+   "base": "no_cancellation",
+   "z": [
+    11.5,
+    -0.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "no_cancellation/p5",
+   "base": "no_cancellation",
+   "z": [
+    -12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "no_cancellation/p6",
+   "base": "no_cancellation",
+   "z": [
+    12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "no_cancellation/p7",
+   "base": "no_cancellation",
+   "z": [
+    -12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "no_cancellation/p8",
+   "base": "no_cancellation",
+   "z": [
+    12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "no_cancellation/p9",
+   "base": "no_cancellation",
+   "z": [
+    11.99995,
+    3.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "no_cancellation/p10",
+   "base": "no_cancellation",
+   "z": [
+    2.0,
+    -11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "no_cancellation/p11",
+   "base": "no_cancellation",
+   "z": [
+    -1.0,
+    11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "no_cancellation/p12",
+   "base": "no_cancellation",
+   "z": [
+    -11.9,
+    1.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "no_cancellation/corner",
+   "base": "no_cancellation",
+   "z": [
+    -12.0,
+    12.0
+   ],
+   "label": "corner",
+   "note": "the corner of the lowest r and the highest alpha"
+  },
+  {
+   "id": "no_cancellation/toward_0.0_0.0",
+   "base": "no_cancellation",
+   "z": [
+    0.0,
+    0.0
+   ],
+   "label": "toward_limit",
+   "note": "on the way to no dropout"
+  },
+  {
+   "id": "no_cancellation/toward_-6.0_6.0",
+   "base": "no_cancellation",
+   "z": [
+    -6.0,
+    6.0
+   ],
+   "label": "toward_limit",
+   "note": "on the way to no dropout"
+  },
+  {
+   "id": "no_cancellation/toward_-11.0_11.0",
+   "base": "no_cancellation",
+   "z": [
+    -11.0,
+    11.0
+   ],
+   "label": "toward_limit",
+   "note": "on the way to no dropout"
+  },
+  {
+   "id": "t0_local_maximum/p0",
+   "base": "t0_local_maximum",
+   "z": [
+    0.0,
+    0.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_local_maximum/p1",
+   "base": "t0_local_maximum",
+   "z": [
+    0.5,
+    -0.75
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_local_maximum/p2",
+   "base": "t0_local_maximum",
+   "z": [
+    -3.0,
+    2.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_local_maximum/p3",
+   "base": "t0_local_maximum",
+   "z": [
+    -11.5,
+    0.25
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_local_maximum/p4",
+   "base": "t0_local_maximum",
+   "z": [
+    11.5,
+    -0.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_local_maximum/p5",
+   "base": "t0_local_maximum",
+   "z": [
+    -12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_local_maximum/p6",
+   "base": "t0_local_maximum",
+   "z": [
+    12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_local_maximum/p7",
+   "base": "t0_local_maximum",
+   "z": [
+    -12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_local_maximum/p8",
+   "base": "t0_local_maximum",
+   "z": [
+    12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_local_maximum/p9",
+   "base": "t0_local_maximum",
+   "z": [
+    11.99995,
+    3.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_local_maximum/p10",
+   "base": "t0_local_maximum",
+   "z": [
+    2.0,
+    -11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_local_maximum/p11",
+   "base": "t0_local_maximum",
+   "z": [
+    -1.0,
+    11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_local_maximum/p12",
+   "base": "t0_local_maximum",
+   "z": [
+    -11.9,
+    1.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_local_maximum/common",
+   "base": "t0_local_maximum",
+   "z": [
+    11.5,
+    11.5
+   ],
+   "label": "point",
+   "note": "near common dropout: r / alpha = D / m at ln(alpha / m) = 11.5"
+  },
+  {
+   "id": "t0_local_maximum/max0",
+   "base": "t0_local_maximum",
+   "z": [
+    1.106639944746616,
+    0.7595251424629718
+   ],
+   "label": "interior_maximum",
+   "note": "a local maximum, rounded to binary64"
+  },
+  {
+   "id": "t0_local_maximum/max0/early",
+   "base": "t0_local_maximum",
+   "z": [
+    1.1076399447466159,
+    0.7585251424629718
+   ],
+   "label": "stopped_early",
+   "note": "the maximum moved by (1e-3, -1e-3)"
+  },
+  {
+   "id": "t0_local_maximum/max0/near",
+   "base": "t0_local_maximum",
+   "z": [
+    1.1066456878314532,
+    0.7595193993781346
+   ],
+   "label": "near_maximum",
+   "note": "the maximum moved by (5.743084837175103e-06, -5.743084837175103e-06)"
+  },
+  {
+   "id": "t0_local_maximum/saddle0",
+   "base": "t0_local_maximum",
+   "z": [
+    -0.9426775047231533,
+    -3.404048741608464
+   ],
+   "label": "saddle",
+   "note": "a saddle point of the likelihood, rounded to binary64"
+  },
+  {
+   "id": "t0_local_maximum/lower_wall",
+   "base": "t0_local_maximum",
+   "z": [
+    -2.195295334313296,
+    -12.0
+   ],
+   "label": "on_a_wall",
+   "note": "on the lower wall of ln(alpha / m), z0 at the root of its score: the likelihood rises out"
+  },
+  {
+   "id": "t0_with_active/p0",
+   "base": "t0_with_active",
+   "z": [
+    0.0,
+    0.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_with_active/p1",
+   "base": "t0_with_active",
+   "z": [
+    0.5,
+    -0.75
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_with_active/p2",
+   "base": "t0_with_active",
+   "z": [
+    -3.0,
+    2.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_with_active/p3",
+   "base": "t0_with_active",
+   "z": [
+    -11.5,
+    0.25
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_with_active/p4",
+   "base": "t0_with_active",
+   "z": [
+    11.5,
+    -0.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_with_active/p5",
+   "base": "t0_with_active",
+   "z": [
+    -12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_with_active/p6",
+   "base": "t0_with_active",
+   "z": [
+    12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_with_active/p7",
+   "base": "t0_with_active",
+   "z": [
+    -12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_with_active/p8",
+   "base": "t0_with_active",
+   "z": [
+    12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_with_active/p9",
+   "base": "t0_with_active",
+   "z": [
+    11.99995,
+    3.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_with_active/p10",
+   "base": "t0_with_active",
+   "z": [
+    2.0,
+    -11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_with_active/p11",
+   "base": "t0_with_active",
+   "z": [
+    -1.0,
+    11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_with_active/p12",
+   "base": "t0_with_active",
+   "z": [
+    -11.9,
+    1.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "t0_with_active/common",
+   "base": "t0_with_active",
+   "z": [
+    10.806852819440055,
+    11.5
+   ],
+   "label": "point",
+   "note": "near common dropout: r / alpha = D / m at ln(alpha / m) = 11.5"
+  },
+  {
+   "id": "t0_with_active/lower_wall",
+   "base": "t0_with_active",
+   "z": [
+    -2.5410624977787735,
+    -12.0
+   ],
+   "label": "on_a_wall",
+   "note": "on the lower wall of ln(alpha / m), z0 at the root of its score: the likelihood rises out"
+  },
+  {
+   "id": "ratio_overflow/p0",
+   "base": "ratio_overflow",
+   "z": [
+    0.0,
+    0.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "ratio_overflow/p1",
+   "base": "ratio_overflow",
+   "z": [
+    0.5,
+    -0.75
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "ratio_overflow/p2",
+   "base": "ratio_overflow",
+   "z": [
+    -3.0,
+    2.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "ratio_overflow/p3",
+   "base": "ratio_overflow",
+   "z": [
+    -11.5,
+    0.25
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "ratio_overflow/p4",
+   "base": "ratio_overflow",
+   "z": [
+    11.5,
+    -0.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "ratio_overflow/p5",
+   "base": "ratio_overflow",
+   "z": [
+    -12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "ratio_overflow/p6",
+   "base": "ratio_overflow",
+   "z": [
+    12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "ratio_overflow/p7",
+   "base": "ratio_overflow",
+   "z": [
+    -12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "ratio_overflow/p8",
+   "base": "ratio_overflow",
+   "z": [
+    12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "ratio_overflow/p9",
+   "base": "ratio_overflow",
+   "z": [
+    11.99995,
+    3.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "ratio_overflow/p10",
+   "base": "ratio_overflow",
+   "z": [
+    2.0,
+    -11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "ratio_overflow/p11",
+   "base": "ratio_overflow",
+   "z": [
+    -1.0,
+    11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "ratio_overflow/p12",
+   "base": "ratio_overflow",
+   "z": [
+    -11.9,
+    1.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "ratio_overflow/common",
+   "base": "ratio_overflow",
+   "z": [
+    10.806852819440055,
+    11.5
+   ],
+   "label": "point",
+   "note": "near common dropout: r / alpha = D / m at ln(alpha / m) = 11.5"
+  },
+  {
+   "id": "subnormal_ratio/p0",
+   "base": "subnormal_ratio",
+   "z": [
+    0.0,
+    0.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "subnormal_ratio/p1",
+   "base": "subnormal_ratio",
+   "z": [
+    0.5,
+    -0.75
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "subnormal_ratio/p2",
+   "base": "subnormal_ratio",
+   "z": [
+    -3.0,
+    2.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "subnormal_ratio/p3",
+   "base": "subnormal_ratio",
+   "z": [
+    -11.5,
+    0.25
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "subnormal_ratio/p4",
+   "base": "subnormal_ratio",
+   "z": [
+    11.5,
+    -0.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "subnormal_ratio/p5",
+   "base": "subnormal_ratio",
+   "z": [
+    -12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "subnormal_ratio/p6",
+   "base": "subnormal_ratio",
+   "z": [
+    12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "subnormal_ratio/p7",
+   "base": "subnormal_ratio",
+   "z": [
+    -12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "subnormal_ratio/p8",
+   "base": "subnormal_ratio",
+   "z": [
+    12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "subnormal_ratio/p9",
+   "base": "subnormal_ratio",
+   "z": [
+    11.99995,
+    3.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "subnormal_ratio/p10",
+   "base": "subnormal_ratio",
+   "z": [
+    2.0,
+    -11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "subnormal_ratio/p11",
+   "base": "subnormal_ratio",
+   "z": [
+    -1.0,
+    11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "subnormal_ratio/p12",
+   "base": "subnormal_ratio",
+   "z": [
+    -11.9,
+    1.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "subnormal_ratio/common",
+   "base": "subnormal_ratio",
+   "z": [
+    10.806852819440055,
+    11.5
+   ],
+   "label": "point",
+   "note": "near common dropout: r / alpha = D / m at ln(alpha / m) = 11.5"
+  },
+  {
+   "id": "large_times/p0",
+   "base": "large_times",
+   "z": [
+    0.0,
+    0.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "large_times/p1",
+   "base": "large_times",
+   "z": [
+    0.5,
+    -0.75
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "large_times/p2",
+   "base": "large_times",
+   "z": [
+    -3.0,
+    2.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "large_times/p3",
+   "base": "large_times",
+   "z": [
+    -11.5,
+    0.25
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "large_times/p4",
+   "base": "large_times",
+   "z": [
+    11.5,
+    -0.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "large_times/p5",
+   "base": "large_times",
+   "z": [
+    -12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "large_times/p6",
+   "base": "large_times",
+   "z": [
+    12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "large_times/p7",
+   "base": "large_times",
+   "z": [
+    -12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "large_times/p8",
+   "base": "large_times",
+   "z": [
+    12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "large_times/p9",
+   "base": "large_times",
+   "z": [
+    11.99995,
+    3.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "large_times/p10",
+   "base": "large_times",
+   "z": [
+    2.0,
+    -11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "large_times/p11",
+   "base": "large_times",
+   "z": [
+    -1.0,
+    11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "large_times/p12",
+   "base": "large_times",
+   "z": [
+    -11.9,
+    1.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "large_times/common",
+   "base": "large_times",
+   "z": [
+    10.806852819440055,
+    11.5
+   ],
+   "label": "point",
+   "note": "near common dropout: r / alpha = D / m at ln(alpha / m) = 11.5"
+  },
+  {
+   "id": "small_times/p0",
+   "base": "small_times",
+   "z": [
+    0.0,
+    0.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "small_times/p1",
+   "base": "small_times",
+   "z": [
+    0.5,
+    -0.75
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "small_times/p2",
+   "base": "small_times",
+   "z": [
+    -3.0,
+    2.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "small_times/p3",
+   "base": "small_times",
+   "z": [
+    -11.5,
+    0.25
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "small_times/p4",
+   "base": "small_times",
+   "z": [
+    11.5,
+    -0.5
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "small_times/p5",
+   "base": "small_times",
+   "z": [
+    -12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "small_times/p6",
+   "base": "small_times",
+   "z": [
+    12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "small_times/p7",
+   "base": "small_times",
+   "z": [
+    -12.0,
+    12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "small_times/p8",
+   "base": "small_times",
+   "z": [
+    12.0,
+    -12.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "small_times/p9",
+   "base": "small_times",
+   "z": [
+    11.99995,
+    3.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "small_times/p10",
+   "base": "small_times",
+   "z": [
+    2.0,
+    -11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "small_times/p11",
+   "base": "small_times",
+   "z": [
+    -1.0,
+    11.99995
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "small_times/p12",
+   "base": "small_times",
+   "z": [
+    -11.9,
+    1.0
+   ],
+   "label": "point",
+   "note": "a fixed point of the grid"
+  },
+  {
+   "id": "small_times/common",
+   "base": "small_times",
+   "z": [
+    10.806852819440055,
+    11.5
+   ],
+   "label": "point",
+   "note": "near common dropout: r / alpha = D / m at ln(alpha / m) = 11.5"
+  }
+ ]
+}

@@ -1,0 +1,298 @@
+{
+  "numerical_pools": {
+    "BLIS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "packages": [
+    {
+      "installed_source_and_extension_files_matched": 58,
+      "license_files": [
+        "licenses/formulaic/licenses/LICENSE"
+      ],
+      "metadata_sha256": "abc2ce34c42d629b55aa1665550d8f1ba50fcacf874db97954f3b9f2890e0643",
+      "name": "formulaic",
+      "record_sha256": "29fb0bf085faba0a427dfb1d09969882bb20d3b87f648e39b596fba99486cf52",
+      "upload_time": "2026-06-02T18:24:41.344304Z",
+      "version": "1.2.2",
+      "wheel": "formulaic-1.2.2-py3-none-any.whl",
+      "wheel_sha256": "0f84ff49e3fc9dc0e68ab08a0a9427874021aa6c558e66b44dc634a35739b09b",
+      "wheel_url": "https://files.pythonhosted.org/packages/fc/75/0576b03f7889ad25b5385b4f6c69e0543713425a6f193b056c9b0a2e65ce/formulaic-1.2.2-py3-none-any.whl"
+    },
+    {
+      "installed_source_and_extension_files_matched": 10,
+      "license_files": [
+        "licenses/interface_meta/licenses/LICENSE"
+      ],
+      "metadata_sha256": "e9f0a6845e13e5de8b4ee9419760ca1517ee3cdd2c41b1b205499122117f0222",
+      "name": "interface_meta",
+      "record_sha256": "6d1d568c3e9ed49f52239ff368b6992a5f4f9785dc9aabc9d0a735e380a417de",
+      "upload_time": "2026-04-30T22:35:35.201492Z",
+      "version": "2.0.1",
+      "wheel": "interface_meta-2.0.1-py3-none-any.whl",
+      "wheel_sha256": "f38016bef9a4429b6d0792d809be7b65e9781820c674bf7f463999086b6e6323",
+      "wheel_url": "https://files.pythonhosted.org/packages/a1/d3/20a61a248feb1249cd81f83ce731f0bdf5170ed96a08a298f7081cda9e90/interface_meta-2.0.1-py3-none-any.whl"
+    },
+    {
+      "installed_source_and_extension_files_matched": 163,
+      "license_files": [
+        "licenses/narwhals/licenses/LICENSE.md"
+      ],
+      "metadata_sha256": "d0da2a7f975c93dc3845bf5d56a4ec09b83709bc31330f5a9cc2031b2a729aed",
+      "name": "narwhals",
+      "record_sha256": "9d7830f5d7bc389ecb8abefc93b42819ce3e705513f7c6b5bd0606f234ac0efb",
+      "upload_time": "2026-10-27T12:19:31.649735Z",
+      "version": "2.28.0",
+      "wheel": "narwhals-2.28.0-py3-none-any.whl",
+      "wheel_sha256": "1f69d6385ec30e2fa6e1fdeb37c562ecabd0f713f6f3e3b58a668c5c9df9567f",
+      "wheel_url": "https://files.pythonhosted.org/packages/cf/82/8ef9c7e0f50493307a49c09cfa7f00c5a778b6d1921f7b2dabe1d3a5809e/narwhals-2.28.0-py3-none-any.whl"
+    },
+    {
+      "installed_source_and_extension_files_matched": 426,
+      "license_files": [
+        "licenses/numpy/licenses/LICENSE.txt",
+        "licenses/numpy/licenses/numpy/linalg/lapack_lite/LICENSE.txt",
+        "licenses/numpy/licenses/numpy/ma/LICENSE",
+        "licenses/numpy/licenses/numpy/_core/include/numpy/libdivide/LICENSE.txt",
+        "licenses/numpy/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md",
+        "licenses/numpy/licenses/numpy/_core/src/highway/LICENSE",
+        "licenses/numpy/licenses/numpy/_core/src/multiarray/dragon4_LICENSE.txt",
+        "licenses/numpy/licenses/numpy/_core/src/common/pythoncapi-compat/COPYING",
+        "licenses/numpy/licenses/numpy/_core/src/umath/svml/LICENSE",
+        "licenses/numpy/licenses/numpy/fft/pocketfft/LICENSE.md",
+        "licenses/numpy/licenses/numpy/random/LICENSE.md",
+        "licenses/numpy/licenses/numpy/random/src/mt19937/LICENSE.md",
+        "licenses/numpy/licenses/numpy/random/src/sfc64/LICENSE.md",
+        "licenses/numpy/licenses/numpy/random/src/pcg64/LICENSE.md",
+        "licenses/numpy/licenses/numpy/random/src/philox/LICENSE.md",
+        "licenses/numpy/licenses/numpy/random/src/splitmix64/LICENSE.md",
+        "licenses/numpy/licenses/numpy/random/src/distributions/LICENSE.md"
+      ],
+      "metadata_sha256": "e2b909d6a37d76c2bc130f528d7fed0c517322bce16dc7846b6a6df30e200403",
+      "name": "numpy",
+      "record_sha256": "eb0503e9f49217019663a01ea3e88f28750fac1bbfc962b8225ac7a82878b202",
+      "upload_time": "2026-10-10T20:03:14.329645Z",
+      "version": "2.5.4",
+      "wheel": "numpy-2.5.4-cp313-cp313-macosx_14_0_arm64.whl",
+      "wheel_sha256": "6d6a71b9d9a97c03633aa12565ef2825ffa036cc1d99cfd50dacf0f128af4fe2",
+      "wheel_url": "https://files.pythonhosted.org/packages/e2/84/6a3d75b3ba3dfe84ac0053450753d1e6d250a8bf80f66474cc46d1fb643f/numpy-2.5.4-cp313-cp313-macosx_14_0_arm64.whl"
+    },
+    {
+      "installed_source_and_extension_files_matched": 22,
+      "license_files": [
+        "licenses/packaging/licenses/LICENSE",
+        "licenses/packaging/licenses/LICENSE.APACHE",
+        "licenses/packaging/licenses/LICENSE.BSD"
+      ],
+      "metadata_sha256": "70fdb89fc4d4a9a043bf7372b8972bcc883fddff34ab55e9cf80d73875384763",
+      "name": "packaging",
+      "record_sha256": "1497209d3627536ea7394baa6e811a88294f7c16591a8ee456b09c3e1059fb0a",
+      "upload_time": "2026-08-04T18:15:27.159957Z",
+      "version": "26.3",
+      "wheel": "packaging-26.3-py3-none-any.whl",
+      "wheel_sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+      "wheel_url": "https://files.pythonhosted.org/packages/63/34/ba1c580383c9eada3711951fef0795c80b829a078d72188184bcab9dd527/packaging-26.3-py3-none-any.whl"
+    },
+    {
+      "installed_source_and_extension_files_matched": 1459,
+      "license_files": [
+        "licenses/pandas/LICENSE"
+      ],
+      "metadata_sha256": "40ee953dc7ca155840b639a1881ff84578075187fce0ac20eeda55a7fa0d9a90",
+      "name": "pandas",
+      "record_sha256": "ce794575e2fd7d765c919e79b3c22601b0caebbdf9dc860c3659a1ec3dd46388",
+      "upload_time": "2025-09-29T23:21:15.979809Z",
+      "version": "2.3.3",
+      "wheel": "pandas-2.3.3-cp313-cp313-macosx_11_0_arm64.whl",
+      "wheel_sha256": "bdcd9d1167f4885211e401b3036c0c8d9e274eee67ea8d0758a256d60704cfe8",
+      "wheel_url": "https://files.pythonhosted.org/packages/31/94/72fac03573102779920099bcac1c3b05975c2cb5f01eac609faf34bed1ca/pandas-2.3.3-cp313-cp313-macosx_11_0_arm64.whl"
+    },
+    {
+      "installed_source_and_extension_files_matched": 30,
+      "license_files": [
+        "licenses/patsy/licenses/LICENSE.txt"
+      ],
+      "metadata_sha256": "c9d8d1a6ebfdadd02c21b9f4d15b1c26716f181c4bb6bcccb1006c9d892da31f",
+      "name": "patsy",
+      "record_sha256": "2eab5e3f405915d60f1135b886bf919641462fadc137a65e7d17e73195c7a8cf",
+      "upload_time": "2026-08-29T21:35:30.913760Z",
+      "version": "1.0.3",
+      "wheel": "patsy-1.0.3-py2.py3-none-any.whl",
+      "wheel_sha256": "d3dbebe8fd5f46e29912d030b63c6268647b59bf788a99e2af28a30234cf357c",
+      "wheel_url": "https://files.pythonhosted.org/packages/20/70/cd3cf5cff538323076a879edef02cce6f13f7d75e03d12f211b0a0dbd178/patsy-1.0.3-py2.py3-none-any.whl"
+    },
+    {
+      "installed_source_and_extension_files_matched": 21,
+      "license_files": [
+        "licenses/python-dateutil/licenses/AUTHORS.md",
+        "licenses/python-dateutil/licenses/LICENSE"
+      ],
+      "metadata_sha256": "39adffb0c736bb6b6839f89fd158bb9b9ad54a3a795e0ea2ea53e79e1f821907",
+      "name": "python-dateutil",
+      "record_sha256": "c7427d3134c9cf4aaa605922e93b2f1b66b91a4d8848be1feffcaea86ede71ed",
+      "upload_time": "2026-11-01T07:02:40.797470Z",
+      "version": "4.0.0",
+      "wheel": "python_dateutil-4.0.0-py3-none-any.whl",
+      "wheel_sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c",
+      "wheel_url": "https://files.pythonhosted.org/packages/2f/a9/52b89563d154433d79b51ed1eb4842bf7334cb2696891a7fe135618853d7/python_dateutil-4.0.0-py3-none-any.whl"
+    },
+    {
+      "installed_source_and_extension_files_matched": 6,
+      "license_files": [
+        "licenses/pytz/LICENSE.txt"
+      ],
+      "metadata_sha256": "25de974e5d389a44fdedb89074f9ce19de3c7ab685b682e9a945d1ab36fc60a5",
+      "name": "pytz",
+      "record_sha256": "487bed39b6105fe64c075dad624545905e40f969d8f8efca4501507be294a307",
+      "upload_time": "2026-10-29T09:05:45.140432Z",
+      "version": "2026.6",
+      "wheel": "pytz-2026.6-py2.py3-none-any.whl",
+      "wheel_sha256": "7fed3fee8fd6bd4a2b7b75a8d56021d0624127bf69bd5691f115db929ac570b3",
+      "wheel_url": "https://files.pythonhosted.org/packages/b6/25/564f3fc5b70c1398d706c51f2b1470d0ea0b1b2f96fee67877b6f5bdf3b6/pytz-2026.6-py2.py3-none-any.whl"
+    },
+    {
+      "installed_source_and_extension_files_matched": 1094,
+      "license_files": [
+        "licenses/scipy/LICENSE.txt"
+      ],
+      "metadata_sha256": "1adfbde8be136cbf348b889c51028e7e1824cdb90d29a26d8e81501948864fae",
+      "name": "scipy",
+      "record_sha256": "1f45b7fd645f81b98a14d1f3ae712fbfaf13e0cc09ae04ad81c2714aadeef389",
+      "upload_time": "2026-08-21T23:24:45.066854Z",
+      "version": "1.18.1",
+      "wheel": "scipy-1.18.1-cp313-cp313-macosx_14_0_arm64.whl",
+      "wheel_sha256": "ea324d9dd34c38bfb9bec8ca4d1b407db97dbb74029f566b8e322b1b6fe56fe6",
+      "wheel_url": "https://files.pythonhosted.org/packages/9a/d7/21d890274f75ea37a8209d5519e72da3da90302e3b9fb8397a0918386a62/scipy-1.18.1-cp313-cp313-macosx_14_0_arm64.whl"
+    },
+    {
+      "installed_source_and_extension_files_matched": 939,
+      "license_files": [
+        "licenses/statsmodels/licenses/LICENSE.txt"
+      ],
+      "metadata_sha256": "5c2b2bc90b451ec1d9d87529d25754011b4436f55f2a2956e0fabda34b82a826",
+      "name": "statsmodels",
+      "record_sha256": "428ecc4318cabfca95370da6918e4ffc1a355688131df571727c42c7576d0f55",
+      "source_distribution": {
+        "filename": "statsmodels-0.15.0.tar.gz",
+        "sha256": "5d257fe58d0772bc46a557880ca78e2a8e07fec7bfd9d11074aef8e33e1aecbc",
+        "url": "https://files.pythonhosted.org/packages/a8/1f/a3cbf6ed7cf6286afec694bfef561f3e51483197716717fb8476f1f0c50e/statsmodels-0.15.0.tar.gz"
+      },
+      "upload_time": "2026-08-27T10:36:29.848785Z",
+      "version": "0.15.0",
+      "wheel": "statsmodels-0.15.0-cp313-cp313-macosx_11_0_arm64.whl",
+      "wheel_sha256": "0ffe08752f420f12a0b03e8f7d8f3a45417615309b1f37f10561f9a53f044737",
+      "wheel_url": "https://files.pythonhosted.org/packages/9e/60/a885751cd3aa796ef94b60f6d3de0c9ace4190feb3e55414ee728d2a0abc/statsmodels-0.15.0-cp313-cp313-macosx_11_0_arm64.whl"
+    },
+    {
+      "installed_source_and_extension_files_matched": 1,
+      "license_files": [
+        "licenses/threadpoolctl/licenses/LICENSE"
+      ],
+      "metadata_sha256": "029ce653dcfe225efdebe95d40c6539948bb7048d15de74bb8d9899c88a3de4f",
+      "name": "threadpoolctl",
+      "record_sha256": "0dd3a7925c714c5da98c9dc85e66108304b9037fcfe6f3b00ea40c0ee4baee40",
+      "upload_time": "2026-11-05T11:08:49.773212Z",
+      "version": "3.8.0",
+      "wheel": "threadpoolctl-3.8.0-py3-none-any.whl",
+      "wheel_sha256": "f1b49c82704d50f13ffae019c727b0fa4f6791a58f48f06a09c45face1be66da",
+      "wheel_url": "https://files.pythonhosted.org/packages/54/1b/831f2de4840a25db1dd7b1afea433ccafe6bb10aca07e13264f2079462d0/threadpoolctl-3.8.0-py3-none-any.whl"
+    },
+    {
+      "installed_source_and_extension_files_matched": 1,
+      "license_files": [
+        "licenses/typing_extensions/licenses/LICENSE"
+      ],
+      "metadata_sha256": "b05084ca1d50879865178d9fff9fabeab61bdfb1f361bfbde95421ffc8f9be46",
+      "name": "typing_extensions",
+      "record_sha256": "e6f5f1a68db8ed6ddd0e4b986a6c316c9f8b1a66e7125dbeb7fd041ffb28e43f",
+      "upload_time": "2026-07-02T08:40:04.659120Z",
+      "version": "4.16.0",
+      "wheel": "typing_extensions-4.16.0-py3-none-any.whl",
+      "wheel_sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+      "wheel_url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl"
+    },
+    {
+      "installed_source_and_extension_files_matched": 22,
+      "license_files": [
+        "licenses/tzdata/licenses/LICENSE",
+        "licenses/tzdata/licenses/licenses/LICENSE_APACHE"
+      ],
+      "metadata_sha256": "8173da8700dd125e60c9caf7663d02ee3318851ee60d387b2b080f23a74a86a8",
+      "name": "tzdata",
+      "record_sha256": "285718fbf5d4d698dd29a57cd0f887d90adb826c2026aa50df14b69e83371ca6",
+      "upload_time": "2026-10-28T09:57:07.276552Z",
+      "version": "2026.6",
+      "wheel": "tzdata-2026.6-py2.py3-none-any.whl",
+      "wheel_sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
+      "wheel_url": "https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl"
+    },
+    {
+      "installed_source_and_extension_files_matched": 15,
+      "license_files": [
+        "licenses/wrapt/licenses/LICENSE"
+      ],
+      "metadata_sha256": "2e612dbd7a874ef460696674968054928ba6a3360a25cd49d3af4db600f155cf",
+      "name": "wrapt",
+      "record_sha256": "02684074c769859bcae79184a681c69386d882c6d617658a9819ff627d2a0b78",
+      "upload_time": "2026-10-30T01:36:32.701835Z",
+      "version": "2.6.0.dev1",
+      "wheel": "wrapt-2.6.0.dev1-cp313-cp313-macosx_11_0_arm64.whl",
+      "wheel_sha256": "fb5f81841391bb0772394e74e051d27c730202cfc6f21f9a2d5ac152d0090661",
+      "wheel_url": "https://files.pythonhosted.org/packages/e0/cc/cd366bef00820597d163cf4999da0e4512d89c3dbc567300c6b3b763301e/wrapt-2.6.0.dev1-cp313-cp313-macosx_11_0_arm64.whl"
+    }
+  ],
+  "principal_reference": {
+    "license": "BSD-3-Clause",
+    "name": "statsmodels.ETSModel",
+    "source_commit": "278ff9950636cdd4939b4055e339a8e681d79cab",
+    "source_file_verification": [
+      {
+        "path": "statsmodels/tsa/exponential_smoothing/ets.py",
+        "sha256": "a2120bb11d4fdd34b5574cede8217b0a43834bb84fcce75e1d8a85ef0b209f61",
+        "tag_matches_installed_source": true,
+        "tag_matches_source_distribution": true
+      },
+      {
+        "path": "statsmodels/tsa/exponential_smoothing/_ets_smooth.pyx",
+        "sha256": "2bf8951d0bc4b839206b8bddf80f4ba44a11abfa7e3296f98594c29dcdd4894c",
+        "tag_matches_installed_source": false,
+        "tag_matches_source_distribution": true
+      }
+    ],
+    "source_license_sha256": "1ca78e1dec9dcebc55f3b96a862317f23e76422c5fc943568d955aad1f6b5fad",
+    "source_repository": "https://github.com/statsmodels/statsmodels",
+    "source_tag": "v0.15.0",
+    "verification": "Published PyPI wheel bytes verified against PyPI SHA-256; all installed Python source and extension bytes match selected wheel. Source tag license independently fetched.",
+    "version": "0.15.0"
+  },
+  "runtime": {
+    "executable_basename": "python3.13",
+    "executable_sha256": "b09dbde56943ee38eb81fcf85f4ad547af7a8a317aba50437770ec47ec6cac18",
+    "implementation": "CPython",
+    "implementation_files": [
+      {
+        "path": "statsmodels/tsa/exponential_smoothing/ets.py",
+        "sha256": "a2120bb11d4fdd34b5574cede8217b0a43834bb84fcce75e1d8a85ef0b209f61"
+      },
+      {
+        "path": "statsmodels/tsa/exponential_smoothing/_ets_smooth.cpython-313-darwin.so",
+        "sha256": "a1b102169703e8d3478488073d58b736ca31f0563c6ffab10195e695055bcab5"
+      },
+      {
+        "path": "scipy/optimize/_lbfgsb.cpython-313-darwin.so",
+        "sha256": "39a811bfe92694850dc3a5231a91fea276f7126fbd243ff77bec481e4c458d77"
+      },
+      {
+        "path": "numpy/_core/_multiarray_umath.cpython-313-darwin.so",
+        "sha256": "89bddd933d66a77a620788daadf70abdeda6926c1b519dc2565e911b7e128192"
+      }
+    ],
+    "machine": "arm64",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python_version": "3.13.5 | packaged by Anaconda, Inc. | (main, Jun 12 2025, 11:23:37) [Clang 14.0.6 ]"
+  },
+  "schema": 1
+}

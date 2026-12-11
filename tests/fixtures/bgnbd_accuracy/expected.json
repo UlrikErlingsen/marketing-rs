@@ -1,0 +1,723 @@
+[
+  {
+    "id": "short_000",
+    "probability_active": 1.0,
+    "expected_if_active": 2.0000000000000004e-19,
+    "expected_purchases": 2.0000000000000004e-19,
+    "analytic_expected_if_active": 2.0000000000000004e-19
+  },
+  {
+    "id": "short_001",
+    "probability_active": 1.0,
+    "expected_if_active": 1.99999999999996e-15,
+    "expected_purchases": 1.99999999999996e-15,
+    "analytic_expected_if_active": 1.99999999999996e-15
+  },
+  {
+    "id": "short_002",
+    "probability_active": 1.0,
+    "expected_if_active": 1.9999999996000002e-11,
+    "expected_purchases": 1.9999999996000002e-11,
+    "analytic_expected_if_active": 1.9999999996000002e-11
+  },
+  {
+    "id": "short_003",
+    "probability_active": 1.0,
+    "expected_if_active": 4.999750016940863e-06,
+    "expected_purchases": 4.999750016940863e-06,
+    "analytic_expected_if_active": 4.999750016940863e-06
+  },
+  {
+    "id": "short_004",
+    "probability_active": 1.0,
+    "expected_if_active": 2.0000000000000004e-19,
+    "expected_purchases": 2.0000000000000004e-19,
+    "analytic_expected_if_active": 2.0000000000000004e-19
+  },
+  {
+    "id": "short_005",
+    "probability_active": 1.0,
+    "expected_if_active": 1.9999999999999974e-15,
+    "expected_purchases": 1.9999999999999974e-15,
+    "analytic_expected_if_active": 1.9999999999999974e-15
+  },
+  {
+    "id": "short_006",
+    "probability_active": 1.0,
+    "expected_if_active": 1.99999999997375e-11,
+    "expected_purchases": 1.99999999997375e-11,
+    "analytic_expected_if_active": 1.99999999997375e-11
+  },
+  {
+    "id": "short_007",
+    "probability_active": 1.0,
+    "expected_if_active": 4.999983594070303e-06,
+    "expected_purchases": 4.999983594070303e-06,
+    "analytic_expected_if_active": 4.999983594070303e-06
+  },
+  {
+    "id": "short_008",
+    "probability_active": 1.0,
+    "expected_if_active": 2.0000000000000002e-19,
+    "expected_purchases": 2.0000000000000002e-19,
+    "analytic_expected_if_active": 2.0000000000000002e-19
+  },
+  {
+    "id": "short_009",
+    "probability_active": 1.0,
+    "expected_if_active": 1.9999999999999583e-15,
+    "expected_purchases": 1.9999999999999583e-15,
+    "analytic_expected_if_active": 1.9999999999999583e-15
+  },
+  {
+    "id": "short_010",
+    "probability_active": 1.0,
+    "expected_if_active": 1.9999999995820898e-11,
+    "expected_purchases": 1.9999999995820898e-11,
+    "analytic_expected_if_active": 1.9999999995820898e-11
+  },
+  {
+    "id": "short_011",
+    "probability_active": 1.0,
+    "expected_if_active": 4.999738823757759e-06,
+    "expected_purchases": 4.999738823757759e-06,
+    "analytic_expected_if_active": 4.999738823757759e-06
+  },
+  {
+    "id": "short_012",
+    "probability_active": 1.0,
+    "expected_if_active": 2.0000000000000004e-19,
+    "expected_purchases": 2.0000000000000004e-19,
+    "analytic_expected_if_active": 2.0000000000000004e-19
+  },
+  {
+    "id": "short_013",
+    "probability_active": 1.0,
+    "expected_if_active": 1.999999999999983e-15,
+    "expected_purchases": 1.999999999999983e-15,
+    "analytic_expected_if_active": 1.999999999999983e-15
+  },
+  {
+    "id": "short_014",
+    "probability_active": 1.0,
+    "expected_if_active": 1.999999999832e-11,
+    "expected_purchases": 1.999999999832e-11,
+    "analytic_expected_if_active": 1.999999999832e-11
+  },
+  {
+    "id": "short_015",
+    "probability_active": 1.0,
+    "expected_if_active": 4.9998950035873445e-06,
+    "expected_purchases": 4.9998950035873445e-06,
+    "analytic_expected_if_active": 4.9998950035873445e-06
+  },
+  {
+    "id": "short_016",
+    "probability_active": 1.0,
+    "expected_if_active": 2.0000000000000002e-19,
+    "expected_purchases": 2.0000000000000002e-19,
+    "analytic_expected_if_active": 2.0000000000000002e-19
+  },
+  {
+    "id": "short_017",
+    "probability_active": 1.0,
+    "expected_if_active": 1.9999999999999583e-15,
+    "expected_purchases": 1.9999999999999583e-15,
+    "analytic_expected_if_active": 1.9999999999999583e-15
+  },
+  {
+    "id": "short_018",
+    "probability_active": 1.0,
+    "expected_if_active": 1.9999999995808384e-11,
+    "expected_purchases": 1.9999999995808384e-11,
+    "analytic_expected_if_active": 1.9999999995808384e-11
+  },
+  {
+    "id": "short_019",
+    "probability_active": 1.0,
+    "expected_if_active": 4.999738041822646e-06,
+    "expected_purchases": 4.999738041822646e-06,
+    "analytic_expected_if_active": 4.999738041822646e-06
+  },
+  {
+    "id": "short_020",
+    "probability_active": 1.0,
+    "expected_if_active": 2.0000000000000004e-19,
+    "expected_purchases": 2.0000000000000004e-19,
+    "analytic_expected_if_active": 2.0000000000000004e-19
+  },
+  {
+    "id": "short_021",
+    "probability_active": 1.0,
+    "expected_if_active": 1.9999999999999737e-15,
+    "expected_purchases": 1.9999999999999737e-15,
+    "analytic_expected_if_active": 1.9999999999999737e-15
+  },
+  {
+    "id": "short_022",
+    "probability_active": 1.0,
+    "expected_if_active": 1.9999999997375003e-11,
+    "expected_purchases": 1.9999999997375003e-11,
+    "analytic_expected_if_active": 1.9999999997375003e-11
+  },
+  {
+    "id": "short_023",
+    "probability_active": 1.0,
+    "expected_if_active": 4.99983594497356e-06,
+    "expected_purchases": 4.99983594497356e-06,
+    "analytic_expected_if_active": 4.99983594497356e-06
+  },
+  {
+    "id": "short_024",
+    "probability_active": 1.0,
+    "expected_if_active": 3.2000000000000003e-18,
+    "expected_purchases": 3.2000000000000003e-18,
+    "analytic_expected_if_active": 3.2000000000000003e-18
+  },
+  {
+    "id": "short_025",
+    "probability_active": 1.0,
+    "expected_if_active": 3.1999999999998904e-14,
+    "expected_purchases": 3.1999999999998904e-14,
+    "analytic_expected_if_active": 3.1999999999998904e-14
+  },
+  {
+    "id": "short_026",
+    "probability_active": 1.0,
+    "expected_if_active": 3.1999999989028574e-10,
+    "expected_purchases": 3.1999999989028574e-10,
+    "analytic_expected_if_active": 3.1999999989028574e-10
+  },
+  {
+    "id": "short_027",
+    "probability_active": 1.0,
+    "expected_if_active": 7.999314349179359e-05,
+    "expected_purchases": 7.999314349179359e-05,
+    "analytic_expected_if_active": 7.999314349179359e-05
+  },
+  {
+    "id": "short_028",
+    "probability_active": 1.0,
+    "expected_if_active": 3.2000000000000007e-18,
+    "expected_purchases": 3.2000000000000007e-18,
+    "analytic_expected_if_active": 3.2000000000000007e-18
+  },
+  {
+    "id": "short_029",
+    "probability_active": 1.0,
+    "expected_if_active": 3.1999999999999927e-14,
+    "expected_purchases": 3.1999999999999927e-14,
+    "analytic_expected_if_active": 3.1999999999999927e-14
+  },
+  {
+    "id": "short_030",
+    "probability_active": 1.0,
+    "expected_if_active": 3.1999999999280005e-10,
+    "expected_purchases": 3.1999999999280005e-10,
+    "analytic_expected_if_active": 3.1999999999280005e-10
+  },
+  {
+    "id": "short_031",
+    "probability_active": 1.0,
+    "expected_if_active": 7.999955001199952e-05,
+    "expected_purchases": 7.999955001199952e-05,
+    "analytic_expected_if_active": 7.999955001199952e-05
+  },
+  {
+    "id": "short_032",
+    "probability_active": 1.0,
+    "expected_if_active": 3.2000000000000003e-18,
+    "expected_purchases": 3.2000000000000003e-18,
+    "analytic_expected_if_active": 3.2000000000000003e-18
+  },
+  {
+    "id": "short_033",
+    "probability_active": 1.0,
+    "expected_if_active": 3.1999999999998854e-14,
+    "expected_purchases": 3.1999999999998854e-14,
+    "analytic_expected_if_active": 3.1999999999998854e-14
+  },
+  {
+    "id": "short_034",
+    "probability_active": 1.0,
+    "expected_if_active": 3.1999999988537317e-10,
+    "expected_purchases": 3.1999999988537317e-10,
+    "analytic_expected_if_active": 3.1999999988537317e-10
+  },
+  {
+    "id": "short_035",
+    "probability_active": 1.0,
+    "expected_if_active": 7.999283648726765e-05,
+    "expected_purchases": 7.999283648726765e-05,
+    "analytic_expected_if_active": 7.999283648726765e-05
+  },
+  {
+    "id": "short_036",
+    "probability_active": 1.0,
+    "expected_if_active": 3.2000000000000007e-18,
+    "expected_purchases": 3.2000000000000007e-18,
+    "analytic_expected_if_active": 3.2000000000000007e-18
+  },
+  {
+    "id": "short_037",
+    "probability_active": 1.0,
+    "expected_if_active": 3.199999999999954e-14,
+    "expected_purchases": 3.199999999999954e-14,
+    "analytic_expected_if_active": 3.199999999999954e-14
+  },
+  {
+    "id": "short_038",
+    "probability_active": 1.0,
+    "expected_if_active": 3.1999999995392e-10,
+    "expected_purchases": 3.1999999995392e-10,
+    "analytic_expected_if_active": 3.1999999995392e-10
+  },
+  {
+    "id": "short_039",
+    "probability_active": 1.0,
+    "expected_if_active": 7.999712013439271e-05,
+    "expected_purchases": 7.999712013439271e-05,
+    "analytic_expected_if_active": 7.999712013439271e-05
+  },
+  {
+    "id": "short_040",
+    "probability_active": 1.0,
+    "expected_if_active": 3.2000000000000003e-18,
+    "expected_purchases": 3.2000000000000003e-18,
+    "analytic_expected_if_active": 3.2000000000000003e-18
+  },
+  {
+    "id": "short_041",
+    "probability_active": 1.0,
+    "expected_if_active": 3.1999999999998854e-14,
+    "expected_purchases": 3.1999999999998854e-14,
+    "analytic_expected_if_active": 3.1999999999998854e-14
+  },
+  {
+    "id": "short_042",
+    "probability_active": 1.0,
+    "expected_if_active": 3.1999999988502994e-10,
+    "expected_purchases": 3.1999999988502994e-10,
+    "analytic_expected_if_active": 3.1999999988502994e-10
+  },
+  {
+    "id": "short_043",
+    "probability_active": 1.0,
+    "expected_if_active": 7.999281504073675e-05,
+    "expected_purchases": 7.999281504073675e-05,
+    "analytic_expected_if_active": 7.999281504073675e-05
+  },
+  {
+    "id": "short_044",
+    "probability_active": 1.0,
+    "expected_if_active": 3.2000000000000003e-18,
+    "expected_purchases": 3.2000000000000003e-18,
+    "analytic_expected_if_active": 3.2000000000000003e-18
+  },
+  {
+    "id": "short_045",
+    "probability_active": 1.0,
+    "expected_if_active": 3.199999999999928e-14,
+    "expected_purchases": 3.199999999999928e-14,
+    "analytic_expected_if_active": 3.199999999999928e-14
+  },
+  {
+    "id": "short_046",
+    "probability_active": 1.0,
+    "expected_if_active": 3.19999999928e-10,
+    "expected_purchases": 3.19999999928e-10,
+    "analytic_expected_if_active": 3.19999999928e-10
+  },
+  {
+    "id": "short_047",
+    "probability_active": 1.0,
+    "expected_if_active": 7.999550027998139e-05,
+    "expected_purchases": 7.999550027998139e-05,
+    "analytic_expected_if_active": 7.999550027998139e-05
+  },
+  {
+    "id": "short_048",
+    "probability_active": 1.0,
+    "expected_if_active": 3.2e-17,
+    "expected_purchases": 3.2e-17,
+    "analytic_expected_if_active": 3.2e-17
+  },
+  {
+    "id": "short_049",
+    "probability_active": 1.0,
+    "expected_if_active": 3.199999999999451e-13,
+    "expected_purchases": 3.199999999999451e-13,
+    "analytic_expected_if_active": 3.199999999999451e-13
+  },
+  {
+    "id": "short_050",
+    "probability_active": 1.0,
+    "expected_if_active": 3.199999994514286e-09,
+    "expected_purchases": 3.199999994514286e-09,
+    "analytic_expected_if_active": 3.199999994514286e-09
+  },
+  {
+    "id": "short_051",
+    "probability_active": 1.0,
+    "expected_if_active": 0.0007996572561673268,
+    "expected_purchases": 0.0007996572561673268,
+    "analytic_expected_if_active": 0.0007996572561673268
+  },
+  {
+    "id": "short_052",
+    "probability_active": 1.0,
+    "expected_if_active": 3.2e-17,
+    "expected_purchases": 3.2e-17,
+    "analytic_expected_if_active": 3.2e-17
+  },
+  {
+    "id": "short_053",
+    "probability_active": 1.0,
+    "expected_if_active": 3.199999999999964e-13,
+    "expected_purchases": 3.199999999999964e-13,
+    "analytic_expected_if_active": 3.199999999999964e-13
+  },
+  {
+    "id": "short_054",
+    "probability_active": 1.0,
+    "expected_if_active": 3.19999999964e-09,
+    "expected_purchases": 3.19999999964e-09,
+    "analytic_expected_if_active": 3.19999999964e-09
+  },
+  {
+    "id": "short_055",
+    "probability_active": 1.0,
+    "expected_if_active": 0.0007999775021426079,
+    "expected_purchases": 0.0007999775021426079,
+    "analytic_expected_if_active": 0.0007999775021426079
+  },
+  {
+    "id": "short_056",
+    "probability_active": 1.0,
+    "expected_if_active": 3.2e-17,
+    "expected_purchases": 3.2e-17,
+    "analytic_expected_if_active": 3.2e-17
+  },
+  {
+    "id": "short_057",
+    "probability_active": 1.0,
+    "expected_if_active": 3.199999999999427e-13,
+    "expected_purchases": 3.199999999999427e-13,
+    "analytic_expected_if_active": 3.199999999999427e-13
+  },
+  {
+    "id": "short_058",
+    "probability_active": 1.0,
+    "expected_if_active": 3.1999999942686567e-09,
+    "expected_purchases": 3.1999999942686567e-09,
+    "analytic_expected_if_active": 3.1999999942686567e-09
+  },
+  {
+    "id": "short_059",
+    "probability_active": 1.0,
+    "expected_if_active": 0.0007996419100184363,
+    "expected_purchases": 0.0007996419100184363,
+    "analytic_expected_if_active": 0.0007996419100184363
+  },
+  {
+    "id": "short_060",
+    "probability_active": 1.0,
+    "expected_if_active": 3.2e-17,
+    "expected_purchases": 3.2e-17,
+    "analytic_expected_if_active": 3.2e-17
+  },
+  {
+    "id": "short_061",
+    "probability_active": 1.0,
+    "expected_if_active": 3.19999999999977e-13,
+    "expected_purchases": 3.19999999999977e-13,
+    "analytic_expected_if_active": 3.19999999999977e-13
+  },
+  {
+    "id": "short_062",
+    "probability_active": 1.0,
+    "expected_if_active": 3.199999997696e-09,
+    "expected_purchases": 3.199999997696e-09,
+    "analytic_expected_if_active": 3.199999997696e-09
+  },
+  {
+    "id": "short_063",
+    "probability_active": 1.0,
+    "expected_if_active": 0.0007998560239962292,
+    "expected_purchases": 0.0007998560239962292,
+    "analytic_expected_if_active": 0.0007998560239962292
+  },
+  {
+    "id": "short_064",
+    "probability_active": 1.0,
+    "expected_if_active": 3.2e-17,
+    "expected_purchases": 3.2e-17,
+    "analytic_expected_if_active": 3.2e-17
+  },
+  {
+    "id": "short_065",
+    "probability_active": 1.0,
+    "expected_if_active": 3.199999999999425e-13,
+    "expected_purchases": 3.199999999999425e-13,
+    "analytic_expected_if_active": 3.199999999999425e-13
+  },
+  {
+    "id": "short_066",
+    "probability_active": 1.0,
+    "expected_if_active": 3.1999999942514973e-09,
+    "expected_purchases": 3.1999999942514973e-09,
+    "analytic_expected_if_active": 3.1999999942514973e-09
+  },
+  {
+    "id": "short_067",
+    "probability_active": 1.0,
+    "expected_if_active": 0.00079964083809126,
+    "expected_purchases": 0.00079964083809126,
+    "analytic_expected_if_active": 0.00079964083809126
+  },
+  {
+    "id": "short_068",
+    "probability_active": 1.0,
+    "expected_if_active": 3.2e-17,
+    "expected_purchases": 3.2e-17,
+    "analytic_expected_if_active": 3.2e-17
+  },
+  {
+    "id": "short_069",
+    "probability_active": 1.0,
+    "expected_if_active": 3.19999999999964e-13,
+    "expected_purchases": 3.19999999999964e-13,
+    "analytic_expected_if_active": 3.19999999999964e-13
+  },
+  {
+    "id": "short_070",
+    "probability_active": 1.0,
+    "expected_if_active": 3.1999999964e-09,
+    "expected_purchases": 3.1999999964e-09,
+    "analytic_expected_if_active": 3.1999999964e-09
+  },
+  {
+    "id": "short_071",
+    "probability_active": 1.0,
+    "expected_if_active": 0.0007997750499903767,
+    "expected_purchases": 0.0007997750499903767,
+    "analytic_expected_if_active": 0.0007997750499903767
+  },
+  {
+    "id": "short_072",
+    "probability_active": 1.0,
+    "expected_if_active": 4.0959999999999924e-15,
+    "expected_purchases": 4.0959999999999924e-15,
+    "analytic_expected_if_active": 4.0959999999999924e-15
+  },
+  {
+    "id": "short_073",
+    "probability_active": 1.0,
+    "expected_if_active": 4.0959999999200304e-11,
+    "expected_purchases": 4.0959999999200304e-11,
+    "analytic_expected_if_active": 4.0959999999200304e-11
+  },
+  {
+    "id": "short_074",
+    "probability_active": 1.0,
+    "expected_if_active": 4.0959992003048703e-07,
+    "expected_purchases": 4.0959992003048703e-07,
+    "analytic_expected_if_active": 4.0959992003048703e-07
+  },
+  {
+    "id": "short_075",
+    "probability_active": 1.0,
+    "expected_if_active": 0.0975671814542308,
+    "expected_purchases": 0.0975671814542308,
+    "analytic_expected_if_active": 0.0975671814542308
+  },
+  {
+    "id": "short_076",
+    "probability_active": 1.0,
+    "expected_if_active": 4.0959999999999995e-15,
+    "expected_purchases": 4.0959999999999995e-15,
+    "analytic_expected_if_active": 4.0959999999999995e-15
+  },
+  {
+    "id": "short_077",
+    "probability_active": 1.0,
+    "expected_if_active": 4.095999999994752e-11,
+    "expected_purchases": 4.095999999994752e-11,
+    "analytic_expected_if_active": 4.095999999994752e-11
+  },
+  {
+    "id": "short_078",
+    "probability_active": 1.0,
+    "expected_if_active": 4.0959999475200024e-07,
+    "expected_purchases": 4.0959999475200024e-07,
+    "analytic_expected_if_active": 4.0959999475200024e-07
+  },
+  {
+    "id": "short_079",
+    "probability_active": 1.0,
+    "expected_if_active": 0.10207517057972613,
+    "expected_purchases": 0.10207517057972613,
+    "analytic_expected_if_active": 0.10207517057972613
+  },
+  {
+    "id": "short_080",
+    "probability_active": 1.0,
+    "expected_if_active": 4.0959999999999924e-15,
+    "expected_purchases": 4.0959999999999924e-15,
+    "analytic_expected_if_active": 4.0959999999999924e-15
+  },
+  {
+    "id": "short_081",
+    "probability_active": 1.0,
+    "expected_if_active": 4.0959999999164496e-11,
+    "expected_purchases": 4.0959999999164496e-11,
+    "analytic_expected_if_active": 4.0959999999164496e-11
+  },
+  {
+    "id": "short_082",
+    "probability_active": 1.0,
+    "expected_if_active": 4.0959991644976266e-07,
+    "expected_purchases": 4.0959991644976266e-07,
+    "analytic_expected_if_active": 4.0959991644976266e-07
+  },
+  {
+    "id": "short_083",
+    "probability_active": 1.0,
+    "expected_if_active": 0.09735163811806395,
+    "expected_purchases": 0.09735163811806395,
+    "analytic_expected_if_active": 0.09735163811806395
+  },
+  {
+    "id": "short_084",
+    "probability_active": 1.0,
+    "expected_if_active": 4.095999999999997e-15,
+    "expected_purchases": 4.095999999999997e-15,
+    "analytic_expected_if_active": 4.095999999999997e-15
+  },
+  {
+    "id": "short_085",
+    "probability_active": 1.0,
+    "expected_if_active": 4.0959999999664126e-11,
+    "expected_purchases": 4.0959999999664126e-11,
+    "analytic_expected_if_active": 4.0959999999664126e-11
+  },
+  {
+    "id": "short_086",
+    "probability_active": 1.0,
+    "expected_if_active": 4.095999664128023e-07,
+    "expected_purchases": 4.095999664128023e-07,
+    "analytic_expected_if_active": 4.095999664128023e-07
+  },
+  {
+    "id": "short_087",
+    "probability_active": 1.0,
+    "expected_if_active": 0.1003361763605764,
+    "expected_purchases": 0.1003361763605764,
+    "analytic_expected_if_active": 0.1003361763605764
+  },
+  {
+    "id": "short_088",
+    "probability_active": 1.0,
+    "expected_if_active": 4.0959999999999924e-15,
+    "expected_purchases": 4.0959999999999924e-15,
+    "analytic_expected_if_active": 4.0959999999999924e-15
+  },
+  {
+    "id": "short_089",
+    "probability_active": 1.0,
+    "expected_if_active": 4.0959999999161995e-11,
+    "expected_purchases": 4.0959999999161995e-11,
+    "analytic_expected_if_active": 4.0959999999161995e-11
+  },
+  {
+    "id": "short_090",
+    "probability_active": 1.0,
+    "expected_if_active": 4.0959991619961224e-07,
+    "expected_purchases": 4.0959991619961224e-07,
+    "analytic_expected_if_active": 4.0959991619961224e-07
+  },
+  {
+    "id": "short_091",
+    "probability_active": 1.0,
+    "expected_if_active": 0.09733680812705038,
+    "expected_purchases": 0.09733680812705038,
+    "analytic_expected_if_active": 0.09733680812705038
+  },
+  {
+    "id": "short_092",
+    "probability_active": 1.0,
+    "expected_if_active": 4.0959999999999956e-15,
+    "expected_purchases": 4.0959999999999956e-15,
+    "analytic_expected_if_active": 4.0959999999999956e-15
+  },
+  {
+    "id": "short_093",
+    "probability_active": 1.0,
+    "expected_if_active": 4.09599999994752e-11,
+    "expected_purchases": 4.09599999994752e-11,
+    "analytic_expected_if_active": 4.09599999994752e-11
+  },
+  {
+    "id": "short_094",
+    "probability_active": 1.0,
+    "expected_if_active": 4.095999475200048e-07,
+    "expected_purchases": 4.095999475200048e-07,
+    "analytic_expected_if_active": 4.095999475200048e-07
+  },
+  {
+    "id": "short_095",
+    "probability_active": 1.0,
+    "expected_if_active": 0.09919345978624952,
+    "expected_purchases": 0.09919345978624952,
+    "analytic_expected_if_active": 0.09919345978624952
+  },
+  {
+    "id": "subtraction_1e-16",
+    "probability_active": 1.0,
+    "expected_if_active": 3.2e-18,
+    "expected_purchases": 3.2e-18,
+    "analytic_expected_if_active": 3.2e-18
+  },
+  {
+    "id": "subtraction_1e-12",
+    "probability_active": 1.0,
+    "expected_if_active": 3.199999999999954e-14,
+    "expected_purchases": 3.199999999999954e-14,
+    "analytic_expected_if_active": 3.199999999999954e-14
+  },
+  {
+    "id": "subtraction_1e-08",
+    "probability_active": 1.0,
+    "expected_if_active": 3.1999999995392e-10,
+    "expected_purchases": 3.1999999995392e-10,
+    "analytic_expected_if_active": 3.1999999995392e-10
+  },
+  {
+    "id": "euler_100.0",
+    "probability_active": 1.0,
+    "expected_if_active": 3.4999993631602706,
+    "expected_purchases": 3.4999993631602706,
+    "analytic_expected_if_active": 3.4999993631602706
+  },
+  {
+    "id": "euler_10000.0",
+    "probability_active": 1.0,
+    "expected_if_active": 3.499999999999993,
+    "expected_purchases": 3.499999999999993,
+    "analytic_expected_if_active": 3.499999999999993
+  },
+  {
+    "id": "euler_100000000.0",
+    "probability_active": 1.0,
+    "expected_if_active": 3.5,
+    "expected_purchases": 3.5,
+    "analytic_expected_if_active": 3.5
+  },
+  {
+    "id": "euler_1000000000000.0",
+    "probability_active": 1.0,
+    "expected_if_active": 3.5,
+    "expected_purchases": 3.5,
+    "analytic_expected_if_active": 3.5
+  }
+]

@@ -1,0 +1,594 @@
+{
+  "audit": "Helpers retain positive sizes and form nonzero indicators. SES initializes at its first element, reports a first NaN fitted value, then predicts before each next observation. TSB combines compressed size SES with full occurrence SES. All-zero TSB bypasses SES. No internal TSB state access is claimed.",
+  "probes": [
+    {
+      "demand_helper": {
+        "raw": {
+          "dtype": "float64",
+          "shape": [
+            0
+          ],
+          "values": []
+        },
+        "status": "returned",
+        "warnings": []
+      },
+      "forecast": {
+        "raw": {
+          "fitted": {
+            "dtype": "float64",
+            "shape": [
+              1
+            ],
+            "values": [
+              {
+                "nonfinite": "nan"
+              }
+            ]
+          },
+          "mean": {
+            "dtype": "float64",
+            "shape": [
+              4
+            ],
+            "values": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "status": "returned",
+        "warnings": []
+      },
+      "input": [
+        "0"
+      ],
+      "probability_helper": {
+        "raw": {
+          "dtype": "float64",
+          "shape": [
+            1
+          ],
+          "values": [
+            0.0
+          ]
+        },
+        "status": "returned",
+        "warnings": []
+      },
+      "probability_ses": {
+        "raw": [
+          0.0,
+          {
+            "dtype": "float64",
+            "shape": [
+              1
+            ],
+            "values": [
+              {
+                "nonfinite": "nan"
+              }
+            ]
+          }
+        ],
+        "status": "returned",
+        "warnings": []
+      },
+      "size_ses": {
+        "reason": "TSB all-zero branch bypasses SES.",
+        "status": "not_called"
+      }
+    },
+    {
+      "demand_helper": {
+        "raw": {
+          "dtype": "float64",
+          "shape": [
+            0
+          ],
+          "values": []
+        },
+        "status": "returned",
+        "warnings": []
+      },
+      "forecast": {
+        "raw": {
+          "fitted": {
+            "dtype": "float64",
+            "shape": [
+              3
+            ],
+            "values": [
+              {
+                "nonfinite": "nan"
+              },
+              0.0,
+              0.0
+            ]
+          },
+          "mean": {
+            "dtype": "float64",
+            "shape": [
+              4
+            ],
+            "values": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "status": "returned",
+        "warnings": []
+      },
+      "input": [
+        "0",
+        "0",
+        "0"
+      ],
+      "probability_helper": {
+        "raw": {
+          "dtype": "float64",
+          "shape": [
+            3
+          ],
+          "values": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status": "returned",
+        "warnings": []
+      },
+      "probability_ses": {
+        "raw": [
+          0.0,
+          {
+            "dtype": "float64",
+            "shape": [
+              3
+            ],
+            "values": [
+              {
+                "nonfinite": "nan"
+              },
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "status": "returned",
+        "warnings": []
+      },
+      "size_ses": {
+        "reason": "TSB all-zero branch bypasses SES.",
+        "status": "not_called"
+      }
+    },
+    {
+      "demand_helper": {
+        "raw": {
+          "dtype": "float64",
+          "shape": [
+            1
+          ],
+          "values": [
+            7.0
+          ]
+        },
+        "status": "returned",
+        "warnings": []
+      },
+      "forecast": {
+        "raw": {
+          "fitted": {
+            "dtype": "float64",
+            "shape": [
+              1
+            ],
+            "values": [
+              {
+                "nonfinite": "nan"
+              }
+            ]
+          },
+          "mean": {
+            "dtype": "float64",
+            "shape": [
+              4
+            ],
+            "values": [
+              7.0,
+              7.0,
+              7.0,
+              7.0
+            ]
+          }
+        },
+        "status": "returned",
+        "warnings": []
+      },
+      "input": [
+        "7"
+      ],
+      "probability_helper": {
+        "raw": {
+          "dtype": "float64",
+          "shape": [
+            1
+          ],
+          "values": [
+            1.0
+          ]
+        },
+        "status": "returned",
+        "warnings": []
+      },
+      "probability_ses": {
+        "raw": [
+          1.0,
+          {
+            "dtype": "float64",
+            "shape": [
+              1
+            ],
+            "values": [
+              {
+                "nonfinite": "nan"
+              }
+            ]
+          }
+        ],
+        "status": "returned",
+        "warnings": []
+      },
+      "size_ses": {
+        "raw": [
+          7.0,
+          {
+            "dtype": "float64",
+            "shape": [
+              1
+            ],
+            "values": [
+              {
+                "nonfinite": "nan"
+              }
+            ]
+          }
+        ],
+        "status": "returned",
+        "warnings": []
+      }
+    },
+    {
+      "demand_helper": {
+        "raw": {
+          "dtype": "float64",
+          "shape": [
+            1
+          ],
+          "values": [
+            7.0
+          ]
+        },
+        "status": "returned",
+        "warnings": []
+      },
+      "forecast": {
+        "raw": {
+          "fitted": {
+            "dtype": "float64",
+            "shape": [
+              3
+            ],
+            "values": [
+              {
+                "nonfinite": "nan"
+              },
+              0.0,
+              0.0
+            ]
+          },
+          "mean": {
+            "dtype": "float64",
+            "shape": [
+              4
+            ],
+            "values": [
+              3.5,
+              3.5,
+              3.5,
+              3.5
+            ]
+          }
+        },
+        "status": "returned",
+        "warnings": []
+      },
+      "input": [
+        "0",
+        "0",
+        "7"
+      ],
+      "probability_helper": {
+        "raw": {
+          "dtype": "float64",
+          "shape": [
+            3
+          ],
+          "values": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "status": "returned",
+        "warnings": []
+      },
+      "probability_ses": {
+        "raw": [
+          0.5,
+          {
+            "dtype": "float64",
+            "shape": [
+              3
+            ],
+            "values": [
+              {
+                "nonfinite": "nan"
+              },
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "status": "returned",
+        "warnings": []
+      },
+      "size_ses": {
+        "raw": [
+          7.0,
+          {
+            "dtype": "float64",
+            "shape": [
+              1
+            ],
+            "values": [
+              {
+                "nonfinite": "nan"
+              }
+            ]
+          }
+        ],
+        "status": "returned",
+        "warnings": []
+      }
+    },
+    {
+      "demand_helper": {
+        "raw": {
+          "dtype": "float64",
+          "shape": [
+            2
+          ],
+          "values": [
+            7.0,
+            11.0
+          ]
+        },
+        "status": "returned",
+        "warnings": []
+      },
+      "forecast": {
+        "raw": {
+          "fitted": {
+            "dtype": "float64",
+            "shape": [
+              5
+            ],
+            "values": [
+              {
+                "nonfinite": "nan"
+              },
+              0.0,
+              0.0,
+              3.5,
+              1.75
+            ]
+          },
+          "mean": {
+            "dtype": "float64",
+            "shape": [
+              4
+            ],
+            "values": [
+              5.0,
+              5.0,
+              5.0,
+              5.0
+            ]
+          }
+        },
+        "status": "returned",
+        "warnings": []
+      },
+      "input": [
+        "0",
+        "0",
+        "7",
+        "0",
+        "11"
+      ],
+      "probability_helper": {
+        "raw": {
+          "dtype": "float64",
+          "shape": [
+            5
+          ],
+          "values": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0
+          ]
+        },
+        "status": "returned",
+        "warnings": []
+      },
+      "probability_ses": {
+        "raw": [
+          0.625,
+          {
+            "dtype": "float64",
+            "shape": [
+              5
+            ],
+            "values": [
+              {
+                "nonfinite": "nan"
+              },
+              0.0,
+              0.0,
+              0.5,
+              0.25
+            ]
+          }
+        ],
+        "status": "returned",
+        "warnings": []
+      },
+      "size_ses": {
+        "raw": [
+          8.0,
+          {
+            "dtype": "float64",
+            "shape": [
+              2
+            ],
+            "values": [
+              {
+                "nonfinite": "nan"
+              },
+              7.0
+            ]
+          }
+        ],
+        "status": "returned",
+        "warnings": []
+      }
+    },
+    {
+      "demand_helper": {
+        "raw": {
+          "dtype": "float64",
+          "shape": [
+            2
+          ],
+          "values": [
+            7.0,
+            11.0
+          ]
+        },
+        "status": "returned",
+        "warnings": []
+      },
+      "forecast": {
+        "raw": {
+          "fitted": {
+            "dtype": "float64",
+            "shape": [
+              3
+            ],
+            "values": [
+              {
+                "nonfinite": "nan"
+              },
+              7.0,
+              3.5
+            ]
+          },
+          "mean": {
+            "dtype": "float64",
+            "shape": [
+              4
+            ],
+            "values": [
+              6.0,
+              6.0,
+              6.0,
+              6.0
+            ]
+          }
+        },
+        "status": "returned",
+        "warnings": []
+      },
+      "input": [
+        "7",
+        "0",
+        "11"
+      ],
+      "probability_helper": {
+        "raw": {
+          "dtype": "float64",
+          "shape": [
+            3
+          ],
+          "values": [
+            1.0,
+            0.0,
+            1.0
+          ]
+        },
+        "status": "returned",
+        "warnings": []
+      },
+      "probability_ses": {
+        "raw": [
+          0.75,
+          {
+            "dtype": "float64",
+            "shape": [
+              3
+            ],
+            "values": [
+              {
+                "nonfinite": "nan"
+              },
+              1.0,
+              0.5
+            ]
+          }
+        ],
+        "status": "returned",
+        "warnings": []
+      },
+      "size_ses": {
+        "raw": [
+          8.0,
+          {
+            "dtype": "float64",
+            "shape": [
+              2
+            ],
+            "values": [
+              {
+                "nonfinite": "nan"
+              },
+              7.0
+            ]
+          }
+        ],
+        "status": "returned",
+        "warnings": []
+      }
+    }
+  ],
+  "threadpools": []
+}

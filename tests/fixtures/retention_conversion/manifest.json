@@ -1,0 +1,37 @@
+{
+  "case_count": 104,
+  "data_origin": "original synthetic dyadic grid; no supplied examples or observations",
+  "files": {
+    "EQUATIONS.md": {
+      "bytes": 1731,
+      "sha256": "4886ffd6193d7993e8448907cbd8d8a39f69a9bfd14cf704f352687fd1916f63"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "README.md": {
+      "bytes": 515,
+      "sha256": "b29510e619b67c1e88e906316cfe026702e97e5332915b9e8bc0fce1cd01f63a"
+    },
+    "expected.json": {
+      "bytes": 61331,
+      "sha256": "174ccd095f6987e5de56196309ac1f714412e0b77b6e541aa4b0d3a31d4049a0"
+    },
+    "generate.py": {
+      "bytes": 6876,
+      "sha256": "15ef7ab7d146ddc186b11bdb5f93bd3e8096b039aa8bd3334acbe95a53049a8c"
+    },
+    "tolerances.json": {
+      "bytes": 147,
+      "sha256": "7a736b84f753f2f97e8d813c159e406a37e6d5546b8ffaba00eb2104d8d9c7b9"
+    }
+  },
+  "license": "MIT",
+  "model": "retention",
+  "precision_digits": [
+    160,
+    220
+  ],
+  "schema": 1
+}

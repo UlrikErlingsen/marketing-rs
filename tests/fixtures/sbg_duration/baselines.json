@@ -1,0 +1,71 @@
+[
+  {
+    "id": "baseline-0",
+    "survivors": [
+      40,
+      31,
+      27,
+      23
+    ],
+    "expected": {
+      "probability_interval": [
+        "0.1734693877551020408163265306122448979591836734693877551020408163265306122448979591836734693877551020",
+        "0.1734693877551020408163265306122448979591836734693877551020408163265306122448979591836734693877551021"
+      ],
+      "log_likelihood": "-45.21180453229283474723634035102305225636297749760100813971981226069059571549151042501023598989822132",
+      "derivation": "departures*ln(p)+(exposure-departures)*ln(1-p), with p rounded to binary64 after exact integer MLE"
+    }
+  },
+  {
+    "id": "baseline-1",
+    "survivors": [
+      55,
+      43,
+      33,
+      28,
+      22
+    ],
+    "expected": {
+      "probability_interval": [
+        "0.2075471698113207547169811320754716981132075471698113207547169811320754716981132075471698113207547169",
+        "0.2075471698113207547169811320754716981132075471698113207547169811320754716981132075471698113207547170"
+      ],
+      "log_likelihood": "-81.19949834873673712927986220296182924648960094591771586204403192307576438319639542984713773985748828",
+      "derivation": "departures*ln(p)+(exposure-departures)*ln(1-p), with p rounded to binary64 after exact integer MLE"
+    }
+  },
+  {
+    "id": "baseline-2",
+    "survivors": [
+      20,
+      12,
+      7
+    ],
+    "expected": {
+      "probability_interval": [
+        "0.40625",
+        "0.40625"
+      ],
+      "log_likelihood": "-21.61486663842890319789028148708989182210133225107470059363996538854137750071407367917465240220156864",
+      "derivation": "departures*ln(p)+(exposure-departures)*ln(1-p), with p rounded to binary64 after exact integer MLE"
+    }
+  },
+  {
+    "id": "baseline-3",
+    "survivors": [
+      29,
+      29,
+      29
+    ],
+    "expected": null
+  },
+  {
+    "id": "baseline-4",
+    "survivors": [
+      31,
+      0,
+      0
+    ],
+    "expected": null
+  }
+]

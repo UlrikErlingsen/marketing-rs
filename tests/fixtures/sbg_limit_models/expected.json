@@ -1,0 +1,2514 @@
+{
+ "schema": 1,
+ "cohorts": [
+  {
+   "id": "never-3",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": {
+     "total": "0"
+    },
+    "common": {
+     "total": "0",
+     "p": "0"
+    },
+    "polarized": {
+     "total": "0",
+     "share": "0"
+    },
+    "immediate": "zero"
+   },
+   "checks": {
+    "grid_maximum": "-1.5562264482266864e-19"
+   },
+   "kept": "never",
+   "head_condition": true,
+   "common_slope": null,
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "never"
+   }
+  },
+  {
+   "id": "never-5",
+   "periods_at_risk": 4,
+   "limits": {
+    "never": {
+     "total": "0"
+    },
+    "common": {
+     "total": "0",
+     "p": "0"
+    },
+    "polarized": {
+     "total": "0",
+     "share": "0"
+    },
+    "immediate": "zero"
+   },
+   "checks": {
+    "grid_maximum": "-1.5562264482265407e-18"
+   },
+   "kept": "never",
+   "head_condition": true,
+   "common_slope": null,
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "never"
+   }
+  },
+  {
+   "id": "immediate-3",
+   "periods_at_risk": 1,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "0",
+     "p": "1.0"
+    },
+    "polarized": {
+     "total": "0",
+     "share": "1.0"
+    },
+    "immediate": {
+     "total": "0"
+    }
+   },
+   "checks": {
+    "grid_maximum": "0.0"
+   },
+   "kept": "immediate",
+   "head_condition": true,
+   "common_slope": null,
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "immediate"
+   }
+  },
+  {
+   "id": "immediate-4",
+   "periods_at_risk": 1,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "0",
+     "p": "1.0"
+    },
+    "polarized": {
+     "total": "0",
+     "share": "1.0"
+    },
+    "immediate": {
+     "total": "0"
+    }
+   },
+   "checks": {
+    "grid_maximum": "0.0"
+   },
+   "kept": "immediate",
+   "head_condition": true,
+   "common_slope": null,
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "immediate"
+   }
+  },
+  {
+   "id": "immediate-max",
+   "periods_at_risk": 1,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "0",
+     "p": "1.0"
+    },
+    "polarized": {
+     "total": "0",
+     "share": "1.0"
+    },
+    "immediate": {
+     "total": "0"
+    }
+   },
+   "checks": {},
+   "kept": "immediate",
+   "head_condition": true,
+   "common_slope": null,
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "immediate"
+   }
+  },
+  {
+   "id": "polarized-3",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-9.560713465806603172427753043338536897826",
+     "p": "0.4285714285714285714285714285714285714286"
+    },
+    "polarized": {
+     "total": "-6.730116670092564359967193424894015895069",
+     "share": "0.6"
+    },
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "3.0e-40",
+    "polarized_path_gap_at_1e40": "-2.4e-40",
+    "grid_maximum": "-6.740775325634026"
+   },
+   "kept": "polarized",
+   "head_condition": false,
+   "common_slope": {
+    "value": "3.0",
+    "sign": 1
+   },
+   "polarized_slope": {
+    "value": "-2.4",
+    "sign": -1
+   },
+   "rule": {
+    "rule": "limit",
+    "limit": "polarized"
+   }
+  },
+  {
+   "id": "polarized-2-1",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-1.909542504884438455351271467851223977791",
+     "p": "0.3333333333333333333333333333333333333333"
+    },
+    "polarized": {
+     "total": "-1.386294361119890618834464242916353136151",
+     "share": "0.5"
+    },
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "5.0e-41",
+    "polarized_path_gap_at_1e40": "-5.0e-41",
+    "grid_maximum": "-1.3862951926475726"
+   },
+   "kept": "polarized",
+   "head_condition": false,
+   "common_slope": {
+    "value": "0.5",
+    "sign": 1
+   },
+   "polarized_slope": {
+    "value": "-0.5",
+    "sign": -1
+   },
+   "rule": {
+    "rule": "limit",
+    "limit": "polarized"
+   }
+  },
+  {
+   "id": "polarized-5",
+   "periods_at_risk": 4,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-114.8325691207545252345042021527217788449",
+     "p": "0.1428571428571428571428571428571428571429"
+    },
+    "polarized": {
+     "total": "-67.30116670092564359967193424894015895069",
+     "share": "0.4"
+    },
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "6.0e-39",
+    "polarized_path_gap_at_1e40": "-4.4e-39",
+    "grid_maximum": "-67.4077898860185"
+   },
+   "kept": "polarized",
+   "head_condition": false,
+   "common_slope": {
+    "value": "60.0",
+    "sign": 1
+   },
+   "polarized_slope": {
+    "value": "-44.0",
+    "sign": -1
+   },
+   "rule": {
+    "rule": "limit",
+    "limit": "polarized"
+   }
+  },
+  {
+   "id": "polarized-one-leaves",
+   "periods_at_risk": 12,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-17.30041624941848158996965066603469692784",
+     "p": "0.00000008333340972229224543455831501178876080636"
+    },
+    "polarized": {
+     "total": "-14.81551005796410743735794867810615191225",
+     "share": "0.000001"
+    },
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "5.5e-40",
+    "polarized_path_gap_at_1e40": "-3.0199e-40",
+    "grid_maximum": "-16.503573471139006"
+   },
+   "kept": "polarized",
+   "head_condition": false,
+   "common_slope": {
+    "value": "5.5",
+    "sign": 1
+   },
+   "polarized_slope": {
+    "value": "-3.019874325",
+    "sign": -1
+   },
+   "rule": {
+    "rule": "limit",
+    "limit": "polarized"
+   }
+  },
+  {
+   "id": "polarized-one-stays",
+   "periods_at_risk": 12,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-147.9673068978932867465308184382592128812",
+     "p": "0.9999880001319985480159718243099325907415"
+    },
+    "polarized": {
+     "total": "-14.81551005796410743735794867810615191225",
+     "share": "0.999999"
+    },
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "5.5e-34",
+    "polarized_path_gap_at_1e40": "-3.0199e-40",
+    "grid_maximum": "-16.281857008938378"
+   },
+   "kept": "polarized",
+   "head_condition": false,
+   "common_slope": {
+    "value": "5499994.5",
+    "sign": 1
+   },
+   "polarized_slope": {
+    "value": "-3.019874325",
+    "sign": -1
+   },
+   "rule": {
+    "rule": "limit",
+    "limit": "polarized"
+   }
+  },
+  {
+   "id": "equal-rates",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-103.9720770839917964125848182187264852113",
+     "p": "0.5"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-2.5e-79",
+    "grid_maximum": "-103.97207708399179"
+   },
+   "kept": "common",
+   "head_condition": true,
+   "common_slope": {
+    "value": "0",
+    "sign": 0
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "common"
+   }
+  },
+  {
+   "id": "rising-rate",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-114.5725502930663073210762880710734386675",
+     "p": "0.3333333333333333333333333333333333333333"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-2.0e-39",
+    "grid_maximum": "-114.63678110068334"
+   },
+   "kept": "common",
+   "head_condition": true,
+   "common_slope": {
+    "value": "-20.0",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "common"
+   }
+  },
+  {
+   "id": "second-all-leave",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-9.547712524422192276756357339256119888957",
+     "p": "0.6666666666666666666666666666666666666667"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-5.0e-40",
+    "grid_maximum": "-9.553065091723816"
+   },
+   "kept": "common",
+   "head_condition": true,
+   "common_slope": {
+    "value": "-5.0",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "common"
+   }
+  },
+  {
+   "id": "second-all-leave-zeros",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-9.547712524422192276756357339256119888957",
+     "p": "0.6666666666666666666666666666666666666667"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-5.0e-40",
+    "grid_maximum": "-9.553065091723816"
+   },
+   "kept": "common",
+   "head_condition": true,
+   "common_slope": {
+    "value": "-5.0",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "common"
+   }
+  },
+  {
+   "id": "first-none-leave",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-11.24670289237616700576060630448917715331",
+     "p": "0.25"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-3.3333e-40",
+    "grid_maximum": "-11.265233750364672"
+   },
+   "kept": "common",
+   "head_condition": true,
+   "common_slope": {
+    "value": "-3.333333333333333333333333333333333333333",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "common"
+   }
+  },
+  {
+   "id": "first-none-leave-long",
+   "periods_at_risk": 3,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-4.384342380256914474082211809711260808117",
+     "p": "0.03333333333333333333333333333333333333333"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-1.0345e-40",
+    "grid_maximum": "-4.391241150633576"
+   },
+   "kept": "common",
+   "head_condition": true,
+   "common_slope": {
+    "value": "-1.034482758620689655172413793103448275862",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "common"
+   }
+  },
+  {
+   "id": "interior-1-4",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-12.93747184606343435346920213728091478508",
+     "p": "0.1851851851851851851851851851851851851852"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "2.7273e-41",
+    "grid_maximum": "-12.928004836807872"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "0.2727272727272727272727272727272727272727",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior",
+    "alpha": "1.0",
+    "beta": "4.0",
+    "total": "-12.91277085946847445673995405170312783649",
+    "inside_box": true
+   }
+  },
+  {
+   "id": "interior-2-3",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-105.8501181052771295764807707619544464448",
+     "p": "0.375"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "4.0e-40",
+    "grid_maximum": "-105.59900361890426"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "4.0",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior",
+    "alpha": "2.0",
+    "beta": "3.0",
+    "total": "-105.4920167986144127066973636059646385065",
+    "inside_box": true
+   }
+  },
+  {
+   "id": "third-all-leave",
+   "periods_at_risk": 3,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-138.6294361119890618834464242916353136151",
+     "p": "0.5"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-6.0e-39",
+    "grid_maximum": "-138.62943611199188"
+   },
+   "kept": "common",
+   "head_condition": true,
+   "common_slope": {
+    "value": "-60.0",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "common"
+   }
+  },
+  {
+   "id": "interior-inside-large",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-1039720.770838584630792514453792203123437",
+     "p": "0.4999993333333333333333333333333333333333"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "1.3333e-40",
+    "grid_maximum": "-1039720.7708359187"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "1.333331555557925922765436312751582997889",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior",
+    "alpha": "124999.5",
+    "beta": "124999.5",
+    "total": "-1039720.77083591796412583751552059811718",
+    "inside_box": true
+   }
+  },
+  {
+   "id": "interior-beyond-alpha",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-1039720770.839917962792514848853931518385",
+     "p": "0.4999999993333333333333333333333333333333"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "1.3333e-40",
+    "grid_maximum": "-1039720770.8399179"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "1.333333331555555557925925922765432102979",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior",
+    "alpha": "124999999.5",
+    "beta": "124999999.5",
+    "total": "-1039720770.839917960125848182187264841447",
+    "inside_box": false
+   }
+  },
+  {
+   "id": "interior-beyond-beta",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-48.05845023687061529019333483743907126668",
+     "p": "0.9999997000000599999880000023999995200001"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "3.3333e-34",
+    "grid_maximum": "-34.636227085573815"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "3333332.0",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior",
+    "alpha": "1.000000200000080000032000012800005120002",
+    "beta": "0.0000002000000800000320000128000051200020480008",
+    "total": "-34.23619110191662624291721369875443221842",
+    "inside_box": false
+   }
+  },
+  {
+   "id": "interior-max-counts",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-19179462967803983488.29665168849378707301",
+     "p": "0.5"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "1.0e-40"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "1.0",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior",
+    "alpha": "3074457345618258602.22222222222222222219",
+    "beta": "3074457345618258601.888888888888888888905",
+    "total": "-19179462967803983488.29665168849378707293",
+    "inside_box": false
+   }
+  },
+  {
+   "id": "common-max-counts",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-134.8678633431850062618086097403629959143",
+     "p": "0.0000000000000000000813151629364128325571711157886209955898"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-5.0e-41"
+   },
+   "kept": "common",
+   "head_condition": true,
+   "common_slope": {
+    "value": "-0.5000000000000000000813151629364128325638",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "common"
+   }
+  },
+  {
+   "id": "common-max-one",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-45.36141955583649980267575071901116274598",
+     "p": "0.9999999999999999999457898913757247782996"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-1.0e-40"
+   },
+   "kept": "common",
+   "head_condition": true,
+   "common_slope": {
+    "value": "-1.0",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "common"
+   }
+  },
+  {
+   "id": "one-period-split",
+   "periods_at_risk": 1,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-6.730116670092564359967193424894015895069",
+     "p": "0.6"
+    },
+    "polarized": {
+     "total": "-6.730116670092564359967193424894015895069",
+     "share": "0.6"
+    },
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "8.4177e-89",
+    "polarized_path_gap_at_1e40": "4.6118e-91"
+   },
+   "kept": "common",
+   "head_condition": true,
+   "common_slope": {
+    "value": "0",
+    "sign": 0
+   },
+   "polarized_slope": {
+    "value": "0",
+    "sign": 0
+   },
+   "rule": {
+    "rule": "not_identified",
+    "mean_churn": "0.6"
+   }
+  },
+  {
+   "id": "one-period-never",
+   "periods_at_risk": 1,
+   "limits": {
+    "never": {
+     "total": "0"
+    },
+    "common": {
+     "total": "0",
+     "p": "0"
+    },
+    "polarized": {
+     "total": "0",
+     "share": "0"
+    },
+    "immediate": "zero"
+   },
+   "checks": {},
+   "kept": "never",
+   "head_condition": true,
+   "common_slope": null,
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "never"
+   }
+  },
+  {
+   "id": "one-period-all",
+   "periods_at_risk": 1,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "0",
+     "p": "1.0"
+    },
+    "polarized": {
+     "total": "0",
+     "share": "1.0"
+    },
+    "immediate": {
+     "total": "0"
+    }
+   },
+   "checks": {},
+   "kept": "immediate",
+   "head_condition": true,
+   "common_slope": null,
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "immediate"
+   }
+  },
+  {
+   "id": "constant-rate-12",
+   "periods_at_risk": 12,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-5676.875408785952084127131074742466092538",
+     "p": "0.5"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-1.2117e-76",
+    "grid_maximum": "-5676.875408785952"
+   },
+   "kept": "common",
+   "head_condition": true,
+   "common_slope": {
+    "value": "0",
+    "sign": 0
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "common"
+   }
+  },
+  {
+   "id": "constant-rate-zero-end",
+   "periods_at_risk": 7,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-88.02575488255553352336972525087077025527",
+     "p": "0.503937007874015748031496062992125984252"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-5.0952e-40",
+    "grid_maximum": "-88.02969193111333"
+   },
+   "kept": "common",
+   "head_condition": true,
+   "common_slope": {
+    "value": "-5.095238095238095238095238095238095238095",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "common"
+   }
+  },
+  {
+   "id": "declining-3",
+   "periods_at_risk": 3,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-1236.530837875182019354552125361822388285",
+     "p": "0.4444444444444444444444444444444444444444"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "1.6e-38",
+    "grid_maximum": "-1220.6542905913163",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "8.7997"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "160.0",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "gap-open-5",
+   "periods_at_risk": 4,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-123.9702335046577338692649289241363235517",
+     "p": "0.341968911917098445595854922279792746114"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-4.1181e-40",
+    "grid_gain_over_common": "-0.1958706755185915",
+    "grid_maximum": "-124.16610418017632"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "-4.118110236220472440944881889763779527559",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "open"
+   }
+  },
+  {
+   "id": "gap-open-7",
+   "periods_at_risk": 6,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-136.206932116439671499300008467355986703",
+     "p": "0.229249011857707509881422924901185770751"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-5.9538e-40",
+    "grid_gain_over_common": "-0.03112546394038418",
+    "grid_maximum": "-136.23805758038006"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "-5.953846153846153846153846153846153846154",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "open"
+   }
+  },
+  {
+   "id": "late-rise",
+   "periods_at_risk": 4,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-1591.92202952011046270272826815135274855",
+     "p": "0.174469322477464379179994184355917417854"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-5.0607e-38",
+    "grid_maximum": "-1592.6602629827212"
+   },
+   "kept": "common",
+   "head_condition": true,
+   "common_slope": {
+    "value": "-506.0658682634730538922155688622754491018",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "common"
+   }
+  },
+  {
+   "id": "zero-slope-open-3",
+   "periods_at_risk": 3,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-9.547712524422192276756357339256119888957",
+     "p": "0.3333333333333333333333333333333333333333"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-3.5e-80",
+    "grid_gain_over_common": "-0.005352567301322608",
+    "grid_maximum": "-9.553065091723514"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "0",
+    "sign": 0
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "open"
+   }
+  },
+  {
+   "id": "zero-slope-open-4",
+   "periods_at_risk": 4,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-30.55268007815101528562034348561958364466",
+     "p": "0.3333333333333333333333333333333333333333"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-2.525e-79",
+    "grid_gain_over_common": "-0.017128215364234478",
+    "grid_maximum": "-30.56980829351525"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "0",
+    "sign": 0
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "open"
+   }
+  },
+  {
+   "id": "single-customer-leaves-3",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-1.386294361119890618834464242916353136151",
+     "p": "0.5"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-1.0e-40",
+    "grid_maximum": "-1.3862943611199374"
+   },
+   "kept": "common",
+   "head_condition": true,
+   "common_slope": {
+    "value": "-1.0",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "common"
+   }
+  },
+  {
+   "id": "single-customer-leaves-10",
+   "periods_at_risk": 10,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-3.250829733914482395065500282238179392356",
+     "p": "0.1"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-5.0e-40",
+    "grid_maximum": "-3.2520655891679127"
+   },
+   "kept": "common",
+   "head_condition": true,
+   "common_slope": {
+    "value": "-5.0",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "common"
+   }
+  },
+  {
+   "id": "two-customers",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-1.909542504884438455351271467851223977791",
+     "p": "0.6666666666666666666666666666666666666667"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-1.0e-40",
+    "grid_maximum": "-1.9106130183447634"
+   },
+   "kept": "common",
+   "head_condition": true,
+   "common_slope": {
+    "value": "-1.0",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "common"
+   }
+  },
+  {
+   "id": "a075-b125-yearly-3-10",
+   "periods_at_risk": 3,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-12.21728604109786926051341926394761370922",
+     "p": "0.3"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "3.5714e-40",
+    "grid_maximum": "-10.532781306434929",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "0.28476"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "3.571428571428571428571428571428571428571",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a075-b125-yearly-5-100",
+   "periods_at_risk": 5,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-158.0268368306262624424587330977558390296",
+     "p": "0.2482269503546099290780141843971631205674"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "5.1255e-39",
+    "grid_maximum": "-150.2194119411125",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "3.009"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "51.25471698113207547169811320754716981132",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a075-b125-yearly-10-1000",
+   "periods_at_risk": 10,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-2021.187459735518950790198075088351245006",
+     "p": "0.2067574382249117498739283913262733232476"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "1.4174e-37",
+    "grid_maximum": "-1869.9191242031213",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "60.841"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "1417.394787031150667514303877940241576605",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a075-b125-monthly-12-10000",
+   "periods_at_risk": 12,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-21261.27935267577591440620824480173008005",
+     "p": "0.1955834495583449558344955834495583449558"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "1.8415e-36",
+    "grid_maximum": "-19465.069571812557",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "727.83"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "18414.85459168930243310408599664798011905",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a075-b125-monthly-36-100000",
+   "periods_at_risk": 36,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-271022.1339166979470390433041527806860206",
+     "p": "0.1361296819902110180365075590084178198228"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "7.3643e-35",
+    "grid_maximum": "-231229.77203140443",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "15777.0"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "736429.7540504991112183615828810120214939",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a075-b125-monthly-120-1000000",
+   "periods_at_risk": 120,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-3248895.554970803992925005844858822011469",
+     "p": "0.0909708348143555637232622133090403473139"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "2.7477e-33",
+    "grid_maximum": "-2560266.8428815324",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "2.5066e+5"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "27477450.29756308738892047887902432681502",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a2-b7-yearly-3-10",
+   "periods_at_risk": 3,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-12.28176176201782425835128055912917440784",
+     "p": "0.2083333333333333333333333333333333333333"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "2.1053e-41",
+    "grid_maximum": "-12.278330332996191",
+    "path_point_above_common": {
+     "kappa": "1e-2",
+     "gain": "0.001643"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "0.2105263157894736842105263157894736842105",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a2-b7-yearly-5-100",
+   "periods_at_risk": 5,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-162.9655707155740760544246460507154380257",
+     "p": "0.1921921921921921921921921921921921921922"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "1.4257e-39",
+    "grid_maximum": "-162.29853077758207",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "0.011794"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "14.25650557620817843866171003717472118959",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a2-b7-yearly-10-1000",
+   "periods_at_risk": 10,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-2173.475740502343063858287514717924713885",
+     "p": "0.171802448290417897847192908400168847615"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "5.4354e-38",
+    "grid_maximum": "-2152.3633142923636",
+    "path_point_above_common": {
+     "kappa": "1e-2",
+     "gain": "4.4457"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "543.5382262996941896024464831804281345566",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a2-b7-monthly-12-10000",
+   "periods_at_risk": 12,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-22946.08677093360888857221533102411358568",
+     "p": "0.1688532700108835460571880874641337686752"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "7.3843e-37",
+    "grid_maximum": "-22673.292830273473",
+    "path_point_above_common": {
+     "kappa": "1e-2",
+     "gain": "59.508"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "7384.286224465501642778915289748107232989",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a2-b7-monthly-36-100000",
+   "periods_at_risk": 36,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-277221.4292722792803808346457229936534816",
+     "p": "0.1448137571726539490998934732205999516601"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "3.2452e-35",
+    "grid_maximum": "-268939.9736658351",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "399.53"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "324518.8234727630532177699618975840556044",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a2-b7-monthly-120-1000000",
+   "periods_at_risk": 120,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-2951505.570405135983536532120130060556442",
+     "p": "0.1312741658596011638604674200214772512912"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "8.9543e-34",
+    "grid_maximum": "-2807733.269484966",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "25113.0"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "8954335.158564967152649350665105019934044",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a05-b2-yearly-3-10",
+   "periods_at_risk": 3,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-11.16239857019602193035898627963273285656",
+     "p": "0.1538461538461538461538461538461538461538"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-3.6364e-41",
+    "grid_gain_over_common": "-0.003429341194287616",
+    "grid_maximum": "-11.16582791139031"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "-0.3636363636363636363636363636363636363636",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "open"
+   }
+  },
+  {
+   "id": "a05-b2-yearly-5-100",
+   "periods_at_risk": 5,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-148.5058055917883668153638501833080503293",
+     "p": "0.1448467966573816155988857938718662952646"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "2.3958e-39",
+    "grid_maximum": "-146.04678819029928",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "1.0364"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "23.95765472312703583061889250814332247557",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a05-b2-yearly-10-1000",
+   "periods_at_risk": 10,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-1970.66042340441251131386191162170189934",
+     "p": "0.1034773801485482781904118838622552329507"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "9.1416e-38",
+    "grid_maximum": "-1888.798283802075",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "30.238"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "914.1619280738090755036716249293918282809",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a05-b2-monthly-12-10000",
+   "periods_at_risk": 12,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-21121.67367238666810034049545756349051821",
+     "p": "0.09583264799557396414312842980396847944734"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "1.2413e-36",
+    "grid_maximum": "-20097.33332731688",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "369.12"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "12413.32198848977971819805516967652311967",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a05-b2-monthly-36-100000",
+   "periods_at_risk": 36,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-297463.5038662890785962576105811189664687",
+     "p": "0.05917128924661010804147632513958378652745"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "6.1992e-35",
+    "grid_maximum": "-268760.3978374534",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "7920.6"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "619920.3440904241098846577183471058456306",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a05-b2-monthly-120-1000000",
+   "periods_at_risk": 120,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-3851050.478471265618958782347806847313461",
+     "p": "0.03358979429171730991223194708264366903443"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "2.8075e-33",
+    "grid_maximum": "-3242562.1226444",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "1.1009e+5"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "28074621.07047995111151506547674982583418",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a55-b075-yearly-3-10",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-5.40673450639565626374213496830655087742",
+     "p": "0.8333333333333333333333333333333333333333"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-2.0e-40",
+    "grid_maximum": "-5.416959335793182"
+   },
+   "kept": "common",
+   "head_condition": true,
+   "common_slope": {
+    "value": "-2.0",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "limit",
+    "limit": "common"
+   }
+  },
+  {
+   "id": "a55-b075-yearly-5-100",
+   "periods_at_risk": 5,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-50.23079356588209868661543825834729785451",
+     "p": "0.8461538461538461538461538461538461538462"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "5.85e-39",
+    "grid_maximum": "-46.36633248483146",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "2.6605"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "58.5",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a55-b075-yearly-10-1000",
+   "periods_at_risk": 7,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-492.6030274100959206351485366963875770055",
+     "p": "0.8517887563884156729131175468483816013629"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "2.6278e-38",
+    "grid_maximum": "-480.93361818596554",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "9.8829"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "262.7816091954022988505747126436781609195",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a55-b075-monthly-12-10000",
+   "periods_at_risk": 12,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-5131.2834982269306350485207797500845135",
+     "p": "0.843953076208962781669339184741328382142"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "3.2348e-37",
+    "grid_maximum": "-4989.559053229254",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "120.86"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "3234.829096809085992428339643050297458085",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a55-b075-monthly-36-100000",
+   "periods_at_risk": 20,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-47896.18369744853194649647100958603259476",
+     "p": "0.8569567751002639426867308812943475131114"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "3.1852e-36",
+    "grid_maximum": "-46498.536923035084",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "1147.5"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "31852.21279654924514737598849748382458663",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a55-b075-monthly-120-1000000",
+   "periods_at_risk": 26,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-487755.2854223533932596953971763271063954",
+     "p": "0.853629075972134132443965653380499185211"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "3.3393e-35",
+    "grid_maximum": "-472806.93710049737",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "12209.0"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "333928.4770949850993474039039126605975424",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a40-b160-yearly-3-10",
+   "periods_at_risk": 3,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-12.28176176201782425835128055912917440784",
+     "p": "0.2083333333333333333333333333333333333333"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "4.7368e-41",
+    "grid_maximum": "-12.2368358897665",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "0.015474"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "0.4736842105263157894736842105263157894737",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a40-b160-yearly-5-100",
+   "periods_at_risk": 5,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-168.556521325163653588611718562549373576",
+     "p": "0.2042042042042042042042042042042042042042"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-4.9057e-42",
+    "grid_gain_over_common": "-0.15010617680613336",
+    "grid_maximum": "-168.7066275019698"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "-0.04905660377358490566037735849056603773585",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "open"
+   }
+  },
+  {
+   "id": "a40-b160-yearly-10-1000",
+   "periods_at_risk": 10,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-2226.121101154106847792199499660124291574",
+     "p": "0.2001349224196087249831346975489093771082"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "4.3857e-39",
+    "grid_maximum": "-2228.09682442264",
+    "path_point_above_common": {
+     "kappa": "1e-3",
+     "gain": "0.035715"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "43.85746415518695529940961484396963733483",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a40-b160-monthly-12-10000",
+   "periods_at_risk": 12,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-23344.87824851761862702788749956606038295",
+     "p": "0.196661782506211377970312798623940880423"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "3.0452e-38",
+    "grid_maximum": "-23376.25267348597",
+    "path_point_above_common": {
+     "kappa": "1e-3",
+     "gain": "0.19615"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "304.5226011102299762093576526566217287867",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a40-b160-monthly-36-100000",
+   "periods_at_risk": 36,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-251869.7995106801019885738600225889948971",
+     "p": "0.1967433866652492071085596839065185421428"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "1.5393e-36",
+    "grid_maximum": "-252161.06913488824",
+    "path_point_above_common": {
+     "kappa": "1e-3",
+     "gain": "12.824"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "15393.28975405315981030109187162236682475",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a40-b160-monthly-120-1000000",
+   "periods_at_risk": 76,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-2525581.0500769633547504652873710153278",
+     "p": "0.1958141973908933082847812030902613375441"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "1.33e-35",
+    "grid_maximum": "-2528593.8438911317",
+    "path_point_above_common": {
+     "kappa": "1e-3",
+     "gain": "106.72"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "132995.8440675919103592457733141590140647",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "constant-p005-monthly-12-1000",
+   "periods_at_risk": 12,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-1823.701625465120075419084011549242451352",
+     "p": "0.04985878774712144253747555941777101890072"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-1.0324e-39",
+    "grid_gain_over_common": "-0.5935331227601637",
+    "grid_maximum": "-1824.2951585878802"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "-10.32365382416828626957814107694066537098",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "open"
+   }
+  },
+  {
+   "id": "constant-p005-monthly-36-100000",
+   "periods_at_risk": 36,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-334265.9682500065629206671566657742217088",
+     "p": "0.05013451521857756032654975158868394070976"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "3.2367e-37",
+    "grid_maximum": "-334400.0239852954",
+    "path_point_above_common": {
+     "kappa": "1e-4",
+     "gain": "0.21634"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "3236.678170237478457038432455493541340246",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "constant-p005-monthly-10-1000000",
+   "periods_at_risk": 10,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-1587977.660214564460480760388507704204697",
+     "p": "0.04974452434752459859163348995134081752209"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "5.7468e-37",
+    "grid_maximum": "-1588448.2173775274",
+    "path_point_above_common": {
+     "kappa": "1e-3",
+     "gain": "0.55943"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "5746.809057135813788539968255478524874471",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "constant-p025-monthly-12-1000",
+   "periods_at_risk": 12,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-2174.129478850255858616463757377487457467",
+     "p": "0.2512315270935960591133004926108374384236"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-2.2704e-39",
+    "grid_gain_over_common": "-1.8597460401047101",
+    "grid_maximum": "-2175.9892248903607"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "-22.70394736842105263157894736842105263158",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "open"
+   }
+  },
+  {
+   "id": "constant-p025-monthly-36-100000",
+   "periods_at_risk": 36,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-224660.7884223781294122637303631888191855",
+     "p": "0.2505845000363354792148529415449845762155"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "2.0048e-37",
+    "grid_maximum": "-224830.42888532695",
+    "path_point_above_common": {
+     "kappa": "1e-3",
+     "gain": "0.60888"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "2004.776032314477648372740009563266357031",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "constant-p025-monthly-10-1000000",
+   "periods_at_risk": 10,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-2129006.231302324905528716156102022090115",
+     "p": "0.2481217847183315232537117597105486633349"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-9.6015e-37",
+    "grid_gain_over_common": "-2201.9145864527673",
+    "grid_maximum": "-2131208.1458887774"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "-9601.483905640235899410251474371314071715",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "open"
+   }
+  },
+  {
+   "id": "a075-b125-daily-1000-1000000",
+   "periods_at_risk": 1000,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-3995663.268779027611044403988838876585133",
+     "p": "0.04760221178878228560991770864683110247862"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "2.335e-32",
+    "grid_maximum": "-2726109.2895316468",
+    "path_point_above_common": {
+     "kappa": "1e-1",
+     "gain": "3.8082e+5"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "233502327.9216033414842230517568839677872",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "a40-b160-daily-10000-1000000",
+   "periods_at_risk": 10000,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-6330098.304101175060279615588472155722446",
+     "p": "0.00482807424969058315304820814815434316297"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "3.3436e-33",
+    "grid_maximum": "-6327526.36510736",
+    "path_point_above_common": {
+     "kappa": "1e-4",
+     "gain": "1749.5"
+    }
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "33436298.8975446378176695030304617088122",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior_exists"
+   }
+  },
+  {
+   "id": "constant-daily-10000-1000000",
+   "periods_at_risk": 10000,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-8229725.291824140777805021437685150168323",
+     "p": "0.0002000330660871960638832570546221947028911"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-1.7909e-35",
+    "grid_gain_over_common": "-46.008100560866296",
+    "grid_maximum": "-8229771.299924701"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "-179088.523878853670503166705072239446076",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "open"
+   }
+  },
+  {
+   "id": "interior-beyond-alpha-only",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-2546058.521567732768322518403089289189259",
+     "p": "0.666666"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "6.0e-40",
+    "grid_maximum": "-2547131.9298055046"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "5.999988000023999952000095999808000383999",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior",
+    "alpha": "166666.0",
+    "beta": "83333.0",
+    "total": "-2546058.521555732788322392403599286188476",
+    "inside_box": false
+   }
+  },
+  {
+   "id": "interior-below-alpha-only",
+   "periods_at_risk": 2,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-6301343.036978711931320668638326760473443",
+     "p": "0.004975621890547263681592039800995024875622"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "4.9995e-35",
+    "grid_maximum": "-5617303.9994019"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "499949.7499748749874374937187468593734297",
+    "sign": 1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "interior",
+    "alpha": "0.000001000101010202030405070912162128374965872",
+    "beta": "0.0001000101010202030405070912162128374965872",
+    "total": "-5611635.15316386414644946981620687394095",
+    "inside_box": false
+   }
+  },
+  {
+   "id": "open-above-common-zero-slope",
+   "periods_at_risk": 6,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-9.547712524422192276756357339256119888957",
+     "p": "0.3333333333333333333333333333333333333333"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-1.25e-79",
+    "grid_gain_over_common": "0.025657402886869463",
+    "local_maximum_above_common": {
+     "ln_alpha": "0.50905892696887",
+     "ln_beta": "0.640345321114076",
+     "total": "-9.519006003268981032541421756099992825295",
+     "gain": "0.0287065211532112"
+    },
+    "grid_maximum": "-9.522055121535322"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "0",
+    "sign": 0
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "open"
+   }
+  },
+  {
+   "id": "open-above-common-negative-slope",
+   "periods_at_risk": 10,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-6.604336226909623567506572138894243776315",
+     "p": "0.09523809523809523809523809523809523809524"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-4.7368e-41",
+    "grid_gain_over_common": "0.01137202326948561",
+    "local_maximum_above_common": {
+     "ln_alpha": "-0.950435065095724",
+     "ln_beta": "0.199352843460319",
+     "total": "-6.589035720682392878909579548584736359994",
+     "gain": "0.0153005062272307"
+    },
+    "grid_maximum": "-6.592964203640138"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "-0.4736842105263157894736842105263157894737",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "open"
+   }
+  },
+  {
+   "id": "open-above-common-monthly",
+   "periods_at_risk": 11,
+   "limits": {
+    "never": "zero",
+    "common": {
+     "total": "-11.68047940870972803115497979584352613207",
+     "p": "0.007874015748031496062992125984251968503937"
+    },
+    "polarized": "zero",
+    "immediate": "zero"
+   },
+   "checks": {
+    "common_path_gap_at_1e40": "-3.9683e-42",
+    "grid_gain_over_common": "0.17960881035924992",
+    "local_maximum_above_common": {
+     "ln_alpha": "-3.74171493037841",
+     "ln_beta": "-0.374670890654907",
+     "total": "-11.49601914388575676301605681736791707541",
+     "gain": "0.184460264823971"
+    },
+    "grid_maximum": "-11.500870598350478"
+   },
+   "kept": "common",
+   "head_condition": false,
+   "common_slope": {
+    "value": "-0.03968253968253968253968253968253968253968",
+    "sign": -1
+   },
+   "polarized_slope": null,
+   "rule": {
+    "rule": "open"
+   }
+  }
+ ],
+ "tolerances": {
+  "parameter": "relative error at most 1e-15: the common churn probability, the polarized share, the shapes of an interior maximum, and the mean churn of a cohort that is not identified",
+  "total": "relative error at most 1e-14; exactly 0 where the key is 0; minus infinity where the key says zero",
+  "decisions": "exact"
+ }
+}

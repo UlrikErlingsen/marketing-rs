@@ -1,0 +1,10 @@
+{
+ "files": {
+  "../../../tools/reference/logistic_designs/designs.py": "b6ebc4687a0d3da6dc5378bebe6d7a3584e789a1cec521a21547bed366083c78",
+  "../../../tools/reference/logistic_stopping/generate.py": "bf46d62a24f48782a644a49a025cf2116bde6344f48e8610471c83a322834a0e",
+  "designs.json": "68eec96a6e5bb9321a3ec12a9f88b59537eeff66a169960800bba8a49a05c55a",
+  "keys.json": "9f9bb9cd6de3201207ed26a52c6b8eee8d782322c9ad186d49e6226220726a7b"
+ },
+ "generator": "tools/reference/logistic_stopping/generate.py",
+ "note": "The hash of generate.py is that of the file as it is now. Since the run that wrote designs.json and keys.json, one comment in generate.py has changed; no generated value changed."
+}

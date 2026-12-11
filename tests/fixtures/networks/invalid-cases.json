@@ -1,0 +1,165 @@
+{
+  "cases": [
+    {
+      "expectation": "reject_negative_weight",
+      "id": "negative_weight",
+      "input": {
+        "edges": [
+          [
+            0,
+            1,
+            -1
+          ]
+        ],
+        "nodes": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "expectation": "reject_nonfinite_weight",
+      "id": "nonfinite_nan",
+      "symbolic_weight": "NaN"
+    },
+    {
+      "expectation": "reject_nonfinite_weight",
+      "id": "nonfinite_positive_infinity",
+      "symbolic_weight": "+Infinity"
+    },
+    {
+      "expectation": "reject_nonfinite_weight",
+      "id": "nonfinite_negative_infinity",
+      "symbolic_weight": "-Infinity"
+    },
+    {
+      "expectation": "reject_or_exclude_by_declared_builder_policy_never_add_self_loop",
+      "id": "input_self_loop",
+      "input": {
+        "edges": [
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "nodes": [
+          0
+        ]
+      }
+    },
+    {
+      "expectation": "reject_invalid_partition",
+      "id": "partition_missing_node",
+      "nodes": [
+        0,
+        1,
+        2
+      ],
+      "partition": [
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "expectation": "reject_invalid_partition",
+      "id": "partition_overlap",
+      "nodes": [
+        0,
+        1,
+        2
+      ],
+      "partition": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "expectation": "reject_invalid_partition",
+      "id": "partition_unknown_node",
+      "nodes": [
+        0,
+        1
+      ],
+      "partition": [
+        [
+          0
+        ],
+        [
+          1,
+          7
+        ]
+      ]
+    },
+    {
+      "expectation": "harness_rejects_empty_community_caller_must_declare_policy",
+      "id": "partition_empty_community",
+      "nodes": [
+        0,
+        1
+      ],
+      "partition": [
+        [
+          0,
+          1
+        ],
+        []
+      ]
+    },
+    {
+      "expectation": "undefined_modularity_no_value",
+      "id": "zero_total_weight",
+      "input": {
+        "edges": [
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "nodes": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "expectation": "undefined_modularity_no_value",
+      "id": "empty_graph",
+      "input": {
+        "edges": [],
+        "nodes": []
+      }
+    },
+    {
+      "expectation": "undefined_modularity_no_value",
+      "id": "edgeless_graph",
+      "input": {
+        "edges": [],
+        "nodes": [
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "expectation": "reject_nonfinite_resolution",
+      "id": "nonfinite_resolution",
+      "symbolic_resolution": "NaN_or_Infinity"
+    },
+    {
+      "description": "An implementation with bounded integer counters must detect overflow before incrementing term or pair counts.",
+      "expectation": "detect_overflow_or_use_exact_unbounded_arithmetic",
+      "id": "overflow"
+    }
+  ],
+  "status": "descriptive_contract_cases_not_oracle_exception_tests"
+}

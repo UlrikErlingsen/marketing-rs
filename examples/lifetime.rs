@@ -1,4 +1,4 @@
-//! One call of each lifetime model with supplied parameters.
+//! One call each of the BG/NBD, sBG and BG/BB lifetime models with supplied parameters.
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // MIT License
 //
@@ -32,12 +32,7 @@ fn main() -> Result<(), marketing::Error> {
             a: 1.4,
             b: 3.2,
         },
-        bgnbd::History {
-            x: 3,
-            tx: 8.0,
-            t: 12.0,
-            weight: 1.0,
-        },
+        bgnbd::History::new(3, 8.0, 12.0),
         6.0,
     )?;
     println!(
@@ -51,7 +46,7 @@ fn main() -> Result<(), marketing::Error> {
         },
         2,
     )?;
-    println!("Survival after two periods: {}", survival);
+    println!("Survival after two periods: {survival}");
     let prediction = bgbb::predict(
         bgbb::Parameters {
             alpha: 1.8,
@@ -59,17 +54,12 @@ fn main() -> Result<(), marketing::Error> {
             gamma: 1.2,
             delta: 4.1,
         },
-        bgbb::History {
-            n: 1,
-            tx: 0,
-            x: 0,
-            weight: 1.0,
-        },
+        bgbb::History::new(1, 0, 0),
         5,
     )?;
     println!(
         "Expected purchased opportunities: {}",
-        prediction.expected_future_purchases
+        prediction.expected_purchases
     );
     Ok(())
 }

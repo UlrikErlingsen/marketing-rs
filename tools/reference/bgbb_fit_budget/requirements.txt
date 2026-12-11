@@ -1,0 +1,3 @@
+# External dependencies used to build and seal `tests/fixtures/bgbb_fit_budget`.
+mpmath==1.4.1
+numpy==2.5.5

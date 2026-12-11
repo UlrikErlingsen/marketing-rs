@@ -1,0 +1,53 @@
+{
+  "binary64_input_policy": "mpmath sees the exact Python float inputs and rounded posterior shapes. Exact Fraction additions document shape rounding.",
+  "byteorder": "little",
+  "float_mantissa_bits": 53,
+  "float_max": 1.7976931348623157e+308,
+  "float_min_normal": 2.2250738585072014e-308,
+  "machine": "arm64",
+  "macos_version": "27.0.1",
+  "mpmath_global_dps": 90,
+  "mpmath_scalar_dps": [
+    90,
+    130
+  ],
+  "mpmath_summed_recurrence_dps": 90,
+  "mpmath_version": "1.3.0",
+  "numeric_calls": [
+    "scipy.stats.beta.stats/ppf/cdf/sf",
+    "scipy.stats.betabinom.stats/pmf/logpmf",
+    "mpmath.loggamma/beta/betainc/exp",
+    "fractions.Fraction"
+  ],
+  "numpy_version": "2.5.4",
+  "os": "Darwin",
+  "os_release": "27.0.0",
+  "package_files": {
+    "mpmath": {
+      "installed_record_sha256": "2a3ce58d2f028b8156fca4c43d127065010b8004c7b96e8f9ceaf43dfc23e750",
+      "module_init_sha256": "b241584d2c1fc0304b0a1015ea923749d7b0800411dd406dcab7c82bf25d9fe8"
+    },
+    "numpy": {
+      "installed_record_sha256": "9ebc48c2425808e9e27151288221a0c9f7be19f903ea334ad4424145a51173e6",
+      "module_init_sha256": "09295a80660f17925ae23765ce8cbd7ff7ceae968d5f2f89349f1cb74c0b9e11"
+    },
+    "scipy": {
+      "installed_record_sha256": "58e42bd528c7a0c77083ec8d748c73b3985fe28ac686e15552190cc01413a3c1",
+      "module_init_sha256": "39ccae300a4739cc53719bd3b39ce3f8f66e736c6eb672006e338a4c5cc3dc76"
+    }
+  },
+  "python_binary_sha256": "b09dbde56943ee38eb81fcf85f4ad547af7a8a317aba50437770ec47ec6cac18",
+  "python_full_version": "3.13.5 | packaged by Anaconda, Inc. | (main, Jun 12 2025, 11:23:37) [Clang 14.0.6 ]",
+  "python_implementation": "CPython",
+  "python_version": "3.13.5",
+  "random_sampling": false,
+  "scipy_version": "1.18.1",
+  "scope": "No claim of byte-identical numeric results across other platforms or package builds.",
+  "seed": null,
+  "thread_pool_limits": {
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  }
+}

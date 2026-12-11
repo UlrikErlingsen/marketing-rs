@@ -1,0 +1,5 @@
+{
+  "relative": 3e-12,
+  "absolute": 0,
+  "admission": "Positive or negative nonzero subnormal results, positive overflow and unresolved conditioning may refuse. Exact zero endpoints stay exact."
+}

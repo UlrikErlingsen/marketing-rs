@@ -1,0 +1,19 @@
+{
+  "field_status_counts": {
+    "absent": 138,
+    "exact_zero": 491,
+    "normal": 5601,
+    "positive_below_binary64": 76,
+    "positive_subnormal": 178
+  },
+  "invalid_or_unsupported_records": 21,
+  "package_top_level_comparison_counts": {
+    "extreme_arithmetic_requires_qualification": 432,
+    "package_nan_for_absent_prediction": 156,
+    "package_positive_infinity": 6,
+    "within_frozen_bound": 7836
+  },
+  "series": 52,
+  "states": 1621,
+  "status": "passed"
+}

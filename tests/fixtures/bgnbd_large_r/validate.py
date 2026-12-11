@@ -24,7 +24,8 @@ def exact(value):
 
 def expect(actual, expected, label):
     global checks
-    assert float(actual) == expected, (label, mp.nstr(actual, 25), expected)
+    if not float(actual) == expected:
+        raise AssertionError((label, mp.nstr(actual, 25), expected))
     checks += 1
 
 
@@ -48,7 +49,8 @@ if (root / "manifest.json").exists():
     manifest = json.loads((root / "manifest.json").read_text())
     for name, record in manifest["files"].items():
         raw = (root / name).read_bytes()
-        assert hashlib.sha256(raw).hexdigest() == record["sha256"] and len(raw) == record["bytes"], name
+        if not (hashlib.sha256(raw).hexdigest() == record["sha256"] and len(raw) == record["bytes"]):
+            raise AssertionError(name)
         checks += 1
 print(json.dumps({"status": "passed", "checks": checks, "cases": len(data["cases"]), "precision_digits": 80,
                   "method": "Fader, Hardie and Lee (2005) eq. 10 with mpmath hyp2f1", "native_calls": 0}))

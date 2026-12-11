@@ -1,0 +1,5 @@
+# Third-party notices
+
+Under `licenses/` are the 35 notice files listed in `provenance.json` across the pinned dependency closure (`formulaic`, `interface_meta`, `narwhals`, `numpy`, `packaging`, `pandas`, `patsy`, `python-dateutil`, `pytz`, `scipy`, `statsmodels`, `threadpoolctl`, `typing_extensions`, `tzdata`, and `wrapt`), copied from the release wheels without claiming completeness for every file in those wheels, together with the independently fetched statsmodels release-source license (`licenses/statsmodels-source-BSD-3-Clause.txt`, BSD-3-Clause) and CPython's distributed license (`licenses/CPython-LICENSE.txt`). Neither the wheels nor the packages themselves are distributed here.
+
+No package implementation source or binary is distributed here. Each package's exact wheel identity, public URL, SHA-256 and associated notice paths appear in provenance.json. The wheels and the statsmodels source archive are not in this folder; provenance.json gives their public URLs and SHA-256. requirements.txt pins the same versions and wheel hashes. Third-party text in these license files remains unchanged.

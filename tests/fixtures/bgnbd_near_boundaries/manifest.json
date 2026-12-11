@@ -1,0 +1,41 @@
+{
+  "licence": "The data in this folder were generated for this crate and are under MIT OR Apache-2.0; a third-party licence file here keeps its own terms.",
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "LICENSE-mpmath": {
+      "bytes": 1537,
+      "sha256": "c26cae81da4508e5e249985777a33821f183223ebb74d7f8cfbf90fe7eef2fb7"
+    },
+    "README.md": {
+      "bytes": 1764,
+      "sha256": "30ce6a1df4c8dfc068373992796a802c4f51a8e0dffc47fc68f5c8b34f10fb67"
+    },
+    "contract-inputs.json": {
+      "bytes": 96915,
+      "sha256": "6eddac46e78cf0e329db24aec3164757d5b30ce874291fb2651116ec49e53216"
+    },
+    "expected.json": {
+      "bytes": 24294,
+      "sha256": "bc283a09564c152bd600e84c6d2833493c0d49dc3719a781ba6261abb732676d"
+    },
+    "generate.py": {
+      "bytes": 1409,
+      "sha256": "aa0a776d4012c1fd8d5fcfb53a028595d25e09e5e47e68a6a1813ea78a0a5562"
+    },
+    "inputs.json": {
+      "bytes": 37575,
+      "sha256": "27854ca4b5dab26284d2c12847bf8616dac1253af68da024fb5f2274f1d63bf9"
+    },
+    "requirements.txt": {
+      "bytes": 14,
+      "sha256": "a699f46ed76bd216f1081b6b2330e4fb45d7c8c5a5354b208694d6590a5a8645"
+    }
+  }
+}

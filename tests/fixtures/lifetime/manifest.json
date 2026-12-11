@@ -1,5 +1,7 @@
 {
+  "licence": "The data in this folder were generated for this crate and are under MIT OR Apache-2.0; a third-party licence file here keeps its own terms.",
   "files": {
+    "THIRD_PARTY_NOTICES.md": "a2265d2cbab7001fea1911536a1533938dacb9ca403cf7d421a4736d98d52158",
     "bgbb.json": "389c71588aad9392eec94632ca4b9db490fad0bf3a7219058c74d82dce5713e0",
     "bgnbd.json": "f0fe7a52dcd4baa922b5f37f35b6f752683d361465030706c7a4cd01625b42be",
     "provenance.json": "4093ab00fa584962ae97c2587692e67cccd85e21da41c7d307771663ffa280d2",

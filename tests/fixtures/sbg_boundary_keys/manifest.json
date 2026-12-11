@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "generator": "tools/reference/sbg_boundary_keys/generate.py",
+  "licence": "The inputs and keys were generated for this crate and are under MIT OR Apache-2.0.",
+  "generator_sha256": "a82fe71d9e39c290baee5d361146c9ce2bc2f8a14d5ca59c553188c5771f1f23",
+  "python": "3.13.5",
+  "mpmath": "1.3.0",
+  "mpmath_backend": "python",
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "README.md": {
+      "bytes": 1704,
+      "sha256": "990d2cff59103b20ab078d0c4f0722d622de933cb31e63e420e4f809fba646cf"
+    },
+    "keys.json": {
+      "bytes": 231757,
+      "sha256": "40e25fee06999f9bd5fbd60c86dfac99aa13731156ba0933b4edfef343ec836d"
+    }
+  }
+}

@@ -1,0 +1,238 @@
+{
+  "fixed_cases": 64,
+  "fixed_cdf_locations": 305,
+  "fixed_fraction_cases": 26,
+  "fixed_full_pmf_checks": 61,
+  "fixed_intervals": 61,
+  "fixed_scalar_mass_locations": 163,
+  "numerical_cases": 4,
+  "numerical_full_pmf_checks": 1,
+  "numerical_scalar_mass_locations": 7,
+  "qualifications": [
+    {
+      "absolute_error": null,
+      "path": "grid_15/posterior/interval",
+      "relative_error": null,
+      "status": "unqualified_interval",
+      "tail_residual": null,
+      "value": null
+    },
+    {
+      "absolute_error": null,
+      "path": "grid_15/posterior/interval/endpoints/1",
+      "relative_error": null,
+      "status": "endpoint_resolution_loss",
+      "tail_residual": "0.02500000000000002220446049250313080847263336181640625",
+      "value": 1.0
+    },
+    {
+      "absolute_error": "1.99000000000035347724747228707649150158324887084022567261934006376031785e-398",
+      "path": "grid_28/posterior/tail_probabilities/3/sf",
+      "relative_error": "1.0",
+      "status": "numerical_underflow",
+      "tail_residual": null,
+      "value": 0.0
+    },
+    {
+      "absolute_error": null,
+      "path": "grid_29/posterior/interval",
+      "relative_error": null,
+      "status": "unqualified_interval",
+      "tail_residual": null,
+      "value": null
+    },
+    {
+      "absolute_error": null,
+      "path": "grid_29/posterior/interval/endpoints/1",
+      "relative_error": null,
+      "status": "endpoint_resolution_loss",
+      "tail_residual": "0.000000000174984500118896026670867778887753315375971760444397753754157998479525716",
+      "value": 0.9999999944603621
+    },
+    {
+      "absolute_error": null,
+      "path": "grid_43/posterior/interval",
+      "relative_error": null,
+      "status": "unqualified_interval",
+      "tail_residual": null,
+      "value": null
+    },
+    {
+      "absolute_error": null,
+      "path": "grid_43/posterior/interval/endpoints/1",
+      "relative_error": null,
+      "status": "endpoint_resolution_loss",
+      "tail_residual": "0.02500000000000002220446049250313080847263336181640625",
+      "value": 1.0
+    },
+    {
+      "absolute_error": "2.4427921786706766267349474661367560040072558094540215865169306184986467e-324",
+      "path": "grid_49/posterior/tail_probabilities/1/cdf",
+      "relative_error": "0.0000474293160981351452455618301601854651158460976240461656990438386288371673",
+      "status": "subnormal_precision_loss",
+      "tail_residual": null,
+      "value": 5.15e-320
+    },
+    {
+      "absolute_error": null,
+      "path": "mirror_1_1/posterior/interval",
+      "relative_error": null,
+      "status": "unqualified_interval",
+      "tail_residual": null,
+      "value": null
+    },
+    {
+      "absolute_error": null,
+      "path": "mirror_1_1/posterior/interval/endpoints/1",
+      "relative_error": null,
+      "status": "endpoint_resolution_loss",
+      "tail_residual": "0.00500000000000000444089209850062616169452667236328125",
+      "value": 1.0
+    },
+    {
+      "absolute_error": "0.0000000483603515396505769075073887985067532688077098825333822244823227035050182",
+      "path": "large_uniform/predictive/masses/1/logpmf",
+      "relative_error": "0.00000000233362597950646591646866529242301546686833361910338584208728890480341905",
+      "status": "reference_disagreement",
+      "tail_residual": null,
+      "value": -20.723265886306763
+    },
+    {
+      "absolute_error": "0.0000000000000000483603502859564540898770642068112088069724344434903392781748046885",
+      "path": "large_uniform/predictive/masses/1/pmf",
+      "relative_error": "0.0000000483603503343168043758335182966882730137836432504627737216651439666748047",
+      "status": "reference_disagreement",
+      "tail_residual": null,
+      "value": 9.999999506396497e-10
+    },
+    {
+      "absolute_error": "0.0000000227079772950291315805378858233626052103502651761895278678570156114072559",
+      "path": "large_updated/predictive/masses/0/logpmf",
+      "relative_error": "0.000000000000074870027696535436230164127966396844829822624866691724452140399375788348",
+      "status": "reference_disagreement",
+      "tail_residual": null,
+      "value": -303298.6362322159
+    },
+    {
+      "absolute_error": "1.19101040902729757924254897244224345900445139339181010806241853542044647e-131721",
+      "path": "large_updated/predictive/masses/0/pmf",
+      "relative_error": "1.0",
+      "status": "numerical_underflow",
+      "tail_residual": null,
+      "value": 0.0
+    },
+    {
+      "absolute_error": "0.0000000483063411255229507512466897686599902849062148474419780602156925124558491",
+      "path": "large_updated/predictive/masses/1/logpmf",
+      "relative_error": "0.000000000000164529551722308073384297610248472434090675849902639122665411346232447687",
+      "status": "reference_disagreement",
+      "tail_residual": null,
+      "value": -293602.82465879526
+    },
+    {
+      "absolute_error": "8.19180218111911446382638666722003638654930262524611305017147829329183901e-127511",
+      "path": "large_updated/predictive/masses/1/pmf",
+      "relative_error": "1.0",
+      "status": "numerical_underflow",
+      "tail_residual": null,
+      "value": 0.0
+    },
+    {
+      "absolute_error": "0.000000054093061758598782336945604943491736506882327421174747057671713138356881",
+      "path": "large_updated/predictive/masses/2/logpmf",
+      "relative_error": "0.0000000000000201518767063422028522495627061153456661759752270552334423771830800922177",
+      "status": "reference_disagreement",
+      "tail_residual": null,
+      "value": -2684269.1897560842
+    },
+    {
+      "absolute_error": "5.04598547827542004682278235175896009559100472843296896824338675864989808e-1165764",
+      "path": "large_updated/predictive/masses/2/pmf",
+      "relative_error": "1.0",
+      "status": "numerical_underflow",
+      "tail_residual": null,
+      "value": 0.0
+    },
+    {
+      "absolute_error": "0.00000311386052868017138344682465237258372374300517006635152516990313799662258",
+      "path": "large_skew/predictive/masses/1/logpmf",
+      "relative_error": "0.00000000430208971101189233497555006661733356552030691009368920730285824366507916",
+      "status": "reference_disagreement",
+      "tail_residual": null,
+      "value": -723.801855482845
+    },
+    {
+      "absolute_error": "1.41277964399323636264722573112725412156263497557882704233045801825081882e-320",
+      "path": "large_skew/predictive/masses/1/pmf",
+      "relative_error": "0.00000311334757840461808346891024615728880300982154648498081581892261989387651",
+      "status": "subnormal_precision_loss",
+      "tail_residual": null,
+      "value": 4.53782948e-315
+    },
+    {
+      "absolute_error": "0.00000164065791082754151536143749958206183514087158532444787480751280421937949",
+      "path": "large_skew/predictive/masses/2/logpmf",
+      "relative_error": "0.000000000108715651511815802768382749959731611857179291108652686537843026110387846",
+      "status": "reference_disagreement",
+      "tail_residual": null,
+      "value": -15091.276078381328
+    },
+    {
+      "absolute_error": "8.75134878457860686659206958552811960242645283868283551477028918091636313e-6555",
+      "path": "large_skew/predictive/masses/2/pmf",
+      "relative_error": "1.0",
+      "status": "numerical_underflow",
+      "tail_residual": null,
+      "value": 0.0
+    },
+    {
+      "absolute_error": "1.42177203680737004741549520427518910342284108706950669713867941618723579e-1839",
+      "path": "pmf_underflow_lower/predictive/masses/0/pmf",
+      "relative_error": "1.0",
+      "status": "numerical_underflow",
+      "tail_residual": null,
+      "value": 0.0
+    },
+    {
+      "absolute_error": "1.42177203680737004741549520427518910342284108706950669713867941618723579e-1839",
+      "path": "pmf_underflow_upper/predictive/masses/0/pmf",
+      "relative_error": "1.0",
+      "status": "numerical_underflow",
+      "tail_residual": null,
+      "value": 0.0
+    },
+    {
+      "absolute_error": null,
+      "path": "rounded_interval/posterior/interval",
+      "relative_error": null,
+      "status": "unqualified_interval",
+      "tail_residual": null,
+      "value": null
+    },
+    {
+      "absolute_error": null,
+      "path": "rounded_interval/posterior/interval/endpoints/1",
+      "relative_error": null,
+      "status": "endpoint_resolution_loss",
+      "tail_residual": "0.00500000000000000444089209850062616169452667236328125",
+      "value": 1.0
+    }
+  ],
+  "regeneration": {
+    "environment_identical": true,
+    "environment_sha256": "94f7ebda598e555df1d658883b5059feb9deea1a852599744c05640b2a563226",
+    "expected_identical": true,
+    "expected_sha256": "efcfa671c51ad20d48accae8bdbf2e6467abb67341551d0e9231b34b1a58d485",
+    "fresh_processes": 2
+  },
+  "status_counts": {
+    "endpoint_resolution_loss": 5,
+    "not_evaluated": 12,
+    "numerical_underflow": 7,
+    "qualified": 1699,
+    "reference_disagreement": 7,
+    "subnormal_precision_loss": 2
+  },
+  "validation_cases": 13,
+  "warnings": {}
+}

@@ -1,0 +1,35 @@
+{
+  "deliberately_exhausted_attempts": 1,
+  "domain_refusal_cases": 18,
+  "fit_customers": 1000,
+  "fit_hessian_condition": 145.7053004724622,
+  "fit_hessian_minimum_eigenvalue": 8.446878148610985,
+  "fit_independent_log_score_infinity_norm": 1.1075472028387878e-07,
+  "fit_package_vs_independent_parameter_max_relative_error": 1.1863571569570297e-07,
+  "fit_parameters": [
+    0.9182114961690342,
+    2.3873204114112583,
+    0.6111339594117906,
+    4.622286053306843
+  ],
+  "fit_selected_package_log_score_infinity_norm": 9.191018827237052e-06,
+  "fitted_prediction_rows": 11,
+  "fixed_cases": 52,
+  "fixed_output_values": 156,
+  "independent_fixed_values_qualified": 156,
+  "independent_multistart_attempts": 4,
+  "native_comparison_performed": false,
+  "package_multistart_attempts": 4,
+  "precision": "Independent 70/95-digit fixed integrals agree at all 62 stored significant digits. Full fitted likelihood uses 60-digit arithmetic. No interval certification or global-optimum claim.",
+  "qualified_raw_package_output_values": 132,
+  "raw_nonfinite_values": 12,
+  "reference_limit": "1987 metadata verified directly; the 1987 article was not opened. Mathematical verification uses the 2005 note by Fader and Hardie and an independent integration of the model densities.",
+  "unqualified_raw_package_outputs": {
+    "expected_purchases": 20,
+    "log_likelihood": 2,
+    "probability_active": 2
+  },
+  "valid_extreme_numeric_policy_cases": 2,
+  "weight_refusal_cases": 3,
+  "zero_repeat_fit_customers": 347
+}

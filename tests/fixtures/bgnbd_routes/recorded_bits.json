@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "function": "bgnbd::predict",
+  "source": "the crate source in its repository, recorded with the key",
+  "cases": [
+    {
+      "id": "completed_refines_the_product_11840",
+      "bits": {
+        "probability_active": 1318556140360036931,
+        "expected_if_active": 4645302142497798223,
+        "expected_purchases": 1356943336289008565
+      }
+    },
+    {
+      "id": "disproved_tries_the_direct_series_65",
+      "bits": {
+        "probability_active": 4509242954606058029,
+        "expected_if_active": 4568541258136129715,
+        "expected_purchases": 4471080409725354052
+      }
+    },
+    {
+      "id": "disproved_tries_the_direct_series_241",
+      "bits": {
+        "probability_active": 4599276413641688764,
+        "expected_if_active": 4539651602413547905,
+        "expected_purchases": 4531751264611424067
+      }
+    },
+    {
+      "id": "disproved_tries_the_direct_series_523",
+      "bits": {
+        "probability_active": 4607181978849219739,
+        "expected_if_active": 4623152490334332636,
+        "expected_purchases": 4623152150237358335
+      }
+    },
+    {
+      "id": "disproved_tries_the_direct_series_785",
+      "bits": {
+        "probability_active": 4597352178422704625,
+        "expected_if_active": 4548117995295121506,
+        "expected_purchases": 4538335053684656486
+      }
+    },
+    {
+      "id": "disproved_tries_the_direct_series_1105",
+      "bits": {
+        "probability_active": 0,
+        "expected_if_active": 4548247579561438957,
+        "expected_purchases": 0
+      }
+    },
+    {
+      "id": "disproved_tries_the_direct_series_1308",
+      "bits": {
+        "probability_active": 4607182418800017408,
+        "expected_if_active": 4610335231716772201,
+        "expected_purchases": 4610335231716772201
+      }
+    },
+    {
+      "id": "short_series_gate_40956",
+      "error": "unstable BG/NBD hypergeometric series"
+    }
+  ]
+}

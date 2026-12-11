@@ -1,0 +1,37 @@
+[
+  {
+    "distribution": "Lifetimes",
+    "file": "Lifetimes-0.11.3.tar.gz",
+    "sha256": "15af22b130ed0cc6148d8ae4eb9b0f9c8c9bc9c952dd4ce68a1da0bc4c80c712",
+    "url": "https://files.pythonhosted.org/packages/b5/63/a3262c94c4773440369dca99c2202fb0ffe3b5cff7d07837ab8862219180/Lifetimes-0.11.3.tar.gz",
+    "version": "0.11.3"
+  },
+  {
+    "distribution": "autograd",
+    "file": "autograd-1.8.0.tar.gz",
+    "sha256": "107374ded5b09fc8643ac925348c0369e7b0e73bbed9565ffd61b8fd04425683",
+    "url": "https://files.pythonhosted.org/packages/67/1c/3c24ec03c8ba4decc742b1df5a10c52f98c84ca8797757f313e7bdcdf276/autograd-1.8.0.tar.gz",
+    "version": "1.8.0"
+  },
+  {
+    "distribution": "numpy",
+    "file": "numpy-2.2.6.tar.gz",
+    "sha256": "e29554e2bef54a90aa5cc07da6ce955accb83f21ab5de01a62c8478897b264fd",
+    "url": "https://files.pythonhosted.org/packages/76/21/7d2a95e4bba9dc13d043ee156a356c0a8f0c6309dff6b21b4d71a073b8a8/numpy-2.2.6.tar.gz",
+    "version": "2.2.6"
+  },
+  {
+    "distribution": "scipy",
+    "file": "scipy-1.16.2.tar.gz",
+    "sha256": "af029b153d243a80afb6eabe40b0a07f8e35c9adc269c019f364ad747f826a6b",
+    "url": "https://files.pythonhosted.org/packages/4c/3b/546a6f0bfe791bbb7f8d591613454d15097e53f906308ec6f7c1ce588e8e/scipy-1.16.2.tar.gz",
+    "version": "1.16.2"
+  },
+  {
+    "distribution": "mpmath",
+    "file": "mpmath-1.3.0.tar.gz",
+    "sha256": "7a28eb2a9774d00c7bc92411c19a89209d5da7c4c9a9e227be8330a23a25b91f",
+    "url": "https://files.pythonhosted.org/packages/e0/47/dd32fa426cc72114383ac549964eecb20ecfd886d1e5ccf5340b55b02f57/mpmath-1.3.0.tar.gz",
+    "version": "1.3.0"
+  }
+]

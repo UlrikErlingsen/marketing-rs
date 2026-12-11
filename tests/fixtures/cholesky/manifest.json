@@ -1,0 +1,65 @@
+{
+  "licence": "The data in this folder were generated for this crate and are under MIT OR Apache-2.0; a third-party licence file here keeps its own terms.",
+  "format": "cholesky-reference-v1",
+  "sources": {
+    "algorithm": "N. J. Higham (2009), Cholesky factorization, WIREs Computational Statistics 1(2), 251-254, https://doi.org/10.1002/wics.18, section Computation (read in the author's eprint, MIMS EPrint 2008.116, 28 November 2008); loop order: J. Demmel (October 1989), LAPACK Working Note 14, Algorithm 2.1",
+    "error_bound": "J. Demmel (October 1989), On Floating Point Errors in Cholesky, LAPACK Working Note 14, report UT-CS-89-87, Theorem 2.1 and the backward error in its proof, no DOI"
+  },
+  "limit": 1,
+  "cases": 87,
+  "solutions": 73,
+  "inverses": 71,
+  "expect": {
+    "accept": 68,
+    "either": 5,
+    "ill_conditioned": 7,
+    "refuse": 7
+  },
+  "groups": {
+    "gram": 26,
+    "hilbert": 14,
+    "random": 14,
+    "small": 18,
+    "straddle": 14,
+    "upper": 1
+  },
+  "factor_refusals": 17,
+  "solve_refusals": 6,
+  "inverse_refusals": 2,
+  "routes": {
+    "keys.json": "route 1: exact rational elimination on the binary64 inputs (Python integers); route 2: mpmath LU solve, inverse and Cholesky; both at 60 and 90 digits, identical bytes; every answer rounds to the same binary64 number by both routes",
+    "kappa": "mpmath symmetric eigenvalues of the matrix scaled to a unit diagonal, checked against the Frobenius norm of the exact scaled inverse"
+  },
+  "single_route_cases": 0,
+  "largest_route_disagreement": {
+    "60_digits": {
+      "solution": "8.32e-49",
+      "inverse": "9.25e-49",
+      "pivot": "9.99e-46"
+    },
+    "90_digits": {
+      "solution": "8.28e-79",
+      "inverse": "8.72e-79",
+      "pivot": "6.94e-76"
+    }
+  },
+  "native_calls_for_expected_answers": 0,
+  "files": {
+    "README.md": {
+      "sha256": "3532848806b0e57692ecc6449c4a7c6243557ea9784f171ef620c38424c73682",
+      "bytes": 6883
+    },
+    "keys.json": {
+      "sha256": "967b957cadfb71ce6c66fa36054dfb96d8931fc01c56262bddc8471584319e4e",
+      "bytes": 782217
+    },
+    "requirements.txt": {
+      "sha256": "a699f46ed76bd216f1081b6b2330e4fb45d7c8c5a5354b208694d6590a5a8645",
+      "bytes": 14
+    },
+    "runtime.json": {
+      "sha256": "5c1aae900ca5fbd1e6897d90d03439d4f4c2b83d0a2c5b2c2b19ad2b486d135c",
+      "bytes": 194
+    }
+  }
+}

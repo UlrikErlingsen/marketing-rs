@@ -1,0 +1,94 @@
+[
+ {
+  "id": "edge-mean-0",
+  "operation": "mean_churn",
+  "alpha": "2",
+  "beta": "1e-20",
+  "expected": "9.99999999999999999995000000000e-1"
+ },
+ {
+  "id": "edge-comparison-0-0",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "2",
+  "beta": "1e-20",
+  "discount": "0",
+  "expected": "1.00000000000000000000500000000e+0"
+ },
+ {
+  "id": "edge-comparison-0-16",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "2",
+  "beta": "1e-20",
+  "discount": "16",
+  "expected": "1.00000000000000000000029411765e+0"
+ },
+ {
+  "id": "edge-mean-1",
+  "operation": "mean_churn",
+  "alpha": "1e-20",
+  "beta": "1e-20",
+  "expected": "5e-1"
+ },
+ {
+  "id": "edge-comparison-1-0",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "1e-20",
+  "beta": "1e-20",
+  "discount": "0",
+  "expected": "2e+0"
+ },
+ {
+  "id": "edge-comparison-1-16",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "1e-20",
+  "beta": "1e-20",
+  "discount": "16",
+  "expected": "1.03030303030303030303030303030e+0"
+ },
+ {
+  "id": "edge-mean-2",
+  "operation": "mean_churn",
+  "alpha": "0.5",
+  "beta": "2",
+  "expected": "2e-1"
+ },
+ {
+  "id": "edge-comparison-2-0",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "0.5",
+  "beta": "2",
+  "discount": "0",
+  "expected": "5e+0"
+ },
+ {
+  "id": "edge-comparison-2-16",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "0.5",
+  "beta": "2",
+  "discount": "16",
+  "expected": "1.04938271604938271604938271605e+0"
+ },
+ {
+  "id": "edge-mean-3",
+  "operation": "mean_churn",
+  "alpha": "2",
+  "beta": "7",
+  "expected": "2.22222222222222222222222222222e-1"
+ },
+ {
+  "id": "edge-comparison-3-0",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "2",
+  "beta": "7",
+  "discount": "0",
+  "expected": "4.5e+0"
+ },
+ {
+  "id": "edge-comparison-3-16",
+  "operation": "mean_churn_discounted_lifetime",
+  "alpha": "2",
+  "beta": "7",
+  "discount": "16",
+  "expected": "1.04794520547945205479452054795e+0"
+ }
+]

@@ -1,0 +1,40 @@
+{
+  "generator": {
+    "path": "tools/reference/bgnbd_posterior_keys/generate.py",
+    "sha256": "ed7ff396d5f0d87906deaba29ebb698b5737f7329b9df47adb86d5961582510f"
+  },
+  "python": "3.14.4",
+  "packages": {
+    "mpmath": "1.3.0"
+  },
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "LICENSE-mpmath": {
+      "bytes": 1537,
+      "sha256": "c26cae81da4508e5e249985777a33821f183223ebb74d7f8cfbf90fe7eef2fb7"
+    },
+    "README.md": {
+      "bytes": 1871,
+      "sha256": "e999c8ed81286fc293c822d363cf4e31bd4049c0f96dc6cbbdb246ebd8393638"
+    },
+    "expected.json": {
+      "bytes": 3829,
+      "sha256": "d79d20a34f351e9c4c22d756947e67f291f0bd13cef075ce45a5c42b3a742474"
+    },
+    "inputs.json": {
+      "bytes": 7447,
+      "sha256": "a39111dade01361882b82045ce35d3790265ce17694f8463ee3163dd4706bde5"
+    },
+    "requirements.txt": {
+      "bytes": 14,
+      "sha256": "a699f46ed76bd216f1081b6b2330e4fb45d7c8c5a5354b208694d6590a5a8645"
+    }
+  }
+}

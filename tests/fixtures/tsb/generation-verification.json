@@ -1,0 +1,44 @@
+{
+  "generator_sha256": "2066a9386cb7c4903759aa0dae65513d7cfeb8007bed1c436c989d64bf630d90",
+  "numeric_threads": 1,
+  "python_syntax_compilation": [
+    "generate.py",
+    "validate.py",
+    "example.py"
+  ],
+  "runnable_example": "Passed with assertions enabled.",
+  "separate_process_regeneration": {
+    "exact-expected.json": {
+      "bytes": 2229886,
+      "separate_process_bytes_identical": true,
+      "sha256": "499993aed4b9b64c4ad78b1c6b671be37f2cc150f0cf5271ee14ce80bfba391a"
+    },
+    "inputs.json": {
+      "bytes": 31622,
+      "separate_process_bytes_identical": true,
+      "sha256": "ad797a7068bfcade555a01e950b07c18c3a8968c7e2555e9b43aa74bd2d973c5"
+    },
+    "invalid-records.json": {
+      "bytes": 15461,
+      "separate_process_bytes_identical": true,
+      "sha256": "3269bd505a2380ad0a7e32590dea1217df0b781cc4f99eef5e64bbe752426fda"
+    },
+    "package-audit.json": {
+      "bytes": 11385,
+      "separate_process_bytes_identical": true,
+      "sha256": "7b47726f044f8aff0a6248709cf7e7ca73531a2de40136c99ea88c5379fd0aab"
+    },
+    "package-outputs.json": {
+      "bytes": 2236099,
+      "separate_process_bytes_identical": true,
+      "sha256": "63ac6a6d31149ce1987371a130ebaae29442acb82fb28435dab2f4a1e3dc46f1"
+    },
+    "properties.json": {
+      "bytes": 790,
+      "separate_process_bytes_identical": true,
+      "sha256": "2037130462717a6db954fbe26c824e953b8b52328943584ece8109dbcb28674e"
+    }
+  },
+  "target_access": "None.",
+  "validator_sha256": "e7ad1129bf4faf73fa77007caf218326faf12242e1b1e44e86f519a026f3cf2e"
+}

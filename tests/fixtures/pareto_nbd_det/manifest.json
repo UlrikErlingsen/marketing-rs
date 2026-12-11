@@ -1,0 +1,48 @@
+{
+  "licence": "The data in this folder were generated for this crate and are under MIT OR Apache-2.0; a third-party licence file here keeps its own terms.",
+  "format": "pareto-nbd-det-reference-v1",
+  "source": "https://doi.org/10.1509/jmkr.2005.42.4.415",
+  "stated_in": "equation (2), page 418; definition equations (A3) to (A5), page 428",
+  "fixed_cases": 406,
+  "refusals": 17,
+  "routes": {
+    "expected.json": "route 1: posterior average of lambda / (mu + delta) for customers alive at T over the likelihood, by numerical integration over the rates and the dropout time; route 2: equation (2) with L from equation (A1) through hyp2f1 and Psi through the bracketed continued fraction (hyperu only where that does not converge); both at 60 and 90 digits, identical bytes",
+    "validate.py": "third route at 80 digits: activity probability from the opposite branch of equation (A1) by analytic continuation, and exp(z) E_s(z) as a time integral"
+  },
+  "single_route_cases": 0,
+  "largest_route_disagreement": {
+    "60_digits": "7.73e-57",
+    "90_digits": "1.88e-86"
+  },
+  "native_calls_for_expected_answers": 0,
+  "files": {
+    "README.md": {
+      "sha256": "08dcc926e954f3194ba39519c6b403143045605aef18d3ef7d7e0350d026764d",
+      "bytes": 6989
+    },
+    "expected.json": {
+      "sha256": "61bab9a3379b7b83e57d18b89525e67481536c00e47ca8e77c7bf8ec19023e55",
+      "bytes": 23624
+    },
+    "inputs.json": {
+      "sha256": "69d53274cc1f0f5422597deb4c88fb56900fabb11c4ff161641752cd1e3a57af",
+      "bytes": 84264
+    },
+    "requirements.txt": {
+      "sha256": "a699f46ed76bd216f1081b6b2330e4fb45d7c8c5a5354b208694d6590a5a8645",
+      "bytes": 14
+    },
+    "runtime.json": {
+      "sha256": "df9495e699fe0c04d23d8533573816e245b1932480bd1797df9a3a566e85f08b",
+      "bytes": 231
+    },
+    "validate.py": {
+      "sha256": "47034bdc21452c1eb598930a6bab0a9bfa506a9af82b8fde695b0a25829c191e",
+      "bytes": 5058
+    },
+    "validation.json": {
+      "sha256": "4f98282f3d61fa0c53a32123f845c873975dd13032cf68deba1a085c156c99b3",
+      "bytes": 280
+    }
+  }
+}

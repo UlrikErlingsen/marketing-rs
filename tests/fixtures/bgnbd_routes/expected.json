@@ -1,0 +1,50 @@
+[
+  {
+    "id": "completed_refines_the_product_11840",
+    "probability_active": 1.574246164962282e-220,
+    "expected_if_active": 374.8554210112242,
+    "expected_purchases": 5.901147089422414e-218
+  },
+  {
+    "id": "disproved_tries_the_direct_series_65",
+    "probability_active": 2.987552562911607e-07,
+    "expected_if_active": 0.0027733178643406142,
+    "expected_purchases": 8.285432893379346e-10
+  },
+  {
+    "id": "disproved_tries_the_direct_series_241",
+    "probability_active": 0.311128552020914,
+    "expected_if_active": 3.067463852567711e-05,
+    "expected_purchases": 9.543755868258863e-06
+  },
+  {
+    "id": "disproved_tries_the_direct_series_523",
+    "probability_active": 0.9999511556494726,
+    "expected_if_active": 12.36854579575393,
+    "expected_purchases": 12.367941662167567
+  },
+  {
+    "id": "disproved_tries_the_direct_series_785",
+    "probability_active": 0.22715601988768624,
+    "expected_if_active": 0.00011505514024214037,
+    "expected_purchases": 2.613546772502417e-05
+  },
+  {
+    "id": "disproved_tries_the_direct_series_1105",
+    "probability_active": 0.0,
+    "expected_if_active": 0.0001168113345306263,
+    "expected_purchases": 0.0
+  },
+  {
+    "id": "disproved_tries_the_direct_series_1308",
+    "probability_active": 1.0,
+    "expected_if_active": 1.7000650985033525,
+    "expected_purchases": 1.7000650985033525
+  },
+  {
+    "id": "short_series_gate_40956",
+    "probability_active": 1.0,
+    "expected_if_active": 9.363371092302276e-10,
+    "expected_purchases": 9.363371092302276e-10
+  }
+]

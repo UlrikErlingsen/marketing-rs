@@ -1,0 +1,897 @@
+{
+ "licence": "The data in this folder were generated for this crate and are under MIT OR Apache-2.0.",
+ "method": "Exact dense Schur-Cohn reduction in rational arithmetic, and eigenvalues of the transition matrix at 80 significant digits; the two routes agree on every case.",
+ "bits": "alpha, beta, gamma and phi are the big-endian hexadecimal bits of binary64 numbers",
+ "cases": [
+  {
+   "name": "edge-in beta m=7 p=0.9",
+   "alpha": "3fe0000000000000",
+   "beta": "3fdc958b2a4aa93d",
+   "gamma": "3fd0000000000000",
+   "phi": "3feccccccccccccd",
+   "period": 7,
+   "inside": true,
+   "route_2_radius_minus_one": "-1.60344e-18"
+  },
+  {
+   "name": "edge-out beta m=7 p=0.9",
+   "alpha": "3fe0000000000000",
+   "beta": "3fdc958b2a4aa93e",
+   "gamma": "3fd0000000000000",
+   "phi": "3feccccccccccccd",
+   "period": 7,
+   "inside": false,
+   "route_2_radius_minus_one": "4.39828e-18"
+  },
+  {
+   "name": "margin beta m=7 p=0.9",
+   "alpha": "3fe0000000000000",
+   "beta": "3fdc958b29d85310",
+   "gamma": "3fd0000000000000",
+   "phi": "3feccccccccccccd",
+   "period": 7,
+   "inside": true,
+   "route_2_radius_minus_one": "-4.49718e-11"
+  },
+  {
+   "name": "edge-in beta m=7 p=0.85",
+   "alpha": "3fe999999999999a",
+   "beta": "3fdf9fff0b6a42b2",
+   "gamma": "3f947ae147ae147b",
+   "phi": "3feb333333333333",
+   "period": 7,
+   "inside": true,
+   "route_2_radius_minus_one": "-1.27688e-20"
+  },
+  {
+   "name": "edge-out beta m=7 p=0.85",
+   "alpha": "3fe999999999999a",
+   "beta": "3fdf9fff0b6a42b3",
+   "gamma": "3f947ae147ae147b",
+   "phi": "3feb333333333333",
+   "period": 7,
+   "inside": false,
+   "route_2_radius_minus_one": "2.03338e-19"
+  },
+  {
+   "name": "margin beta m=7 p=0.85",
+   "alpha": "3fe999999999999a",
+   "beta": "3fdf9fff0aebc2b6",
+   "gamma": "3f947ae147ae147b",
+   "phi": "3feb333333333333",
+   "period": 7,
+   "inside": true,
+   "route_2_radius_minus_one": "-1.79159e-12"
+  },
+  {
+   "name": "edge-in beta m=12 p=0.9",
+   "alpha": "3fe0000000000000",
+   "beta": "3fc5ef0ef07e24ab",
+   "gamma": "3fd0000000000000",
+   "phi": "3feccccccccccccd",
+   "period": 12,
+   "inside": true,
+   "route_2_radius_minus_one": "-4.90091e-20"
+  },
+  {
+   "name": "edge-out beta m=12 p=0.9",
+   "alpha": "3fe0000000000000",
+   "beta": "3fc5ef0ef07e24ac",
+   "gamma": "3fd0000000000000",
+   "phi": "3feccccccccccccd",
+   "period": 12,
+   "inside": false,
+   "route_2_radius_minus_one": "1.58804e-18"
+  },
+  {
+   "name": "margin beta m=12 p=0.9",
+   "alpha": "3fe0000000000000",
+   "beta": "3fc5ef0ef026686f",
+   "gamma": "3fd0000000000000",
+   "phi": "3feccccccccccccd",
+   "period": 12,
+   "inside": true,
+   "route_2_radius_minus_one": "-9.41273e-12"
+  },
+  {
+   "name": "edge-in beta m=12 p=0.85",
+   "alpha": "3fe999999999999a",
+   "beta": "3fc7f4c9d189373f",
+   "gamma": "3f947ae147ae147b",
+   "phi": "3feb333333333333",
+   "period": 12,
+   "inside": true,
+   "route_2_radius_minus_one": "-1.75967e-20"
+  },
+  {
+   "name": "edge-out beta m=12 p=0.85",
+   "alpha": "3fe999999999999a",
+   "beta": "3fc7f4c9d1893740",
+   "gamma": "3f947ae147ae147b",
+   "phi": "3feb333333333333",
+   "period": 12,
+   "inside": false,
+   "route_2_radius_minus_one": "3.42572e-20"
+  },
+  {
+   "name": "margin beta m=12 p=0.85",
+   "alpha": "3fe999999999999a",
+   "beta": "3fc7f4c9d1296418",
+   "gamma": "3f947ae147ae147b",
+   "phi": "3feb333333333333",
+   "period": 12,
+   "inside": true,
+   "route_2_radius_minus_one": "-3.25641e-13"
+  },
+  {
+   "name": "edge-in beta m=52 p=1.0",
+   "alpha": "3fc999999999999a",
+   "beta": "3f894afaeafa170c",
+   "gamma": "3fb47ae147ae147b",
+   "phi": "3ff0000000000000",
+   "period": 52,
+   "inside": true,
+   "route_2_radius_minus_one": "-6.09669e-20"
+  },
+  {
+   "name": "edge-out beta m=52 p=1.0",
+   "alpha": "3fc999999999999a",
+   "beta": "3f894afaeafa170d",
+   "gamma": "3fb47ae147ae147b",
+   "phi": "3ff0000000000000",
+   "period": 52,
+   "inside": false,
+   "route_2_radius_minus_one": "5.43854e-21"
+  },
+  {
+   "name": "margin beta m=52 p=1.0",
+   "alpha": "3fc999999999999a",
+   "beta": "3f894afaea94eb20",
+   "gamma": "3fb47ae147ae147b",
+   "phi": "3ff0000000000000",
+   "period": 52,
+   "inside": true,
+   "route_2_radius_minus_one": "-4.40293e-13"
+  },
+  {
+   "name": "edge-in beta m=52 p=0.98",
+   "alpha": "3fc999999999999a",
+   "beta": "3f8a4e432ee88936",
+   "gamma": "3fb47ae147ae147b",
+   "phi": "3fef5c28f5c28f5c",
+   "period": 52,
+   "inside": true,
+   "route_2_radius_minus_one": "-2.99316e-20"
+  },
+  {
+   "name": "edge-out beta m=52 p=0.98",
+   "alpha": "3fc999999999999a",
+   "beta": "3f8a4e432ee88937",
+   "gamma": "3fb47ae147ae147b",
+   "phi": "3fef5c28f5c28f5c",
+   "period": 52,
+   "inside": false,
+   "route_2_radius_minus_one": "2.41057e-20"
+  },
+  {
+   "name": "margin beta m=52 p=0.98",
+   "alpha": "3fc999999999999a",
+   "beta": "3f8a4e432e7f5029",
+   "gamma": "3fb47ae147ae147b",
+   "phi": "3fef5c28f5c28f5c",
+   "period": 52,
+   "inside": true,
+   "route_2_radius_minus_one": "-3.72636e-13"
+  },
+  {
+   "name": "edge-in alpha m=12 p=1.0",
+   "alpha": "3fdb64355a2fc4d2",
+   "beta": "3fc999999999999a",
+   "gamma": "3fa999999999999a",
+   "phi": "3ff0000000000000",
+   "period": 12,
+   "inside": true,
+   "route_2_radius_minus_one": "-3.32716e-21"
+  },
+  {
+   "name": "edge-out alpha m=12 p=1.0",
+   "alpha": "3fdb64355a2fc4d3",
+   "beta": "3fc999999999999a",
+   "gamma": "3fa999999999999a",
+   "phi": "3ff0000000000000",
+   "period": 12,
+   "inside": false,
+   "route_2_radius_minus_one": "1.60192e-19"
+  },
+  {
+   "name": "margin alpha m=12 p=1.0",
+   "alpha": "3fdb643559c233fd",
+   "beta": "3fc999999999999a",
+   "gamma": "3fa999999999999a",
+   "phi": "3ff0000000000000",
+   "period": 12,
+   "inside": true,
+   "route_2_radius_minus_one": "-1.17415e-12"
+  },
+  {
+   "name": "edge-in gamma m=12 p=0.9",
+   "alpha": "3fe0000000000000",
+   "beta": "3fc999999999999a",
+   "gamma": "3fb99f21b952b450",
+   "phi": "3feccccccccccccd",
+   "period": 12,
+   "inside": true,
+   "route_2_radius_minus_one": "-3.4589e-20"
+  },
+  {
+   "name": "edge-out gamma m=12 p=0.9",
+   "alpha": "3fe0000000000000",
+   "beta": "3fc999999999999a",
+   "gamma": "3fb99f21b952b451",
+   "phi": "3feccccccccccccd",
+   "period": 12,
+   "inside": false,
+   "route_2_radius_minus_one": "3.16506e-20"
+  },
+  {
+   "name": "margin gamma m=12 p=0.9",
+   "alpha": "3fe0000000000000",
+   "beta": "3fc999999999999a",
+   "gamma": "3fb99f21b8ec37c9",
+   "phi": "3feccccccccccccd",
+   "period": 12,
+   "inside": true,
+   "route_2_radius_minus_one": "-4.44901e-13"
+  },
+  {
+   "name": "edge-in gamma m=7 p=1.0",
+   "alpha": "3fd3333333333333",
+   "beta": "3fd3333333333333",
+   "gamma": "3fe0b72972166809",
+   "phi": "3ff0000000000000",
+   "period": 7,
+   "inside": true,
+   "route_2_radius_minus_one": "-3.74982e-18"
+  },
+  {
+   "name": "edge-out gamma m=7 p=1.0",
+   "alpha": "3fd3333333333333",
+   "beta": "3fd3333333333333",
+   "gamma": "3fe0b7297216680a",
+   "phi": "3ff0000000000000",
+   "period": 7,
+   "inside": false,
+   "route_2_radius_minus_one": "1.78715e-17"
+  },
+  {
+   "name": "margin gamma m=7 p=1.0",
+   "alpha": "3fd3333333333333",
+   "beta": "3fd3333333333333",
+   "gamma": "3fe0b72971d38b63",
+   "phi": "3ff0000000000000",
+   "period": 7,
+   "inside": true,
+   "route_2_radius_minus_one": "-9.47416e-11"
+  },
+  {
+   "name": "edge-in phi m=12",
+   "alpha": "3fe0000000000000",
+   "beta": "3fc999999999999a",
+   "gamma": "3fc999999999999a",
+   "phi": "3feaf4e288fa2dd9",
+   "period": 12,
+   "inside": true,
+   "route_2_radius_minus_one": "-8.54029e-19"
+  },
+  {
+   "name": "edge-out phi m=12",
+   "alpha": "3fe0000000000000",
+   "beta": "3fc999999999999a",
+   "gamma": "3fc999999999999a",
+   "phi": "3feaf4e288fa2dda",
+   "period": 12,
+   "inside": false,
+   "route_2_radius_minus_one": "8.38805e-19"
+  },
+  {
+   "name": "margin phi m=12",
+   "alpha": "3fe0000000000000",
+   "beta": "3fc999999999999a",
+   "gamma": "3fc999999999999a",
+   "phi": "3feaf4e2888e5a4f",
+   "period": 12,
+   "inside": true,
+   "route_2_radius_minus_one": "-1.19624e-11"
+  },
+  {
+   "name": "edge-in phi m=7",
+   "alpha": "3fe6666666666666",
+   "beta": "3fe0000000000000",
+   "gamma": "3fb999999999999a",
+   "phi": "3fea8b92cf0e8410",
+   "period": 7,
+   "inside": true,
+   "route_2_radius_minus_one": "-1.26343e-18"
+  },
+  {
+   "name": "edge-out phi m=7",
+   "alpha": "3fe6666666666666",
+   "beta": "3fe0000000000000",
+   "gamma": "3fb999999999999a",
+   "phi": "3fea8b92cf0e8411",
+   "period": 7,
+   "inside": false,
+   "route_2_radius_minus_one": "1.8803e-19"
+  },
+  {
+   "name": "margin phi m=7",
+   "alpha": "3fe6666666666666",
+   "beta": "3fe0000000000000",
+   "gamma": "3fb999999999999a",
+   "phi": "3fea8b92cea455c5",
+   "period": 7,
+   "inside": true,
+   "route_2_radius_minus_one": "-1.01002e-11"
+  },
+  {
+   "name": "control on circle m=5",
+   "alpha": "3fe0000000000000",
+   "beta": "3fe0000000000000",
+   "gamma": "3fe0000000000000",
+   "phi": "3ff0000000000000",
+   "period": 5,
+   "inside": false,
+   "route_2_radius_minus_one": "0.0"
+  },
+  {
+   "name": "control beta below m=5",
+   "alpha": "3fe0000000000000",
+   "beta": "3fdfffffffffffff",
+   "gamma": "3fe0000000000000",
+   "phi": "3ff0000000000000",
+   "period": 5,
+   "inside": true,
+   "route_2_radius_minus_one": "-1.70804e-17"
+  },
+  {
+   "name": "control gamma below m=5",
+   "alpha": "3fe0000000000000",
+   "beta": "3fe0000000000000",
+   "gamma": "3fdfffffffffffff",
+   "phi": "3ff0000000000000",
+   "period": 5,
+   "inside": true,
+   "route_2_radius_minus_one": "-1.28103e-17"
+  },
+  {
+   "name": "control alpha above m=5",
+   "alpha": "3fe0000000000001",
+   "beta": "3fe0000000000000",
+   "gamma": "3fe0000000000000",
+   "phi": "3ff0000000000000",
+   "period": 5,
+   "inside": false,
+   "route_2_radius_minus_one": "8.54018e-18"
+  },
+  {
+   "name": "control phi below m=5",
+   "alpha": "3fe0000000000000",
+   "beta": "3fe0000000000000",
+   "gamma": "3fe0000000000000",
+   "phi": "3fefffffffffffff",
+   "period": 5,
+   "inside": true,
+   "route_2_radius_minus_one": "-1.28103e-17"
+  },
+  {
+   "name": "control on circle m=11",
+   "alpha": "3fe0000000000000",
+   "beta": "3fe0000000000000",
+   "gamma": "3fe0000000000000",
+   "phi": "3ff0000000000000",
+   "period": 11,
+   "inside": false,
+   "route_2_radius_minus_one": "0.0223457"
+  },
+  {
+   "name": "corner AAA m=2",
+   "alpha": "3f1a36e2eb1c432d",
+   "beta": "3e45798ee2308c3a",
+   "gamma": "3f1a36371ea531a9",
+   "phi": "3ff0000000000000",
+   "period": 2,
+   "inside": true,
+   "route_2_radius_minus_one": "-4.99987e-5"
+  },
+  {
+   "name": "start 0 AAA m=2",
+   "alpha": "3fc99b90ea9e6eec",
+   "beta": "3f9480a5ff43f293",
+   "gamma": "3fb47eae472ad5d0",
+   "phi": "3ff0000000000000",
+   "period": 2,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.0458978"
+  },
+  {
+   "name": "start 1 AAA m=2",
+   "alpha": "3fe0000000000000",
+   "beta": "3fc333daf8df7a4e",
+   "gamma": "3fc333daf8df7a4e",
+   "phi": "3ff0000000000000",
+   "period": 2,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.114042"
+  },
+  {
+   "name": "start 2 AAA m=2",
+   "alpha": "3fe9991bc5586446",
+   "beta": "3fe1eae9ef8f9dd7",
+   "gamma": "3fb99b90ea9e6ee8",
+   "phi": "3ff0000000000000",
+   "period": 2,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.122622"
+  },
+  {
+   "name": "start 3 AAA m=2",
+   "alpha": "3fd666e43aa79bba",
+   "beta": "3fd1eb91b20342b7",
+   "gamma": "3fe0a352ec56c2eb",
+   "phi": "3ff0000000000000",
+   "period": 2,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.486697"
+  },
+  {
+   "name": "corner AAA m=4",
+   "alpha": "3f1a36e2eb1c432d",
+   "beta": "3e45798ee2308c3a",
+   "gamma": "3f1a36371ea531a9",
+   "phi": "3ff0000000000000",
+   "period": 4,
+   "inside": true,
+   "route_2_radius_minus_one": "-2.49997e-5"
+  },
+  {
+   "name": "start 0 AAA m=4",
+   "alpha": "3fc99b90ea9e6eec",
+   "beta": "3f9480a5ff43f293",
+   "gamma": "3fb47eae472ad5d0",
+   "phi": "3ff0000000000000",
+   "period": 4,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.0230362"
+  },
+  {
+   "name": "start 1 AAA m=4",
+   "alpha": "3fe0000000000000",
+   "beta": "3fc333daf8df7a4e",
+   "gamma": "3fc333daf8df7a4e",
+   "phi": "3ff0000000000000",
+   "period": 4,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.0528007"
+  },
+  {
+   "name": "start 2 AAA m=4",
+   "alpha": "3fe9991bc5586446",
+   "beta": "3fe1eae9ef8f9dd7",
+   "gamma": "3fb99b90ea9e6ee8",
+   "phi": "3ff0000000000000",
+   "period": 4,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.0263637"
+  },
+  {
+   "name": "start 3 AAA m=4",
+   "alpha": "3fd666e43aa79bba",
+   "beta": "3fd1eb91b20342b7",
+   "gamma": "3fe0a352ec56c2eb",
+   "phi": "3ff0000000000000",
+   "period": 4,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.267837"
+  },
+  {
+   "name": "corner AAA m=7",
+   "alpha": "3f1a36e2eb1c432d",
+   "beta": "3e45798ee2308c3a",
+   "gamma": "3f1a36371ea531a9",
+   "phi": "3ff0000000000000",
+   "period": 7,
+   "inside": true,
+   "route_2_radius_minus_one": "-1.42856e-5"
+  },
+  {
+   "name": "start 0 AAA m=7",
+   "alpha": "3fc99b90ea9e6eec",
+   "beta": "3f9480a5ff43f293",
+   "gamma": "3fb47eae472ad5d0",
+   "phi": "3ff0000000000000",
+   "period": 7,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.0128938"
+  },
+  {
+   "name": "start 1 AAA m=7",
+   "alpha": "3fe0000000000000",
+   "beta": "3fc333daf8df7a4e",
+   "gamma": "3fc333daf8df7a4e",
+   "phi": "3ff0000000000000",
+   "period": 7,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.0198443"
+  },
+  {
+   "name": "start 2 AAA m=7",
+   "alpha": "3fe9991bc5586446",
+   "beta": "3fe1eae9ef8f9dd7",
+   "gamma": "3fb99b90ea9e6ee8",
+   "phi": "3ff0000000000000",
+   "period": 7,
+   "inside": false,
+   "route_2_radius_minus_one": "0.00394427"
+  },
+  {
+   "name": "start 3 AAA m=7",
+   "alpha": "3fd666e43aa79bba",
+   "beta": "3fd1eb91b20342b7",
+   "gamma": "3fe0a352ec56c2eb",
+   "phi": "3ff0000000000000",
+   "period": 7,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.00867654"
+  },
+  {
+   "name": "corner AAA m=12",
+   "alpha": "3f1a36e2eb1c432d",
+   "beta": "3e45798ee2308c3a",
+   "gamma": "3f1a36371ea531a9",
+   "phi": "3ff0000000000000",
+   "period": 12,
+   "inside": true,
+   "route_2_radius_minus_one": "-8.3333e-6"
+  },
+  {
+   "name": "start 0 AAA m=12",
+   "alpha": "3fc99b90ea9e6eec",
+   "beta": "3f9480a5ff43f293",
+   "gamma": "3fb47eae472ad5d0",
+   "phi": "3ff0000000000000",
+   "period": 12,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.00693821"
+  },
+  {
+   "name": "start 1 AAA m=12",
+   "alpha": "3fe0000000000000",
+   "beta": "3fc333daf8df7a4e",
+   "gamma": "3fc333daf8df7a4e",
+   "phi": "3ff0000000000000",
+   "period": 12,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.00114457"
+  },
+  {
+   "name": "start 2 AAA m=12",
+   "alpha": "3fe9991bc5586446",
+   "beta": "3fe1eae9ef8f9dd7",
+   "gamma": "3fb99b90ea9e6ee8",
+   "phi": "3ff0000000000000",
+   "period": 12,
+   "inside": false,
+   "route_2_radius_minus_one": "0.0027405"
+  },
+  {
+   "name": "start 3 AAA m=12",
+   "alpha": "3fd666e43aa79bba",
+   "beta": "3fd1eb91b20342b7",
+   "gamma": "3fe0a352ec56c2eb",
+   "phi": "3ff0000000000000",
+   "period": 12,
+   "inside": false,
+   "route_2_radius_minus_one": "0.0245396"
+  },
+  {
+   "name": "corner AAA m=52",
+   "alpha": "3f1a36e2eb1c432d",
+   "beta": "3e45798ee2308c3a",
+   "gamma": "3f1a36371ea531a9",
+   "phi": "3ff0000000000000",
+   "period": 52,
+   "inside": true,
+   "route_2_radius_minus_one": "-1.92308e-6"
+  },
+  {
+   "name": "start 0 AAA m=52",
+   "alpha": "3fc99b90ea9e6eec",
+   "beta": "3f9480a5ff43f293",
+   "gamma": "3fb47eae472ad5d0",
+   "phi": "3ff0000000000000",
+   "period": 52,
+   "inside": false,
+   "route_2_radius_minus_one": "0.000264747"
+  },
+  {
+   "name": "start 1 AAA m=52",
+   "alpha": "3fe0000000000000",
+   "beta": "3fc333daf8df7a4e",
+   "gamma": "3fc333daf8df7a4e",
+   "phi": "3ff0000000000000",
+   "period": 52,
+   "inside": false,
+   "route_2_radius_minus_one": "0.000691159"
+  },
+  {
+   "name": "start 2 AAA m=52",
+   "alpha": "3fe9991bc5586446",
+   "beta": "3fe1eae9ef8f9dd7",
+   "gamma": "3fb99b90ea9e6ee8",
+   "phi": "3ff0000000000000",
+   "period": 52,
+   "inside": false,
+   "route_2_radius_minus_one": "0.000754496"
+  },
+  {
+   "name": "start 3 AAA m=52",
+   "alpha": "3fd666e43aa79bba",
+   "beta": "3fd1eb91b20342b7",
+   "gamma": "3fe0a352ec56c2eb",
+   "phi": "3ff0000000000000",
+   "period": 52,
+   "inside": false,
+   "route_2_radius_minus_one": "0.00643773"
+  },
+  {
+   "name": "corner AAdA m=2",
+   "alpha": "3f1a36e2eb1c432d",
+   "beta": "3e45798ee2308c3a",
+   "gamma": "3f1a36371ea531a9",
+   "phi": "3fe999999999999a",
+   "period": 2,
+   "inside": true,
+   "route_2_radius_minus_one": "-4.99987e-5"
+  },
+  {
+   "name": "start 0 AAdA m=2",
+   "alpha": "3fc99b90ea9e6eec",
+   "beta": "3f9480a5ff43f293",
+   "gamma": "3fb47eae472ad5d0",
+   "phi": "3fec7ae147ae147b",
+   "period": 2,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.0458828"
+  },
+  {
+   "name": "start 1 AAdA m=2",
+   "alpha": "3fe0000000000000",
+   "beta": "3fc333daf8df7a4e",
+   "gamma": "3fc333daf8df7a4e",
+   "phi": "3feda1cac083126f",
+   "period": 2,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.113801"
+  },
+  {
+   "name": "start 2 AAdA m=2",
+   "alpha": "3fe9991bc5586446",
+   "beta": "3fe1eae9ef8f9dd7",
+   "gamma": "3fb99b90ea9e6ee8",
+   "phi": "3feac083126e978e",
+   "period": 2,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.118953"
+  },
+  {
+   "name": "start 3 AAdA m=2",
+   "alpha": "3fd666e43aa79bba",
+   "beta": "3fd1eb91b20342b7",
+   "gamma": "3fe0a352ec56c2eb",
+   "phi": "3fee353f7ced9169",
+   "period": 2,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.485276"
+  },
+  {
+   "name": "corner AAdA m=4",
+   "alpha": "3f1a36e2eb1c432d",
+   "beta": "3e45798ee2308c3a",
+   "gamma": "3f1a36371ea531a9",
+   "phi": "3fe999999999999a",
+   "period": 4,
+   "inside": true,
+   "route_2_radius_minus_one": "-2.49997e-5"
+  },
+  {
+   "name": "start 0 AAdA m=4",
+   "alpha": "3fc99b90ea9e6eec",
+   "beta": "3f9480a5ff43f293",
+   "gamma": "3fb47eae472ad5d0",
+   "phi": "3fec7ae147ae147b",
+   "period": 4,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.0230171"
+  },
+  {
+   "name": "start 1 AAdA m=4",
+   "alpha": "3fe0000000000000",
+   "beta": "3fc333daf8df7a4e",
+   "gamma": "3fc333daf8df7a4e",
+   "phi": "3feda1cac083126f",
+   "period": 4,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.0524308"
+  },
+  {
+   "name": "start 2 AAdA m=4",
+   "alpha": "3fe9991bc5586446",
+   "beta": "3fe1eae9ef8f9dd7",
+   "gamma": "3fb99b90ea9e6ee8",
+   "phi": "3feac083126e978e",
+   "period": 4,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.0255346"
+  },
+  {
+   "name": "start 3 AAdA m=4",
+   "alpha": "3fd666e43aa79bba",
+   "beta": "3fd1eb91b20342b7",
+   "gamma": "3fe0a352ec56c2eb",
+   "phi": "3fee353f7ced9169",
+   "period": 4,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.266731"
+  },
+  {
+   "name": "corner AAdA m=7",
+   "alpha": "3f1a36e2eb1c432d",
+   "beta": "3e45798ee2308c3a",
+   "gamma": "3f1a36371ea531a9",
+   "phi": "3fe999999999999a",
+   "period": 7,
+   "inside": true,
+   "route_2_radius_minus_one": "-1.42856e-5"
+  },
+  {
+   "name": "start 0 AAdA m=7",
+   "alpha": "3fc99b90ea9e6eec",
+   "beta": "3f9480a5ff43f293",
+   "gamma": "3fb47eae472ad5d0",
+   "phi": "3fec7ae147ae147b",
+   "period": 7,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.0128467"
+  },
+  {
+   "name": "start 1 AAdA m=7",
+   "alpha": "3fe0000000000000",
+   "beta": "3fc333daf8df7a4e",
+   "gamma": "3fc333daf8df7a4e",
+   "phi": "3feda1cac083126f",
+   "period": 7,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.0192042"
+  },
+  {
+   "name": "start 2 AAdA m=7",
+   "alpha": "3fe9991bc5586446",
+   "beta": "3fe1eae9ef8f9dd7",
+   "gamma": "3fb99b90ea9e6ee8",
+   "phi": "3feac083126e978e",
+   "period": 7,
+   "inside": false,
+   "route_2_radius_minus_one": "0.00178712"
+  },
+  {
+   "name": "start 3 AAdA m=7",
+   "alpha": "3fd666e43aa79bba",
+   "beta": "3fd1eb91b20342b7",
+   "gamma": "3fe0a352ec56c2eb",
+   "phi": "3fee353f7ced9169",
+   "period": 7,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.0139008"
+  },
+  {
+   "name": "corner AAdA m=12",
+   "alpha": "3f1a36e2eb1c432d",
+   "beta": "3e45798ee2308c3a",
+   "gamma": "3f1a36371ea531a9",
+   "phi": "3fe999999999999a",
+   "period": 12,
+   "inside": true,
+   "route_2_radius_minus_one": "-8.3333e-6"
+  },
+  {
+   "name": "start 0 AAdA m=12",
+   "alpha": "3fc99b90ea9e6eec",
+   "beta": "3f9480a5ff43f293",
+   "gamma": "3fb47eae472ad5d0",
+   "phi": "3fec7ae147ae147b",
+   "period": 12,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.00679459"
+  },
+  {
+   "name": "start 1 AAdA m=12",
+   "alpha": "3fe0000000000000",
+   "beta": "3fc333daf8df7a4e",
+   "gamma": "3fc333daf8df7a4e",
+   "phi": "3feda1cac083126f",
+   "period": 12,
+   "inside": true,
+   "route_2_radius_minus_one": "-0.00138143"
+  },
+  {
+   "name": "start 2 AAdA m=12",
+   "alpha": "3fe9991bc5586446",
+   "beta": "3fe1eae9ef8f9dd7",
+   "gamma": "3fb99b90ea9e6ee8",
+   "phi": "3feac083126e978e",
+   "period": 12,
+   "inside": false,
+   "route_2_radius_minus_one": "0.00169836"
+  },
+  {
+   "name": "start 3 AAdA m=12",
+   "alpha": "3fd666e43aa79bba",
+   "beta": "3fd1eb91b20342b7",
+   "gamma": "3fe0a352ec56c2eb",
+   "phi": "3fee353f7ced9169",
+   "period": 12,
+   "inside": false,
+   "route_2_radius_minus_one": "0.019771"
+  },
+  {
+   "name": "corner AAdA m=52",
+   "alpha": "3f1a36e2eb1c432d",
+   "beta": "3e45798ee2308c3a",
+   "gamma": "3f1a36371ea531a9",
+   "phi": "3fe999999999999a",
+   "period": 52,
+   "inside": true,
+   "route_2_radius_minus_one": "-1.92307e-6"
+  },
+  {
+   "name": "start 0 AAdA m=52",
+   "alpha": "3fc99b90ea9e6eec",
+   "beta": "3f9480a5ff43f293",
+   "gamma": "3fb47eae472ad5d0",
+   "phi": "3fec7ae147ae147b",
+   "period": 52,
+   "inside": true,
+   "route_2_radius_minus_one": "-5.22904e-5"
+  },
+  {
+   "name": "start 1 AAdA m=52",
+   "alpha": "3fe0000000000000",
+   "beta": "3fc333daf8df7a4e",
+   "gamma": "3fc333daf8df7a4e",
+   "phi": "3feda1cac083126f",
+   "period": 52,
+   "inside": false,
+   "route_2_radius_minus_one": "0.000443437"
+  },
+  {
+   "name": "start 2 AAdA m=52",
+   "alpha": "3fe9991bc5586446",
+   "beta": "3fe1eae9ef8f9dd7",
+   "gamma": "3fb99b90ea9e6ee8",
+   "phi": "3feac083126e978e",
+   "period": 52,
+   "inside": false,
+   "route_2_radius_minus_one": "0.000442256"
+  },
+  {
+   "name": "start 3 AAdA m=52",
+   "alpha": "3fd666e43aa79bba",
+   "beta": "3fd1eb91b20342b7",
+   "gamma": "3fe0a352ec56c2eb",
+   "phi": "3fee353f7ced9169",
+   "period": 52,
+   "inside": false,
+   "route_2_radius_minus_one": "0.00514072"
+  }
+ ]
+}

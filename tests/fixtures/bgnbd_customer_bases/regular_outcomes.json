@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "crate_version": "0.2.2",
+  "bases": [
+    {
+      "name": "r00",
+      "fit": "converged",
+      "histories": 219,
+      "refused_forecasts": [],
+      "refused_walks": []
+    },
+    {
+      "name": "r01",
+      "fit": "converged",
+      "histories": 365,
+      "refused_forecasts": [],
+      "refused_walks": []
+    },
+    {
+      "name": "r02",
+      "fit": "converged",
+      "histories": 313,
+      "refused_forecasts": [],
+      "refused_walks": []
+    },
+    {
+      "name": "r03",
+      "fit": "converged",
+      "histories": 211,
+      "refused_forecasts": [],
+      "refused_walks": []
+    },
+    {
+      "name": "r04",
+      "fit": "converged",
+      "histories": 266,
+      "refused_forecasts": [],
+      "refused_walks": []
+    },
+    {
+      "name": "r05",
+      "fit": "converged",
+      "histories": 247,
+      "refused_forecasts": [],
+      "refused_walks": []
+    },
+    {
+      "name": "r06",
+      "fit": "converged",
+      "histories": 319,
+      "refused_forecasts": [],
+      "refused_walks": []
+    },
+    {
+      "name": "r07",
+      "fit": "converged",
+      "histories": 210,
+      "refused_forecasts": [],
+      "refused_walks": []
+    },
+    {
+      "name": "r08",
+      "fit": "converged",
+      "histories": 173,
+      "refused_forecasts": [],
+      "refused_walks": []
+    },
+    {
+      "name": "r09",
+      "fit": "converged",
+      "histories": 271,
+      "refused_forecasts": [],
+      "refused_walks": []
+    },
+    {
+      "name": "r10",
+      "fit": "converged",
+      "histories": 395,
+      "refused_forecasts": [],
+      "refused_walks": []
+    },
+    {
+      "name": "r11",
+      "fit": "converged",
+      "histories": 383,
+      "refused_forecasts": [],
+      "refused_walks": []
+    }
+  ]
+}

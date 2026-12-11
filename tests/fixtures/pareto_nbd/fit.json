@@ -1,0 +1,808 @@
+{
+  "attempts": [
+    {
+      "evaluations": 342,
+      "id": 0,
+      "independent_log_score": [
+        7.905445352229812e-06,
+        -3.958895721356548e-06,
+        -1.529597199889654e-05,
+        7.328780264992396e-06
+      ],
+      "iterations": 173,
+      "log_score_infinity_norm": 1.529597199889654e-05,
+      "message": "Optimization terminated successfully.",
+      "natural_start": [
+        0.8,
+        2.0,
+        0.7,
+        7.0
+      ],
+      "package_scaled_objective": -7716.301767138215,
+      "parameters": [
+        0.9182115481322275,
+        2.387320473308428,
+        0.6111338846245984,
+        4.622285055034401
+      ],
+      "scaled_log_start": [
+        -0.2231435513142097,
+        -2.995055845308486,
+        -0.35667494393873245,
+        -1.742292876813118
+      ],
+      "scaled_natural_start": [
+        0.8,
+        0.05003383285373415,
+        0.7,
+        0.17511841498806954
+      ],
+      "status": 0,
+      "success": true,
+      "unscaled_total_negative_log_likelihood": 7847.915002026483,
+      "warning_types": []
+    },
+    {
+      "evaluations": 409,
+      "id": 1,
+      "independent_log_score": [
+        -9.191018827237052e-06,
+        7.872440946909975e-06,
+        -5.91116450132656e-06,
+        3.7083514346503144e-06
+      ],
+      "iterations": 216,
+      "log_score_infinity_norm": 9.191018827237052e-06,
+      "message": "Optimization terminated successfully.",
+      "natural_start": [
+        1.5,
+        4.0,
+        1.5,
+        12.0
+      ],
+      "package_scaled_objective": -7716.301767138216,
+      "parameters": [
+        0.9182114961690342,
+        2.3873204114112583,
+        0.6111339594117906,
+        4.622286053306843
+      ],
+      "scaled_log_start": [
+        0.4054651081081644,
+        -2.3019086647485407,
+        0.4054651081081644,
+        -1.2032963760804312
+      ],
+      "scaled_natural_start": [
+        1.5,
+        0.1000676657074683,
+        1.5,
+        0.30020299712240495
+      ],
+      "status": 0,
+      "success": true,
+      "unscaled_total_negative_log_likelihood": 7847.915002026483,
+      "warning_types": []
+    },
+    {
+      "evaluations": 348,
+      "id": 2,
+      "independent_log_score": [
+        2.0056991468120344e-05,
+        -1.0880430583171119e-05,
+        -2.0253125199154454e-07,
+        2.1889424971499594e-06
+      ],
+      "iterations": 180,
+      "log_score_infinity_norm": 2.0056991468120344e-05,
+      "message": "Optimization terminated successfully.",
+      "natural_start": [
+        0.4,
+        1.0,
+        0.4,
+        3.0
+      ],
+      "package_scaled_objective": -7716.301767138215,
+      "parameters": [
+        0.9182115992663304,
+        2.3873205636830925,
+        0.6111339640527065,
+        4.622285676480403
+      ],
+      "scaled_log_start": [
+        -0.916290731874155,
+        -3.6882030258684315,
+        -0.916290731874155,
+        -2.5895907372003215
+      ],
+      "scaled_natural_start": [
+        0.4,
+        0.025016916426867077,
+        0.4,
+        0.07505074928060124
+      ],
+      "status": 0,
+      "success": true,
+      "unscaled_total_negative_log_likelihood": 7847.915002026484,
+      "warning_types": []
+    },
+    {
+      "evaluations": 486,
+      "id": 3,
+      "independent_log_score": [
+        -2.5634388027606647e-05,
+        3.4263230375475295e-05,
+        -7.85922557400287e-06,
+        -1.291926378821362e-06
+      ],
+      "iterations": 256,
+      "log_score_infinity_norm": 3.4263230375475295e-05,
+      "message": "Optimization terminated successfully.",
+      "natural_start": [
+        2.5,
+        7.0,
+        0.9,
+        10.0
+      ],
+      "package_scaled_objective": -7716.301767138214,
+      "parameters": [
+        0.9182116103380178,
+        2.387320748925342,
+        0.611133788234872,
+        4.622283487437243
+      ],
+      "scaled_log_start": [
+        0.9162907318741551,
+        -1.742292876813118,
+        -0.10536051565782628,
+        -1.3856179328743858
+      ],
+      "scaled_natural_start": [
+        2.5,
+        0.17511841498806954,
+        0.9,
+        0.25016916426867075
+      ],
+      "status": 0,
+      "success": true,
+      "unscaled_total_negative_log_likelihood": 7847.915002026485,
+      "warning_types": []
+    }
+  ],
+  "deliberately_exhausted_attempt": {
+    "message": "Maximum number of function evaluations has been exceeded.",
+    "objective_scaled": -7135.831221275241,
+    "parameters_scaled": [
+      1.0,
+      1.0,
+      1.0,
+      1.05
+    ],
+    "selected": false,
+    "status": 1,
+    "success": false
+  },
+  "fitted_predictions": [
+    {
+      "h": 12.0,
+      "independent": {
+        "expected_purchases": "7.4600777390970555080223661242943376900165873630737803992984086",
+        "log_likelihood": "-40.810740360438220372936102266925234623177016454960106536096881",
+        "probability_active": "0.96562453095845482084279190854511215984289256522445815055381112"
+      },
+      "raw_package": {
+        "expected_purchases": {
+          "absolute_error": 7.105427357601002e-15,
+          "qualified": true,
+          "status": "finite",
+          "value": 7.460077739097063,
+          "warning_types": []
+        },
+        "log_likelihood": {
+          "absolute_error": 0.0,
+          "qualified": true,
+          "status": "finite",
+          "value": -40.81074036043822,
+          "warning_types": []
+        },
+        "probability_active": {
+          "absolute_error": 2.220446049250313e-16,
+          "qualified": true,
+          "status": "finite",
+          "value": 0.9656245309584546,
+          "warning_types": []
+        }
+      },
+      "row": 0
+    },
+    {
+      "h": 12.0,
+      "independent": {
+        "expected_purchases": "0.013555106459564245371237330278768411584518406989670395847485591",
+        "log_likelihood": "-1.1443624743864742107036008742020164315769297325894716907682815",
+        "probability_active": "0.056113454248337259252702491017703015559483068971836982712381989"
+      },
+      "raw_package": {
+        "expected_purchases": {
+          "absolute_error": 2.949029909160572e-17,
+          "qualified": true,
+          "status": "finite",
+          "value": 0.013555106459564275,
+          "warning_types": []
+        },
+        "log_likelihood": {
+          "absolute_error": 2.220446049250313e-16,
+          "qualified": true,
+          "status": "finite",
+          "value": -1.1443624743864744,
+          "warning_types": []
+        },
+        "probability_active": {
+          "absolute_error": 2.0816681711721685e-17,
+          "qualified": true,
+          "status": "finite",
+          "value": 0.05611345424833728,
+          "warning_types": []
+        }
+      },
+      "row": 1
+    },
+    {
+      "h": 12.0,
+      "independent": {
+        "expected_purchases": "2.0716779226784994954015590164453605987339892549164198526707088",
+        "log_likelihood": "-3.6594837267449367042949367278515517702515204243956147516529311",
+        "probability_active": "0.92458194894582185351418029214756187767289868772763018610238787"
+      },
+      "raw_package": {
+        "expected_purchases": {
+          "absolute_error": 8.881784197001252e-16,
+          "qualified": true,
+          "status": "finite",
+          "value": 2.0716779226785005,
+          "warning_types": []
+        },
+        "log_likelihood": {
+          "absolute_error": 4.440892098500626e-16,
+          "qualified": true,
+          "status": "finite",
+          "value": -3.659483726744937,
+          "warning_types": []
+        },
+        "probability_active": {
+          "absolute_error": 2.220446049250313e-16,
+          "qualified": true,
+          "status": "finite",
+          "value": 0.9245819489458221,
+          "warning_types": []
+        }
+      },
+      "row": 2
+    },
+    {
+      "h": 12.0,
+      "independent": {
+        "expected_purchases": "1.3002462623471887614447579574395610122608299806168265153293104",
+        "log_likelihood": "-4.0408012374503958228990891436400881907204601355120741441528244",
+        "probability_active": "0.72421450079290165721486849474926948251028053838349605063806808"
+      },
+      "raw_package": {
+        "expected_purchases": {
+          "absolute_error": 0.0,
+          "qualified": true,
+          "status": "finite",
+          "value": 1.3002462623471887,
+          "warning_types": []
+        },
+        "log_likelihood": {
+          "absolute_error": 0.0,
+          "qualified": true,
+          "status": "finite",
+          "value": -4.040801237450395,
+          "warning_types": []
+        },
+        "probability_active": {
+          "absolute_error": 0.0,
+          "qualified": true,
+          "status": "finite",
+          "value": 0.7242145007929016,
+          "warning_types": []
+        }
+      },
+      "row": 3
+    },
+    {
+      "h": 12.0,
+      "independent": {
+        "expected_purchases": "11.062642730037969176638210779988289791990638535957595269053839",
+        "log_likelihood": "-18.378407842008970034932373643383915416879384412937270440544108",
+        "probability_active": "0.95908891577550013996320453614935080263432241490938993048001876"
+      },
+      "raw_package": {
+        "expected_purchases": {
+          "absolute_error": 2.1316282072803006e-14,
+          "qualified": true,
+          "status": "finite",
+          "value": 11.062642730037991,
+          "warning_types": []
+        },
+        "log_likelihood": {
+          "absolute_error": 7.105427357601002e-15,
+          "qualified": true,
+          "status": "finite",
+          "value": -18.378407842008976,
+          "warning_types": []
+        },
+        "probability_active": {
+          "absolute_error": 3.3306690738754696e-16,
+          "qualified": true,
+          "status": "finite",
+          "value": 0.9590889157754998,
+          "warning_types": []
+        }
+      },
+      "row": 10
+    },
+    {
+      "h": 12.0,
+      "independent": {
+        "expected_purchases": "0.16184688692158405695597963723628585754530224910932086659329614",
+        "log_likelihood": "-1.0115450432591370114301534342626896723663053633693780409998071",
+        "probability_active": "0.24815553015309727961099514352651305689393706227608662173274885"
+      },
+      "raw_package": {
+        "expected_purchases": {
+          "absolute_error": 2.7755575615628914e-17,
+          "qualified": true,
+          "status": "finite",
+          "value": 0.16184688692158408,
+          "warning_types": []
+        },
+        "log_likelihood": {
+          "absolute_error": 6.661338147750939e-16,
+          "qualified": true,
+          "status": "finite",
+          "value": -1.0115450432591364,
+          "warning_types": []
+        },
+        "probability_active": {
+          "absolute_error": 5.551115123125783e-17,
+          "qualified": true,
+          "status": "finite",
+          "value": 0.24815553015309721,
+          "warning_types": []
+        }
+      },
+      "row": 50
+    },
+    {
+      "h": 12.0,
+      "independent": {
+        "expected_purchases": "0.76859655499188583160371656618492496747296909682182158965347113",
+        "log_likelihood": "-15.833373056744769279613847703691387198853384320456866090851361",
+        "probability_active": "0.40320582715512993030290672974703943348334980951123981814385219"
+      },
+      "raw_package": {
+        "expected_purchases": {
+          "absolute_error": 1.1102230246251565e-16,
+          "qualified": true,
+          "status": "finite",
+          "value": 0.768596554991886,
+          "warning_types": []
+        },
+        "log_likelihood": {
+          "absolute_error": 0.0,
+          "qualified": true,
+          "status": "finite",
+          "value": -15.833373056744769,
+          "warning_types": []
+        },
+        "probability_active": {
+          "absolute_error": 3.3306690738754696e-16,
+          "qualified": true,
+          "status": "finite",
+          "value": 0.4032058271551296,
+          "warning_types": []
+        }
+      },
+      "row": 100
+    },
+    {
+      "h": 12.0,
+      "independent": {
+        "expected_purchases": "0.26458522863838733482265911504814092788768332889950218460122756",
+        "log_likelihood": "-15.667241479571493055504674745555439585981868140109567987401953",
+        "probability_active": "0.15532569268707478547847184575752347693831771138596303208032306"
+      },
+      "raw_package": {
+        "expected_purchases": {
+          "absolute_error": 5.551115123125783e-17,
+          "qualified": true,
+          "status": "finite",
+          "value": 0.2645852286383874,
+          "warning_types": []
+        },
+        "log_likelihood": {
+          "absolute_error": 1.7763568394002505e-15,
+          "qualified": true,
+          "status": "finite",
+          "value": -15.66724147957149,
+          "warning_types": []
+        },
+        "probability_active": {
+          "absolute_error": 1.942890293094024e-16,
+          "qualified": true,
+          "status": "finite",
+          "value": 0.15532569268707458,
+          "warning_types": []
+        }
+      },
+      "row": 250
+    },
+    {
+      "h": 12.0,
+      "independent": {
+        "expected_purchases": "1.992368534883174510891620098476366603221378610779607246233703",
+        "log_likelihood": "-18.666406182280090362408039572254258908150878681306385751444058",
+        "probability_active": "0.92277080278314833960261929963390673303704126063808811378449757"
+      },
+      "raw_package": {
+        "expected_purchases": {
+          "absolute_error": 6.661338147750939e-16,
+          "qualified": true,
+          "status": "finite",
+          "value": 1.992368534883174,
+          "warning_types": []
+        },
+        "log_likelihood": {
+          "absolute_error": 3.552713678800501e-15,
+          "qualified": true,
+          "status": "finite",
+          "value": -18.666406182280088,
+          "warning_types": []
+        },
+        "probability_active": {
+          "absolute_error": 1.1102230246251565e-16,
+          "qualified": true,
+          "status": "finite",
+          "value": 0.9227708027831483,
+          "warning_types": []
+        }
+      },
+      "row": 500
+    },
+    {
+      "h": 12.0,
+      "independent": {
+        "expected_purchases": "4.252543794639603149621778255082829799003017909222654966514213",
+        "log_likelihood": "-13.558277634150215462070837130320184774195779110435895593668672",
+        "probability_active": "0.84671581911107593681935783437781780838717056957527298461533015"
+      },
+      "raw_package": {
+        "expected_purchases": {
+          "absolute_error": 7.105427357601002e-15,
+          "qualified": true,
+          "status": "finite",
+          "value": 4.252543794639596,
+          "warning_types": []
+        },
+        "log_likelihood": {
+          "absolute_error": 3.552713678800501e-15,
+          "qualified": true,
+          "status": "finite",
+          "value": -13.558277634150212,
+          "warning_types": []
+        },
+        "probability_active": {
+          "absolute_error": 1.2212453270876722e-15,
+          "qualified": true,
+          "status": "finite",
+          "value": 0.8467158191110747,
+          "warning_types": []
+        }
+      },
+      "row": 750
+    },
+    {
+      "h": 12.0,
+      "independent": {
+        "expected_purchases": "0.76949118570414272788378806941033330518947806433784249308925885",
+        "log_likelihood": "-4.6016353176154259392296200141374892006101512762331273464380829",
+        "probability_active": "0.56987101270986608186911898273253281389877870900264631767988654"
+      },
+      "raw_package": {
+        "expected_purchases": {
+          "absolute_error": 0.0,
+          "qualified": true,
+          "status": "finite",
+          "value": 0.7694911857041428,
+          "warning_types": []
+        },
+        "log_likelihood": {
+          "absolute_error": 0.0,
+          "qualified": true,
+          "status": "finite",
+          "value": -4.601635317615426,
+          "warning_types": []
+        },
+        "probability_active": {
+          "absolute_error": 0.0,
+          "qualified": true,
+          "status": "finite",
+          "value": 0.5698710127098661,
+          "warning_types": []
+        }
+      },
+      "row": 999
+    }
+  ],
+  "independent_attempts": [
+    {
+      "evaluations": 19,
+      "iterations": 14,
+      "log_score": [
+        6.952933562232033e-08,
+        -1.1075472028387878e-07,
+        -2.4476403848172623e-08,
+        4.034344525116751e-10
+      ],
+      "log_score_infinity_norm": 1.1075472028387878e-07,
+      "log_start": [
+        -0.2231435513142097,
+        0.6931471805599453,
+        -0.35667494393873245,
+        1.9459101490553132
+      ],
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "natural_start": [
+        0.8,
+        2.0,
+        0.7,
+        7.0
+      ],
+      "objective": 7847.915002026483,
+      "parameters": [
+        0.9182115343658579,
+        2.387320452711303,
+        0.6111339385408255,
+        4.622285504938694
+      ],
+      "status": 0,
+      "success": true
+    },
+    {
+      "evaluations": 26,
+      "iterations": 18,
+      "log_score": [
+        -9.928470261821865e-06,
+        1.0867131928327112e-05,
+        6.251452275118918e-06,
+        -3.85128026775261e-06
+      ],
+      "log_score_infinity_norm": 1.0867131928327112e-05,
+      "log_start": [
+        0.4054651081081644,
+        1.3862943611198906,
+        0.4054651081081644,
+        2.4849066497880004
+      ],
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "natural_start": [
+        1.5,
+        4.0,
+        1.5,
+        12.0
+      ],
+      "objective": 7847.915002026483,
+      "parameters": [
+        0.9182115489087663,
+        2.387320526488125,
+        0.6111339399830552,
+        4.6222853768279215
+      ],
+      "status": 0,
+      "success": true
+    },
+    {
+      "evaluations": 22,
+      "iterations": 17,
+      "log_score": [
+        1.1024572332818394e-07,
+        -7.747546530989524e-07,
+        -5.688427022754183e-07,
+        4.6511859497222474e-07
+      ],
+      "log_score_infinity_norm": 7.747546530989524e-07,
+      "log_start": [
+        -0.916290731874155,
+        0.0,
+        -0.916290731874155,
+        1.0986122886681098
+      ],
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "natural_start": [
+        0.4,
+        1.0,
+        0.4,
+        3.0
+      ],
+      "objective": 7847.915002026484,
+      "parameters": [
+        0.9182115269144303,
+        2.387320434564747,
+        0.611133943743864,
+        4.622285607138199
+      ],
+      "status": 0,
+      "success": true
+    },
+    {
+      "evaluations": 22,
+      "iterations": 18,
+      "log_score": [
+        -1.1741657646169301e-08,
+        5.204442188322389e-08,
+        -3.395170683484494e-08,
+        1.2497559043200823e-08
+      ],
+      "log_score_infinity_norm": 5.204442188322389e-08,
+      "log_start": [
+        0.9162907318741551,
+        1.9459101490553132,
+        -0.10536051565782628,
+        2.302585092994046
+      ],
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "natural_start": [
+        2.5,
+        7.0,
+        0.9,
+        10.0
+      ],
+      "objective": 7847.915002026483,
+      "parameters": [
+        0.9182115347581759,
+        2.3873204543797906,
+        0.6111339386951135,
+        4.622285506857273
+      ],
+      "status": 0,
+      "success": true
+    }
+  ],
+  "independent_full_high_precision_negative_log_likelihood": "7847.915002026566595505412546863690080063751523422738",
+  "independent_hessian_condition": 145.7053004724622,
+  "independent_hessian_eigenvalues": [
+    8.446878148610985,
+    66.85635960588155,
+    444.4602595878849,
+    1230.7549186976387
+  ],
+  "independent_score_finite_differences": [
+    {
+      "analytic_score": [
+        6.952933562232033e-08,
+        -1.1075472028387878e-07,
+        -2.4476403848172623e-08,
+        4.034344525116751e-10
+      ],
+      "central_objective_score": [
+        1.141415850725025e-06,
+        4.092726157978177e-07,
+        8.049028110690415e-07,
+        -2.2737367544323206e-08
+      ],
+      "max_absolute_difference": 1.0718865151027046e-06,
+      "step": 0.0001
+    },
+    {
+      "analytic_score": [
+        6.952933562232033e-08,
+        -1.1075472028387878e-07,
+        -2.4476403848172623e-08,
+        4.034344525116751e-10
+      ],
+      "central_objective_score": [
+        4.5474735088646405e-08,
+        -9.094947017729281e-08,
+        0.0,
+        0.0
+      ],
+      "max_absolute_difference": 2.4476403848172623e-08,
+      "step": 1e-05
+    }
+  ],
+  "independent_selected": {
+    "evaluations": 19,
+    "iterations": 14,
+    "log_score": [
+      6.952933562232033e-08,
+      -1.1075472028387878e-07,
+      -2.4476403848172623e-08,
+      4.034344525116751e-10
+    ],
+    "log_score_infinity_norm": 1.1075472028387878e-07,
+    "log_start": [
+      -0.2231435513142097,
+      0.6931471805599453,
+      -0.35667494393873245,
+      1.9459101490553132
+    ],
+    "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+    "natural_start": [
+      0.8,
+      2.0,
+      0.7,
+      7.0
+    ],
+    "objective": 7847.915002026483,
+    "parameters": [
+      0.9182115343658579,
+      2.387320452711303,
+      0.6111339385408255,
+      4.622285504938694
+    ],
+    "status": 0,
+    "success": true
+  },
+  "package_vs_independent_parameter_max_relative_error": 1.1863571569570297e-07,
+  "parameters": [
+    0.9182114961690342,
+    2.3873204114112583,
+    0.6111339594117906,
+    4.622286053306843
+  ],
+  "quadrature_order_objective_difference": 9.731593308970332e-11,
+  "scale_time": 0.025016916426867077,
+  "scaled_objective_correction": -15564.216769164781,
+  "selected_attempt": 1,
+  "solver": {
+    "fatol": 1e-09,
+    "independent": "L-BFGS-B, analytic score of positive Gauss-Legendre integral",
+    "independent_ftol": 1e-15,
+    "independent_gtol": 1e-08,
+    "independent_log_bounds": [
+      -12,
+      12
+    ],
+    "independent_maxfun": 1200,
+    "independent_maxiter": 600,
+    "independent_maxls": 40,
+    "maxfev": 8000,
+    "maxiter": 4000,
+    "package": "Nelder-Mead",
+    "package_bounds": "none; nonpositive natural parameters give infinity",
+    "penalty": 0,
+    "tol": 1e-10,
+    "xatol": 1e-10
+  },
+  "status": "qualified_local_stationary_optimum",
+  "transformations": {
+    "independent_high_precision_weighted_nll": "270.719793736466616482741113486618263038868994115142795988637",
+    "integer_weights": [
+      1,
+      2,
+      3,
+      1,
+      2,
+      3,
+      1,
+      2,
+      3,
+      1,
+      2,
+      3,
+      1,
+      2,
+      3,
+      1
+    ],
+    "maximum_log_likelihood_jacobian_error": 2.842170943040401e-14,
+    "package_normalized_nll": 139.72634515430533,
+    "package_repeated_objective": 270.7197937364666,
+    "repeated_total_nll": 270.7197937364666,
+    "time_factor": 7.0,
+    "weighted_total_nll": 270.7197937364666,
+    "weights_mean": 1.9375
+  }
+}

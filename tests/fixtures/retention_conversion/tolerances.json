@@ -1,0 +1,6 @@
+{
+  "absolute": 0.0,
+  "frozen_before_native_comparison": true,
+  "relative": 5e-13,
+  "rule": "abs(actual-truth)<=absolute+relative*abs(truth)"
+}

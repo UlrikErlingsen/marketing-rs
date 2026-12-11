@@ -1,0 +1,24 @@
+{
+ "status": "passed",
+ "answer_checks": 3401,
+ "manifest_checks": 0,
+ "fixed_cases": 392,
+ "scaled_integral_cases": 451,
+ "large_shape_cases": 114,
+ "extra_median_cases": 46,
+ "extra_ratio_cases": 6,
+ "fits": 8,
+ "precision_digits": 80,
+ "largest_difference_to_third_route": {
+  "discounted_lifetime": "1.0638724261654993e-16",
+  "expected_lifetime": "1.0548163217194648e-16",
+  "large_shape": "1.0248367755751042e-16",
+  "log_likelihood_active": "1.0628068119110599e-16",
+  "log_likelihood_cancelled": "1.083933813381918e-16",
+  "median_lifetime": "9.964307917146467e-17",
+  "retention": "9.586797879542392e-17",
+  "scaled_integral": "1.0981918030210325e-16",
+  "survival": "1.0706233496866698e-16"
+ },
+ "method": "incomplete beta survival, its numerical derivative, beta function, secant root, time integral, continued fraction, profile likelihood"
+}

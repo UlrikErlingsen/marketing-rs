@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "recorder": "tools/reference/sbg_series_bits (src/main.rs, record.py)",
+  "recorder_sha256": {
+    "src/main.rs": "1aa36e5a0de3fa36f763b86740b2ae79601865509295d19450431de3d9c9a684",
+    "record.py": "4d76e27acd643a83d81b4ae7dba3635393e6b0e68710267e3835a7443e3547a5"
+  },
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "platform": "Linux x86_64",
+  "profile": "release",
+  "cases": 203,
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "README.md": {
+      "bytes": 2282,
+      "sha256": "3f5dea16672d60e6f0b23e7b7b7dffdec73626a0c36d1e27240ebc0e15b8dd01"
+    },
+    "keys.json": {
+      "bytes": 119055,
+      "sha256": "b42735917b1ebb635f6ab7d21b57730874e276a2cb7610fcb1c5dbeeab7afc40"
+    }
+  }
+}

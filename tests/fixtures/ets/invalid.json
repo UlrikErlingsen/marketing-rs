@@ -1,0 +1,566 @@
+[
+  {
+    "expected_status": "reject",
+    "id": "empty-data",
+    "input": {
+      "horizon": 19,
+      "id": "empty-data",
+      "initial": {
+        "level": 2.5
+      },
+      "parameters": {
+        "alpha": 0.375
+      },
+      "period": null,
+      "trend": "none",
+      "y": []
+    },
+    "reason": "empty observations"
+  },
+  {
+    "expected_status": "reject",
+    "id": "matrix-data",
+    "input": {
+      "horizon": 19,
+      "id": "matrix-data",
+      "initial": {
+        "level": 2.5
+      },
+      "parameters": {
+        "alpha": 0.375
+      },
+      "period": null,
+      "trend": "none",
+      "y": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ]
+      ]
+    },
+    "reason": "observations must be one dimensional"
+  },
+  {
+    "expected_status": "reject",
+    "id": "nan-observation",
+    "input": {
+      "horizon": 19,
+      "id": "nan-observation",
+      "initial": {
+        "level": 2.5
+      },
+      "parameters": {
+        "alpha": 0.375
+      },
+      "period": null,
+      "trend": "none",
+      "y": [
+        1,
+        {
+          "nonfinite": "nan"
+        },
+        3
+      ]
+    },
+    "reason": "finite observations required"
+  },
+  {
+    "expected_status": "reject",
+    "id": "infinite-level",
+    "input": {
+      "horizon": 19,
+      "id": "infinite-level",
+      "initial": {
+        "level": {
+          "nonfinite": "+infinity"
+        }
+      },
+      "parameters": {
+        "alpha": 0.375
+      },
+      "period": null,
+      "trend": "none",
+      "y": [
+        -3.75,
+        0.5,
+        -3.0,
+        1.25,
+        -2.25,
+        2.0,
+        -1.5,
+        2.75,
+        -0.75,
+        3.5,
+        0.0,
+        -3.5,
+        0.75,
+        -2.75,
+        1.5,
+        -2.0,
+        2.25,
+        -1.25,
+        3.0,
+        -0.5,
+        3.75,
+        0.25,
+        -3.25
+      ]
+    },
+    "reason": "finite known states required"
+  },
+  {
+    "expected_status": "reject",
+    "id": "negative-alpha",
+    "input": {
+      "horizon": 19,
+      "id": "negative-alpha",
+      "initial": {
+        "level": 2.5
+      },
+      "parameters": {
+        "alpha": -0.1
+      },
+      "period": null,
+      "trend": "none",
+      "y": [
+        -3.75,
+        0.5,
+        -3.0,
+        1.25,
+        -2.25,
+        2.0,
+        -1.5,
+        2.75,
+        -0.75,
+        3.5,
+        0.0,
+        -3.5,
+        0.75,
+        -2.75,
+        1.5,
+        -2.0,
+        2.25,
+        -1.25,
+        3.0,
+        -0.5,
+        3.75,
+        0.25,
+        -3.25
+      ]
+    },
+    "reason": "alpha outside fixed domain"
+  },
+  {
+    "expected_status": "reject",
+    "id": "alpha-over-one",
+    "input": {
+      "horizon": 19,
+      "id": "alpha-over-one",
+      "initial": {
+        "level": 2.5
+      },
+      "parameters": {
+        "alpha": 1.1
+      },
+      "period": null,
+      "trend": "none",
+      "y": [
+        -3.75,
+        0.5,
+        -3.0,
+        1.25,
+        -2.25,
+        2.0,
+        -1.5,
+        2.75,
+        -0.75,
+        3.5,
+        0.0,
+        -3.5,
+        0.75,
+        -2.75,
+        1.5,
+        -2.0,
+        2.25,
+        -1.25,
+        3.0,
+        -0.5,
+        3.75,
+        0.25,
+        -3.25
+      ]
+    },
+    "reason": "alpha outside fixed domain"
+  },
+  {
+    "expected_status": "reject",
+    "id": "irrelevant-beta",
+    "input": {
+      "horizon": 19,
+      "id": "irrelevant-beta",
+      "initial": {
+        "level": 2.5
+      },
+      "parameters": {
+        "alpha": 0.3,
+        "beta": 0.1
+      },
+      "period": null,
+      "trend": "none",
+      "y": [
+        -3.75,
+        0.5,
+        -3.0,
+        1.25,
+        -2.25,
+        2.0,
+        -1.5,
+        2.75,
+        -0.75,
+        3.5,
+        0.0,
+        -3.5,
+        0.75,
+        -2.75,
+        1.5,
+        -2.0,
+        2.25,
+        -1.25,
+        3.0,
+        -0.5,
+        3.75,
+        0.25,
+        -3.25
+      ]
+    },
+    "reason": "absent trend rejects beta"
+  },
+  {
+    "expected_status": "reject",
+    "id": "irrelevant-period",
+    "input": {
+      "horizon": 19,
+      "id": "irrelevant-period",
+      "initial": {
+        "level": 2.5
+      },
+      "parameters": {
+        "alpha": 0.375
+      },
+      "period": 4,
+      "trend": "none",
+      "y": [
+        -3.75,
+        0.5,
+        -3.0,
+        1.25,
+        -2.25,
+        2.0,
+        -1.5,
+        2.75,
+        -0.75,
+        3.5,
+        0.0,
+        -3.5,
+        0.75,
+        -2.75,
+        1.5,
+        -2.0,
+        2.25,
+        -1.25,
+        3.0,
+        -0.5,
+        3.75,
+        0.25,
+        -3.25
+      ]
+    },
+    "reason": "season declaration and initial states must agree"
+  },
+  {
+    "expected_status": "reject",
+    "id": "negative-horizon",
+    "input": {
+      "horizon": -1,
+      "id": "negative-horizon",
+      "initial": {
+        "level": 2.5
+      },
+      "parameters": {
+        "alpha": 0.375
+      },
+      "period": null,
+      "trend": "none",
+      "y": [
+        -3.75,
+        0.5,
+        -3.0,
+        1.25,
+        -2.25,
+        2.0,
+        -1.5,
+        2.75,
+        -0.75,
+        3.5,
+        0.0,
+        -3.5,
+        0.75,
+        -2.75,
+        1.5,
+        -2.0,
+        2.25,
+        -1.25,
+        3.0,
+        -0.5,
+        3.75,
+        0.25,
+        -3.25
+      ]
+    },
+    "reason": "nonnegative integer horizon required"
+  },
+  {
+    "expected_status": "reject",
+    "id": "season-length",
+    "input": {
+      "construction": {
+        "canonical_cycle": [
+          2.25,
+          0.75,
+          1.5,
+          -0.5
+        ],
+        "initial_cycle_starting_phase": 2
+      },
+      "horizon": 19,
+      "id": "ANA-interior",
+      "initial": {
+        "level": 2.0,
+        "seasonal": [
+          1.0,
+          2.0,
+          3.0
+        ]
+      },
+      "parameters": {
+        "alpha": 0.375,
+        "gamma": 0.25
+      },
+      "period": 4,
+      "trend": "none",
+      "y": [
+        -3.75,
+        0.5,
+        -3.0,
+        1.25,
+        -2.25,
+        2.0,
+        -1.5,
+        2.75,
+        -0.75,
+        3.5,
+        0.0,
+        -3.5,
+        0.75,
+        -2.75,
+        1.5,
+        -2.0,
+        2.25,
+        -1.25,
+        3.0,
+        -0.5,
+        3.75,
+        0.25,
+        -3.25
+      ]
+    },
+    "reason": "known seasonal state length differs from period"
+  },
+  {
+    "expected_status": "reject",
+    "id": "beta-over-alpha",
+    "input": {
+      "horizon": 19,
+      "id": "beta-over-alpha",
+      "initial": {
+        "level": 2.0,
+        "trend": 1.0
+      },
+      "parameters": {
+        "alpha": 0.3,
+        "beta": 0.4
+      },
+      "period": null,
+      "trend": "add",
+      "y": [
+        -3.75,
+        0.5,
+        -3.0,
+        1.25,
+        -2.25,
+        2.0,
+        -1.5,
+        2.75,
+        -0.75,
+        3.5,
+        0.0,
+        -3.5,
+        0.75,
+        -2.75,
+        1.5,
+        -2.0,
+        2.25,
+        -1.25,
+        3.0,
+        -0.5,
+        3.75,
+        0.25,
+        -3.25
+      ]
+    },
+    "reason": "beta exceeds alpha"
+  },
+  {
+    "expected_status": "reject",
+    "id": "gamma-over-complement",
+    "input": {
+      "horizon": 19,
+      "id": "gamma-over-complement",
+      "initial": {
+        "level": 2.0,
+        "seasonal": [
+          0.0,
+          1.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "parameters": {
+        "alpha": 0.7,
+        "gamma": 0.4
+      },
+      "period": 4,
+      "trend": "none",
+      "y": [
+        -3.75,
+        0.5,
+        -3.0,
+        1.25,
+        -2.25,
+        2.0,
+        -1.5,
+        2.75,
+        -0.75,
+        3.5,
+        0.0,
+        -3.5,
+        0.75,
+        -2.75,
+        1.5,
+        -2.0,
+        2.25,
+        -1.25,
+        3.0,
+        -0.5,
+        3.75,
+        0.25,
+        -3.25
+      ]
+    },
+    "reason": "gamma exceeds one minus alpha"
+  },
+  {
+    "expected_status": "reject",
+    "id": "zero-damping",
+    "input": {
+      "horizon": 19,
+      "id": "zero-damping",
+      "initial": {
+        "level": 2.0,
+        "trend": 1.0
+      },
+      "parameters": {
+        "alpha": 0.3,
+        "beta": 0.1,
+        "phi": 0.0
+      },
+      "period": null,
+      "trend": "damped_add",
+      "y": [
+        -3.75,
+        0.5,
+        -3.0,
+        1.25,
+        -2.25,
+        2.0,
+        -1.5,
+        2.75,
+        -0.75,
+        3.5,
+        0.0,
+        -3.5,
+        0.75,
+        -2.75,
+        1.5,
+        -2.0,
+        2.25,
+        -1.25,
+        3.0,
+        -0.5,
+        3.75,
+        0.25,
+        -3.25
+      ]
+    },
+    "reason": "damping must be positive"
+  },
+  {
+    "expected_status": "reject",
+    "id": "damping-over-one",
+    "input": {
+      "horizon": 19,
+      "id": "damping-over-one",
+      "initial": {
+        "level": 2.0,
+        "trend": 1.0
+      },
+      "parameters": {
+        "alpha": 0.3,
+        "beta": 0.1,
+        "phi": 1.01
+      },
+      "period": null,
+      "trend": "damped_add",
+      "y": [
+        -3.75,
+        0.5,
+        -3.0,
+        1.25,
+        -2.25,
+        2.0,
+        -1.5,
+        2.75,
+        -0.75,
+        3.5,
+        0.0,
+        -3.5,
+        0.75,
+        -2.75,
+        1.5,
+        -2.0,
+        2.25,
+        -1.25,
+        3.0,
+        -0.5,
+        3.75,
+        0.25,
+        -3.25
+      ]
+    },
+    "reason": "damping exceeds one"
+  }
+]

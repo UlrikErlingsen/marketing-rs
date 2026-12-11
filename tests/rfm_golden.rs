@@ -7,7 +7,7 @@
 //! `marketing::rfm::scores` on every case and requires exact equality of every
 //! band, `segment()` and `total()`.
 
-use marketing::rfm::{RfmScore, scores};
+use marketing::rfm::{RfmScore, Scoring, scores};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
@@ -140,7 +140,7 @@ fn every_row_matches_the_independent_key() {
                 column(case, "monetary"),
             ),
         };
-        let actual = scores(&recency, &frequency, &monetary, groups, nested)
+        let actual = scores(&recency, &frequency, &monetary, groups, scoring(nested))
             .unwrap_or_else(|e| panic!("{id}: unexpected error {e}"));
         let expected = case["expected"].as_array().unwrap();
         assert_eq!(actual.len(), expected.len(), "{id}: row count");
@@ -157,7 +157,11 @@ fn every_row_matches_the_independent_key() {
                 want[3].as_str(),
                 "{id}: row {row} segment"
             );
-            assert_eq!(got.total(), band(&want[4]), "{id}: row {row} total");
+            assert_eq!(
+                got.total(),
+                want[4].as_u64().map(|b| u16::try_from(b).unwrap()),
+                "{id}: row {row} total"
+            );
             rows_checked += 1;
         }
     }
@@ -187,8 +191,16 @@ fn documented_error_cases_are_rejected() {
             &column(case, "frequency"),
             &column(case, "monetary"),
             groups,
-            nested,
+            scoring(nested),
         );
         assert!(result.is_err(), "{id}: expected an error, got {result:?}");
+    }
+}
+
+fn scoring(nested: bool) -> Scoring {
+    if nested {
+        Scoring::Nested
+    } else {
+        Scoring::Independent
     }
 }

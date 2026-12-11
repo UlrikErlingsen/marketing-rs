@@ -1,0 +1,26 @@
+{
+  "generator": {
+    "path": "tools/reference/bgnbd_equal_recency/generate.py",
+    "sha256": "e9e306d6e823ca6e3282ea7c92948307b9ec5cf9e42dd51c557e4fb772a5c76c"
+  },
+  "python": "3.14.4",
+  "packages": {},
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "README.md": {
+      "bytes": 1083,
+      "sha256": "8612bc122ae30f63f261a9443f117c53041b64cddbdc5b3179e7271f652d0550"
+    },
+    "expected.json": {
+      "bytes": 4079,
+      "sha256": "a0204fd81757860a5f3279ef4664a0f777b3147ca41a10019832f3df6383fa5e"
+    }
+  }
+}

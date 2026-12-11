@@ -9,7 +9,8 @@ It implements the banding rules from the crate documentation: the section "RFM a
 - `population.csv` holds 300 synthetic customers from `random.Random(20261112)`, with whole-day recency, purchase counts from 1 to 24, spend built from six price points (with a few refunds), many ties and a few NaN values in every column. Customer ids are `c0001` to `c0300`.
 - 16 hand-built inputs, written in the script: a single row, fewer rows than groups, fewer distinct values than groups, constant columns, ties broken by row order, NaN in each column and in several, rows missing recency or frequency, monetary values only in rows without recency, positive and negative infinity, positive and negative zero, extreme magnitudes and subnormals, and 520 distinct values.
 - Every input runs with groups 1, 2, 3, 5, 7 and 255, in independent and in nested mode: 204 cases and 11,076 expected rows.
-- `errors.json` holds 12 inputs that the documentation says must return an error.
+- 10 inputs with empty columns or a column with no usable value run with one group count and mode each: they answer with an empty list or with missing bands, 14 expected rows.
+- `errors.json` holds 6 inputs that the documentation says must return an error: unequal lengths and zero groups.
 
 ## Files
 
@@ -23,7 +24,7 @@ Input values are written as shortest round-trip decimal text, with `NaN`, `inf` 
 
 - In nested mode, a row without a recency band has no frequency band, because frequency is ranked within recency bands.
 - `segment()` is `None` when any band is missing.
-- "A dimension with no usable value" means a column in which every value is NaN. A nested monetary column whose only values sit in rows without recency is not an error; those rows get no monetary band.
+- A column in which every value is NaN gives every row a missing band on that dimension, and in nested mode on the dimensions ranked within it. A nested monetary column whose only values sit in rows without recency gives those rows no monetary band.
 
 ## Regenerate
 

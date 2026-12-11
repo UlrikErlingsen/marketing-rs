@@ -1,0 +1,8 @@
+{
+ "status": "passed",
+ "answer_checks": 406,
+ "manifest_checks": 0,
+ "precision_digits": 80,
+ "largest_difference_to_third_route": "1.0607858410949397e-16",
+ "method": "opposite branch of equation A1 by analytic continuation of hyp2f1, and the time integral for exp(z) E_s(z)"
+}

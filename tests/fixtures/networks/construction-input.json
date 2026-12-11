@@ -1,0 +1,813 @@
+{
+  "cases": [
+    {
+      "id": "tiny_two_triples",
+      "policy": {
+        "min_edge_weight": 1,
+        "min_term_frequency": 1,
+        "retain_isolates": true
+      },
+      "records": [
+        {
+          "post_id": "p000",
+          "tokens": [
+            "a",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p001",
+          "tokens": [
+            "a",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p002",
+          "tokens": [
+            "d",
+            "e",
+            "f"
+          ]
+        },
+        {
+          "post_id": "p003",
+          "tokens": [
+            "d",
+            "e",
+            "f"
+          ]
+        },
+        {
+          "post_id": "p004",
+          "tokens": [
+            "c",
+            "d"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repeated_tokens_and_posts",
+      "policy": {
+        "min_edge_weight": 1,
+        "min_term_frequency": 1,
+        "retain_isolates": true
+      },
+      "records": [
+        {
+          "post_id": "p000",
+          "tokens": [
+            "a",
+            "a",
+            "b",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p001",
+          "tokens": [
+            "a",
+            "a",
+            "b",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p002",
+          "tokens": [
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p003",
+          "tokens": [
+            "c",
+            "d"
+          ]
+        },
+        {
+          "post_id": "p004",
+          "tokens": [
+            "solo",
+            "solo"
+          ]
+        },
+        {
+          "post_id": "p005",
+          "tokens": []
+        },
+        {
+          "post_id": "p006",
+          "tokens": [
+            "e",
+            "f"
+          ]
+        },
+        {
+          "post_id": "p007",
+          "tokens": [
+            "solo"
+          ]
+        },
+        {
+          "post_id": "p008",
+          "tokens": [
+            "rare"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "posts_reversed",
+      "policy": {
+        "min_edge_weight": 1,
+        "min_term_frequency": 1,
+        "retain_isolates": true
+      },
+      "records": [
+        {
+          "post_id": "p008",
+          "tokens": [
+            "rare"
+          ]
+        },
+        {
+          "post_id": "p007",
+          "tokens": [
+            "solo"
+          ]
+        },
+        {
+          "post_id": "p006",
+          "tokens": [
+            "e",
+            "f"
+          ]
+        },
+        {
+          "post_id": "p005",
+          "tokens": []
+        },
+        {
+          "post_id": "p004",
+          "tokens": [
+            "solo",
+            "solo"
+          ]
+        },
+        {
+          "post_id": "p003",
+          "tokens": [
+            "c",
+            "d"
+          ]
+        },
+        {
+          "post_id": "p002",
+          "tokens": [
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p001",
+          "tokens": [
+            "a",
+            "a",
+            "b",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p000",
+          "tokens": [
+            "a",
+            "a",
+            "b",
+            "b",
+            "c"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tokens_reversed",
+      "policy": {
+        "min_edge_weight": 1,
+        "min_term_frequency": 1,
+        "retain_isolates": true
+      },
+      "records": [
+        {
+          "post_id": "p000",
+          "tokens": [
+            "c",
+            "b",
+            "b",
+            "a",
+            "a"
+          ]
+        },
+        {
+          "post_id": "p001",
+          "tokens": [
+            "c",
+            "b",
+            "b",
+            "a",
+            "a"
+          ]
+        },
+        {
+          "post_id": "p002",
+          "tokens": [
+            "c",
+            "b"
+          ]
+        },
+        {
+          "post_id": "p003",
+          "tokens": [
+            "d",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p004",
+          "tokens": [
+            "solo",
+            "solo"
+          ]
+        },
+        {
+          "post_id": "p005",
+          "tokens": []
+        },
+        {
+          "post_id": "p006",
+          "tokens": [
+            "f",
+            "e"
+          ]
+        },
+        {
+          "post_id": "p007",
+          "tokens": [
+            "solo"
+          ]
+        },
+        {
+          "post_id": "p008",
+          "tokens": [
+            "rare"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "minimum_tf_2",
+      "policy": {
+        "min_edge_weight": 1,
+        "min_term_frequency": 2,
+        "retain_isolates": true
+      },
+      "records": [
+        {
+          "post_id": "p000",
+          "tokens": [
+            "a",
+            "a",
+            "b",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p001",
+          "tokens": [
+            "a",
+            "a",
+            "b",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p002",
+          "tokens": [
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p003",
+          "tokens": [
+            "c",
+            "d"
+          ]
+        },
+        {
+          "post_id": "p004",
+          "tokens": [
+            "solo",
+            "solo"
+          ]
+        },
+        {
+          "post_id": "p005",
+          "tokens": []
+        },
+        {
+          "post_id": "p006",
+          "tokens": [
+            "e",
+            "f"
+          ]
+        },
+        {
+          "post_id": "p007",
+          "tokens": [
+            "solo"
+          ]
+        },
+        {
+          "post_id": "p008",
+          "tokens": [
+            "rare"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "minimum_edge_2_keep",
+      "policy": {
+        "min_edge_weight": 2,
+        "min_term_frequency": 1,
+        "retain_isolates": true
+      },
+      "records": [
+        {
+          "post_id": "p000",
+          "tokens": [
+            "a",
+            "a",
+            "b",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p001",
+          "tokens": [
+            "a",
+            "a",
+            "b",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p002",
+          "tokens": [
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p003",
+          "tokens": [
+            "c",
+            "d"
+          ]
+        },
+        {
+          "post_id": "p004",
+          "tokens": [
+            "solo",
+            "solo"
+          ]
+        },
+        {
+          "post_id": "p005",
+          "tokens": []
+        },
+        {
+          "post_id": "p006",
+          "tokens": [
+            "e",
+            "f"
+          ]
+        },
+        {
+          "post_id": "p007",
+          "tokens": [
+            "solo"
+          ]
+        },
+        {
+          "post_id": "p008",
+          "tokens": [
+            "rare"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "both_filters_2_drop",
+      "policy": {
+        "min_edge_weight": 2,
+        "min_term_frequency": 2,
+        "retain_isolates": false
+      },
+      "records": [
+        {
+          "post_id": "p000",
+          "tokens": [
+            "a",
+            "a",
+            "b",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p001",
+          "tokens": [
+            "a",
+            "a",
+            "b",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p002",
+          "tokens": [
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p003",
+          "tokens": [
+            "c",
+            "d"
+          ]
+        },
+        {
+          "post_id": "p004",
+          "tokens": [
+            "solo",
+            "solo"
+          ]
+        },
+        {
+          "post_id": "p005",
+          "tokens": []
+        },
+        {
+          "post_id": "p006",
+          "tokens": [
+            "e",
+            "f"
+          ]
+        },
+        {
+          "post_id": "p007",
+          "tokens": [
+            "solo"
+          ]
+        },
+        {
+          "post_id": "p008",
+          "tokens": [
+            "rare"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "minimum_tf_99_empty",
+      "policy": {
+        "min_edge_weight": 1,
+        "min_term_frequency": 99,
+        "retain_isolates": true
+      },
+      "records": [
+        {
+          "post_id": "p000",
+          "tokens": [
+            "a",
+            "a",
+            "b",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p001",
+          "tokens": [
+            "a",
+            "a",
+            "b",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p002",
+          "tokens": [
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p003",
+          "tokens": [
+            "c",
+            "d"
+          ]
+        },
+        {
+          "post_id": "p004",
+          "tokens": [
+            "solo",
+            "solo"
+          ]
+        },
+        {
+          "post_id": "p005",
+          "tokens": []
+        },
+        {
+          "post_id": "p006",
+          "tokens": [
+            "e",
+            "f"
+          ]
+        },
+        {
+          "post_id": "p007",
+          "tokens": [
+            "solo"
+          ]
+        },
+        {
+          "post_id": "p008",
+          "tokens": [
+            "rare"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "minimum_edge_99_keep",
+      "policy": {
+        "min_edge_weight": 99,
+        "min_term_frequency": 1,
+        "retain_isolates": true
+      },
+      "records": [
+        {
+          "post_id": "p000",
+          "tokens": [
+            "a",
+            "a",
+            "b",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p001",
+          "tokens": [
+            "a",
+            "a",
+            "b",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p002",
+          "tokens": [
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p003",
+          "tokens": [
+            "c",
+            "d"
+          ]
+        },
+        {
+          "post_id": "p004",
+          "tokens": [
+            "solo",
+            "solo"
+          ]
+        },
+        {
+          "post_id": "p005",
+          "tokens": []
+        },
+        {
+          "post_id": "p006",
+          "tokens": [
+            "e",
+            "f"
+          ]
+        },
+        {
+          "post_id": "p007",
+          "tokens": [
+            "solo"
+          ]
+        },
+        {
+          "post_id": "p008",
+          "tokens": [
+            "rare"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "minimum_edge_99_drop",
+      "policy": {
+        "min_edge_weight": 99,
+        "min_term_frequency": 1,
+        "retain_isolates": false
+      },
+      "records": [
+        {
+          "post_id": "p000",
+          "tokens": [
+            "a",
+            "a",
+            "b",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p001",
+          "tokens": [
+            "a",
+            "a",
+            "b",
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p002",
+          "tokens": [
+            "b",
+            "c"
+          ]
+        },
+        {
+          "post_id": "p003",
+          "tokens": [
+            "c",
+            "d"
+          ]
+        },
+        {
+          "post_id": "p004",
+          "tokens": [
+            "solo",
+            "solo"
+          ]
+        },
+        {
+          "post_id": "p005",
+          "tokens": []
+        },
+        {
+          "post_id": "p006",
+          "tokens": [
+            "e",
+            "f"
+          ]
+        },
+        {
+          "post_id": "p007",
+          "tokens": [
+            "solo"
+          ]
+        },
+        {
+          "post_id": "p008",
+          "tokens": [
+            "rare"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "singletons_only",
+      "policy": {
+        "min_edge_weight": 1,
+        "min_term_frequency": 1,
+        "retain_isolates": true
+      },
+      "records": [
+        {
+          "post_id": "p000",
+          "tokens": [
+            "x",
+            "x"
+          ]
+        },
+        {
+          "post_id": "p001",
+          "tokens": [
+            "y"
+          ]
+        },
+        {
+          "post_id": "p002",
+          "tokens": [
+            "x"
+          ]
+        },
+        {
+          "post_id": "p003",
+          "tokens": []
+        }
+      ]
+    },
+    {
+      "id": "empty_corpus",
+      "policy": {
+        "min_edge_weight": 1,
+        "min_term_frequency": 1,
+        "retain_isolates": true
+      },
+      "records": []
+    },
+    {
+      "id": "empty_posts",
+      "policy": {
+        "min_edge_weight": 1,
+        "min_term_frequency": 1,
+        "retain_isolates": true
+      },
+      "records": [
+        {
+          "post_id": "p000",
+          "tokens": []
+        },
+        {
+          "post_id": "p001",
+          "tokens": []
+        }
+      ]
+    },
+    {
+      "id": "prepared_tokens_unchanged",
+      "policy": {
+        "min_edge_weight": 1,
+        "min_term_frequency": 1,
+        "retain_isolates": true
+      },
+      "records": [
+        {
+          "post_id": "p000",
+          "tokens": [
+            "tag",
+            "Tag",
+            "#tag",
+            "é",
+            "é"
+          ]
+        },
+        {
+          "post_id": "p001",
+          "tokens": [
+            "tag",
+            "Tag",
+            "tag"
+          ]
+        },
+        {
+          "post_id": "p002",
+          "tokens": [
+            "孤立"
+          ]
+        }
+      ]
+    }
+  ]
+}

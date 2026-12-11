@@ -1,4 +1,5 @@
 {
+  "licence": "The data in this folder were generated for this crate and are under MIT OR Apache-2.0; a third-party licence file here keeps its own terms.",
   "format": "bgnbd-large-r-reference-v1",
   "source": "https://doi.org/10.1287/mksc.1040.0098",
   "cases": 87,
@@ -10,20 +11,20 @@
       "bytes": 1537
     },
     "README.md": {
-      "sha256": "4dab78883c00d82d33a827bd02c14308fbb121e65b3fddbaa2d5e15108809c42",
-      "bytes": 2470
+      "sha256": "ce0361b9f0f3e55333505c483cc9014fcfe7773fe6d8e6bf10d935ab4d7f1516",
+      "bytes": 2864
     },
     "expected.json": {
-      "sha256": "4c8e1e24cf56b71baa8fc43c200014053423e0c80e5f769d6db23e654e7e4553",
-      "bytes": 112167
+      "sha256": "7746e5c945d55b76914ac0d3d685f62bf4c2c583f60f5a58b866676815f2cdcd",
+      "bytes": 112184
     },
     "generate.py": {
-      "sha256": "1213fe4b5a477231d89749a135fe99ae594c9d5a9ecb2d9ac3b5b7ce46996222",
-      "bytes": 5366
+      "sha256": "338fc65d4ab519bb16a8bcc10a2a3714726daa0a7964ff8101fc23b0f1aaa26e",
+      "bytes": 5736
     },
     "provenance.json": {
-      "sha256": "9f31883f24c080d7a5d266c6a49c6ed4f594fac5e436336dc1ff1fbe1b4ab20c",
-      "bytes": 430
+      "sha256": "04162947bbb82b9ca5b6135d4c68086152778ec07f264a3f1c45df6b8d96701e",
+      "bytes": 510
     },
     "requirements.txt": {
       "sha256": "a699f46ed76bd216f1081b6b2330e4fb45d7c8c5a5354b208694d6590a5a8645",
@@ -34,8 +35,8 @@
       "bytes": 231
     },
     "validate.py": {
-      "sha256": "21339c4d5978602a2b20471e75167c9a7808f4e8c76ff3529ec33c4955784e3c",
-      "bytes": 2161
+      "sha256": "47b1dadab2b68981ac697c8e6a801199aace1dffb89fe8da91a8266c1578e1ac",
+      "bytes": 2227
     },
     "validation.json": {
       "sha256": "9ec1d9bedf879c6d97114c64132bd63079f3ca92ba72f181692d4f4de0902101",

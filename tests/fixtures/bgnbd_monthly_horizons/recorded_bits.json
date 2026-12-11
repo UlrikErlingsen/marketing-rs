@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "function": "bgnbd::predict",
+  "source": "the crate source in its repository, recorded with the key",
+  "cases": [
+    {
+      "id": "grid_r20_a1.5_b0.6_x3_horizon610",
+      "bits": {
+        "probability_active": 4555918333390741543,
+        "expected_if_active": 4619694722504516476,
+        "expected_purchases": 4568621805782540938
+      }
+    },
+    {
+      "id": "grid_r50_a1.5_b0.6_x3_horizon495",
+      "bits": {
+        "probability_active": 4526849307719367778,
+        "expected_if_active": 4619861262076150968,
+        "expected_purchases": 4539876546512269268
+      }
+    },
+    {
+      "id": "grid_r50_a1.5_b0.6_x3_horizon685",
+      "bits": {
+        "probability_active": 4526849307719367778,
+        "expected_if_active": 4620018460673515375,
+        "expected_purchases": 4539967915531504215
+      }
+    },
+    {
+      "id": "grid_r50_a1.5_b0.6_x40_horizon977",
+      "bits": {
+        "probability_active": 4586224739449634522,
+        "expected_if_active": 4634256421728574538,
+        "expected_purchases": 4613316898690738100
+      }
+    },
+    {
+      "id": "grid_r200_a0.8_b2.5_x3_horizon680",
+      "bits": {
+        "probability_active": 4497602861595215371,
+        "expected_if_active": 4631055457705793787,
+        "expected_purchases": 4521997852038775314
+      }
+    },
+    {
+      "id": "grid_r500_a1.5_b0.6_x3_horizon1016",
+      "bits": {
+        "probability_active": 4477541039433290519,
+        "expected_if_active": 4620362641819671884,
+        "expected_purchases": 4490851206677976114
+      }
+    },
+    {
+      "id": "grid_r500_a3_b40_x3_horizon868",
+      "bits": {
+        "probability_active": 4491104401779538654,
+        "expected_if_active": 4627009044058695152,
+        "expected_purchases": 4511339688827957438
+      }
+    },
+    {
+      "id": "grid_r2000_a1.5_b0.6_x3_horizon639",
+      "bits": {
+        "probability_active": 4470109144774289674,
+        "expected_if_active": 4620242148565693043,
+        "expected_purchases": 4483267293530787853
+      }
+    },
+    {
+      "id": "grid_r2000_a1.5_b0.6_x3_horizon955",
+      "bits": {
+        "probability_active": 4470109144774289674,
+        "expected_if_active": 4620364850371080880,
+        "expected_purchases": 4483363222969329128
+      }
+    },
+    {
+      "id": "rate_ten_x400_horizon120",
+      "bits": {
+        "probability_active": 4537381299451248088,
+        "expected_if_active": 4648231292988916314,
+        "expected_purchases": 4578688948531065962
+      }
+    },
+    {
+      "id": "homogeneous_a0.8_x5_horizon584",
+      "bits": {
+        "probability_active": 4604569500237179427,
+        "expected_if_active": 4626503331097184315,
+        "expected_purchases": 4624438907312593042
+      }
+    },
+    {
+      "id": "homogeneous_a0.8_x5_horizon871",
+      "bits": {
+        "probability_active": 4604569500237179427,
+        "expected_if_active": 4627724335423032857,
+        "expected_purchases": 4625684662763072844
+      }
+    },
+    {
+      "id": "homogeneous_a0.8_x5_horizon1031",
+      "bits": {
+        "probability_active": 4604569500237179427,
+        "expected_if_active": 4628278921917961718,
+        "expected_purchases": 4626078368022190680
+      }
+    }
+  ]
+}

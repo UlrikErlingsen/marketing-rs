@@ -1,0 +1,1377 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// MIT License
+//
+// Copyright (c) 2026 Ulrik Øhrn Erlingsen
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+
+//! The 15 limit models of the BG/BB fit on identified data, their exact log-likelihood and derivative kernel, their
+//! bounded trust-region Newton search, and the primary multi-start Newton search of the full model.
+//!
+//! A history's likelihood is `M_P(x, n - x) M_Q(0, n) + sum_{j = tx}^{n - 1} M_P(x, j - x) M_Q(1, j)`, where
+//! `M_P(i, k) = E[p^i (1 - p)^k]` over the active purchase probability `p` and `M_Q(i, k) = E[q^i (1 - q)^k]` over
+//! the dropout probability `q` (Fader, Hardie and Shang 2010, equation 5). Each limit model replaces the beta law of
+//! `p`, the beta law of `q`, or both by a boundary law (common probability, polarized between 0 and 1, certain
+//! purchase `p = 1`, or no dropout `q = 0`). The two laws `p = 0` and `q = 1` give every history with `x >= 1`
+//! probability zero and are possible only when no counted history has a purchase, which the fit reports as
+//! [`crate::FitStatus::NotIdentified`].
+
+use super::{KEEP_MARGIN, Parameters, SEARCH_BOX, WorkBudget, ln_beta};
+use crate::ModelLimit;
+
+/// Log-odds box for common and polarized probabilities: covers probabilities from `~6.9e-13` to `1 - 6.9e-13`
+/// without cancellation in `ln p` or `ln(1 - p)`.
+pub(crate) const LOGIT_BOX: (f64, f64) = (-28., 28.);
+
+/// Maximum prefix-table length for beta moment sums. Histories with `n > CACHED` use the O(1) `ln_beta` and
+/// Euler-Maclaurin fallback so compact extreme histories (`n = u32::MAX, tx = u32::MAX`) allocate bounded memory.
+const CACHED: usize = 1024;
+
+/// The law of the active purchase probability `p` in a [`LimitModel`].
+///
+/// The enum is `#[non_exhaustive]`: a `match` on it needs a wildcard arm.
+#[non_exhaustive]
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
+pub enum Purchase {
+    /// Beta-distributed active purchase probability with shapes `alpha` and `beta`, as in the full model.
+    Beta {
+        /// First beta shape for active purchase probability.
+        alpha: f64,
+        /// Second beta shape for active purchase probability.
+        beta: f64,
+    },
+    /// One active purchase probability `p` in `(0, 1)` for every customer: the limit as `alpha + beta` grows
+    /// without bound with `alpha / (alpha + beta) = p`.
+    Common {
+        /// The common active purchase probability.
+        p: f64,
+    },
+    /// A share of active customers buys at every opportunity (`p = 1`) and the rest at none (`p = 0`): the limit as
+    /// `alpha + beta` goes to zero with `alpha / (alpha + beta)` equal to the share.
+    Polarized {
+        /// The share of customers with `p = 1`.
+        share: f64,
+    },
+    /// Every active customer buys at every opportunity (`p = 1`): the limit as `beta` goes to zero with `alpha`
+    /// fixed.
+    Certain,
+}
+
+/// The law of the dropout probability `q` in a [`LimitModel`].
+///
+/// The enum is `#[non_exhaustive]`: a `match` on it needs a wildcard arm.
+#[non_exhaustive]
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
+pub enum Dropout {
+    /// Beta-distributed dropout probability with shapes `gamma` and `delta`, as in the full model.
+    Beta {
+        /// First shape of the beta dropout-probability distribution.
+        gamma: f64,
+        /// Second shape of the beta dropout-probability distribution.
+        delta: f64,
+    },
+    /// One dropout probability `q` in `(0, 1)` before each opportunity for every customer: the limit as
+    /// `gamma + delta` grows without bound with `gamma / (gamma + delta) = q`.
+    Common {
+        /// The common dropout probability.
+        q: f64,
+    },
+    /// A share of customers drops out before the first opportunity (`q = 1`) and the rest never (`q = 0`): the
+    /// limit as `gamma + delta` goes to zero with `gamma / (gamma + delta)` equal to the share.
+    Polarized {
+        /// The share of customers with `q = 1`.
+        share: f64,
+    },
+    /// No customer drops out (`q = 0`): the limit as `gamma` goes to zero with `delta` fixed.
+    Never,
+}
+
+/// A limit model of BG/BB that a fit keeps because its likelihood is higher than that of the search's point, with
+/// its own fitted parameters. "The limit models" in the module documentation defines the 15 models on identified
+/// data.
+///
+/// The struct is `#[non_exhaustive]`: it cannot be built outside this crate.
+#[non_exhaustive]
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
+pub struct LimitModel {
+    /// The law of the active purchase probability.
+    pub purchase: Purchase,
+    /// The law of the dropout probability.
+    pub dropout: Dropout,
+}
+
+impl LimitModel {
+    /// The limit that [`Fit::status`](super::Fit::status) names for this model: its dropout limit when the dropout
+    /// law is not beta (also when the purchase law is a limit as well), and otherwise its purchase limit.
+    pub fn limit(&self) -> ModelLimit {
+        match self.dropout {
+            Dropout::Never => ModelLimit::NoDropout,
+            Dropout::Common { .. } => ModelLimit::CommonDropout,
+            Dropout::Polarized { .. } => ModelLimit::PolarizedDropout,
+            Dropout::Beta { .. } => match self.purchase {
+                Purchase::Common { .. } => ModelLimit::CommonPurchaseRate,
+                Purchase::Polarized { .. } => ModelLimit::PolarizedPurchase,
+                Purchase::Certain => ModelLimit::CertainPurchase,
+                Purchase::Beta { .. } => ModelLimit::CommonPurchaseRate,
+            },
+        }
+    }
+}
+
+/// One side's mixing law on `[0, 1]`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum SideLaw {
+    Beta,
+    Common,
+    Polarized,
+    Zero,
+    One,
+}
+
+impl SideLaw {
+    pub(crate) fn dimension(self) -> usize {
+        match self {
+            Self::Beta => 2,
+            Self::Common | Self::Polarized => 1,
+            Self::Zero | Self::One => 0,
+        }
+    }
+    /// Whether `self` is a limit of `outer` (or equal to `outer`).
+    fn nested_or_eq(self, outer: Self) -> bool {
+        self == outer
+            || match outer {
+                Self::Beta => true,
+                Self::Common | Self::Polarized => matches!(self, Self::Zero | Self::One),
+                Self::Zero | Self::One => false,
+            }
+    }
+}
+
+/// A model of the BG/BB family: a purchase law and a dropout law.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Family {
+    pub(crate) purchase: SideLaw,
+    pub(crate) dropout: SideLaw,
+}
+
+impl Family {
+    /// The full four-parameter BG/BB model `(Beta, Beta)`.
+    pub(crate) const FULL: Self = Self {
+        purchase: SideLaw::Beta,
+        dropout: SideLaw::Beta,
+    };
+
+    /// The number of free coordinates of this model (0 to 4).
+    pub(crate) fn dimension(self) -> usize {
+        self.purchase.dimension() + self.dropout.dimension()
+    }
+
+    /// Whether `self` is strictly nested in `outer` (every side of `self` is equal to or a limit of the
+    /// corresponding side of `outer`, and `self != outer`).
+    pub(crate) fn nested_in(self, outer: Self) -> bool {
+        self != outer
+            && self.purchase.nested_or_eq(outer.purchase)
+            && self.dropout.nested_or_eq(outer.dropout)
+    }
+
+    /// The [`ModelLimit`] reported by [`Fit::status`](super::Fit::status) when this limit model is kept.
+    pub(crate) fn limit(self) -> ModelLimit {
+        match self.dropout {
+            SideLaw::Zero => ModelLimit::NoDropout,
+            SideLaw::Common => ModelLimit::CommonDropout,
+            SideLaw::Polarized => ModelLimit::PolarizedDropout,
+            SideLaw::One => ModelLimit::ImmediateDropout,
+            SideLaw::Beta => match self.purchase {
+                SideLaw::Common => ModelLimit::CommonPurchaseRate,
+                SideLaw::Polarized => ModelLimit::PolarizedPurchase,
+                SideLaw::One => ModelLimit::CertainPurchase,
+                SideLaw::Beta | SideLaw::Zero => ModelLimit::CommonPurchaseRate,
+            },
+        }
+    }
+
+    /// Whether every counted history has positive probability under some parameter vector of this family.
+    ///
+    /// Assumes identified data (at least one counted history with `x >= 1`), so `SideLaw::Zero` purchase and
+    /// `SideLaw::One` dropout never appear in [`FAMILIES`].
+    pub(crate) fn possible(self, counted: &[(u32, u32, u32, f64)]) -> bool {
+        match (self.purchase, self.dropout) {
+            (SideLaw::One, SideLaw::Zero) => counted.iter().all(|&(n, _, x, _)| x == n),
+            (SideLaw::One, SideLaw::Polarized) => {
+                counted.iter().all(|&(n, _, x, _)| x == 0 || x == n)
+            }
+            (SideLaw::One, SideLaw::Beta | SideLaw::Common) => {
+                counted.iter().all(|&(_, tx, x, _)| x == tx)
+            }
+            (SideLaw::Polarized, SideLaw::Zero | SideLaw::Polarized) => {
+                counted.iter().all(|&(n, _, x, _)| x == 0 || x == n)
+            }
+            (SideLaw::Polarized, SideLaw::Beta | SideLaw::Common) => {
+                counted.iter().all(|&(_, tx, x, _)| x == 0 || x == tx)
+            }
+            (SideLaw::Beta | SideLaw::Common, _) => true,
+            _ => false,
+        }
+    }
+
+    /// Coordinate lower and upper bounds in the 4-slot representation `[p0, p1, q0, q1]`.
+    /// Fixed/unused slots have `lo[i] == hi[i] == 0.`.
+    pub(crate) fn bounds(self) -> ([f64; 4], [f64; 4]) {
+        let side = |law: SideLaw| match law {
+            SideLaw::Beta => ([SEARCH_BOX.0, SEARCH_BOX.0], [SEARCH_BOX.1, SEARCH_BOX.1]),
+            SideLaw::Common | SideLaw::Polarized => ([LOGIT_BOX.0, 0.], [LOGIT_BOX.1, 0.]),
+            SideLaw::Zero | SideLaw::One => ([0., 0.], [0., 0.]),
+        };
+        let (plo, phi) = side(self.purchase);
+        let (dlo, dhi) = side(self.dropout);
+        (
+            [plo[0], plo[1], dlo[0], dlo[1]],
+            [phi[0], phi[1], dhi[0], dhi[1]],
+        )
+    }
+
+    /// Convert a 4-slot coordinate vector to the public [`LimitModel`].
+    pub(crate) fn to_public(self, coords: [f64; 4]) -> LimitModel {
+        let purchase = match self.purchase {
+            SideLaw::Beta => Purchase::Beta {
+                alpha: coords[0].exp(),
+                beta: coords[1].exp(),
+            },
+            SideLaw::Common => Purchase::Common {
+                p: logistic(coords[0]),
+            },
+            SideLaw::Polarized => Purchase::Polarized {
+                share: logistic(coords[0]),
+            },
+            SideLaw::One => Purchase::Certain,
+            SideLaw::Zero => unreachable!("Purchase::Never is never fitted on identified data"),
+        };
+        let dropout = match self.dropout {
+            SideLaw::Beta => Dropout::Beta {
+                gamma: coords[2].exp(),
+                delta: coords[3].exp(),
+            },
+            SideLaw::Common => Dropout::Common {
+                q: logistic(coords[2]),
+            },
+            SideLaw::Polarized => Dropout::Polarized {
+                share: logistic(coords[2]),
+            },
+            SideLaw::Zero => Dropout::Never,
+            SideLaw::One => unreachable!("Dropout::Immediate is never fitted on identified data"),
+        };
+        LimitModel { purchase, dropout }
+    }
+}
+
+/// The 15 limit models possible on identified BG/BB data, in the documented tie-break order.
+pub(crate) const FAMILIES: [Family; 15] = [
+    Family {
+        purchase: SideLaw::Beta,
+        dropout: SideLaw::Zero,
+    },
+    Family {
+        purchase: SideLaw::Beta,
+        dropout: SideLaw::Common,
+    },
+    Family {
+        purchase: SideLaw::Beta,
+        dropout: SideLaw::Polarized,
+    },
+    Family {
+        purchase: SideLaw::Common,
+        dropout: SideLaw::Beta,
+    },
+    Family {
+        purchase: SideLaw::Polarized,
+        dropout: SideLaw::Beta,
+    },
+    Family {
+        purchase: SideLaw::One,
+        dropout: SideLaw::Beta,
+    },
+    Family {
+        purchase: SideLaw::Common,
+        dropout: SideLaw::Zero,
+    },
+    Family {
+        purchase: SideLaw::Common,
+        dropout: SideLaw::Common,
+    },
+    Family {
+        purchase: SideLaw::Common,
+        dropout: SideLaw::Polarized,
+    },
+    Family {
+        purchase: SideLaw::Polarized,
+        dropout: SideLaw::Zero,
+    },
+    Family {
+        purchase: SideLaw::Polarized,
+        dropout: SideLaw::Common,
+    },
+    Family {
+        purchase: SideLaw::Polarized,
+        dropout: SideLaw::Polarized,
+    },
+    Family {
+        purchase: SideLaw::One,
+        dropout: SideLaw::Zero,
+    },
+    Family {
+        purchase: SideLaw::One,
+        dropout: SideLaw::Common,
+    },
+    Family {
+        purchase: SideLaw::One,
+        dropout: SideLaw::Polarized,
+    },
+];
+
+/// `1 / (1 + e^-l)` without overflow.
+pub(crate) fn logistic(l: f64) -> f64 {
+    if l >= 0. {
+        1. / (1. + (-l).exp())
+    } else {
+        let e = l.exp();
+        e / (1. + e)
+    }
+}
+
+/// `-ln(1 + e^l) = ln(1 - logistic(l))` without overflow.
+pub(crate) fn log_complement(l: f64) -> f64 {
+    -(l.max(0.) + (-l.abs()).exp().ln_1p())
+}
+
+/// `psi(x) - ln(x)` for `x >= 16` via Euler-Maclaurin Bernoulli expansion, accurate to `< 1e-18`.
+fn digamma_tail(x: f64) -> f64 {
+    let inv = 1. / x;
+    let inv2 = inv * inv;
+    let series = inv2
+        * (-1. / 12.
+            + inv2
+                * (1. / 120.
+                    + inv2
+                        * (-1. / 252.
+                            + inv2
+                                * (1. / 240.
+                                    + inv2 * (-1. / 132. + inv2 * (691. / 32760. - inv2 / 12.))))));
+    -0.5 * inv + series
+}
+
+/// `psi_1(x)` for `x >= 16` via Euler-Maclaurin Bernoulli expansion, accurate to `< 1e-18`.
+fn trigamma_tail(x: f64) -> f64 {
+    let inv = 1. / x;
+    let inv2 = inv * inv;
+    let poly = 1. / 6.
+        + inv2
+            * (-1. / 30.
+                + inv2
+                    * (1. / 42.
+                        + inv2
+                            * (-1. / 30.
+                                + inv2 * (5. / 66. + inv2 * (-691. / 2730. + inv2 * (7. / 6.))))));
+    inv * (1. + 0.5 * inv + inv2 * poly)
+}
+
+/// `S_1(u, k) = sum_{r=0}^{k-1} 1 / (u + r)` in O(1) for any `u > 0` and `k: u32`.
+pub(crate) fn harmonic1(u: f64, k: u32) -> f64 {
+    if k == 0 {
+        return 0.;
+    }
+    if k <= 32 {
+        let mut s = 0.;
+        for r in 0..k {
+            s += 1. / (u + f64::from(r));
+        }
+        return s;
+    }
+    let mut sum = 0.;
+    let mut cur = u;
+    let mut rem = k;
+    while cur < 16. && rem > 0 {
+        sum += 1. / cur;
+        cur += 1.;
+        rem -= 1;
+    }
+    if rem == 0 {
+        return sum;
+    }
+    let kf = f64::from(rem);
+    let end = cur + kf;
+    let log_part = (kf / cur).ln_1p();
+    // Avoid cancellation in `-1/(2 end) + 1/(2 cur) = kf / (2 cur end)` and higher terms when kf << cur.
+    let tail_diff = if kf < 0.25 * cur {
+        let r = kf / end;
+        let ln_1mr = (-r).ln_1p();
+        let diff_pow = |base_inv: f64, p: f64| -base_inv * (p * ln_1mr).exp_m1();
+        let inv = 1. / cur;
+        let inv2 = inv * inv;
+        let inv4 = inv2 * inv2;
+        let inv6 = inv4 * inv2;
+        let inv8 = inv4 * inv4;
+        let inv10 = inv8 * inv2;
+        let inv12 = inv8 * inv4;
+        let inv14 = inv12 * inv2;
+        0.5 * kf / (cur * end) + (1. / 12.) * diff_pow(inv2, 2.) - (1. / 120.) * diff_pow(inv4, 4.)
+            + (1. / 252.) * diff_pow(inv6, 6.)
+            - (1. / 240.) * diff_pow(inv8, 8.)
+            + (1. / 132.) * diff_pow(inv10, 10.)
+            - (691. / 32760.) * diff_pow(inv12, 12.)
+            + (1. / 12.) * diff_pow(inv14, 14.)
+    } else {
+        digamma_tail(end) - digamma_tail(cur)
+    };
+    sum + log_part + tail_diff
+}
+
+/// `S_2(u, k) = sum_{r=0}^{k-1} 1 / (u + r)^2` in O(1) for any `u > 0` and `k: u32`.
+pub(crate) fn harmonic2(u: f64, k: u32) -> f64 {
+    if k == 0 {
+        return 0.;
+    }
+    if k <= 32 {
+        let mut s = 0.;
+        for r in 0..k {
+            let v = u + f64::from(r);
+            s += 1. / (v * v);
+        }
+        return s;
+    }
+    let mut sum = 0.;
+    let mut cur = u;
+    let mut rem = k;
+    while cur < 16. && rem > 0 {
+        sum += 1. / (cur * cur);
+        cur += 1.;
+        rem -= 1;
+    }
+    if rem == 0 {
+        return sum;
+    }
+    let kf = f64::from(rem);
+    let end = cur + kf;
+    let diff = if kf < 0.25 * cur {
+        let r = kf / end;
+        let ln_1mr = (-r).ln_1p();
+        let diff_pow = |base_inv: f64, p: f64| -base_inv * (p * ln_1mr).exp_m1();
+        let inv = 1. / cur;
+        let inv2 = inv * inv;
+        let inv3 = inv2 * inv;
+        let inv5 = inv3 * inv2;
+        let inv7 = inv5 * inv2;
+        let inv9 = inv7 * inv2;
+        let inv11 = inv9 * inv2;
+        let inv13 = inv11 * inv2;
+        let inv15 = inv13 * inv2;
+        kf / (cur * end) + 0.5 * diff_pow(inv2, 2.) + (1. / 6.) * diff_pow(inv3, 3.)
+            - (1. / 30.) * diff_pow(inv5, 5.)
+            + (1. / 42.) * diff_pow(inv7, 7.)
+            - (1. / 30.) * diff_pow(inv9, 9.)
+            + (5. / 66.) * diff_pow(inv11, 11.)
+            - (691. / 2730.) * diff_pow(inv13, 13.)
+            + (7. / 6.) * diff_pow(inv15, 15.)
+    } else {
+        trigamma_tail(cur) - trigamma_tail(end)
+    };
+    sum + diff
+}
+
+/// Prefix tables for one `Beta(a, b)` side, capped at `top <= CACHED`.
+/// Stored in one contiguous slice of rows to avoid repeated heap allocations across evaluations.
+#[derive(Default)]
+struct BetaTables {
+    a: f64,
+    b: f64,
+    s: f64,
+    top: usize,
+    /// Per index `k = 0..=top`:
+    /// `[ln_a, ln_b, ln_s, a_h1, a_h2, b_h1, b_h2, s_h1, s_h2, sa_h2, sb_h2]`.
+    rows: Vec<[f64; 11]>,
+}
+
+impl BetaTables {
+    fn fill(&mut self, a: f64, b: f64, max_idx: usize) {
+        let s = a + b;
+        let top = max_idx.min(CACHED);
+        self.a = a;
+        self.b = b;
+        self.s = s;
+        self.top = top;
+        self.rows.resize(top + 1, [0.; 11]);
+        self.rows[0] = [0.; 11];
+        let ln_a_over_s = (a / s).ln();
+        let ln_b_over_s = (b / s).ln();
+        let a2 = a * a;
+        let b2 = b * b;
+        for r in 0..top {
+            let rf = r as f64;
+            let ar = a + rf;
+            let br = b + rf;
+            let sr = s + rf;
+            let sr2 = sr * sr;
+            let la = if rf < a {
+                ln_a_over_s + (rf / a).ln_1p()
+            } else {
+                (ar / s).ln()
+            };
+            let lb = if rf < b {
+                ln_b_over_s + (rf / b).ln_1p()
+            } else {
+                (br / s).ln()
+            };
+            let prev = self.rows[r];
+            self.rows[r + 1] = [
+                prev[0] + la,
+                prev[1] + lb,
+                prev[2] + (rf / s).ln_1p(),
+                prev[3] + 1. / (ar * sr),
+                prev[4] + (rf * br - a2) / (ar * ar * sr2),
+                prev[5] + 1. / (br * sr),
+                prev[6] + (rf * ar - b2) / (br * br * sr2),
+                prev[7] + 1. / sr,
+                prev[8] + 1. / sr2,
+                prev[9] + br / sr2,
+                prev[10] + ar / sr2,
+            ];
+        }
+    }
+
+    /// Log moment `ln E[u^i (1 - u)^k]` and its score `[ga, gb]` and Hessian `[haa, hab, hbb]` in `(ln a, ln b)`.
+    fn moment(&self, i: u32, k: u32) -> (f64, [f64; 2], [f64; 3]) {
+        if i == 0 && k == 0 {
+            return (0., [0., 0.], [0., 0., 0.]);
+        }
+        let n = u64::from(i) + u64::from(k);
+        let (a, b, s) = (self.a, self.b, self.s);
+        let ab = a * b;
+        if n <= self.top as u64 {
+            let ri = self.rows[i as usize];
+            let rk = self.rows[k as usize];
+            let rn = self.rows[n as usize];
+            let val = ri[0] + rk[1] - rn[2];
+            let ga = ab * ri[3] - a * (rn[7] - ri[7]);
+            let gb = ab * rk[5] - b * (rn[7] - rk[7]);
+            let haa = ab * ri[4] - a * (rn[9] - ri[9]);
+            let hab = ab * rn[8];
+            let hbb = ab * rk[6] - b * (rn[10] - rk[10]);
+            (val, [ga, gb], [haa, hab, hbb])
+        } else {
+            // O(1) fallback for large histories (`n > CACHED`).
+            let val = ln_beta(a + f64::from(i), b + f64::from(k)) - ln_beta(a, b);
+            let s1_a = harmonic1(a, i);
+            let s1_b = harmonic1(b, k);
+            let s1_n = harmonic1(s, i) + harmonic1(s + f64::from(i), k);
+            let s2_a = harmonic2(a, i);
+            let s2_b = harmonic2(b, k);
+            let s2_n = harmonic2(s, i) + harmonic2(s + f64::from(i), k);
+            let ga = a * (s1_a - s1_n);
+            let gb = b * (s1_b - s1_n);
+            let haa = ga + a * a * (s2_n - s2_a);
+            let hab = ab * s2_n;
+            let hbb = gb + b * b * (s2_n - s2_b);
+            (val, [ga, gb], [haa, hab, hbb])
+        }
+    }
+
+    /// Advance a `(val, [ga, gb], [haa, hab, hbb])` state for `M(i, k)` to `M(i, k + 1)` in O(1),
+    /// using cancellation-free rational updates for the score and Hessian in `(ln a, ln b)`.
+    fn step_k(&self, i: u32, k: u32, state: &mut (f64, [f64; 2], [f64; 3])) {
+        let (a, b, s) = (self.a, self.b, self.s);
+        let kf = f64::from(k);
+        let ik = (u64::from(i) + u64::from(k)) as f64;
+        let u = a + f64::from(i);
+        let br = b + kf;
+        let sr = s + ik;
+        let ratio = br / sr;
+        let dv = if ratio >= f64::MIN_POSITIVE {
+            ratio.ln()
+        } else {
+            br.ln() - sr.ln()
+        };
+        let sr2 = sr * sr;
+        let br2 = br * br;
+        state.0 += dv;
+        state.1[0] -= a / sr;
+        state.1[1] += b * u / (br * sr);
+        state.2[0] -= a * (b + ik) / sr2;
+        state.2[1] += a * b / sr2;
+        state.2[2] += b * u * (kf * (u + kf) - b * b) / (br2 * sr2);
+    }
+}
+
+/// Evaluates `ln M(i, k)`, its score `[g0, g1]` and Hessian `[h00, h01, h11]` for one side's law.
+fn side_moment(
+    law: SideLaw,
+    coords: [f64; 2],
+    beta: Option<&BetaTables>,
+    i: u32,
+    k: u32,
+) -> (f64, [f64; 2], [f64; 3]) {
+    match law {
+        SideLaw::Beta => beta.unwrap().moment(i, k),
+        SideLaw::Common => {
+            let l = coords[0];
+            let m = logistic(l);
+            let q = logistic(-l);
+            let (fi, fk) = (f64::from(i), f64::from(k));
+            let val = (if i == 0 { 0. } else { fi * log_complement(-l) })
+                + (if k == 0 { 0. } else { fk * log_complement(l) });
+            let g = fi * q - fk * m;
+            let h = -(fi + fk) * m * q;
+            (val, [g, 0.], [h, 0., 0.])
+        }
+        SideLaw::Polarized => {
+            if i > 0 && k > 0 {
+                return (f64::NEG_INFINITY, [0.; 2], [0.; 3]);
+            }
+            if i == 0 && k == 0 {
+                return (0., [0.; 2], [0.; 3]);
+            }
+            let l = coords[0];
+            let m = logistic(l);
+            let q = logistic(-l);
+            if i > 0 {
+                (log_complement(-l), [q, 0.], [-m * q, 0., 0.])
+            } else {
+                (log_complement(l), [-m, 0.], [-m * q, 0., 0.])
+            }
+        }
+        SideLaw::Zero => {
+            if i == 0 {
+                (0., [0.; 2], [0.; 3])
+            } else {
+                (f64::NEG_INFINITY, [0.; 2], [0.; 3])
+            }
+        }
+        SideLaw::One => {
+            if k == 0 {
+                (0., [0.; 2], [0.; 3])
+            } else {
+                (f64::NEG_INFINITY, [0.; 2], [0.; 3])
+            }
+        }
+    }
+}
+
+pub(crate) type EvalOutcome = (f64, [f64; 4], [[f64; 4]; 4]);
+
+/// Exact log-likelihood, score and Hessian evaluator for the full BG/BB model and all 15 limit models over pooled
+/// counted histories `(n, tx, x, relative_weight)`.
+pub(crate) struct Kernel<'a> {
+    counted: &'a [(u32, u32, u32, f64)],
+    total: f64,
+    max_n: usize,
+    buy_tables: BetaTables,
+    drop_tables: BetaTables,
+    budget: WorkBudget,
+}
+
+impl<'a> Kernel<'a> {
+    #[cfg(test)]
+    pub(crate) fn new(counted: &'a [(u32, u32, u32, f64)], total: f64) -> Self {
+        Self::with_budget(counted, total, WorkBudget::unlimited())
+    }
+
+    pub(crate) fn with_budget(
+        counted: &'a [(u32, u32, u32, f64)],
+        total: f64,
+        budget: WorkBudget,
+    ) -> Self {
+        let max_n = counted
+            .iter()
+            .map(|&(n, _, _, _)| n as usize)
+            .max()
+            .unwrap_or(0)
+            .min(CACHED);
+        Self {
+            counted,
+            total,
+            max_n,
+            buy_tables: BetaTables::default(),
+            drop_tables: BetaTables::default(),
+            budget,
+        }
+    }
+
+    pub(crate) fn budget_mut(&mut self) -> &mut WorkBudget {
+        &mut self.budget
+    }
+
+    pub(crate) fn into_budget(self) -> WorkBudget {
+        self.budget
+    }
+
+    /// Weighted mean log likelihood, gradient and Hessian at `coords = [p0, p1, q0, q1]` for `family`.
+    /// Returns `Ok(None)` if any counted history has zero probability or any result is not finite,
+    /// and `Err(WorkLimit)` if executing the next history's recurrence steps would exceed the work budget.
+    // Upper-triangle indices drive paired `(k, l)` and symmetric `(l, k)` Hessian writes.
+    #[allow(clippy::needless_range_loop)]
+    pub(crate) fn eval(
+        &mut self,
+        family: Family,
+        coords: [f64; 4],
+    ) -> Result<Option<EvalOutcome>, crate::Error> {
+        if let Some(&(n, tx, _, _)) = self.counted.first() {
+            self.budget.check_steps(u64::from(n - tx))?;
+        }
+        self.budget.record_evaluation();
+        if family.purchase == SideLaw::Beta {
+            self.buy_tables
+                .fill(coords[0].exp(), coords[1].exp(), self.max_n);
+        }
+        if family.dropout == SideLaw::Beta {
+            self.drop_tables
+                .fill(coords[2].exp(), coords[3].exp(), self.max_n + 1);
+        }
+        let buy_beta = (family.purchase == SideLaw::Beta).then_some(&self.buy_tables);
+        let drop_beta = (family.dropout == SideLaw::Beta).then_some(&self.drop_tables);
+        let p_coords = [coords[0], coords[1]];
+        let d_coords = [coords[2], coords[3]];
+
+        let mut mean_ll = 0.;
+        let mut grad = [0.; 4];
+        let mut hess = [[0.; 4]; 4];
+
+        for &(n, tx, x, weight) in self.counted {
+            self.budget.charge_steps(u64::from(n - tx))?;
+            // West's weighted online Welford + online log-sum-exp over j = tx..=n, O(1) memory, zero underflow.
+            let mut max_l = f64::NEG_INFINITY;
+            let mut sum_w = 0.;
+            let mut mean_g = [0.; 4];
+            let mut mh00 = 0.;
+            let mut mh01 = 0.;
+            let mut mh11 = 0.;
+            let mut mh22 = 0.;
+            let mut mh23 = 0.;
+            let mut mh33 = 0.;
+            let mut cov = [[0.; 4]; 4];
+
+            // For histories past CACHED with a Beta side, initialize once at j = tx and advance O(1) per step.
+            let large_n = n > CACHED as u32;
+            let mut buy_state = if large_n {
+                buy_beta.map(|t| t.moment(x, tx - x))
+            } else {
+                None
+            };
+            let mut drop_state = if large_n && tx < n {
+                drop_beta.map(|t| t.moment(1, tx))
+            } else {
+                None
+            };
+
+            for j in tx..=n {
+                let y = j - x;
+                let died = u32::from(j < n);
+                let (lp, gp, hp) = if let (Some(t), Some(st)) = (buy_beta, buy_state.as_mut()) {
+                    let cur = *st;
+                    if j < n {
+                        t.step_k(x, y, st);
+                    }
+                    cur
+                } else {
+                    side_moment(family.purchase, p_coords, buy_beta, x, y)
+                };
+                let (lq, gq, hq) = if large_n && let Some(t) = drop_beta {
+                    if j < n {
+                        let st = drop_state.as_mut().unwrap();
+                        let cur = *st;
+                        if j + 1 < n {
+                            t.step_k(1, j, st);
+                        }
+                        cur
+                    } else {
+                        t.moment(0, n)
+                    }
+                } else {
+                    side_moment(family.dropout, d_coords, drop_beta, died, j)
+                };
+                if lp == f64::NEG_INFINITY || lq == f64::NEG_INFINITY {
+                    continue;
+                }
+                let log_t = lp + lq;
+                if !log_t.is_finite() {
+                    return Ok(None);
+                }
+                let g = [gp[0], gp[1], gq[0], gq[1]];
+                let w = if log_t > max_l {
+                    if max_l.is_finite() {
+                        let scale = (max_l - log_t).exp();
+                        sum_w *= scale;
+                        for row in &mut cov {
+                            for v in row {
+                                *v *= scale;
+                            }
+                        }
+                    }
+                    max_l = log_t;
+                    1.
+                } else {
+                    (log_t - max_l).exp()
+                };
+                if w == 0. {
+                    continue;
+                }
+                let new_w = sum_w + w;
+                let alpha = w / new_w;
+                let d1 = [
+                    g[0] - mean_g[0],
+                    g[1] - mean_g[1],
+                    g[2] - mean_g[2],
+                    g[3] - mean_g[3],
+                ];
+                for i in 0..4 {
+                    mean_g[i] += alpha * d1[i];
+                }
+                let d2 = [
+                    g[0] - mean_g[0],
+                    g[1] - mean_g[1],
+                    g[2] - mean_g[2],
+                    g[3] - mean_g[3],
+                ];
+                for i in 0..4 {
+                    let wi = w * d1[i];
+                    for (c, &d2l) in cov[i][i..].iter_mut().zip(&d2[i..]) {
+                        *c += wi * d2l;
+                    }
+                }
+                mh00 += alpha * (hp[0] - mh00);
+                mh01 += alpha * (hp[1] - mh01);
+                mh11 += alpha * (hp[2] - mh11);
+                mh22 += alpha * (hq[0] - mh22);
+                mh23 += alpha * (hq[1] - mh23);
+                mh33 += alpha * (hq[2] - mh33);
+                sum_w = new_w;
+            }
+            if !sum_w.is_finite() || sum_w <= 0. || !max_l.is_finite() {
+                return Ok(None);
+            }
+            let row_ll = max_l + sum_w.ln();
+            if !row_ll.is_finite() {
+                return Ok(None);
+            }
+            mean_ll += weight * row_ll;
+            let inv_w = 1. / sum_w;
+            for i in 0..4 {
+                grad[i] += weight * mean_g[i];
+                for l in i..4 {
+                    hess[i][l] += weight * (cov[i][l] * inv_w);
+                }
+            }
+            hess[0][0] += weight * mh00;
+            hess[0][1] += weight * mh01;
+            hess[1][1] += weight * mh11;
+            hess[2][2] += weight * mh22;
+            hess[2][3] += weight * mh23;
+            hess[3][3] += weight * mh33;
+        }
+        mean_ll /= self.total;
+        for i in 0..4 {
+            grad[i] /= self.total;
+            for l in i..4 {
+                hess[i][l] /= self.total;
+                hess[l][i] = hess[i][l];
+            }
+        }
+        let finite = mean_ll.is_finite()
+            && grad.iter().all(|v| v.is_finite())
+            && hess.iter().flatten().all(|v| v.is_finite());
+        Ok(finite.then_some((mean_ll, grad, hess)))
+    }
+
+    /// Weighted mean log likelihood alone at `coords` for `family`.
+    pub(crate) fn mean(&mut self, family: Family, coords: [f64; 4]) -> Result<f64, crate::Error> {
+        Ok(self
+            .eval(family, coords)?
+            .map_or(f64::NEG_INFINITY, |r| r.0))
+    }
+}
+
+/// Outcome of a bounded trust-region Newton maximisation.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct TrustFound {
+    pub(crate) x: [f64; 4],
+    pub(crate) value: f64,
+    /// True when the search stopped before exhausting its step cap (predicted gain at rounding level or trust
+    /// radius shrunk below `1e-13`).
+    pub(crate) settled: bool,
+}
+
+struct TrustOptions {
+    radius: f64,
+    largest_radius: f64,
+    steps: u32,
+}
+
+// Shared column index `k` updates sub-rows against the pivot row from `col..n`.
+#[allow(clippy::needless_range_loop)]
+fn solve_small(mut m: [[f64; 4]; 4], mut r: [f64; 4], n: usize) -> Option<[f64; 4]> {
+    for col in 0..n {
+        let pivot = (col..n).max_by(|&i, &j| m[i][col].abs().total_cmp(&m[j][col].abs()))?;
+        let size = m[pivot][col].abs();
+        if !size.is_finite() || size <= 0. {
+            return None;
+        }
+        m.swap(col, pivot);
+        r.swap(col, pivot);
+        for row in col + 1..n {
+            let f = m[row][col] / m[col][col];
+            if f != 0. {
+                for k in col..n {
+                    m[row][k] -= f * m[col][k];
+                }
+                r[row] -= f * r[col];
+            }
+        }
+    }
+    let mut out = [0.; 4];
+    for row in (0..n).rev() {
+        let mut v = r[row];
+        for (&mrk, &ok) in m[row][row + 1..n].iter().zip(&out[row + 1..n]) {
+            v -= mrk * ok;
+        }
+        out[row] = v / m[row][row];
+    }
+    out.iter().take(n).all(|v| v.is_finite()).then_some(out)
+}
+
+fn quad_model(g: &[f64; 4], h: &[[f64; 4]; 4], s: &[f64; 4]) -> f64 {
+    let mut v = 0.;
+    for i in 0..4 {
+        let mut hs = 0.;
+        for (&hij, &sj) in h[i].iter().zip(s) {
+            hs += hij * sj;
+        }
+        v += s[i] * (g[i] + 0.5 * hs);
+    }
+    v
+}
+
+/// Maximises the quadratic model `g's + s'Hs/2` exactly over `low <= s <= high` by checking all faces of the active
+/// coordinates (`lo[i] < hi[i]`).
+fn best_trust_step(
+    g: &[f64; 4],
+    h: &[[f64; 4]; 4],
+    low: &[f64; 4],
+    high: &[f64; 4],
+) -> ([f64; 4], f64) {
+    let mut active = [0usize; 4];
+    let mut n_active = 0usize;
+    for i in 0..4 {
+        if low[i] < high[i] {
+            active[n_active] = i;
+            n_active += 1;
+        }
+    }
+    let total_faces = 3u32.pow(n_active as u32);
+    let mut best = ([0.; 4], 0.);
+    // Each active coordinate: 0 at its lower limit, 1 at its upper limit, 2 free.
+    'faces: for code in 0..total_faces {
+        let mut kind = [0u32; 4];
+        let mut c = code;
+        let mut s = [0.; 4];
+        let mut free = [0usize; 4];
+        let mut count = 0usize;
+        for &i in active.iter().take(n_active) {
+            let k = c % 3;
+            c /= 3;
+            kind[i] = k;
+            match k {
+                0 => s[i] = low[i],
+                1 => s[i] = high[i],
+                _ => {
+                    free[count] = i;
+                    count += 1;
+                }
+            }
+        }
+        if count > 0 {
+            let mut m = [[0.; 4]; 4];
+            let mut r = [0.; 4];
+            for (p, &i) in free.iter().take(count).enumerate() {
+                let mut rhs = -g[i];
+                for &j in active.iter().take(n_active) {
+                    if kind[j] != 2 {
+                        rhs -= h[i][j] * s[j];
+                    }
+                }
+                r[p] = rhs;
+                for (q, &j) in free.iter().take(count).enumerate() {
+                    m[p][q] = h[i][j];
+                }
+            }
+            let Some(sol) = solve_small(m, r, count) else {
+                continue;
+            };
+            for (p, &i) in free.iter().take(count).enumerate() {
+                if !(low[i] <= sol[p] && sol[p] <= high[i]) {
+                    continue 'faces;
+                }
+                s[i] = sol[p];
+            }
+        }
+        let gain = quad_model(g, h, &s);
+        if gain > best.1 {
+            best = (s, gain);
+        }
+    }
+    best
+}
+
+/// Bounded trust-region Newton maximisation inside `[lo, hi]`. Coordinates with `lo[i] == hi[i]` stay fixed.
+fn trust_maximize(
+    mut eval: impl FnMut([f64; 4]) -> Result<Option<EvalOutcome>, crate::Error>,
+    start: [f64; 4],
+    lo: [f64; 4],
+    hi: [f64; 4],
+    options: &TrustOptions,
+) -> Result<Option<TrustFound>, crate::Error> {
+    let mut x: [f64; 4] = std::array::from_fn(|i| start[i].clamp(lo[i], hi[i]));
+    let Some((mut value, mut g, mut h)) = eval(x)? else {
+        return Ok(None);
+    };
+    if (0..4).all(|i| lo[i] == hi[i]) {
+        return Ok(Some(TrustFound {
+            x,
+            value,
+            settled: true,
+        }));
+    }
+    let mut radius = options.radius;
+    let mut steps = 0;
+    let mut settled = false;
+    while steps < options.steps {
+        steps += 1;
+        let low: [f64; 4] = std::array::from_fn(|i| (lo[i] - x[i]).max(-radius).min(0.));
+        let high: [f64; 4] = std::array::from_fn(|i| (hi[i] - x[i]).min(radius).max(0.));
+        let (s, predicted) = best_trust_step(&g, &h, &low, &high);
+        if !predicted.is_finite() || predicted <= 4e-16 * (1. + value.abs()) {
+            settled = true;
+            break;
+        }
+        let trial: [f64; 4] = std::array::from_fn(|i| {
+            if s[i] == lo[i] - x[i] {
+                lo[i]
+            } else if s[i] == hi[i] - x[i] {
+                hi[i]
+            } else {
+                (x[i] + s[i]).clamp(lo[i], hi[i])
+            }
+        });
+        let at_edge = (0..4).any(|i| s[i].abs() >= radius);
+        match eval(trial)? {
+            Some((v, gt, ht)) if v > value => {
+                let ratio = (v - value) / predicted;
+                x = trial;
+                value = v;
+                g = gt;
+                h = ht;
+                if ratio < 0.25 {
+                    radius *= 0.25;
+                } else if ratio > 0.75 && at_edge {
+                    radius = (2. * radius).min(options.largest_radius);
+                }
+            }
+            _ => radius *= 0.25,
+        }
+        if radius < 1e-13 {
+            settled = true;
+            break;
+        }
+    }
+    Ok(Some(TrustFound { x, value, settled }))
+}
+
+/// Fitted limit model: its family, coordinates in the 4-slot representation, and weighted mean log likelihood.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct LimitSearch {
+    pub(crate) family: Family,
+    pub(crate) coords: [f64; 4],
+    pub(crate) mean_ll: f64,
+}
+
+/// Project a full-model log-shape vector `z = [ln alpha, ln beta, ln gamma, ln delta]` into `family`'s coordinates.
+fn project_z(family: Family, z: [f64; 4]) -> [f64; 4] {
+    let side = |law: SideLaw, a: f64, b: f64| match law {
+        SideLaw::Beta => [
+            a.clamp(SEARCH_BOX.0, SEARCH_BOX.1),
+            b.clamp(SEARCH_BOX.0, SEARCH_BOX.1),
+        ],
+        SideLaw::Common | SideLaw::Polarized => [(a - b).clamp(LOGIT_BOX.0, LOGIT_BOX.1), 0.],
+        SideLaw::Zero | SideLaw::One => [0., 0.],
+    };
+    let p = side(family.purchase, z[0], z[1]);
+    let d = side(family.dropout, z[2], z[3]);
+    [p[0], p[1], d[0], d[1]]
+}
+
+/// Fit one limit model from the projections of `from` (full-model log-shape starts).
+fn fit_family(
+    family: Family,
+    kernel: &mut Kernel<'_>,
+    from: &[[f64; 4]],
+) -> Result<Option<LimitSearch>, crate::Error> {
+    let (lo, hi) = family.bounds();
+    let options = TrustOptions {
+        radius: 1.,
+        largest_radius: 8.,
+        steps: 60,
+    };
+    if family.dimension() == 0 {
+        let Some((value, _, _)) = kernel.eval(family, [0.; 4])? else {
+            return Ok(None);
+        };
+        return Ok(Some(LimitSearch {
+            family,
+            coords: [0.; 4],
+            mean_ll: value,
+        }));
+    }
+    let mut best: Option<LimitSearch> = None;
+    for &z in from {
+        let start = project_z(family, z);
+        if let Some(found) = trust_maximize(|c| kernel.eval(family, c), start, lo, hi, &options)?
+            && best.is_none_or(|b| found.value > b.mean_ll)
+        {
+            best = Some(LimitSearch {
+                family,
+                coords: found.x,
+                mean_ll: found.value,
+            });
+        }
+    }
+    Ok(best)
+}
+
+/// Two diverse fixed full-model starts in log shapes, built from mean/heterogeneity pairs `(0.55, 0.3), (0.18, 0.3)`
+/// and `(0.25, 0.65), (0.45, 0.65)`.
+fn limit_starts(z0: [f64; 4]) -> [[f64; 4]; 3] {
+    // (m, h) -> (a, b) = (m (1 - h) / h, (1 - m) (1 - h) / h)
+    let from_mh = |m: f64, h: f64| -> [f64; 2] {
+        let s = (1. - h) / h;
+        [(m * s).ln(), ((1. - m) * s).ln()]
+    };
+    let [a1, b1] = from_mh(0.55, 0.3);
+    let [c1, d1] = from_mh(0.18, 0.3);
+    let [a2, b2] = from_mh(0.25, 0.65);
+    let [c2, d2] = from_mh(0.45, 0.65);
+    [z0, [a1, b1, c1, d1], [a2, b2, c2, d2]]
+}
+
+/// Fit all possible limit models among [`FAMILIES`], in the order of [`FAMILIES`].
+pub(crate) fn fit_limits(
+    kernel: &mut Kernel<'_>,
+    counted: &[(u32, u32, u32, f64)],
+    z0: [f64; 4],
+) -> Result<Vec<LimitSearch>, crate::Error> {
+    let from = limit_starts(z0);
+    let mut fitted = Vec::with_capacity(FAMILIES.len());
+    for family in FAMILIES {
+        if !family.possible(counted) {
+            continue;
+        }
+        if let Some(found) = fit_family(family, kernel, &from)? {
+            fitted.push(found);
+        }
+    }
+    Ok(fitted)
+}
+
+/// Refine already-fitted limit models with one additional start projected from a newly discovered full-model point.
+pub(crate) fn refine_limits(
+    fitted: &mut [LimitSearch],
+    kernel: &mut Kernel<'_>,
+    z: [f64; 4],
+) -> Result<(), crate::Error> {
+    let options = TrustOptions {
+        radius: 1.,
+        largest_radius: 8.,
+        steps: 60,
+    };
+    for entry in fitted.iter_mut() {
+        if entry.family.dimension() == 0 {
+            continue;
+        }
+        let (lo, hi) = entry.family.bounds();
+        let start = project_z(entry.family, z);
+        if let Some(found) =
+            trust_maximize(|c| kernel.eval(entry.family, c), start, lo, hi, &options)?
+            && found.value > entry.mean_ll
+        {
+            entry.coords = found.x;
+            entry.mean_ll = found.value;
+        }
+    }
+    Ok(())
+}
+
+/// Map a fitted limit model into a full-model starting point at log-parameter depth `DEPTH = 3.` from the origin
+/// along that limit's path, clamped to `SEARCH_BOX`.
+fn limit_to_full_start(limit: &LimitSearch) -> [f64; 4] {
+    const DEPTH: f64 = 3.;
+    let clamp = |v: f64| v.clamp(SEARCH_BOX.0, SEARCH_BOX.1);
+    let side = |law: SideLaw, c: [f64; 2]| -> [f64; 2] {
+        match law {
+            SideLaw::Beta => c,
+            SideLaw::Common | SideLaw::Polarized => {
+                let depth = if law == SideLaw::Common {
+                    DEPTH
+                } else {
+                    -DEPTH
+                };
+                let l = c[0];
+                let ln_m = log_complement(-l);
+                let ln_rest = log_complement(l);
+                [depth + ln_m, depth + ln_rest]
+            }
+            SideLaw::Zero => [-DEPTH, 0.],
+            SideLaw::One => [0., -DEPTH],
+        }
+    };
+    let p = side(limit.family.purchase, [limit.coords[0], limit.coords[1]]);
+    let d = side(limit.family.dropout, [limit.coords[2], limit.coords[3]]);
+    [p[0], p[1], d[0], d[1]].map(clamp)
+}
+
+fn halton(mut index: u32, radix: u32) -> f64 {
+    let (mut f, mut r) = (1., 0.);
+    while index > 0 {
+        f /= f64::from(radix);
+        r += f * f64::from(index % radix);
+        index /= radix;
+    }
+    r
+}
+
+/// Primary multi-start bounded trust-region Newton search (`limits+newton16`) in `SEARCH_BOX`, from:
+/// - `z0` (the Nelder-Mead end),
+/// - starts mapped from the fitted limit models (highest limit first),
+/// - the 4 fixed starts and 12 Halton starts over `[ln(0.02), ln(50)]^4`.
+///
+/// Returns the best candidate `(z, mean_ll, settled)` after rounding through `Parameters::from_log`.
+pub(crate) fn primary_search(
+    kernel: &mut Kernel<'_>,
+    z0: [f64; 4],
+    fitted: &[LimitSearch],
+) -> Result<Option<TrustFound>, crate::Error> {
+    let lo = [SEARCH_BOX.0; 4];
+    let hi = [SEARCH_BOX.1; 4];
+    let options = TrustOptions {
+        radius: 1.,
+        largest_radius: 8.,
+        steps: 80,
+    };
+    let mut best: Option<TrustFound> = None;
+    let mut seen: Vec<[f64; 4]> = Vec::with_capacity(28);
+    let mut consider = |start: [f64; 4]| -> Result<(), crate::Error> {
+        if seen
+            .iter()
+            .any(|s| (0..4).map(|i| (s[i] - start[i]).abs()).fold(0., f64::max) < 1e-3)
+        {
+            return Ok(());
+        }
+        seen.push(start);
+        if let Some(found) =
+            trust_maximize(|z| kernel.eval(Family::FULL, z), start, lo, hi, &options)?
+        {
+            // Re-evaluate at the physical parameters that `Fit::parameters` will hold, so selection sees the exact
+            // returned point.
+            let p = Parameters::from_log(found.x);
+            let back = [p.alpha, p.beta, p.gamma, p.delta]
+                .map(|v| v.ln().clamp(SEARCH_BOX.0, SEARCH_BOX.1));
+            let v = kernel.mean(Family::FULL, back)?;
+            if v.is_finite() && best.is_none_or(|b| v > b.value) {
+                best = Some(TrustFound {
+                    x: back,
+                    value: v,
+                    settled: found.settled,
+                });
+            }
+        }
+        Ok(())
+    };
+    consider(z0)?;
+    let mut ordered: Vec<LimitSearch> = fitted.to_vec();
+    ordered.sort_by(|a, b| b.mean_ll.total_cmp(&a.mean_ll));
+    for limit in &ordered {
+        consider(limit_to_full_start(limit))?;
+    }
+    // Four fixed starts; the first lies near the BG/BB estimates in Fader, Hardie and Shang (2010), Table 4,
+    // p. 1093 (alpha = 1.204, beta = 0.750, gamma = 0.657, delta = 2.783).
+    const FIXED: [[f64; 4]; 4] = [
+        [1.2, 0.8, 0.7, 2.8],
+        [1., 1., 1., 3.],
+        [2., 2., 0.5, 2.],
+        [0.5, 2., 2., 5.],
+    ];
+    for p in FIXED {
+        consider(p.map(f64::ln))?;
+    }
+    let (hlo, hhi) = (0.02f64.ln(), 50f64.ln());
+    for i in 1..=12u32 {
+        let z = [2, 3, 5, 7].map(|radix| hlo + (hhi - hlo) * halton(i, radix));
+        consider(z)?;
+    }
+    Ok(best)
+}
+
+/// Whether `limit` strictly beats the search point's mean log likelihood `finite`.
+pub(crate) fn limit_wins(limit: f64, finite: f64) -> bool {
+    finite.is_nan() || finite < limit
+}
+
+/// The limit model kept over the search's point `z`, evaluated by the same `kernel`:
+/// - the fitted limit model with the highest mean log likelihood (earliest in [`FAMILIES`] on a tie), when it is
+///   strictly higher than the full model at `z`;
+/// - in its place, a fitted limit model strictly nested in it whose mean log likelihood lies within
+///   `KEEP_MARGIN * (1 + |best.mean_ll|)` below `best.mean_ll` and strictly above the search point, choosing the
+///   fewest free parameters (and earliest in [`FAMILIES`] on a tie).
+pub(crate) fn kept_limit(
+    fitted: &[LimitSearch],
+    kernel: &mut Kernel<'_>,
+    z: [f64; 4],
+) -> Result<Option<LimitSearch>, crate::Error> {
+    let mut best: Option<LimitSearch> = None;
+    for &entry in fitted {
+        if entry.mean_ll.is_finite() && best.is_none_or(|b| entry.mean_ll > b.mean_ll) {
+            best = Some(entry);
+        }
+    }
+    let Some(best) = best else {
+        return Ok(None);
+    };
+    let finite = kernel.mean(Family::FULL, z)?;
+    if !limit_wins(best.mean_ll, finite) {
+        return Ok(None);
+    }
+    let margin = KEEP_MARGIN * (1. + best.mean_ll.abs());
+    Ok(fitted
+        .iter()
+        .filter(|s| {
+            s.family.nested_in(best.family)
+                && s.mean_ll >= best.mean_ll - margin
+                && limit_wins(s.mean_ll, finite)
+        })
+        .min_by_key(|s| s.family.dimension())
+        .copied()
+        .or(Some(best)))
+}

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "data_origin": "Synthetic customer histories simulated from the BG/BB model using integer arithmetic and numpy PRNG seed 20261209; no customer data and no published numerical observations.",
+  "model": "Fader, Hardie and Shang (2010), Marketing Science 29(6), 1086-1108, DOI 10.1287/mksc.1100.0580 (baseline parameters from Table 4, p. 1093).",
+  "generator": {
+    "path": "tools/reference/bgbb_fit_budget/generate.py",
+    "sha256": "a2828c4cbaa92a873b035cf6f43ee6d47484c08f7319ed49637bdff1ca04c1d6"
+  },
+  "python": "3.12.3",
+  "python_implementation": "CPython",
+  "packages": {
+    "mpmath": "1.4.1",
+    "numpy": "2.5.5"
+  },
+  "mpmath_backend": "python",
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "LICENSE-mpmath": {
+      "bytes": 1537,
+      "sha256": "01cb9dc26c9afd5804c2ebf72f9ef03b5fd48972875ed59a483a45f441971f1e"
+    },
+    "README.md": {
+      "bytes": 2975,
+      "sha256": "8a83f1c939e5b0171799918d230dacd51a24620bbc0ff3afd138505e94114ac3"
+    },
+    "expected.json": {
+      "bytes": 7963,
+      "sha256": "0e2e4402eec5c1becc87b52c07ff1c2e4c98de998e4bb235ed402dbc7b119ef5"
+    },
+    "inputs.json": {
+      "bytes": 646547,
+      "sha256": "454e5f91be5647d89098c6af75526dea30162db91b3516d5b8833104e2f4dbe6"
+    },
+    "requirements.txt": {
+      "bytes": 108,
+      "sha256": "f5974f3891547119769e7ad89c5445fa35303408763f40100ddf04d895bf904a"
+    }
+  }
+}

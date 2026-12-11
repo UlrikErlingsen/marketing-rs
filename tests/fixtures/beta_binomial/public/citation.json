@@ -1,0 +1,43 @@
+{
+  "fields": {
+    "DOI": "10.1111/j.2517-6161.1948.tb00014.x",
+    "URL": "https://doi.org/10.1111/j.2517-6161.1948.tb00014.x",
+    "author": [
+      {
+        "affiliation": [],
+        "family": "Skellam",
+        "given": "J. G.",
+        "role": [
+          {
+            "role": "author",
+            "vocabulary": "crossref"
+          }
+        ],
+        "sequence": "first"
+      }
+    ],
+    "container-title": [
+      "Journal of the Royal Statistical Society Series B: Statistical Methodology"
+    ],
+    "issue": "2",
+    "page": "257-261",
+    "published": {
+      "date-parts": [
+        [
+          1948,
+          7,
+          1
+        ]
+      ]
+    },
+    "publisher": "Oxford University Press (OUP)",
+    "title": [
+      "A Probability Distribution Derived from the Binomial Distribution by Regarding the Probability of Success as Variable between the Sets of Trials"
+    ],
+    "volume": "10"
+  },
+  "response_sha256": "44ebb165b2e422ce37ed6ba7c800c209aa15794d3e020acbf7db85defeb2410d",
+  "retrieved_date": "2026-11-09",
+  "source_url": "https://api.crossref.org/works/10.1111/j.2517-6161.1948.tb00014.x",
+  "verification": "Title, sole author J. G. Skellam, year 1948, volume 10, issue 2, pages 257-261 and DOI match supplied citation. Crossref uses the current journal title. The article was not opened. It is cited for the beta-binomial distribution, not for later fitting rules."
+}

@@ -1,0 +1,920 @@
+[
+  {
+    "id": "review_000",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999999999994999e-33,
+    "expected_purchases": 9.999999999994999e-33
+  },
+  {
+    "id": "review_001",
+    "probability_active": 1.0,
+    "expected_if_active": 6.93147183005043e-21,
+    "expected_purchases": 6.93147183005043e-21
+  },
+  {
+    "id": "review_002",
+    "probability_active": 1.0,
+    "expected_if_active": 3.2188758780570784e-20,
+    "expected_purchases": 3.2188758780570784e-20
+  },
+  {
+    "id": "review_003",
+    "probability_active": 1.0,
+    "expected_if_active": 4.615120626806557e-20,
+    "expected_purchases": 4.615120626806557e-20
+  },
+  {
+    "id": "review_004",
+    "probability_active": 1.0,
+    "expected_if_active": 6.908755028292035e-20,
+    "expected_purchases": 6.908755028292035e-20
+  },
+  {
+    "id": "review_005",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999999999994999e-33,
+    "expected_purchases": 9.999999999994999e-33
+  },
+  {
+    "id": "review_006",
+    "probability_active": 1.0,
+    "expected_if_active": 6.931471829622103e-21,
+    "expected_purchases": 6.931471829622103e-21
+  },
+  {
+    "id": "review_007",
+    "probability_active": 1.0,
+    "expected_if_active": 3.218875876674008e-20,
+    "expected_purchases": 3.218875876674008e-20
+  },
+  {
+    "id": "review_008",
+    "probability_active": 1.0,
+    "expected_if_active": 4.6151206233379454e-20,
+    "expected_purchases": 4.6151206233379454e-20
+  },
+  {
+    "id": "review_009",
+    "probability_active": 1.0,
+    "expected_if_active": 6.908755017969682e-20,
+    "expected_purchases": 6.908755017969682e-20
+  },
+  {
+    "id": "review_010",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999999999994999e-33,
+    "expected_purchases": 9.999999999994999e-33
+  },
+  {
+    "id": "review_011",
+    "probability_active": 1.0,
+    "expected_if_active": 6.931471829207777e-21,
+    "expected_purchases": 6.931471829207777e-21
+  },
+  {
+    "id": "review_012",
+    "probability_active": 1.0,
+    "expected_if_active": 3.2188758753497716e-20,
+    "expected_purchases": 3.2188758753497716e-20
+  },
+  {
+    "id": "review_013",
+    "probability_active": 1.0,
+    "expected_if_active": 4.6151206200414557e-20,
+    "expected_purchases": 4.6151206200414557e-20
+  },
+  {
+    "id": "review_014",
+    "probability_active": 1.0,
+    "expected_if_active": 6.908755008296493e-20,
+    "expected_purchases": 6.908755008296493e-20
+  },
+  {
+    "id": "review_015",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999999999994999e-29,
+    "expected_purchases": 9.999999999994999e-29
+  },
+  {
+    "id": "review_016",
+    "probability_active": 1.0,
+    "expected_if_active": 6.931471830050431e-17,
+    "expected_purchases": 6.931471830050431e-17
+  },
+  {
+    "id": "review_017",
+    "probability_active": 1.0,
+    "expected_if_active": 3.218875878057078e-16,
+    "expected_purchases": 3.218875878057078e-16
+  },
+  {
+    "id": "review_018",
+    "probability_active": 1.0,
+    "expected_if_active": 4.615120626806557e-16,
+    "expected_purchases": 4.615120626806557e-16
+  },
+  {
+    "id": "review_019",
+    "probability_active": 1.0,
+    "expected_if_active": 6.908755028292033e-16,
+    "expected_purchases": 6.908755028292033e-16
+  },
+  {
+    "id": "review_020",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999999999994999e-29,
+    "expected_purchases": 9.999999999994999e-29
+  },
+  {
+    "id": "review_021",
+    "probability_active": 1.0,
+    "expected_if_active": 6.931471829622103e-17,
+    "expected_purchases": 6.931471829622103e-17
+  },
+  {
+    "id": "review_022",
+    "probability_active": 1.0,
+    "expected_if_active": 3.2188758766740075e-16,
+    "expected_purchases": 3.2188758766740075e-16
+  },
+  {
+    "id": "review_023",
+    "probability_active": 1.0,
+    "expected_if_active": 4.615120623337945e-16,
+    "expected_purchases": 4.615120623337945e-16
+  },
+  {
+    "id": "review_024",
+    "probability_active": 1.0,
+    "expected_if_active": 6.90875501796968e-16,
+    "expected_purchases": 6.90875501796968e-16
+  },
+  {
+    "id": "review_025",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999999999994999e-29,
+    "expected_purchases": 9.999999999994999e-29
+  },
+  {
+    "id": "review_026",
+    "probability_active": 1.0,
+    "expected_if_active": 6.931471829207778e-17,
+    "expected_purchases": 6.931471829207778e-17
+  },
+  {
+    "id": "review_027",
+    "probability_active": 1.0,
+    "expected_if_active": 3.2188758753497714e-16,
+    "expected_purchases": 3.2188758753497714e-16
+  },
+  {
+    "id": "review_028",
+    "probability_active": 1.0,
+    "expected_if_active": 4.615120620041454e-16,
+    "expected_purchases": 4.615120620041454e-16
+  },
+  {
+    "id": "review_029",
+    "probability_active": 1.0,
+    "expected_if_active": 6.908755008296491e-16,
+    "expected_purchases": 6.908755008296491e-16
+  },
+  {
+    "id": "review_030",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999999999995461e-29,
+    "expected_purchases": 9.999999999995461e-29
+  },
+  {
+    "id": "review_031",
+    "probability_active": 1.0,
+    "expected_if_active": 7.155750333890055e-17,
+    "expected_purchases": 7.155750333890055e-17
+  },
+  {
+    "id": "review_032",
+    "probability_active": 1.0,
+    "expected_if_active": 3.720647378934913e-16,
+    "expected_purchases": 3.720647378934913e-16
+  },
+  {
+    "id": "review_033",
+    "probability_active": 1.0,
+    "expected_if_active": 5.663092259783528e-16,
+    "expected_purchases": 5.663092259783528e-16
+  },
+  {
+    "id": "review_034",
+    "probability_active": 1.0,
+    "expected_if_active": 9.308513056048434e-16,
+    "expected_purchases": 9.308513056048434e-16
+  },
+  {
+    "id": "review_035",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999999999995454e-29,
+    "expected_purchases": 9.999999999995454e-29
+  },
+  {
+    "id": "review_036",
+    "probability_active": 1.0,
+    "expected_if_active": 7.152139721712059e-17,
+    "expected_purchases": 7.152139721712059e-17
+  },
+  {
+    "id": "review_037",
+    "probability_active": 1.0,
+    "expected_if_active": 3.70828396269588e-16,
+    "expected_purchases": 3.70828396269588e-16
+  },
+  {
+    "id": "review_038",
+    "probability_active": 1.0,
+    "expected_if_active": 5.631414078239359e-16,
+    "expected_purchases": 5.631414078239359e-16
+  },
+  {
+    "id": "review_039",
+    "probability_active": 1.0,
+    "expected_if_active": 9.211981608651207e-16,
+    "expected_purchases": 9.211981608651207e-16
+  },
+  {
+    "id": "review_040",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999999999995447e-29,
+    "expected_purchases": 9.999999999995447e-29
+  },
+  {
+    "id": "review_041",
+    "probability_active": 1.0,
+    "expected_if_active": 7.148637498728805e-17,
+    "expected_purchases": 7.148637498728805e-17
+  },
+  {
+    "id": "review_042",
+    "probability_active": 1.0,
+    "expected_if_active": 3.696417932553874e-16,
+    "expected_purchases": 3.696417932553874e-16
+  },
+  {
+    "id": "review_043",
+    "probability_active": 1.0,
+    "expected_if_active": 5.601240662233633e-16,
+    "expected_purchases": 5.601240662233633e-16
+  },
+  {
+    "id": "review_044",
+    "probability_active": 1.0,
+    "expected_if_active": 9.121340296499319e-16,
+    "expected_purchases": 9.121340296499319e-16
+  },
+  {
+    "id": "review_045",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999999999995e-25,
+    "expected_purchases": 9.999999999995e-25
+  },
+  {
+    "id": "review_046",
+    "probability_active": 1.0,
+    "expected_if_active": 6.931471830048028e-13,
+    "expected_purchases": 6.931471830048028e-13
+  },
+  {
+    "id": "review_047",
+    "probability_active": 1.0,
+    "expected_if_active": 3.2188758780518976e-12,
+    "expected_purchases": 3.2188758780518976e-12
+  },
+  {
+    "id": "review_048",
+    "probability_active": 1.0,
+    "expected_if_active": 4.615120626795908e-12,
+    "expected_purchases": 4.615120626795908e-12
+  },
+  {
+    "id": "review_049",
+    "probability_active": 1.0,
+    "expected_if_active": 6.908755028268169e-12,
+    "expected_purchases": 6.908755028268169e-12
+  },
+  {
+    "id": "review_050",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999999999995e-25,
+    "expected_purchases": 9.999999999995e-25
+  },
+  {
+    "id": "review_051",
+    "probability_active": 1.0,
+    "expected_if_active": 6.931471829619702e-13,
+    "expected_purchases": 6.931471829619702e-13
+  },
+  {
+    "id": "review_052",
+    "probability_active": 1.0,
+    "expected_if_active": 3.2188758766688278e-12,
+    "expected_purchases": 3.2188758766688278e-12
+  },
+  {
+    "id": "review_053",
+    "probability_active": 1.0,
+    "expected_if_active": 4.615120623327296e-12,
+    "expected_purchases": 4.615120623327296e-12
+  },
+  {
+    "id": "review_054",
+    "probability_active": 1.0,
+    "expected_if_active": 6.908755017945817e-12,
+    "expected_purchases": 6.908755017945817e-12
+  },
+  {
+    "id": "review_055",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999999999995e-25,
+    "expected_purchases": 9.999999999995e-25
+  },
+  {
+    "id": "review_056",
+    "probability_active": 1.0,
+    "expected_if_active": 6.931471829205376e-13,
+    "expected_purchases": 6.931471829205376e-13
+  },
+  {
+    "id": "review_057",
+    "probability_active": 1.0,
+    "expected_if_active": 3.218875875344591e-12,
+    "expected_purchases": 3.218875875344591e-12
+  },
+  {
+    "id": "review_058",
+    "probability_active": 1.0,
+    "expected_if_active": 4.6151206200308056e-12,
+    "expected_purchases": 4.6151206200308056e-12
+  },
+  {
+    "id": "review_059",
+    "probability_active": 1.0,
+    "expected_if_active": 6.908755008272627e-12,
+    "expected_purchases": 6.908755008272627e-12
+  },
+  {
+    "id": "review_060",
+    "probability_active": 1.0,
+    "expected_if_active": 9.99999999999546e-25,
+    "expected_purchases": 9.99999999999546e-25
+  },
+  {
+    "id": "review_061",
+    "probability_active": 1.0,
+    "expected_if_active": 7.155750333887802e-13,
+    "expected_purchases": 7.155750333887802e-13
+  },
+  {
+    "id": "review_062",
+    "probability_active": 1.0,
+    "expected_if_active": 3.720647378929508e-12,
+    "expected_purchases": 3.720647378929508e-12
+  },
+  {
+    "id": "review_063",
+    "probability_active": 1.0,
+    "expected_if_active": 5.6630922597718185e-12,
+    "expected_purchases": 5.6630922597718185e-12
+  },
+  {
+    "id": "review_064",
+    "probability_active": 1.0,
+    "expected_if_active": 9.308513056020066e-12,
+    "expected_purchases": 9.308513056020066e-12
+  },
+  {
+    "id": "review_065",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999999999995453e-25,
+    "expected_purchases": 9.999999999995453e-25
+  },
+  {
+    "id": "review_066",
+    "probability_active": 1.0,
+    "expected_if_active": 7.152139721709804e-13,
+    "expected_purchases": 7.152139721709804e-13
+  },
+  {
+    "id": "review_067",
+    "probability_active": 1.0,
+    "expected_if_active": 3.708283962690476e-12,
+    "expected_purchases": 3.708283962690476e-12
+  },
+  {
+    "id": "review_068",
+    "probability_active": 1.0,
+    "expected_if_active": 5.6314140782276705e-12,
+    "expected_purchases": 5.6314140782276705e-12
+  },
+  {
+    "id": "review_069",
+    "probability_active": 1.0,
+    "expected_if_active": 9.211981608622968e-12,
+    "expected_purchases": 9.211981608622968e-12
+  },
+  {
+    "id": "review_070",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999999999995448e-25,
+    "expected_purchases": 9.999999999995448e-25
+  },
+  {
+    "id": "review_071",
+    "probability_active": 1.0,
+    "expected_if_active": 7.148637498726547e-13,
+    "expected_purchases": 7.148637498726547e-13
+  },
+  {
+    "id": "review_072",
+    "probability_active": 1.0,
+    "expected_if_active": 3.696417932548472e-12,
+    "expected_purchases": 3.696417932548472e-12
+  },
+  {
+    "id": "review_073",
+    "probability_active": 1.0,
+    "expected_if_active": 5.6012406622219636e-12,
+    "expected_purchases": 5.6012406622219636e-12
+  },
+  {
+    "id": "review_074",
+    "probability_active": 1.0,
+    "expected_if_active": 9.121340296471202e-12,
+    "expected_purchases": 9.121340296471202e-12
+  },
+  {
+    "id": "review_075",
+    "probability_active": 1.0,
+    "expected_if_active": 9.99999999999835e-25,
+    "expected_purchases": 9.99999999999835e-25
+  },
+  {
+    "id": "review_076",
+    "probability_active": 1.0,
+    "expected_if_active": 8.735568506122038e-13,
+    "expected_purchases": 8.735568506122038e-13
+  },
+  {
+    "id": "review_077",
+    "probability_active": 1.0,
+    "expected_if_active": 8.681710760225807e-12,
+    "expected_purchases": 8.681710760225807e-12
+  },
+  {
+    "id": "review_078",
+    "probability_active": 1.0,
+    "expected_if_active": 1.741593059665739e-11,
+    "expected_purchases": 1.741593059665739e-11
+  },
+  {
+    "id": "review_079",
+    "probability_active": 1.0,
+    "expected_if_active": 4.019775328663207e-11,
+    "expected_purchases": 4.019775328663207e-11
+  },
+  {
+    "id": "review_080",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999999999998333e-25,
+    "expected_purchases": 9.999999999998333e-25
+  },
+  {
+    "id": "review_081",
+    "probability_active": 1.0,
+    "expected_if_active": 8.72345344608333e-13,
+    "expected_purchases": 8.72345344608333e-13
+  },
+  {
+    "id": "review_082",
+    "probability_active": 1.0,
+    "expected_if_active": 8.601421994584991e-12,
+    "expected_purchases": 8.601421994584991e-12
+  },
+  {
+    "id": "review_083",
+    "probability_active": 1.0,
+    "expected_if_active": 1.7154966910589875e-11,
+    "expected_purchases": 1.7154966910589875e-11
+  },
+  {
+    "id": "review_084",
+    "probability_active": 1.0,
+    "expected_if_active": 3.9173624559514554e-11,
+    "expected_purchases": 3.9173624559514554e-11
+  },
+  {
+    "id": "review_085",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999999999998315e-25,
+    "expected_purchases": 9.999999999998315e-25
+  },
+  {
+    "id": "review_086",
+    "probability_active": 1.0,
+    "expected_if_active": 8.711491156818576e-13,
+    "expected_purchases": 8.711491156818576e-13
+  },
+  {
+    "id": "review_087",
+    "probability_active": 1.0,
+    "expected_if_active": 8.523091032473084e-12,
+    "expected_purchases": 8.523091032473084e-12
+  },
+  {
+    "id": "review_088",
+    "probability_active": 1.0,
+    "expected_if_active": 1.6902515161613258e-11,
+    "expected_purchases": 1.6902515161613258e-11
+  },
+  {
+    "id": "review_089",
+    "probability_active": 1.0,
+    "expected_if_active": 3.819810444728796e-11,
+    "expected_purchases": 3.819810444728796e-11
+  },
+  {
+    "id": "review_090",
+    "probability_active": 1.0,
+    "expected_if_active": 1e-24,
+    "expected_purchases": 1e-24
+  },
+  {
+    "id": "review_091",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999507926023356e-13,
+    "expected_purchases": 9.999507926023356e-13
+  },
+  {
+    "id": "review_092",
+    "probability_active": 1.0,
+    "expected_if_active": 2.3971742295379996e-11,
+    "expected_purchases": 2.3971742295379996e-11
+  },
+  {
+    "id": "review_093",
+    "probability_active": 1.0,
+    "expected_if_active": 9.95142290473889e-11,
+    "expected_purchases": 9.95142290473889e-11
+  },
+  {
+    "id": "review_094",
+    "probability_active": 1.0,
+    "expected_if_active": 9.561729473987353e-10,
+    "expected_purchases": 9.561729473987353e-10
+  },
+  {
+    "id": "review_095",
+    "probability_active": 1.0,
+    "expected_if_active": 1e-24,
+    "expected_purchases": 1e-24
+  },
+  {
+    "id": "review_096",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999500116626685e-13,
+    "expected_purchases": 9.999500116626685e-13
+  },
+  {
+    "id": "review_097",
+    "probability_active": 1.0,
+    "expected_if_active": 2.3971294518485464e-11,
+    "expected_purchases": 2.3971294518485464e-11
+  },
+  {
+    "id": "review_098",
+    "probability_active": 1.0,
+    "expected_if_active": 9.950656935727582e-11,
+    "expected_purchases": 9.950656935727582e-11
+  },
+  {
+    "id": "review_099",
+    "probability_active": 1.0,
+    "expected_if_active": 9.55515457676739e-10,
+    "expected_purchases": 9.55515457676739e-10
+  },
+  {
+    "id": "review_100",
+    "probability_active": 1.0,
+    "expected_if_active": 1e-24,
+    "expected_purchases": 1e-24
+  },
+  {
+    "id": "review_101",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999492307270675e-13,
+    "expected_purchases": 9.999492307270675e-13
+  },
+  {
+    "id": "review_102",
+    "probability_active": 1.0,
+    "expected_if_active": 2.397084676523648e-11,
+    "expected_purchases": 2.397084676523648e-11
+  },
+  {
+    "id": "review_103",
+    "probability_active": 1.0,
+    "expected_if_active": 9.949891124779191e-11,
+    "expected_purchases": 9.949891124779191e-11
+  },
+  {
+    "id": "review_104",
+    "probability_active": 1.0,
+    "expected_if_active": 9.548590910800398e-10,
+    "expected_purchases": 9.548590910800398e-10
+  },
+  {
+    "id": "review_105",
+    "probability_active": 1.0,
+    "expected_if_active": 0.29208960567597647,
+    "expected_purchases": 0.29208960567597647
+  },
+  {
+    "id": "review_106",
+    "probability_active": 1.0,
+    "expected_if_active": 0.2920896051932056,
+    "expected_purchases": 0.2920896051932056
+  },
+  {
+    "id": "review_107",
+    "probability_active": 1.0,
+    "expected_if_active": 0.2920896047413321,
+    "expected_purchases": 0.2920896047413321
+  },
+  {
+    "id": "review_108",
+    "probability_active": 1.0,
+    "expected_if_active": 0.4015483591927186,
+    "expected_purchases": 0.4015483591927186
+  },
+  {
+    "id": "review_109",
+    "probability_active": 1.0,
+    "expected_if_active": 0.39702492339970175,
+    "expected_purchases": 0.39702492339970175
+  },
+  {
+    "id": "review_110",
+    "probability_active": 1.0,
+    "expected_if_active": 0.39278249419497857,
+    "expected_purchases": 0.39278249419497857
+  },
+  {
+    "id": "review_111",
+    "probability_active": 1.0,
+    "expected_if_active": 0.41796472245330235,
+    "expected_purchases": 0.41796472245330235
+  },
+  {
+    "id": "review_112",
+    "probability_active": 1.0,
+    "expected_if_active": 0.8214085497869518,
+    "expected_purchases": 0.8214085497869518
+  },
+  {
+    "id": "review_113",
+    "probability_active": 1.0,
+    "expected_if_active": 1.8305816519551497,
+    "expected_purchases": 1.8305816519551497
+  },
+  {
+    "id": "review_114",
+    "probability_active": 1.0,
+    "expected_if_active": 0.4139298800816209,
+    "expected_purchases": 0.4139298800816209
+  },
+  {
+    "id": "review_115",
+    "probability_active": 1.0,
+    "expected_if_active": 0.8085565731803868,
+    "expected_purchases": 0.8085565731803868
+  },
+  {
+    "id": "review_116",
+    "probability_active": 1.0,
+    "expected_if_active": 1.7817386459238593,
+    "expected_purchases": 1.7817386459238593
+  },
+  {
+    "id": "review_117",
+    "probability_active": 1.0,
+    "expected_if_active": 0.40999471364113466,
+    "expected_purchases": 0.40999471364113466
+  },
+  {
+    "id": "review_118",
+    "probability_active": 1.0,
+    "expected_if_active": 0.7961305047674012,
+    "expected_purchases": 0.7961305047674012
+  },
+  {
+    "id": "review_119",
+    "probability_active": 1.0,
+    "expected_if_active": 1.7352606425729924,
+    "expected_purchases": 1.7352606425729924
+  },
+  {
+    "id": "review_120",
+    "probability_active": 1.0,
+    "expected_if_active": 4.9999999999999995e-14,
+    "expected_purchases": 4.9999999999999995e-14
+  },
+  {
+    "id": "review_121",
+    "probability_active": 1.0,
+    "expected_if_active": 0.04999741662016286,
+    "expected_purchases": 0.04999741662016286
+  },
+  {
+    "id": "review_122",
+    "probability_active": 1.0,
+    "expected_if_active": 1.1985165875550572,
+    "expected_purchases": 1.1985165875550572
+  },
+  {
+    "id": "review_123",
+    "probability_active": 1.0,
+    "expected_if_active": 4.974505259438636,
+    "expected_purchases": 4.974505259438636
+  },
+  {
+    "id": "review_124",
+    "probability_active": 1.0,
+    "expected_if_active": 47.70531963334785,
+    "expected_purchases": 47.70531963334785
+  },
+  {
+    "id": "review_125",
+    "probability_active": 1.0,
+    "expected_if_active": 4.9999999999999995e-14,
+    "expected_purchases": 4.9999999999999995e-14
+  },
+  {
+    "id": "review_126",
+    "probability_active": 1.0,
+    "expected_if_active": 0.049997375621034165,
+    "expected_purchases": 0.049997375621034165
+  },
+  {
+    "id": "review_127",
+    "probability_active": 1.0,
+    "expected_if_active": 1.1984930820562594,
+    "expected_purchases": 1.1984930820562594
+  },
+  {
+    "id": "review_128",
+    "probability_active": 1.0,
+    "expected_if_active": 4.9741033206480605,
+    "expected_purchases": 4.9741033206480605
+  },
+  {
+    "id": "review_129",
+    "probability_active": 1.0,
+    "expected_if_active": 47.67094074031844,
+    "expected_purchases": 47.67094074031844
+  },
+  {
+    "id": "review_130",
+    "probability_active": 1.0,
+    "expected_if_active": 4.9999999999999995e-14,
+    "expected_purchases": 4.9999999999999995e-14
+  },
+  {
+    "id": "review_131",
+    "probability_active": 1.0,
+    "expected_if_active": 0.049997334622121074,
+    "expected_purchases": 0.049997334622121074
+  },
+  {
+    "id": "review_132",
+    "probability_active": 1.0,
+    "expected_if_active": 1.198469577827829,
+    "expected_purchases": 1.198469577827829
+  },
+  {
+    "id": "review_133",
+    "probability_active": 1.0,
+    "expected_if_active": 4.973701466822475,
+    "expected_purchases": 4.973701466822475
+  },
+  {
+    "id": "review_134",
+    "probability_active": 1.0,
+    "expected_if_active": 47.63662194012369,
+    "expected_purchases": 47.63662194012369
+  },
+  {
+    "id": "review_135",
+    "probability_active": 1.0,
+    "expected_if_active": 0.9990010721673392,
+    "expected_purchases": 0.9990010721673392
+  },
+  {
+    "id": "review_136",
+    "probability_active": 1.0,
+    "expected_if_active": 0.9990010680195281,
+    "expected_purchases": 0.9990010680195281
+  },
+  {
+    "id": "review_137",
+    "probability_active": 1.0,
+    "expected_if_active": 0.9990010641954041,
+    "expected_purchases": 0.9990010641954041
+  },
+  {
+    "id": "review_138",
+    "probability_active": 1.0,
+    "expected_if_active": 1.713495083898515,
+    "expected_purchases": 1.713495083898515
+  },
+  {
+    "id": "review_139",
+    "probability_active": 1.0,
+    "expected_if_active": 1.6739329883103504,
+    "expected_purchases": 1.6739329883103504
+  },
+  {
+    "id": "review_140",
+    "probability_active": 1.0,
+    "expected_if_active": 1.6373814688603416,
+    "expected_purchases": 1.6373814688603416
+  },
+  {
+    "id": "review_141",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999999999999998e-13,
+    "expected_purchases": 9.999999999999998e-13
+  },
+  {
+    "id": "review_142",
+    "probability_active": 1.0,
+    "expected_if_active": 0.9999015917110575,
+    "expected_purchases": 0.9999015917110575
+  },
+  {
+    "id": "review_143",
+    "probability_active": 1.0,
+    "expected_if_active": 23.943573619752154,
+    "expected_purchases": 23.943573619752154
+  },
+  {
+    "id": "review_144",
+    "probability_active": 1.0,
+    "expected_if_active": 99.03468928470245,
+    "expected_purchases": 99.03468928470245
+  },
+  {
+    "id": "review_145",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999999999999998e-13,
+    "expected_purchases": 9.999999999999998e-13
+  },
+  {
+    "id": "review_146",
+    "probability_active": 1.0,
+    "expected_if_active": 0.9999000299870074,
+    "expected_purchases": 0.9999000299870074
+  },
+  {
+    "id": "review_147",
+    "probability_active": 1.0,
+    "expected_if_active": 23.942680185902763,
+    "expected_purchases": 23.942680185902763
+  },
+  {
+    "id": "review_148",
+    "probability_active": 1.0,
+    "expected_if_active": 99.01951719625663,
+    "expected_purchases": 99.01951719625663
+  },
+  {
+    "id": "review_149",
+    "probability_active": 1.0,
+    "expected_if_active": 9.999999999999998e-13,
+    "expected_purchases": 9.999999999999998e-13
+  },
+  {
+    "id": "review_150",
+    "probability_active": 1.0,
+    "expected_if_active": 0.9998984682727143,
+    "expected_purchases": 0.9998984682727143
+  },
+  {
+    "id": "review_151",
+    "probability_active": 1.0,
+    "expected_if_active": 23.941786821346803,
+    "expected_purchases": 23.941786821346803
+  },
+  {
+    "id": "review_152",
+    "probability_active": 1.0,
+    "expected_if_active": 99.00434975845216,
+    "expected_purchases": 99.00434975845216
+  }
+]

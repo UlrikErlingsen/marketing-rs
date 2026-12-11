@@ -1,0 +1,33 @@
+{
+  "compiler": "Clang 14.0.6 ",
+  "lifetimes_commit": "bd3ae6e13bc82b46fca7ce93130b2cfce4e8d7cf",
+  "machine": "arm64",
+  "macos": "27.0.1",
+  "packages": {
+    "Lifetimes": "0.11.3",
+    "autograd": "1.8.0",
+    "dill": "0.4.1",
+    "mpmath": "1.3.0",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "python-dateutil": "4.0.0",
+    "pytz": "2026.6",
+    "scipy": "1.16.2",
+    "tzdata": "2026.6"
+  },
+  "pareto_source_sha256": "697f99183a25d44bde4f692b8f1d14c06c2cfa5cdb633f1703891fa357b362da",
+  "python": "3.13.5",
+  "python_build": [
+    "main",
+    "Jun 12 2025 11:23:37"
+  ],
+  "system": "Darwin",
+  "thread_pools": {
+    "BLIS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  }
+}

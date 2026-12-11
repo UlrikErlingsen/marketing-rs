@@ -1,0 +1,85 @@
+{
+  "acquired_utc": "2026-11-09",
+  "commit": "264166ec0ddbfd481ee8e0b71e5ca42d2c0676fc",
+  "installed_models_sha256": "9ce18b93dbb0f76f6e214646138f82240db836ae29b5d9c6943c24b6202524ef",
+  "models_source_sha256": "9ce18b93dbb0f76f6e214646138f82240db836ae29b5d9c6943c24b6202524ef",
+  "models_source_url": "https://raw.githubusercontent.com/Nixtla/statsforecast/264166ec0ddbfd481ee8e0b71e5ca42d2c0676fc/python/statsforecast/models.py",
+  "native_reference_source": "Not inspected. SES behavior checked through published package calls. Extension hashes in dependency-provenance.json.",
+  "published_wheel_verification": {
+    "all_package_files_match_installed": true,
+    "package_files": {
+      "statsforecast/__init__.py": "e9853fc6acae4e5bc778721b365eb3193e84350852a08a4342dec6f4d9ada983",
+      "statsforecast/_lib.cpython-313-darwin.so": "1066eb43cf6771154a4d1d2d91e54ced0dfecde7db6006fb393e27cd06679570",
+      "statsforecast/adapters/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "statsforecast/adapters/prophet.py": "510cb97f78b95a76669d24d495d024c6f36c1f94026e53874a4f7adecb671a8d",
+      "statsforecast/arima.py": "a39cc8e016f4f13263cfc2d0fc3f49ea11881b82217c93468c912a4b9cdc2aef",
+      "statsforecast/ces.py": "2bd34f8f2557b74200912774b41c808ebc906b2ef25f35afd3aa3e557f392899",
+      "statsforecast/core.py": "735f2fcc4d795074e933b98e64bfbefaac1592152b3c881775e86eb9411aebae",
+      "statsforecast/distributed/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "statsforecast/distributed/fugue.py": "1c859dbdbcc143c0c81e1bd6a825aaf18410a18d2e0f1273ab6ec724f85b6fca",
+      "statsforecast/distributed/multiprocess.py": "ce4b29f9f1ca746a38667bd947b9f22b1ad0d876ca0c0ec63db51dd6252600f7",
+      "statsforecast/distributions.py": "c09c35e2874355f53fda49e18d2a5dba699419a8bda0c8dc9728b42b2104253d",
+      "statsforecast/ets.py": "5b98869973d110b761d0087739be234fd77295eb85ea064368852926b0df5e3b",
+      "statsforecast/feature_engineering.py": "b96e6b5d866ed8f98a288cd090367b690a0db2b19561a1bff7bce06d038151b2",
+      "statsforecast/garch.py": "f7f629bcab87d243411a7f7ba299d71b45d137516e6b8f4f5389249f7148a2b7",
+      "statsforecast/mfles.py": "9b19c7b3f95bf003d3ea141f81448de4e16a3e1cf65eba28ae8ddab8fac66ebd",
+      "statsforecast/models.py": "9ce18b93dbb0f76f6e214646138f82240db836ae29b5d9c6943c24b6202524ef",
+      "statsforecast/mstl.py": "556519253272c81ed4998c55f37e2887c3685ce789a06d418d8f6461a83b8351",
+      "statsforecast/py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "statsforecast/simulation.py": "62e52faad40c08d34ad135b3b7e224e6dca0c880556dfe8b16cb279c21c2888f",
+      "statsforecast/tbats.py": "9829439ef1c16b239ea6688d01fa0815b473c3d8431a9cbea30b1f43aef1bba7",
+      "statsforecast/theta.py": "b976110938d2d63a9d0c6aff52f4575bc6af68b1036f67801a46fc33308e090d",
+      "statsforecast/ucm.py": "7e52794809b83100f8f0ba0f4e665409a75dfada1bad0217c5b016d9a79dcc5d",
+      "statsforecast/utils.py": "cea3c49efca603fc1fca66997c22d3fd8a75a36759b0ef262d91256a8f68eab9"
+    },
+    "pypi_attestation": {
+      "certificate_contains_source_commit": "264166ec0ddbfd481ee8e0b71e5ca42d2c0676fc",
+      "certificate_sha256": "18f5fa01db51262c54293d0c5c86b89ce28e67ec796ced62990eaf7a2c2ae86d",
+      "publisher": {
+        "environment": null,
+        "kind": "GitHub",
+        "repository": "Nixtla/statsforecast",
+        "workflow": "python-publish.yml"
+      },
+      "response_sha256": "6fae0bfe0af565dc00cb8f50e6e6bac50d23235d4acbabeef5aedd9195549dcd",
+      "statement": {
+        "_type": "https://in-toto.io/Statement/v1",
+        "predicate": null,
+        "predicateType": "https://docs.pypi.org/attestations/publish/v1",
+        "subject": [
+          {
+            "digest": {
+              "sha256": "964e7e6b1ae471972321519caaed6f758e7a841e2f001a1b51ee26ef7cbfb5bc"
+            },
+            "name": "statsforecast-2.1.1-cp313-cp313-macosx_11_0_arm64.whl"
+          }
+        ]
+      },
+      "status": "retrieved",
+      "url": "https://pypi.org/integrity/statsforecast/2.1.1/statsforecast-2.1.1-cp313-cp313-macosx_11_0_arm64.whl/provenance",
+      "verification": "Retrieved from PyPI over TLS. Subject digest and certificate source commit checked. Sigstore signature and transparency inclusion proof were not independently cryptographically verified."
+    },
+    "wheel": {
+      "filename": "statsforecast-2.1.1-cp313-cp313-macosx_11_0_arm64.whl",
+      "sha256": "964e7e6b1ae471972321519caaed6f758e7a841e2f001a1b51ee26ef7cbfb5bc",
+      "url": "https://files.pythonhosted.org/packages/ad/70/5aaafcc4ee5d1eaef0e13caf2d84ea35785c9f2ddf4116bf903612c4b7cd/statsforecast-2.1.1-cp313-cp313-macosx_11_0_arm64.whl"
+    }
+  },
+  "runtime": {
+    "executable_basename": "python3.13",
+    "executable_sha256": "b09dbde56943ee38eb81fcf85f4ad547af7a8a317aba50437770ec47ec6cac18",
+    "implementation": "CPython",
+    "machine": "arm64",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.5 | packaged by Anaconda, Inc. | (main, Jun 12 2025, 11:23:37) [Clang 14.0.6 ]"
+  },
+  "statsforecast_version": "2.1.1",
+  "tag": "v2.1.1",
+  "thread_environment": {
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  }
+}

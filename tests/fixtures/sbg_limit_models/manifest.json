@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "data_origin": "Invented edge cohorts, and synthetic cohorts built in exact integer and rational arithmetic; no customer data and no published numerical observations.",
+  "model": "Fader and Hardie (2007), Journal of Interactive Marketing 21(1), 76-90, DOI 10.1002/dir.20074.",
+  "generator": {
+    "path": "tools/reference/sbg_limit_models/generate.py",
+    "sha256": "162e0dea50dcc7dbf0a4b400c587776b9a6f27754e9dada55e5bfe0ab763872d"
+  },
+  "python": "3.13.18",
+  "python_implementation": "CPython",
+  "packages": {
+    "mpmath": "1.4.1",
+    "numpy": "2.5.3"
+  },
+  "mpmath_backend": "python",
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "LICENSE-mpmath": {
+      "bytes": 1537,
+      "sha256": "01cb9dc26c9afd5804c2ebf72f9ef03b5fd48972875ed59a483a45f441971f1e"
+    },
+    "README.md": {
+      "bytes": 2375,
+      "sha256": "c6ec9eba07f793eb068e15d529e7fbeaab4633fd37b58d0239d9fa8666eb4f87"
+    },
+    "expected.json": {
+      "bytes": 56493,
+      "sha256": "99be236859d400969823b92706335fcc1062461fcba2b77ca29ac8c4579f345c"
+    },
+    "inputs.json": {
+      "bytes": 242974,
+      "sha256": "e4bf5cf052a4386663a8e5d057c00695e4509733665bbbb48986365c9aade3e7"
+    },
+    "requirements.txt": {
+      "bytes": 27,
+      "sha256": "317b5b95c634add8c1d017f3bd252814073459ad7e92b1e705ee1eeecd95eb31"
+    }
+  }
+}

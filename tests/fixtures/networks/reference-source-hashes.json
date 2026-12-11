@@ -1,0 +1,307 @@
+{
+  "artifacts": [
+    {
+      "filename": "networkx-3.7-py3-none-any.whl",
+      "kind": "bdist_wheel",
+      "package": "networkx",
+      "sha256": "e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0",
+      "url": "https://files.pythonhosted.org/packages/7e/cd/fe58041e9011f307c490e3e17dd48cc516448f7c698a3f2d9d9d65d7e6a8/networkx-3.7-py3-none-any.whl"
+    },
+    {
+      "filename": "networkx-3.7.tar.gz",
+      "kind": "sdist",
+      "package": "networkx",
+      "sha256": "fd77a511bd90f39f3d016351345b52cf5319b813bdca01de3f755d3cca62e96a",
+      "url": "https://files.pythonhosted.org/packages/dc/76/3af777226b63a5e64a6b36b1ec5855c14e2b94a37096d4760e595fc43511/networkx-3.7.tar.gz"
+    },
+    {
+      "filename": "numpy-2.1.3-cp313-cp313-macosx_14_0_arm64.whl",
+      "kind": "bdist_wheel",
+      "package": "numpy",
+      "sha256": "dc258a761a16daa791081d026f0ed4399b582712e6fc887a95af09df10c5ca57",
+      "url": "https://files.pythonhosted.org/packages/55/44/aa9ee3caee02fa5a45f2c3b95cafe59c44e4b278fbbf895a93e88b308555/numpy-2.1.3-cp313-cp313-macosx_14_0_arm64.whl"
+    },
+    {
+      "filename": "numpy-2.1.3.tar.gz",
+      "kind": "sdist",
+      "package": "numpy",
+      "sha256": "aa08e04e08aaf974d4458def539dece0d28146d866a39da5639596f4921fd761",
+      "url": "https://files.pythonhosted.org/packages/25/ca/1166b75c21abd1da445b97bf1fa2f14f423c6cfb4fc7c4ef31dccf9f6a94/numpy-2.1.3.tar.gz"
+    },
+    {
+      "filename": "python-louvain-0.16.tar.gz",
+      "kind": "sdist",
+      "package": "python-louvain",
+      "sha256": "b7ba2df5002fd28d3ee789a49532baad11fe648e4f2117cf0798e7520a1da56b",
+      "url": "https://files.pythonhosted.org/packages/7c/0d/8787b021d52eb8764c0bb18ab95f720cf554902044c6a5cb1865daf45763/python-louvain-0.16.tar.gz"
+    }
+  ],
+  "runtime": {
+    "architecture": "arm64",
+    "backend": "networkx",
+    "byteorder": "little",
+    "float_mantissa_bits": 53,
+    "implementation": "CPython",
+    "macos_release": "27.0.1",
+    "numpy_wheel_extension_links": "All 19 extension files link only to system libSystem and, where needed, Apple Accelerate. No bundled shared-library directory is present. The wheel notice also lists libraries for other wheel configurations.",
+    "operating_system": "Darwin",
+    "python_build_description": "3.13.5 | packaged by Anaconda, Inc. | (main, Jun 12 2025, 11:23:37) [Clang 14.0.6 ]",
+    "python_conda_distribution": {
+      "build": "h2eb94d5_100_cp313",
+      "build_number": 100,
+      "md5": "3ed285f818e71b4c0410e9820da1cf8a",
+      "name": "python",
+      "sha256": "76d24ed3893166a935c903dcc89f5244fbe92bd55372c6d403d8bc9be1642f96",
+      "subdir": "osx-arm64",
+      "url": "https://repo.anaconda.com/pkgs/main/osx-arm64/python-3.13.5-h2eb94d5_100_cp313.conda",
+      "version": "3.13.5"
+    },
+    "python_source_note": "Upstream CPython v3.13.5 is the source baseline. The actual Anaconda distribution build and installed RNG source/extension hashes are recorded; this does not claim the entire distribution is an unmodified upstream build.",
+    "pythonhashseed": "0",
+    "versions": {
+      "networkx": "3.7",
+      "numpy": "2.1.3",
+      "python": "3.13.5",
+      "python-louvain": "0.16"
+    }
+  },
+  "source_files": [
+    {
+      "file": "networkx/algorithms/community/modularity_max.py",
+      "kind": "runtime_source",
+      "package": "networkx",
+      "sha256": "784d22ab83b3a8af25a80eb35570d0e80b8a7749d0240ff36965f62e624881bd"
+    },
+    {
+      "file": "networkx/algorithms/community/louvain.py",
+      "kind": "runtime_source",
+      "package": "networkx",
+      "sha256": "c3627c3477914b536e53cf216085ab05b40cc81e770d4ce7b84867273911deca"
+    },
+    {
+      "file": "networkx/algorithms/community/quality.py",
+      "kind": "runtime_source",
+      "package": "networkx",
+      "sha256": "3419b4841f83b66892e6d5e5f28e78e7174d97b6ded6bf9dfc91fb8375bd9218"
+    },
+    {
+      "file": "networkx/utils/mapped_queue.py",
+      "kind": "runtime_source",
+      "package": "networkx",
+      "sha256": "59d211936ec3fc0ae63ecf6d769bd02d0095e139aeb36d76050871b0520c6209"
+    },
+    {
+      "file": "networkx/utils/misc.py",
+      "kind": "runtime_source",
+      "package": "networkx",
+      "sha256": "dec3d084c5355517cb3460a34a631d522f7896cabf15fbd5ef2af73d37c5fa73"
+    },
+    {
+      "file": "networkx/utils/decorators.py",
+      "kind": "runtime_source",
+      "package": "networkx",
+      "sha256": "cce2cd262ad4a675b69e39deefd5b34fe53650f714bc16188dab7ecb01e4b66f"
+    },
+    {
+      "file": "networkx/classes/graph.py",
+      "kind": "runtime_source",
+      "package": "networkx",
+      "sha256": "6708c0bdc9aa744e0c70d57c4b75ea517cfe6a183d589c737baca4333c241734"
+    },
+    {
+      "file": "networkx/utils/backends.py",
+      "kind": "runtime_source",
+      "package": "networkx",
+      "sha256": "447dda1a594ddf2881ee503b394bcde62145b5cb4ef6793f556101cd9590be18"
+    },
+    {
+      "file": "community/__init__.py",
+      "kind": "runtime_source",
+      "package": "python-louvain",
+      "sha256": "23632eb2a8ed825451cc98766be572368757ed7bdbef2905d4526623e85245a5"
+    },
+    {
+      "file": "community/community_louvain.py",
+      "kind": "runtime_source",
+      "package": "python-louvain",
+      "sha256": "f7e6c57fcbef3499f8ddb184c1fdb8134e227ca4ab5c13b8cd36f65adc1050fe"
+    },
+    {
+      "file": "community/community_status.py",
+      "kind": "runtime_source",
+      "package": "python-louvain",
+      "sha256": "b191f1b65d890d3eb1a8866dbfd99ab5ca0076de5f47cc2f553d8d32ac7fea52"
+    },
+    {
+      "file": "numpy/random/__init__.py",
+      "kind": "runtime_source",
+      "package": "numpy",
+      "sha256": "f354e19dec60e6e98de566700f94d1cb335cd98a7e775e01e940bb3418152a1f"
+    },
+    {
+      "file": "numpy/random/mtrand.cpython-313-darwin.so",
+      "kind": "runtime_extension",
+      "package": "numpy",
+      "sha256": "5a25d60045c1a37d24df55de6f5c07e9dd3653c5551d9a51292e7a87821e183f"
+    },
+    {
+      "file": "numpy/random/_mt19937.cpython-313-darwin.so",
+      "kind": "runtime_extension",
+      "package": "numpy",
+      "sha256": "ca10476b6c13d22483d24c99be70c19df4f86bf35ac7ffea83a01127db8f5b12"
+    },
+    {
+      "file": "numpy/random/_common.cpython-313-darwin.so",
+      "kind": "runtime_extension",
+      "package": "numpy",
+      "sha256": "d762519f0c330737bad0ebb74aa9479745ef54415269b813a107c5c834577627"
+    },
+    {
+      "file": "numpy/random/_bounded_integers.cpython-313-darwin.so",
+      "kind": "runtime_extension",
+      "package": "numpy",
+      "sha256": "e57c2843cca410568126a6e175cfe9467cce0fbdc8e82ed51ecadcab98dd7c39"
+    },
+    {
+      "file": "numpy/_core/_multiarray_umath.cpython-313-darwin.so",
+      "kind": "runtime_extension",
+      "package": "numpy",
+      "sha256": "4abe5b366f67646d271cb24cf701a11dcb16dde6e95163c2c6a2ed32d11efc85"
+    },
+    {
+      "file": "Lib/random.py",
+      "kind": "runtime_source",
+      "matches_upstream_tag": true,
+      "package": "CPython",
+      "sha256": "39f53b25d84a27e1be0b9116d74497c9466d749660692a25a0d14687175a6db0"
+    },
+    {
+      "file": "Lib/fractions.py",
+      "kind": "runtime_source",
+      "matches_upstream_tag": true,
+      "package": "CPython",
+      "sha256": "58f7750133f2e23999ba3f634d1b14edfec6dc48bf8bb00a9911262cd7198f63"
+    },
+    {
+      "file": "_random.cpython-313-darwin.so",
+      "kind": "runtime_extension",
+      "package": "CPython",
+      "sha256": "92278c81dc48f4af7e695fab1b9284a709f4403ae8179133fac2810e97f660e6"
+    },
+    {
+      "file": "Modules/_randommodule.c",
+      "kind": "upstream_source",
+      "package": "CPython",
+      "sha256": "a9a0747ed4d17437ed38c65e8745ac97e23a64f14845e1e2a9448e8241919b7c"
+    },
+    {
+      "file": "numpy/random/mtrand.pyx",
+      "kind": "release_source",
+      "package": "numpy",
+      "sha256": "a973c1648c055e88070c2ca9a94ce982224ffb952dd63891e07a4010a7787c0f"
+    },
+    {
+      "file": "numpy/random/_common.pyx",
+      "kind": "release_source",
+      "package": "numpy",
+      "sha256": "4ea3c42e1fed0194be23734467f95cd832148578575bdb34dd986c14821acb1f"
+    },
+    {
+      "file": "numpy/random/src/mt19937/mt19937.c",
+      "kind": "release_source",
+      "package": "numpy",
+      "sha256": "aca7d42f63a146b0ace0b4bef57c46ef8f02633dc07cbad145c4e038a32a14e9"
+    },
+    {
+      "file": "numpy/random/src/mt19937/mt19937.h",
+      "kind": "release_source",
+      "package": "numpy",
+      "sha256": "ac4b91d64bea83abbb4004cd50368a16b87b7c1442512e1b8171e0aade600312"
+    },
+    {
+      "file": "numpy/random/src/mt19937/randomkit.c",
+      "kind": "release_source",
+      "package": "numpy",
+      "sha256": "3c2096f667e7aeb6c728da03852a829b4ce865ea0160af2d408b92de68baa897"
+    },
+    {
+      "file": "numpy/random/src/mt19937/randomkit.h",
+      "kind": "release_source",
+      "package": "numpy",
+      "sha256": "65836b345b1c49e855653935c0e4b05596fc35da503b15daa850bfabdd829468"
+    },
+    {
+      "file": "numpy/random/src/legacy/legacy-distributions.c",
+      "kind": "release_source",
+      "package": "numpy",
+      "sha256": "536f11c1a28cd172c5b32288e60ef4a779eb2bd60497728e16856fa54dfa4e5a"
+    },
+    {
+      "file": "numpy/random/src/distributions/distributions.c",
+      "kind": "release_source",
+      "package": "numpy",
+      "sha256": "461755e7126c677b596ba0c388a33c83789e93834687db788c170d85704556b1"
+    }
+  ],
+  "source_revisions": [
+    {
+      "commit": "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+      "license": "BSD-3-Clause",
+      "package": "networkx",
+      "repository": "https://github.com/networkx/networkx",
+      "tag": "networkx-3.7"
+    },
+    {
+      "commit": "e084d69569584423870e251ead602f537a62fd19",
+      "license": "BSD-3-Clause",
+      "package": "python-louvain",
+      "repository": "https://github.com/taynaud/python-louvain",
+      "tag": "0.16"
+    },
+    {
+      "commit": "98464cc0cbc1f211482a0756ded305bed1599f18",
+      "license": "BSD-3-Clause and notices",
+      "package": "numpy",
+      "repository": "https://github.com/numpy/numpy",
+      "tag": "v2.1.3"
+    },
+    {
+      "commit": "6cb20a219a860eaf687b2d968b41c480c7461909",
+      "license": "PSF-2.0 and notices",
+      "package": "CPython",
+      "repository": "https://github.com/python/cpython",
+      "tag": "v3.13.5"
+    }
+  ],
+  "upstream_release_checks": [
+    {
+      "file": "networkx/algorithms/community/louvain.py",
+      "matches_sdist": true,
+      "repository": "https://github.com/networkx/networkx",
+      "revision": "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+      "sha256": "c3627c3477914b536e53cf216085ab05b40cc81e770d4ce7b84867273911deca"
+    },
+    {
+      "file": "networkx/algorithms/community/modularity_max.py",
+      "matches_sdist": true,
+      "repository": "https://github.com/networkx/networkx",
+      "revision": "49ca2290b80c1389eb4d8d8e49dcba73f8fec016",
+      "sha256": "784d22ab83b3a8af25a80eb35570d0e80b8a7749d0240ff36965f62e624881bd"
+    },
+    {
+      "file": "community/community_louvain.py",
+      "matches_sdist": true,
+      "repository": "https://github.com/taynaud/python-louvain",
+      "revision": "e084d69569584423870e251ead602f537a62fd19",
+      "sha256": "f7e6c57fcbef3499f8ddb184c1fdb8134e227ca4ab5c13b8cd36f65adc1050fe"
+    },
+    {
+      "file": "community/community_status.py",
+      "matches_sdist": true,
+      "repository": "https://github.com/taynaud/python-louvain",
+      "revision": "e084d69569584423870e251ead602f537a62fd19",
+      "sha256": "b191f1b65d890d3eb1a8866dbfd99ab5ca0076de5f47cc2f553d8d32ac7fea52"
+    }
+  ],
+  "verification": "NetworkX and NumPy installed package files verified against wheel RECORD hashes. Their relocated command entry points are outside the imported packages and are not used. All python-louvain Python files match the verified release source archive and its tagged commit. No reference algorithm source or binary is redistributed in this bundle."
+}

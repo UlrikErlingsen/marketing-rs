@@ -1,0 +1,3983 @@
+{
+ "rule": "exact product rounded once to binary64, ties to even; compare bits",
+ "cases": [
+  {
+   "id": "ordinary-0000",
+   "bits": "3f0a36e2eb1c432d",
+   "readable": "5e-05"
+  },
+  {
+   "id": "ordinary-0001",
+   "bits": "3f92f1a9fbe76c8b",
+   "readable": "0.0185"
+  },
+  {
+   "id": "ordinary-0002",
+   "bits": "3fa999999999999a",
+   "readable": "0.05"
+  },
+  {
+   "id": "ordinary-0003",
+   "bits": "3fc0000000000000",
+   "readable": "0.125"
+  },
+  {
+   "id": "ordinary-0004",
+   "bits": "3fe5eb851eb851ec",
+   "readable": "0.685"
+  },
+  {
+   "id": "ordinary-0005",
+   "bits": "4011c28f5c28f5c3",
+   "readable": "4.44"
+  },
+  {
+   "id": "ordinary-0006",
+   "bits": "4039000000000000",
+   "readable": "25.0"
+  },
+  {
+   "id": "ordinary-0007",
+   "bits": "3f389374bc6a7efa",
+   "readable": "0.000375"
+  },
+  {
+   "id": "ordinary-0008",
+   "bits": "3fc1c28f5c28f5c3",
+   "readable": "0.13875"
+  },
+  {
+   "id": "ordinary-0009",
+   "bits": "3fd8000000000000",
+   "readable": "0.375"
+  },
+  {
+   "id": "ordinary-0010",
+   "bits": "3fee000000000000",
+   "readable": "0.9375"
+  },
+  {
+   "id": "ordinary-0011",
+   "bits": "40148ccccccccccd",
+   "readable": "5.1375"
+  },
+  {
+   "id": "ordinary-0012",
+   "bits": "4040a66666666667",
+   "readable": "33.300000000000004"
+  },
+  {
+   "id": "ordinary-0013",
+   "bits": "4067700000000000",
+   "readable": "187.5"
+  },
+  {
+   "id": "ordinary-0014",
+   "bits": "3f506034f3fd933e",
+   "readable": "0.0009995"
+  },
+  {
+   "id": "ordinary-0015",
+   "bits": "3fd7ab0c88a47ed0",
+   "readable": "0.369815"
+  },
+  {
+   "id": "ordinary-0016",
+   "bits": "3feffbe76c8b4395",
+   "readable": "0.9994999999999999"
+  },
+  {
+   "id": "ordinary-0017",
+   "bits": "4003fd70a3d70a3d",
+   "readable": "2.49875"
+  },
+  {
+   "id": "ordinary-0018",
+   "bits": "402b62e48e8a71de",
+   "readable": "13.69315"
+  },
+  {
+   "id": "ordinary-0019",
+   "bits": "4056305bc01a36e3",
+   "readable": "88.7556"
+  },
+  {
+   "id": "ordinary-0020",
+   "bits": "407f3c0000000000",
+   "readable": "499.75"
+  },
+  {
+   "id": "ordinary-0021",
+   "bits": "3f5cac083126e979",
+   "readable": "0.00175"
+  },
+  {
+   "id": "ordinary-0022",
+   "bits": "3fe4b851eb851eb9",
+   "readable": "0.6475000000000001"
+  },
+  {
+   "id": "ordinary-0023",
+   "bits": "3ffc000000000000",
+   "readable": "1.75"
+  },
+  {
+   "id": "ordinary-0024",
+   "bits": "4011800000000000",
+   "readable": "4.375"
+  },
+  {
+   "id": "ordinary-0025",
+   "bits": "4037f9999999999a",
+   "readable": "23.975"
+  },
+  {
+   "id": "ordinary-0026",
+   "bits": "40636ccccccccccd",
+   "readable": "155.4"
+  },
+  {
+   "id": "ordinary-0027",
+   "bits": "408b580000000000",
+   "readable": "875.0"
+  },
+  {
+   "id": "ordinary-0028",
+   "bits": "3f789374bc6a7efa",
+   "readable": "0.006"
+  },
+  {
+   "id": "ordinary-0029",
+   "bits": "4001c28f5c28f5c3",
+   "readable": "2.22"
+  },
+  {
+   "id": "ordinary-0030",
+   "bits": "4018000000000000",
+   "readable": "6.0"
+  },
+  {
+   "id": "ordinary-0031",
+   "bits": "402e000000000000",
+   "readable": "15.0"
+  },
+  {
+   "id": "ordinary-0032",
+   "bits": "40548ccccccccccd",
+   "readable": "82.2"
+  },
+  {
+   "id": "ordinary-0033",
+   "bits": "4080a66666666667",
+   "readable": "532.8000000000001"
+  },
+  {
+   "id": "ordinary-0034",
+   "bits": "40a7700000000000",
+   "readable": "3000.0"
+  },
+  {
+   "id": "ordinary-0035",
+   "bits": "3fa99945b6c3760d",
+   "readable": "0.04999750000000001"
+  },
+  {
+   "id": "ordinary-0036",
+   "bits": "40327fc36113404f",
+   "readable": "18.499075"
+  },
+  {
+   "id": "ordinary-0037",
+   "bits": "4048ffae147ae148",
+   "readable": "49.9975"
+  },
+  {
+   "id": "ordinary-0038",
+   "bits": "405f3f999999999a",
+   "readable": "124.99375"
+  },
+  {
+   "id": "ordinary-0039",
+   "bits": "408567b9db22d0e6",
+   "readable": "684.9657500000001"
+  },
+  {
+   "id": "ordinary-0040",
+   "bits": "40b157c72b020c4a",
+   "readable": "4439.778"
+  },
+  {
+   "id": "ordinary-0041",
+   "bits": "40d869b000000001",
+   "readable": "24998.750000000004"
+  },
+  {
+   "id": "ordinary-0042",
+   "bits": "3fe0000000000000",
+   "readable": "0.5"
+  },
+  {
+   "id": "ordinary-0043",
+   "bits": "4067200000000000",
+   "readable": "185.0"
+  },
+  {
+   "id": "ordinary-0044",
+   "bits": "407f400000000000",
+   "readable": "500.0"
+  },
+  {
+   "id": "ordinary-0045",
+   "bits": "4093880000000000",
+   "readable": "1250.0"
+  },
+  {
+   "id": "ordinary-0046",
+   "bits": "40bac20000000000",
+   "readable": "6850.0"
+  },
+  {
+   "id": "ordinary-0047",
+   "bits": "40e5ae0000000000",
+   "readable": "44400.0"
+  },
+  {
+   "id": "ordinary-0048",
+   "bits": "410e848000000000",
+   "readable": "250000.0"
+  },
+  {
+   "id": "ordinary-0049",
+   "bits": "3f1a36e2eb1c432d",
+   "readable": "0.0001"
+  },
+  {
+   "id": "ordinary-0050",
+   "bits": "3fa2f1a9fbe76c8b",
+   "readable": "0.037"
+  },
+  {
+   "id": "ordinary-0051",
+   "bits": "3fb999999999999a",
+   "readable": "0.1"
+  },
+  {
+   "id": "ordinary-0052",
+   "bits": "3fd0000000000000",
+   "readable": "0.25"
+  },
+  {
+   "id": "ordinary-0053",
+   "bits": "3ff5eb851eb851ec",
+   "readable": "1.37"
+  },
+  {
+   "id": "ordinary-0054",
+   "bits": "4021c28f5c28f5c3",
+   "readable": "8.88"
+  },
+  {
+   "id": "ordinary-0055",
+   "bits": "4049000000000000",
+   "readable": "50.0"
+  },
+  {
+   "id": "ordinary-0056",
+   "bits": "3f489374bc6a7efa",
+   "readable": "0.00075"
+  },
+  {
+   "id": "ordinary-0057",
+   "bits": "3fd1c28f5c28f5c3",
+   "readable": "0.2775"
+  },
+  {
+   "id": "ordinary-0058",
+   "bits": "3fe8000000000000",
+   "readable": "0.75"
+  },
+  {
+   "id": "ordinary-0059",
+   "bits": "3ffe000000000000",
+   "readable": "1.875"
+  },
+  {
+   "id": "ordinary-0060",
+   "bits": "40248ccccccccccd",
+   "readable": "10.275"
+  },
+  {
+   "id": "ordinary-0061",
+   "bits": "4050a66666666667",
+   "readable": "66.60000000000001"
+  },
+  {
+   "id": "ordinary-0062",
+   "bits": "4077700000000000",
+   "readable": "375.0"
+  },
+  {
+   "id": "ordinary-0063",
+   "bits": "3f606034f3fd933e",
+   "readable": "0.001999"
+  },
+  {
+   "id": "ordinary-0064",
+   "bits": "3fe7ab0c88a47ed0",
+   "readable": "0.73963"
+  },
+  {
+   "id": "ordinary-0065",
+   "bits": "3ffffbe76c8b4395",
+   "readable": "1.9989999999999999"
+  },
+  {
+   "id": "ordinary-0066",
+   "bits": "4013fd70a3d70a3d",
+   "readable": "4.9975"
+  },
+  {
+   "id": "ordinary-0067",
+   "bits": "403b62e48e8a71de",
+   "readable": "27.3863"
+  },
+  {
+   "id": "ordinary-0068",
+   "bits": "4066305bc01a36e3",
+   "readable": "177.5112"
+  },
+  {
+   "id": "ordinary-0069",
+   "bits": "408f3c0000000000",
+   "readable": "999.5"
+  },
+  {
+   "id": "ordinary-0070",
+   "bits": "3f6cac083126e979",
+   "readable": "0.0035"
+  },
+  {
+   "id": "ordinary-0071",
+   "bits": "3ff4b851eb851eb9",
+   "readable": "1.2950000000000002"
+  },
+  {
+   "id": "ordinary-0072",
+   "bits": "400c000000000000",
+   "readable": "3.5"
+  },
+  {
+   "id": "ordinary-0073",
+   "bits": "4021800000000000",
+   "readable": "8.75"
+  },
+  {
+   "id": "ordinary-0074",
+   "bits": "4047f9999999999a",
+   "readable": "47.95"
+  },
+  {
+   "id": "ordinary-0075",
+   "bits": "40736ccccccccccd",
+   "readable": "310.8"
+  },
+  {
+   "id": "ordinary-0076",
+   "bits": "409b580000000000",
+   "readable": "1750.0"
+  },
+  {
+   "id": "ordinary-0077",
+   "bits": "3f889374bc6a7efa",
+   "readable": "0.012"
+  },
+  {
+   "id": "ordinary-0078",
+   "bits": "4011c28f5c28f5c3",
+   "readable": "4.44"
+  },
+  {
+   "id": "ordinary-0079",
+   "bits": "4028000000000000",
+   "readable": "12.0"
+  },
+  {
+   "id": "ordinary-0080",
+   "bits": "403e000000000000",
+   "readable": "30.0"
+  },
+  {
+   "id": "ordinary-0081",
+   "bits": "40648ccccccccccd",
+   "readable": "164.4"
+  },
+  {
+   "id": "ordinary-0082",
+   "bits": "4090a66666666667",
+   "readable": "1065.6000000000001"
+  },
+  {
+   "id": "ordinary-0083",
+   "bits": "40b7700000000000",
+   "readable": "6000.0"
+  },
+  {
+   "id": "ordinary-0084",
+   "bits": "3fb99945b6c3760d",
+   "readable": "0.09999500000000001"
+  },
+  {
+   "id": "ordinary-0085",
+   "bits": "40427fc36113404f",
+   "readable": "36.99815"
+  },
+  {
+   "id": "ordinary-0086",
+   "bits": "4058ffae147ae148",
+   "readable": "99.995"
+  },
+  {
+   "id": "ordinary-0087",
+   "bits": "406f3f999999999a",
+   "readable": "249.9875"
+  },
+  {
+   "id": "ordinary-0088",
+   "bits": "409567b9db22d0e6",
+   "readable": "1369.9315000000001"
+  },
+  {
+   "id": "ordinary-0089",
+   "bits": "40c157c72b020c4a",
+   "readable": "8879.556"
+  },
+  {
+   "id": "ordinary-0090",
+   "bits": "40e869b000000001",
+   "readable": "49997.50000000001"
+  },
+  {
+   "id": "ordinary-0091",
+   "bits": "3ff0000000000000",
+   "readable": "1.0"
+  },
+  {
+   "id": "ordinary-0092",
+   "bits": "4077200000000000",
+   "readable": "370.0"
+  },
+  {
+   "id": "ordinary-0093",
+   "bits": "408f400000000000",
+   "readable": "1000.0"
+  },
+  {
+   "id": "ordinary-0094",
+   "bits": "40a3880000000000",
+   "readable": "2500.0"
+  },
+  {
+   "id": "ordinary-0095",
+   "bits": "40cac20000000000",
+   "readable": "13700.0"
+  },
+  {
+   "id": "ordinary-0096",
+   "bits": "40f5ae0000000000",
+   "readable": "88800.0"
+  },
+  {
+   "id": "ordinary-0097",
+   "bits": "411e848000000000",
+   "readable": "500000.0"
+  },
+  {
+   "id": "ordinary-0098",
+   "bits": "3f2a36e2eb1c432d",
+   "readable": "0.0002"
+  },
+  {
+   "id": "ordinary-0099",
+   "bits": "3fb2f1a9fbe76c8b",
+   "readable": "0.074"
+  },
+  {
+   "id": "ordinary-0100",
+   "bits": "3fc999999999999a",
+   "readable": "0.2"
+  },
+  {
+   "id": "ordinary-0101",
+   "bits": "3fe0000000000000",
+   "readable": "0.5"
+  },
+  {
+   "id": "ordinary-0102",
+   "bits": "4005eb851eb851ec",
+   "readable": "2.74"
+  },
+  {
+   "id": "ordinary-0103",
+   "bits": "4031c28f5c28f5c3",
+   "readable": "17.76"
+  },
+  {
+   "id": "ordinary-0104",
+   "bits": "4059000000000000",
+   "readable": "100.0"
+  },
+  {
+   "id": "ordinary-0105",
+   "bits": "3f589374bc6a7efa",
+   "readable": "0.0015"
+  },
+  {
+   "id": "ordinary-0106",
+   "bits": "3fe1c28f5c28f5c3",
+   "readable": "0.555"
+  },
+  {
+   "id": "ordinary-0107",
+   "bits": "3ff8000000000000",
+   "readable": "1.5"
+  },
+  {
+   "id": "ordinary-0108",
+   "bits": "400e000000000000",
+   "readable": "3.75"
+  },
+  {
+   "id": "ordinary-0109",
+   "bits": "40348ccccccccccd",
+   "readable": "20.55"
+  },
+  {
+   "id": "ordinary-0110",
+   "bits": "4060a66666666667",
+   "readable": "133.20000000000002"
+  },
+  {
+   "id": "ordinary-0111",
+   "bits": "4087700000000000",
+   "readable": "750.0"
+  },
+  {
+   "id": "ordinary-0112",
+   "bits": "3f706034f3fd933e",
+   "readable": "0.003998"
+  },
+  {
+   "id": "ordinary-0113",
+   "bits": "3ff7ab0c88a47ed0",
+   "readable": "1.47926"
+  },
+  {
+   "id": "ordinary-0114",
+   "bits": "400ffbe76c8b4395",
+   "readable": "3.9979999999999998"
+  },
+  {
+   "id": "ordinary-0115",
+   "bits": "4023fd70a3d70a3d",
+   "readable": "9.995"
+  },
+  {
+   "id": "ordinary-0116",
+   "bits": "404b62e48e8a71de",
+   "readable": "54.7726"
+  },
+  {
+   "id": "ordinary-0117",
+   "bits": "4076305bc01a36e3",
+   "readable": "355.0224"
+  },
+  {
+   "id": "ordinary-0118",
+   "bits": "409f3c0000000000",
+   "readable": "1999.0"
+  },
+  {
+   "id": "ordinary-0119",
+   "bits": "3f7cac083126e979",
+   "readable": "0.007"
+  },
+  {
+   "id": "ordinary-0120",
+   "bits": "4004b851eb851eb9",
+   "readable": "2.5900000000000003"
+  },
+  {
+   "id": "ordinary-0121",
+   "bits": "401c000000000000",
+   "readable": "7.0"
+  },
+  {
+   "id": "ordinary-0122",
+   "bits": "4031800000000000",
+   "readable": "17.5"
+  },
+  {
+   "id": "ordinary-0123",
+   "bits": "4057f9999999999a",
+   "readable": "95.9"
+  },
+  {
+   "id": "ordinary-0124",
+   "bits": "40836ccccccccccd",
+   "readable": "621.6"
+  },
+  {
+   "id": "ordinary-0125",
+   "bits": "40ab580000000000",
+   "readable": "3500.0"
+  },
+  {
+   "id": "ordinary-0126",
+   "bits": "3f989374bc6a7efa",
+   "readable": "0.024"
+  },
+  {
+   "id": "ordinary-0127",
+   "bits": "4021c28f5c28f5c3",
+   "readable": "8.88"
+  },
+  {
+   "id": "ordinary-0128",
+   "bits": "4038000000000000",
+   "readable": "24.0"
+  },
+  {
+   "id": "ordinary-0129",
+   "bits": "404e000000000000",
+   "readable": "60.0"
+  },
+  {
+   "id": "ordinary-0130",
+   "bits": "40748ccccccccccd",
+   "readable": "328.8"
+  },
+  {
+   "id": "ordinary-0131",
+   "bits": "40a0a66666666667",
+   "readable": "2131.2000000000003"
+  },
+  {
+   "id": "ordinary-0132",
+   "bits": "40c7700000000000",
+   "readable": "12000.0"
+  },
+  {
+   "id": "ordinary-0133",
+   "bits": "3fc99945b6c3760d",
+   "readable": "0.19999000000000003"
+  },
+  {
+   "id": "ordinary-0134",
+   "bits": "40527fc36113404f",
+   "readable": "73.9963"
+  },
+  {
+   "id": "ordinary-0135",
+   "bits": "4068ffae147ae148",
+   "readable": "199.99"
+  },
+  {
+   "id": "ordinary-0136",
+   "bits": "407f3f999999999a",
+   "readable": "499.975"
+  },
+  {
+   "id": "ordinary-0137",
+   "bits": "40a567b9db22d0e6",
+   "readable": "2739.8630000000003"
+  },
+  {
+   "id": "ordinary-0138",
+   "bits": "40d157c72b020c4a",
+   "readable": "17759.112"
+  },
+  {
+   "id": "ordinary-0139",
+   "bits": "40f869b000000001",
+   "readable": "99995.00000000001"
+  },
+  {
+   "id": "ordinary-0140",
+   "bits": "4000000000000000",
+   "readable": "2.0"
+  },
+  {
+   "id": "ordinary-0141",
+   "bits": "4087200000000000",
+   "readable": "740.0"
+  },
+  {
+   "id": "ordinary-0142",
+   "bits": "409f400000000000",
+   "readable": "2000.0"
+  },
+  {
+   "id": "ordinary-0143",
+   "bits": "40b3880000000000",
+   "readable": "5000.0"
+  },
+  {
+   "id": "ordinary-0144",
+   "bits": "40dac20000000000",
+   "readable": "27400.0"
+  },
+  {
+   "id": "ordinary-0145",
+   "bits": "4105ae0000000000",
+   "readable": "177600.0"
+  },
+  {
+   "id": "ordinary-0146",
+   "bits": "412e848000000000",
+   "readable": "1000000.0"
+  },
+  {
+   "id": "ordinary-0147",
+   "bits": "3f33a92a30553261",
+   "readable": "0.0003"
+  },
+  {
+   "id": "ordinary-0148",
+   "bits": "3fbc6a7ef9db22d1",
+   "readable": "0.111"
+  },
+  {
+   "id": "ordinary-0149",
+   "bits": "3fd3333333333333",
+   "readable": "0.3"
+  },
+  {
+   "id": "ordinary-0150",
+   "bits": "3fe8000000000000",
+   "readable": "0.75"
+  },
+  {
+   "id": "ordinary-0151",
+   "bits": "401070a3d70a3d70",
+   "readable": "4.109999999999999"
+  },
+  {
+   "id": "ordinary-0152",
+   "bits": "403aa3d70a3d70a3",
+   "readable": "26.639999999999997"
+  },
+  {
+   "id": "ordinary-0153",
+   "bits": "4062c00000000000",
+   "readable": "150.0"
+  },
+  {
+   "id": "ordinary-0154",
+   "bits": "3f626e978d4fdf3b",
+   "readable": "0.00225"
+  },
+  {
+   "id": "ordinary-0155",
+   "bits": "3feaa3d70a3d70a3",
+   "readable": "0.8324999999999999"
+  },
+  {
+   "id": "ordinary-0156",
+   "bits": "4002000000000000",
+   "readable": "2.25"
+  },
+  {
+   "id": "ordinary-0157",
+   "bits": "4016800000000000",
+   "readable": "5.625"
+  },
+  {
+   "id": "ordinary-0158",
+   "bits": "403ed33333333332",
+   "readable": "30.824999999999996"
+  },
+  {
+   "id": "ordinary-0159",
+   "bits": "4068f99999999999",
+   "readable": "199.79999999999998"
+  },
+  {
+   "id": "ordinary-0160",
+   "bits": "4091940000000000",
+   "readable": "1125.0"
+  },
+  {
+   "id": "ordinary-0161",
+   "bits": "3f78904f6dfc5cdd",
+   "readable": "0.005997"
+  },
+  {
+   "id": "ordinary-0162",
+   "bits": "4001c049667b5f1b",
+   "readable": "2.2188899999999996"
+  },
+  {
+   "id": "ordinary-0163",
+   "bits": "4017fced916872af",
+   "readable": "5.996999999999999"
+  },
+  {
+   "id": "ordinary-0164",
+   "bits": "402dfc28f5c28f5b",
+   "readable": "14.992499999999998"
+  },
+  {
+   "id": "ordinary-0165",
+   "bits": "40548a2b6ae7d566",
+   "readable": "82.15889999999999"
+  },
+  {
+   "id": "ordinary-0166",
+   "bits": "4080a444d013a929",
+   "readable": "532.5335999999999"
+  },
+  {
+   "id": "ordinary-0167",
+   "bits": "40a76cffffffffff",
+   "readable": "2998.4999999999995"
+  },
+  {
+   "id": "ordinary-0168",
+   "bits": "3f85810624dd2f1b",
+   "readable": "0.0105"
+  },
+  {
+   "id": "ordinary-0169",
+   "bits": "400f147ae147ae14",
+   "readable": "3.885"
+  },
+  {
+   "id": "ordinary-0170",
+   "bits": "4025000000000000",
+   "readable": "10.5"
+  },
+  {
+   "id": "ordinary-0171",
+   "bits": "403a400000000000",
+   "readable": "26.25"
+  },
+  {
+   "id": "ordinary-0172",
+   "bits": "4061fb3333333333",
+   "readable": "143.85"
+  },
+  {
+   "id": "ordinary-0173",
+   "bits": "408d233333333333",
+   "readable": "932.4"
+  },
+  {
+   "id": "ordinary-0174",
+   "bits": "40b4820000000000",
+   "readable": "5250.0"
+  },
+  {
+   "id": "ordinary-0175",
+   "bits": "3fa26e978d4fdf3b",
+   "readable": "0.036"
+  },
+  {
+   "id": "ordinary-0176",
+   "bits": "402aa3d70a3d70a3",
+   "readable": "13.319999999999999"
+  },
+  {
+   "id": "ordinary-0177",
+   "bits": "4042000000000000",
+   "readable": "36.0"
+  },
+  {
+   "id": "ordinary-0178",
+   "bits": "4056800000000000",
+   "readable": "90.0"
+  },
+  {
+   "id": "ordinary-0179",
+   "bits": "407ed33333333332",
+   "readable": "493.19999999999993"
+  },
+  {
+   "id": "ordinary-0180",
+   "bits": "40a8f99999999999",
+   "readable": "3196.7999999999997"
+  },
+  {
+   "id": "ordinary-0181",
+   "bits": "40d1940000000000",
+   "readable": "18000.0"
+  },
+  {
+   "id": "ordinary-0182",
+   "bits": "3fd332f449129889",
+   "readable": "0.299985"
+  },
+  {
+   "id": "ordinary-0183",
+   "bits": "405bbfa5119ce076",
+   "readable": "110.99445"
+  },
+  {
+   "id": "ordinary-0184",
+   "bits": "4072bfc28f5c28f6",
+   "readable": "299.985"
+  },
+  {
+   "id": "ordinary-0185",
+   "bits": "40876fb333333333",
+   "readable": "749.9625"
+  },
+  {
+   "id": "ordinary-0186",
+   "bits": "40b00dcb645a1cac",
+   "readable": "4109.7945"
+  },
+  {
+   "id": "ordinary-0187",
+   "bits": "40da03aac083126e",
+   "readable": "26638.667999999998"
+  },
+  {
+   "id": "ordinary-0188",
+   "bits": "41024f4400000000",
+   "readable": "149992.5"
+  },
+  {
+   "id": "ordinary-0189",
+   "bits": "4008000000000000",
+   "readable": "3.0"
+  },
+  {
+   "id": "ordinary-0190",
+   "bits": "4091580000000000",
+   "readable": "1110.0"
+  },
+  {
+   "id": "ordinary-0191",
+   "bits": "40a7700000000000",
+   "readable": "3000.0"
+  },
+  {
+   "id": "ordinary-0192",
+   "bits": "40bd4c0000000000",
+   "readable": "7500.0"
+  },
+  {
+   "id": "ordinary-0193",
+   "bits": "40e4117fffffffff",
+   "readable": "41099.99999999999"
+  },
+  {
+   "id": "ordinary-0194",
+   "bits": "4110428000000000",
+   "readable": "266400.0"
+  },
+  {
+   "id": "ordinary-0195",
+   "bits": "4136e36000000000",
+   "readable": "1500000.0"
+  },
+  {
+   "id": "ordinary-0196",
+   "bits": "3f3d7dbf487fcb93",
+   "readable": "0.00045000000000000004"
+  },
+  {
+   "id": "ordinary-0197",
+   "bits": "3fc54fdf3b645a1d",
+   "readable": "0.1665"
+  },
+  {
+   "id": "ordinary-0198",
+   "bits": "3fdccccccccccccd",
+   "readable": "0.45"
+  },
+  {
+   "id": "ordinary-0199",
+   "bits": "3ff2000000000000",
+   "readable": "1.125"
+  },
+  {
+   "id": "ordinary-0200",
+   "bits": "4018a8f5c28f5c29",
+   "readable": "6.165"
+  },
+  {
+   "id": "ordinary-0201",
+   "bits": "4043fae147ae147b",
+   "readable": "39.96"
+  },
+  {
+   "id": "ordinary-0202",
+   "bits": "406c200000000000",
+   "readable": "225.0"
+  },
+  {
+   "id": "ordinary-0203",
+   "bits": "3f6ba5e353f7ced9",
+   "readable": "0.003375"
+  },
+  {
+   "id": "ordinary-0204",
+   "bits": "3ff3fae147ae147b",
+   "readable": "1.24875"
+  },
+  {
+   "id": "ordinary-0205",
+   "bits": "400b000000000000",
+   "readable": "3.375"
+  },
+  {
+   "id": "ordinary-0206",
+   "bits": "4020e00000000000",
+   "readable": "8.4375"
+  },
+  {
+   "id": "ordinary-0207",
+   "bits": "40471e6666666666",
+   "readable": "46.2375"
+  },
+  {
+   "id": "ordinary-0208",
+   "bits": "4072bb3333333333",
+   "readable": "299.7"
+  },
+  {
+   "id": "ordinary-0209",
+   "bits": "409a5e0000000000",
+   "readable": "1687.5"
+  },
+  {
+   "id": "ordinary-0210",
+   "bits": "3f826c3b927d45a6",
+   "readable": "0.0089955"
+  },
+  {
+   "id": "ordinary-0211",
+   "bits": "400aa06e19b90ea9",
+   "readable": "3.3283349999999996"
+  },
+  {
+   "id": "ordinary-0212",
+   "bits": "4021fdb22d0e5604",
+   "readable": "8.9955"
+  },
+  {
+   "id": "ordinary-0213",
+   "bits": "40367d1eb851eb85",
+   "readable": "22.48875"
+  },
+  {
+   "id": "ordinary-0214",
+   "bits": "405ecf41205bc019",
+   "readable": "123.23834999999998"
+  },
+  {
+   "id": "ordinary-0215",
+   "bits": "4088f667381d7dbf",
+   "readable": "798.8004"
+  },
+  {
+   "id": "ordinary-0216",
+   "bits": "40b191c000000000",
+   "readable": "4497.75"
+  },
+  {
+   "id": "ordinary-0217",
+   "bits": "3f9020c49ba5e354",
+   "readable": "0.01575"
+  },
+  {
+   "id": "ordinary-0218",
+   "bits": "40174f5c28f5c28f",
+   "readable": "5.8275"
+  },
+  {
+   "id": "ordinary-0219",
+   "bits": "402f800000000000",
+   "readable": "15.75"
+  },
+  {
+   "id": "ordinary-0220",
+   "bits": "4043b00000000000",
+   "readable": "39.375"
+  },
+  {
+   "id": "ordinary-0221",
+   "bits": "406af8cccccccccd",
+   "readable": "215.775"
+  },
+  {
+   "id": "ordinary-0222",
+   "bits": "4095da6666666666",
+   "readable": "1398.6"
+  },
+  {
+   "id": "ordinary-0223",
+   "bits": "40bec30000000000",
+   "readable": "7875.0"
+  },
+  {
+   "id": "ordinary-0224",
+   "bits": "3faba5e353f7ced9",
+   "readable": "0.054"
+  },
+  {
+   "id": "ordinary-0225",
+   "bits": "4033fae147ae147b",
+   "readable": "19.98"
+  },
+  {
+   "id": "ordinary-0226",
+   "bits": "404b000000000000",
+   "readable": "54.0"
+  },
+  {
+   "id": "ordinary-0227",
+   "bits": "4060e00000000000",
+   "readable": "135.0"
+  },
+  {
+   "id": "ordinary-0228",
+   "bits": "40871e6666666666",
+   "readable": "739.8"
+  },
+  {
+   "id": "ordinary-0229",
+   "bits": "40b2bb3333333333",
+   "readable": "4795.2"
+  },
+  {
+   "id": "ordinary-0230",
+   "bits": "40da5e0000000000",
+   "readable": "27000.0"
+  },
+  {
+   "id": "ordinary-0231",
+   "bits": "3fdccc6e6d9be4ce",
+   "readable": "0.44997750000000003"
+  },
+  {
+   "id": "ordinary-0232",
+   "bits": "4064cfbbcd35a859",
+   "readable": "166.49167500000001"
+  },
+  {
+   "id": "ordinary-0233",
+   "bits": "407c1fa3d70a3d71",
+   "readable": "449.9775"
+  },
+  {
+   "id": "ordinary-0234",
+   "bits": "409193c666666667",
+   "readable": "1124.9437500000001"
+  },
+  {
+   "id": "ordinary-0235",
+   "bits": "40b814b116872b02",
+   "readable": "6164.69175"
+  },
+  {
+   "id": "ordinary-0236",
+   "bits": "40e382c010624dd3",
+   "readable": "39958.002"
+  },
+  {
+   "id": "ordinary-0237",
+   "bits": "410b76e600000001",
+   "readable": "224988.75000000003"
+  },
+  {
+   "id": "ordinary-0238",
+   "bits": "4012000000000000",
+   "readable": "4.5"
+  },
+  {
+   "id": "ordinary-0239",
+   "bits": "409a040000000000",
+   "readable": "1665.0"
+  },
+  {
+   "id": "ordinary-0240",
+   "bits": "40b1940000000000",
+   "readable": "4500.0"
+  },
+  {
+   "id": "ordinary-0241",
+   "bits": "40c5f90000000000",
+   "readable": "11250.0"
+  },
+  {
+   "id": "ordinary-0242",
+   "bits": "40ee1a4000000000",
+   "readable": "61650.0"
+  },
+  {
+   "id": "ordinary-0243",
+   "bits": "411863c000000000",
+   "readable": "399600.0"
+  },
+  {
+   "id": "ordinary-0244",
+   "bits": "41412a8800000000",
+   "readable": "2250000.0"
+  },
+  {
+   "id": "ordinary-0245",
+   "bits": "3f43a92a30553261",
+   "readable": "0.0006"
+  },
+  {
+   "id": "ordinary-0246",
+   "bits": "3fcc6a7ef9db22d1",
+   "readable": "0.222"
+  },
+  {
+   "id": "ordinary-0247",
+   "bits": "3fe3333333333333",
+   "readable": "0.6"
+  },
+  {
+   "id": "ordinary-0248",
+   "bits": "3ff8000000000000",
+   "readable": "1.5"
+  },
+  {
+   "id": "ordinary-0249",
+   "bits": "402070a3d70a3d70",
+   "readable": "8.219999999999999"
+  },
+  {
+   "id": "ordinary-0250",
+   "bits": "404aa3d70a3d70a3",
+   "readable": "53.279999999999994"
+  },
+  {
+   "id": "ordinary-0251",
+   "bits": "4072c00000000000",
+   "readable": "300.0"
+  },
+  {
+   "id": "ordinary-0252",
+   "bits": "3f726e978d4fdf3b",
+   "readable": "0.0045"
+  },
+  {
+   "id": "ordinary-0253",
+   "bits": "3ffaa3d70a3d70a3",
+   "readable": "1.6649999999999998"
+  },
+  {
+   "id": "ordinary-0254",
+   "bits": "4012000000000000",
+   "readable": "4.5"
+  },
+  {
+   "id": "ordinary-0255",
+   "bits": "4026800000000000",
+   "readable": "11.25"
+  },
+  {
+   "id": "ordinary-0256",
+   "bits": "404ed33333333332",
+   "readable": "61.64999999999999"
+  },
+  {
+   "id": "ordinary-0257",
+   "bits": "4078f99999999999",
+   "readable": "399.59999999999997"
+  },
+  {
+   "id": "ordinary-0258",
+   "bits": "40a1940000000000",
+   "readable": "2250.0"
+  },
+  {
+   "id": "ordinary-0259",
+   "bits": "3f88904f6dfc5cdd",
+   "readable": "0.011994"
+  },
+  {
+   "id": "ordinary-0260",
+   "bits": "4011c049667b5f1b",
+   "readable": "4.437779999999999"
+  },
+  {
+   "id": "ordinary-0261",
+   "bits": "4027fced916872af",
+   "readable": "11.993999999999998"
+  },
+  {
+   "id": "ordinary-0262",
+   "bits": "403dfc28f5c28f5b",
+   "readable": "29.984999999999996"
+  },
+  {
+   "id": "ordinary-0263",
+   "bits": "40648a2b6ae7d566",
+   "readable": "164.31779999999998"
+  },
+  {
+   "id": "ordinary-0264",
+   "bits": "4090a444d013a929",
+   "readable": "1065.0671999999997"
+  },
+  {
+   "id": "ordinary-0265",
+   "bits": "40b76cffffffffff",
+   "readable": "5996.999999999999"
+  },
+  {
+   "id": "ordinary-0266",
+   "bits": "3f95810624dd2f1b",
+   "readable": "0.021"
+  },
+  {
+   "id": "ordinary-0267",
+   "bits": "401f147ae147ae14",
+   "readable": "7.77"
+  },
+  {
+   "id": "ordinary-0268",
+   "bits": "4035000000000000",
+   "readable": "21.0"
+  },
+  {
+   "id": "ordinary-0269",
+   "bits": "404a400000000000",
+   "readable": "52.5"
+  },
+  {
+   "id": "ordinary-0270",
+   "bits": "4071fb3333333333",
+   "readable": "287.7"
+  },
+  {
+   "id": "ordinary-0271",
+   "bits": "409d233333333333",
+   "readable": "1864.8"
+  },
+  {
+   "id": "ordinary-0272",
+   "bits": "40c4820000000000",
+   "readable": "10500.0"
+  },
+  {
+   "id": "ordinary-0273",
+   "bits": "3fb26e978d4fdf3b",
+   "readable": "0.072"
+  },
+  {
+   "id": "ordinary-0274",
+   "bits": "403aa3d70a3d70a3",
+   "readable": "26.639999999999997"
+  },
+  {
+   "id": "ordinary-0275",
+   "bits": "4052000000000000",
+   "readable": "72.0"
+  },
+  {
+   "id": "ordinary-0276",
+   "bits": "4066800000000000",
+   "readable": "180.0"
+  },
+  {
+   "id": "ordinary-0277",
+   "bits": "408ed33333333332",
+   "readable": "986.3999999999999"
+  },
+  {
+   "id": "ordinary-0278",
+   "bits": "40b8f99999999999",
+   "readable": "6393.599999999999"
+  },
+  {
+   "id": "ordinary-0279",
+   "bits": "40e1940000000000",
+   "readable": "36000.0"
+  },
+  {
+   "id": "ordinary-0280",
+   "bits": "3fe332f449129889",
+   "readable": "0.59997"
+  },
+  {
+   "id": "ordinary-0281",
+   "bits": "406bbfa5119ce076",
+   "readable": "221.9889"
+  },
+  {
+   "id": "ordinary-0282",
+   "bits": "4082bfc28f5c28f6",
+   "readable": "599.97"
+  },
+  {
+   "id": "ordinary-0283",
+   "bits": "40976fb333333333",
+   "readable": "1499.925"
+  },
+  {
+   "id": "ordinary-0284",
+   "bits": "40c00dcb645a1cac",
+   "readable": "8219.589"
+  },
+  {
+   "id": "ordinary-0285",
+   "bits": "40ea03aac083126e",
+   "readable": "53277.335999999996"
+  },
+  {
+   "id": "ordinary-0286",
+   "bits": "41124f4400000000",
+   "readable": "299985.0"
+  },
+  {
+   "id": "ordinary-0287",
+   "bits": "4018000000000000",
+   "readable": "6.0"
+  },
+  {
+   "id": "ordinary-0288",
+   "bits": "40a1580000000000",
+   "readable": "2220.0"
+  },
+  {
+   "id": "ordinary-0289",
+   "bits": "40b7700000000000",
+   "readable": "6000.0"
+  },
+  {
+   "id": "ordinary-0290",
+   "bits": "40cd4c0000000000",
+   "readable": "15000.0"
+  },
+  {
+   "id": "ordinary-0291",
+   "bits": "40f4117fffffffff",
+   "readable": "82199.99999999999"
+  },
+  {
+   "id": "ordinary-0292",
+   "bits": "4120428000000000",
+   "readable": "532800.0"
+  },
+  {
+   "id": "ordinary-0293",
+   "bits": "4146e36000000000",
+   "readable": "3000000.0"
+  },
+  {
+   "id": "ordinary-0294",
+   "bits": "3f489374bc6a7efa",
+   "readable": "0.00075"
+  },
+  {
+   "id": "ordinary-0295",
+   "bits": "3fd1c28f5c28f5c2",
+   "readable": "0.27749999999999997"
+  },
+  {
+   "id": "ordinary-0296",
+   "bits": "3fe8000000000000",
+   "readable": "0.75"
+  },
+  {
+   "id": "ordinary-0297",
+   "bits": "3ffe000000000000",
+   "readable": "1.875"
+  },
+  {
+   "id": "ordinary-0298",
+   "bits": "40248ccccccccccc",
+   "readable": "10.274999999999999"
+  },
+  {
+   "id": "ordinary-0299",
+   "bits": "4050a66666666666",
+   "readable": "66.6"
+  },
+  {
+   "id": "ordinary-0300",
+   "bits": "4077700000000000",
+   "readable": "375.0"
+  },
+  {
+   "id": "ordinary-0301",
+   "bits": "3f770a3d70a3d70a",
+   "readable": "0.005625"
+  },
+  {
+   "id": "ordinary-0302",
+   "bits": "4000a66666666666",
+   "readable": "2.08125"
+  },
+  {
+   "id": "ordinary-0303",
+   "bits": "4016800000000000",
+   "readable": "5.625"
+  },
+  {
+   "id": "ordinary-0304",
+   "bits": "402c200000000000",
+   "readable": "14.0625"
+  },
+  {
+   "id": "ordinary-0305",
+   "bits": "4053440000000000",
+   "readable": "77.0625"
+  },
+  {
+   "id": "ordinary-0306",
+   "bits": "407f380000000000",
+   "readable": "499.5"
+  },
+  {
+   "id": "ordinary-0307",
+   "bits": "40a5f90000000000",
+   "readable": "2812.5"
+  },
+  {
+   "id": "ordinary-0308",
+   "bits": "3f8eb463497b7414",
+   "readable": "0.014992499999999999"
+  },
+  {
+   "id": "ordinary-0309",
+   "bits": "4016305bc01a36e2",
+   "readable": "5.547224999999999"
+  },
+  {
+   "id": "ordinary-0310",
+   "bits": "402dfc28f5c28f5c",
+   "readable": "14.9925"
+  },
+  {
+   "id": "ordinary-0311",
+   "bits": "4042bd9999999999",
+   "readable": "37.481249999999996"
+  },
+  {
+   "id": "ordinary-0312",
+   "bits": "4069acb645a1cac0",
+   "readable": "205.39724999999999"
+  },
+  {
+   "id": "ordinary-0313",
+   "bits": "4094cd5604189374",
+   "readable": "1331.3339999999998"
+  },
+  {
+   "id": "ordinary-0314",
+   "bits": "40bd483fffffffff",
+   "readable": "7496.249999999999"
+  },
+  {
+   "id": "ordinary-0315",
+   "bits": "3f9ae147ae147ae1",
+   "readable": "0.02625"
+  },
+  {
+   "id": "ordinary-0316",
+   "bits": "40236ccccccccccd",
+   "readable": "9.7125"
+  },
+  {
+   "id": "ordinary-0317",
+   "bits": "403a400000000000",
+   "readable": "26.25"
+  },
+  {
+   "id": "ordinary-0318",
+   "bits": "4050680000000000",
+   "readable": "65.625"
+  },
+  {
+   "id": "ordinary-0319",
+   "bits": "40767a0000000000",
+   "readable": "359.625"
+  },
+  {
+   "id": "ordinary-0320",
+   "bits": "40a2360000000000",
+   "readable": "2331.0"
+  },
+  {
+   "id": "ordinary-0321",
+   "bits": "40c9a28000000000",
+   "readable": "13125.0"
+  },
+  {
+   "id": "ordinary-0322",
+   "bits": "3fb70a3d70a3d70a",
+   "readable": "0.09"
+  },
+  {
+   "id": "ordinary-0323",
+   "bits": "4040a66666666666",
+   "readable": "33.3"
+  },
+  {
+   "id": "ordinary-0324",
+   "bits": "4056800000000000",
+   "readable": "90.0"
+  },
+  {
+   "id": "ordinary-0325",
+   "bits": "406c200000000000",
+   "readable": "225.0"
+  },
+  {
+   "id": "ordinary-0326",
+   "bits": "4093440000000000",
+   "readable": "1233.0"
+  },
+  {
+   "id": "ordinary-0327",
+   "bits": "40bf380000000000",
+   "readable": "7992.0"
+  },
+  {
+   "id": "ordinary-0328",
+   "bits": "40e5f90000000000",
+   "readable": "45000.0"
+  },
+  {
+   "id": "ordinary-0329",
+   "bits": "3fe7ffb15b573eac",
+   "readable": "0.7499625000000001"
+  },
+  {
+   "id": "ordinary-0330",
+   "bits": "407157c72b020c4a",
+   "readable": "277.486125"
+  },
+  {
+   "id": "ordinary-0331",
+   "bits": "40876fb333333334",
+   "readable": "749.9625000000001"
+  },
+  {
+   "id": "ordinary-0332",
+   "bits": "409d4ba000000000",
+   "readable": "1874.90625"
+  },
+  {
+   "id": "ordinary-0333",
+   "bits": "40c4113e3d70a3d7",
+   "readable": "10274.48625"
+  },
+  {
+   "id": "ordinary-0334",
+   "bits": "40f0424ab851eb85",
+   "readable": "66596.67"
+  },
+  {
+   "id": "ordinary-0335",
+   "bits": "4116e31500000000",
+   "readable": "374981.25"
+  },
+  {
+   "id": "ordinary-0336",
+   "bits": "401e000000000000",
+   "readable": "7.5"
+  },
+  {
+   "id": "ordinary-0337",
+   "bits": "40a5ae0000000000",
+   "readable": "2775.0"
+  },
+  {
+   "id": "ordinary-0338",
+   "bits": "40bd4c0000000000",
+   "readable": "7500.0"
+  },
+  {
+   "id": "ordinary-0339",
+   "bits": "40d24f8000000000",
+   "readable": "18750.0"
+  },
+  {
+   "id": "ordinary-0340",
+   "bits": "40f915e000000000",
+   "readable": "102750.0"
+  },
+  {
+   "id": "ordinary-0341",
+   "bits": "4124532000000000",
+   "readable": "666000.0"
+  },
+  {
+   "id": "ordinary-0342",
+   "bits": "414c9c3800000000",
+   "readable": "3750000.0"
+  },
+  {
+   "id": "ordinary-0343",
+   "bits": "3f4d7dbf487fcb93",
+   "readable": "0.0009000000000000001"
+  },
+  {
+   "id": "ordinary-0344",
+   "bits": "3fd54fdf3b645a1d",
+   "readable": "0.333"
+  },
+  {
+   "id": "ordinary-0345",
+   "bits": "3feccccccccccccd",
+   "readable": "0.9"
+  },
+  {
+   "id": "ordinary-0346",
+   "bits": "4002000000000000",
+   "readable": "2.25"
+  },
+  {
+   "id": "ordinary-0347",
+   "bits": "4028a8f5c28f5c29",
+   "readable": "12.33"
+  },
+  {
+   "id": "ordinary-0348",
+   "bits": "4053fae147ae147b",
+   "readable": "79.92"
+  },
+  {
+   "id": "ordinary-0349",
+   "bits": "407c200000000000",
+   "readable": "450.0"
+  },
+  {
+   "id": "ordinary-0350",
+   "bits": "3f7ba5e353f7ced9",
+   "readable": "0.00675"
+  },
+  {
+   "id": "ordinary-0351",
+   "bits": "4003fae147ae147b",
+   "readable": "2.4975"
+  },
+  {
+   "id": "ordinary-0352",
+   "bits": "401b000000000000",
+   "readable": "6.75"
+  },
+  {
+   "id": "ordinary-0353",
+   "bits": "4030e00000000000",
+   "readable": "16.875"
+  },
+  {
+   "id": "ordinary-0354",
+   "bits": "40571e6666666666",
+   "readable": "92.475"
+  },
+  {
+   "id": "ordinary-0355",
+   "bits": "4082bb3333333333",
+   "readable": "599.4"
+  },
+  {
+   "id": "ordinary-0356",
+   "bits": "40aa5e0000000000",
+   "readable": "3375.0"
+  },
+  {
+   "id": "ordinary-0357",
+   "bits": "3f926c3b927d45a6",
+   "readable": "0.017991"
+  },
+  {
+   "id": "ordinary-0358",
+   "bits": "401aa06e19b90ea9",
+   "readable": "6.656669999999999"
+  },
+  {
+   "id": "ordinary-0359",
+   "bits": "4031fdb22d0e5604",
+   "readable": "17.991"
+  },
+  {
+   "id": "ordinary-0360",
+   "bits": "40467d1eb851eb85",
+   "readable": "44.9775"
+  },
+  {
+   "id": "ordinary-0361",
+   "bits": "406ecf41205bc019",
+   "readable": "246.47669999999997"
+  },
+  {
+   "id": "ordinary-0362",
+   "bits": "4098f667381d7dbf",
+   "readable": "1597.6008"
+  },
+  {
+   "id": "ordinary-0363",
+   "bits": "40c191c000000000",
+   "readable": "8995.5"
+  },
+  {
+   "id": "ordinary-0364",
+   "bits": "3fa020c49ba5e354",
+   "readable": "0.0315"
+  },
+  {
+   "id": "ordinary-0365",
+   "bits": "40274f5c28f5c28f",
+   "readable": "11.655"
+  },
+  {
+   "id": "ordinary-0366",
+   "bits": "403f800000000000",
+   "readable": "31.5"
+  },
+  {
+   "id": "ordinary-0367",
+   "bits": "4053b00000000000",
+   "readable": "78.75"
+  },
+  {
+   "id": "ordinary-0368",
+   "bits": "407af8cccccccccd",
+   "readable": "431.55"
+  },
+  {
+   "id": "ordinary-0369",
+   "bits": "40a5da6666666666",
+   "readable": "2797.2"
+  },
+  {
+   "id": "ordinary-0370",
+   "bits": "40cec30000000000",
+   "readable": "15750.0"
+  },
+  {
+   "id": "ordinary-0371",
+   "bits": "3fbba5e353f7ced9",
+   "readable": "0.108"
+  },
+  {
+   "id": "ordinary-0372",
+   "bits": "4043fae147ae147b",
+   "readable": "39.96"
+  },
+  {
+   "id": "ordinary-0373",
+   "bits": "405b000000000000",
+   "readable": "108.0"
+  },
+  {
+   "id": "ordinary-0374",
+   "bits": "4070e00000000000",
+   "readable": "270.0"
+  },
+  {
+   "id": "ordinary-0375",
+   "bits": "40971e6666666666",
+   "readable": "1479.6"
+  },
+  {
+   "id": "ordinary-0376",
+   "bits": "40c2bb3333333333",
+   "readable": "9590.4"
+  },
+  {
+   "id": "ordinary-0377",
+   "bits": "40ea5e0000000000",
+   "readable": "54000.0"
+  },
+  {
+   "id": "ordinary-0378",
+   "bits": "3feccc6e6d9be4ce",
+   "readable": "0.8999550000000001"
+  },
+  {
+   "id": "ordinary-0379",
+   "bits": "4074cfbbcd35a859",
+   "readable": "332.98335000000003"
+  },
+  {
+   "id": "ordinary-0380",
+   "bits": "408c1fa3d70a3d71",
+   "readable": "899.955"
+  },
+  {
+   "id": "ordinary-0381",
+   "bits": "40a193c666666667",
+   "readable": "2249.8875000000003"
+  },
+  {
+   "id": "ordinary-0382",
+   "bits": "40c814b116872b02",
+   "readable": "12329.3835"
+  },
+  {
+   "id": "ordinary-0383",
+   "bits": "40f382c010624dd3",
+   "readable": "79916.004"
+  },
+  {
+   "id": "ordinary-0384",
+   "bits": "411b76e600000001",
+   "readable": "449977.50000000006"
+  },
+  {
+   "id": "ordinary-0385",
+   "bits": "4022000000000000",
+   "readable": "9.0"
+  },
+  {
+   "id": "ordinary-0386",
+   "bits": "40aa040000000000",
+   "readable": "3330.0"
+  },
+  {
+   "id": "ordinary-0387",
+   "bits": "40c1940000000000",
+   "readable": "9000.0"
+  },
+  {
+   "id": "ordinary-0388",
+   "bits": "40d5f90000000000",
+   "readable": "22500.0"
+  },
+  {
+   "id": "ordinary-0389",
+   "bits": "40fe1a4000000000",
+   "readable": "123300.0"
+  },
+  {
+   "id": "ordinary-0390",
+   "bits": "412863c000000000",
+   "readable": "799200.0"
+  },
+  {
+   "id": "ordinary-0391",
+   "bits": "41512a8800000000",
+   "readable": "4500000.0"
+  },
+  {
+   "id": "ordinary_random-0392",
+   "bits": "40e53d4edaac086c",
+   "readable": "43498.4641933598"
+  },
+  {
+   "id": "ordinary_random-0393",
+   "bits": "412666ee2158a6c3",
+   "readable": "734071.0651294816"
+  },
+  {
+   "id": "ordinary_random-0394",
+   "bits": "40a47aa1468d0315",
+   "readable": "2621.3149913851034"
+  },
+  {
+   "id": "ordinary_random-0395",
+   "bits": "40fd457020e6f1e5",
+   "readable": "119895.00803274622"
+  },
+  {
+   "id": "ordinary_random-0396",
+   "bits": "4124c9335f0fb7a9",
+   "readable": "681113.6856667894"
+  },
+  {
+   "id": "ordinary_random-0397",
+   "bits": "40e2d1936c5e22d9",
+   "readable": "38540.60697848135"
+  },
+  {
+   "id": "ordinary_random-0398",
+   "bits": "414534dd0148fc81",
+   "readable": "2779578.0100398664"
+  },
+  {
+   "id": "ordinary_random-0399",
+   "bits": "411f45931fb2b2b2",
+   "readable": "512356.7809551164"
+  },
+  {
+   "id": "ordinary_random-0400",
+   "bits": "412c354151755e5c",
+   "readable": "924320.6590985763"
+  },
+  {
+   "id": "ordinary_random-0401",
+   "bits": "4125c1e9c3ced250",
+   "readable": "712948.8824372981"
+  },
+  {
+   "id": "ordinary_random-0402",
+   "bits": "412f7b6619e937aa",
+   "readable": "1031603.0506074328"
+  },
+  {
+   "id": "ordinary_random-0403",
+   "bits": "41166185a598f2ca",
+   "readable": "366689.4117162643"
+  },
+  {
+   "id": "ordinary_random-0404",
+   "bits": "4126219f2a979804",
+   "readable": "725199.583187819"
+  },
+  {
+   "id": "ordinary_random-0405",
+   "bits": "40e5758b9c12dc37",
+   "readable": "43948.362801962"
+  },
+  {
+   "id": "ordinary_random-0406",
+   "bits": "40f36df9b9151106",
+   "readable": "79583.6076861062"
+  },
+  {
+   "id": "ordinary_random-0407",
+   "bits": "413440e6058bb305",
+   "readable": "1327334.021662892"
+  },
+  {
+   "id": "ordinary_random-0408",
+   "bits": "40ff274735455178",
+   "readable": "127604.45050556015"
+  },
+  {
+   "id": "ordinary_random-0409",
+   "bits": "412de4850559605f",
+   "readable": "979522.5104475132"
+  },
+  {
+   "id": "ordinary_random-0410",
+   "bits": "4134e702950860c3",
+   "readable": "1369858.5821590878"
+  },
+  {
+   "id": "ordinary_random-0411",
+   "bits": "41361379d19e7b3f",
+   "readable": "1446777.8188244847"
+  },
+  {
+   "id": "ordinary_random-0412",
+   "bits": "40ff1ed8ceb993eb",
+   "readable": "127469.55046994954"
+  },
+  {
+   "id": "ordinary_random-0413",
+   "bits": "40f48b5c4cad10a0",
+   "readable": "84149.76871973509"
+  },
+  {
+   "id": "ordinary_random-0414",
+   "bits": "410b8f102577f06b",
+   "readable": "225762.018295172"
+  },
+  {
+   "id": "ordinary_random-0415",
+   "bits": "413bd699fd24f841",
+   "readable": "1824409.9888453635"
+  },
+  {
+   "id": "ordinary_random-0416",
+   "bits": "40d73b4854346d7e",
+   "readable": "23789.130139452864"
+  },
+  {
+   "id": "ordinary_random-0417",
+   "bits": "41018127a2ceff06",
+   "readable": "143396.9544963764"
+  },
+  {
+   "id": "ordinary_random-0418",
+   "bits": "41224e0116482b40",
+   "readable": "599808.5435193554"
+  },
+  {
+   "id": "ordinary_random-0419",
+   "bits": "40c39fd6ab1333cf",
+   "readable": "10047.677095794961"
+  },
+  {
+   "id": "ordinary_random-0420",
+   "bits": "4114fc9018fa33f4",
+   "readable": "343844.0243919485"
+  },
+  {
+   "id": "ordinary_random-0421",
+   "bits": "40d3324cc97e29bf",
+   "readable": "19657.199798146026"
+  },
+  {
+   "id": "ordinary_random-0422",
+   "bits": "41184d1e09a394f8",
+   "readable": "398151.50941307796"
+  },
+  {
+   "id": "ordinary_random-0423",
+   "bits": "412b1a0886906ed5",
+   "readable": "888068.2628206859"
+  },
+  {
+   "id": "ordinary_random-0424",
+   "bits": "411dc46db907bd32",
+   "readable": "487707.4306935846"
+  },
+  {
+   "id": "ordinary_random-0425",
+   "bits": "4126fa13d776aa46",
+   "readable": "752905.9208272181"
+  },
+  {
+   "id": "ordinary_random-0426",
+   "bits": "40e0739f755b6e3f",
+   "readable": "33692.98307582409"
+  },
+  {
+   "id": "ordinary_random-0427",
+   "bits": "4126f346dedebc68",
+   "readable": "752035.4352930905"
+  },
+  {
+   "id": "ordinary_random-0428",
+   "bits": "40cca4f56f8578e9",
+   "readable": "14665.91746586231"
+  },
+  {
+   "id": "ordinary_random-0429",
+   "bits": "40eb32302c55ecc3",
+   "readable": "55697.50541206591"
+  },
+  {
+   "id": "ordinary_random-0430",
+   "bits": "41139f46dc604553",
+   "readable": "321489.71521099395"
+  },
+  {
+   "id": "ordinary_random-0431",
+   "bits": "41037f7461013568",
+   "readable": "159726.5473655865"
+  },
+  {
+   "id": "negative_margin-0432",
+   "bits": "c053b00000000000",
+   "readable": "-78.75"
+  },
+  {
+   "id": "negative_margin-0433",
+   "bits": "c1512a8800000000",
+   "readable": "-4500000.0"
+  },
+  {
+   "id": "negative_margin-0434",
+   "bits": "bf4d7dbf487fcb93",
+   "readable": "-0.0009000000000000001"
+  },
+  {
+   "id": "negative_margin-0435",
+   "bits": "c03a400000000000",
+   "readable": "-26.25"
+  },
+  {
+   "id": "negative_margin-0436",
+   "bits": "c136e36000000000",
+   "readable": "-1500000.0"
+  },
+  {
+   "id": "negative_margin-0437",
+   "bits": "bf33a92a30553261",
+   "readable": "-0.0003"
+  },
+  {
+   "id": "negative_margin-0438",
+   "bits": "c011800000000000",
+   "readable": "-4.375"
+  },
+  {
+   "id": "negative_margin-0439",
+   "bits": "c10e848000000000",
+   "readable": "-250000.0"
+  },
+  {
+   "id": "negative_margin-0440",
+   "bits": "bf0a36e2eb1c432d",
+   "readable": "-5e-05"
+  },
+  {
+   "id": "negative_margin-0441",
+   "bits": "820d4c8f6c905cb4",
+   "readable": "-8.750000000000001e-299"
+  },
+  {
+   "id": "negative_margin-0442",
+   "bits": "83098bf832dfdfb0",
+   "readable": "-5e-294"
+  },
+  {
+   "id": "negative_margin-0443",
+   "bits": "8105f1ca820511c4",
+   "readable": "-1.0000000000000001e-303"
+  },
+  {
+   "id": "negative_margin-0444",
+   "bits": "fea0550560f85066",
+   "readable": "-8.750000000000001e+301"
+  },
+  {
+   "id": "negative_margin-0445",
+   "bits": "ff9c7b1f3cac7434",
+   "readable": "-5.0000000000000006e+306"
+  },
+  {
+   "id": "negative_margin-0446",
+   "bits": "fd987706b0213d0a",
+   "readable": "-1e+297"
+  },
+  {
+   "id": "zero-0447",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0448",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0449",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0450",
+   "refusal": "spend"
+  },
+  {
+   "id": "zero-0451",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0452",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0453",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "zero_fraction-0454",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0455",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "zero_fraction-0456",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0457",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0458",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0459",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0460",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0461",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "zero_fraction-0462",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0463",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "zero_fraction-0464",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0465",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0466",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0467",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0468",
+   "refusal": "spend"
+  },
+  {
+   "id": "zero-0469",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0470",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0471",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "zero_fraction-0472",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0473",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "zero_fraction-0474",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0475",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0476",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0477",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0478",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0479",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "zero_fraction-0480",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0481",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "zero_fraction-0482",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "zero-0483",
+   "bits": "0000000000000000",
+   "readable": "0.0"
+  },
+  {
+   "id": "near_largest-0484",
+   "bits": "7feffffffffffffd",
+   "readable": "1.7976931348623153e+308"
+  },
+  {
+   "id": "near_largest-0485",
+   "bits": "7feffffffffffffe",
+   "readable": "1.7976931348623155e+308"
+  },
+  {
+   "id": "near_largest-0486",
+   "bits": "7fefffffffffffff",
+   "readable": "1.7976931348623157e+308"
+  },
+  {
+   "id": "near_largest-0487",
+   "bits": "7feffffffffffffd",
+   "readable": "1.7976931348623153e+308"
+  },
+  {
+   "id": "near_largest-0488",
+   "bits": "7feffffffffffffe",
+   "readable": "1.7976931348623155e+308"
+  },
+  {
+   "id": "near_largest-0489",
+   "bits": "7fefffffffffffff",
+   "readable": "1.7976931348623157e+308"
+  },
+  {
+   "id": "near_largest-0490",
+   "bits": "7feffffffffffffd",
+   "readable": "1.7976931348623153e+308"
+  },
+  {
+   "id": "near_largest-0491",
+   "bits": "7feffffffffffffe",
+   "readable": "1.7976931348623155e+308"
+  },
+  {
+   "id": "near_largest-0492",
+   "refusal": "overflow"
+  },
+  {
+   "id": "near_largest-0493",
+   "refusal": "overflow"
+  },
+  {
+   "id": "near_largest-0494",
+   "refusal": "overflow"
+  },
+  {
+   "id": "near_largest-0495",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_largest_fraction-0496",
+   "bits": "7feffffffffffffd",
+   "readable": "1.7976931348623153e+308"
+  },
+  {
+   "id": "near_largest-0497",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_largest_fraction-0498",
+   "bits": "7feffffffffffffe",
+   "readable": "1.7976931348623155e+308"
+  },
+  {
+   "id": "near_largest-0499",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_largest_fraction-0500",
+   "bits": "7fefffffffffffff",
+   "readable": "1.7976931348623157e+308"
+  },
+  {
+   "id": "near_largest-0501",
+   "bits": "7feffffffffffffd",
+   "readable": "1.7976931348623153e+308"
+  },
+  {
+   "id": "near_largest-0502",
+   "bits": "7feffffffffffffe",
+   "readable": "1.7976931348623155e+308"
+  },
+  {
+   "id": "near_largest-0503",
+   "bits": "7fefffffffffffff",
+   "readable": "1.7976931348623157e+308"
+  },
+  {
+   "id": "near_largest-0504",
+   "bits": "7feffffffffffffe",
+   "readable": "1.7976931348623155e+308"
+  },
+  {
+   "id": "near_largest-0505",
+   "bits": "7fefffffffffffff",
+   "readable": "1.7976931348623157e+308"
+  },
+  {
+   "id": "near_largest-0506",
+   "refusal": "overflow"
+  },
+  {
+   "id": "near_largest-0507",
+   "bits": "ffeffffffffffffc",
+   "readable": "-1.7976931348623151e+308"
+  },
+  {
+   "id": "near_largest-0508",
+   "bits": "ffeffffffffffffd",
+   "readable": "-1.7976931348623153e+308"
+  },
+  {
+   "id": "near_largest-0509",
+   "bits": "ffefffffffffffff",
+   "readable": "-1.7976931348623157e+308"
+  },
+  {
+   "id": "near_largest-0510",
+   "refusal": "overflow"
+  },
+  {
+   "id": "near_largest-0511",
+   "refusal": "overflow"
+  },
+  {
+   "id": "near_largest-0512",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_largest-0513",
+   "bits": "7fefffffffffffff",
+   "readable": "1.7976931348623157e+308"
+  },
+  {
+   "id": "near_largest-0514",
+   "bits": "7fefffffffffffff",
+   "readable": "1.7976931348623157e+308"
+  },
+  {
+   "id": "near_largest-0515",
+   "bits": "ffefffffffffffff",
+   "readable": "-1.7976931348623157e+308"
+  },
+  {
+   "id": "near_smallest_normal-0516",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0517",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0518",
+   "bits": "0010000000000000",
+   "readable": "2.2250738585072014e-308"
+  },
+  {
+   "id": "near_smallest_normal-0519",
+   "bits": "0010000000000001",
+   "readable": "2.225073858507202e-308"
+  },
+  {
+   "id": "near_smallest_normal-0520",
+   "bits": "0010000000000002",
+   "readable": "2.2250738585072024e-308"
+  },
+  {
+   "id": "near_smallest_normal-0521",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0522",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0523",
+   "bits": "0010000000000000",
+   "readable": "2.2250738585072014e-308"
+  },
+  {
+   "id": "near_smallest_normal-0524",
+   "bits": "0010000000000001",
+   "readable": "2.225073858507202e-308"
+  },
+  {
+   "id": "near_smallest_normal-0525",
+   "bits": "0010000000000002",
+   "readable": "2.2250738585072024e-308"
+  },
+  {
+   "id": "near_smallest_normal-0526",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0527",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0528",
+   "bits": "0010000000000000",
+   "readable": "2.2250738585072014e-308"
+  },
+  {
+   "id": "near_smallest_normal-0529",
+   "bits": "0010000000000001",
+   "readable": "2.225073858507202e-308"
+  },
+  {
+   "id": "near_smallest_normal-0530",
+   "bits": "0010000000000002",
+   "readable": "2.2250738585072024e-308"
+  },
+  {
+   "id": "near_smallest_normal-0531",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0532",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0533",
+   "bits": "0010000000000000",
+   "readable": "2.2250738585072014e-308"
+  },
+  {
+   "id": "near_smallest_normal-0534",
+   "bits": "0010000000000001",
+   "readable": "2.225073858507202e-308"
+  },
+  {
+   "id": "near_smallest_normal-0535",
+   "bits": "0010000000000002",
+   "readable": "2.2250738585072024e-308"
+  },
+  {
+   "id": "near_smallest_normal-0536",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0537",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0538",
+   "bits": "00100000000003cb",
+   "readable": "2.225073858507681e-308"
+  },
+  {
+   "id": "near_smallest_normal-0539",
+   "bits": "0010000000002f32",
+   "readable": "2.2250738585131707e-308"
+  },
+  {
+   "id": "near_smallest_normal-0540",
+   "bits": "0010000000005a99",
+   "readable": "2.2250738585186602e-308"
+  },
+  {
+   "id": "near_smallest_normal-0541",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0542",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0543",
+   "bits": "00100000000003cb",
+   "readable": "2.225073858507681e-308"
+  },
+  {
+   "id": "near_smallest_normal-0544",
+   "bits": "0010000000002f32",
+   "readable": "2.2250738585131707e-308"
+  },
+  {
+   "id": "near_smallest_normal-0545",
+   "bits": "0010000000005a99",
+   "readable": "2.2250738585186602e-308"
+  },
+  {
+   "id": "near_smallest_normal-0546",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0547",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0548",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0549",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0550",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0551",
+   "bits": "0010000000000000",
+   "readable": "2.2250738585072014e-308"
+  },
+  {
+   "id": "near_smallest_normal-0552",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0553",
+   "bits": "0010000000000001",
+   "readable": "2.225073858507202e-308"
+  },
+  {
+   "id": "near_smallest_normal-0554",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0555",
+   "bits": "0010000000000002",
+   "readable": "2.2250738585072024e-308"
+  },
+  {
+   "id": "near_smallest_normal-0556",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0557",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0558",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0559",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0560",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0561",
+   "bits": "0010000000000000",
+   "readable": "2.2250738585072014e-308"
+  },
+  {
+   "id": "near_smallest_normal-0562",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0563",
+   "bits": "0010000000000001",
+   "readable": "2.225073858507202e-308"
+  },
+  {
+   "id": "near_smallest_normal-0564",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0565",
+   "bits": "0010000000000002",
+   "readable": "2.2250738585072024e-308"
+  },
+  {
+   "id": "near_smallest_normal-0566",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0567",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0568",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0569",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0570",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0571",
+   "bits": "0010000000000000",
+   "readable": "2.2250738585072014e-308"
+  },
+  {
+   "id": "near_smallest_normal-0572",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0573",
+   "bits": "0010000000000001",
+   "readable": "2.225073858507202e-308"
+  },
+  {
+   "id": "near_smallest_normal-0574",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0575",
+   "bits": "0010000000000002",
+   "readable": "2.2250738585072024e-308"
+  },
+  {
+   "id": "near_smallest_normal-0576",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0577",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0578",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0579",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0580",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0581",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0582",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0583",
+   "bits": "0010000000000000",
+   "readable": "2.2250738585072014e-308"
+  },
+  {
+   "id": "near_smallest_normal-0584",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0585",
+   "bits": "0010000000000001",
+   "readable": "2.225073858507202e-308"
+  },
+  {
+   "id": "near_smallest_normal-0586",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0587",
+   "bits": "8010000000000000",
+   "readable": "-2.2250738585072014e-308"
+  },
+  {
+   "id": "near_smallest_normal-0588",
+   "bits": "8010000000000000",
+   "readable": "-2.2250738585072014e-308"
+  },
+  {
+   "id": "near_smallest_normal-0589",
+   "bits": "8010000000000001",
+   "readable": "-2.225073858507202e-308"
+  },
+  {
+   "id": "near_smallest_normal-0590",
+   "bits": "8010000000000001",
+   "readable": "-2.225073858507202e-308"
+  },
+  {
+   "id": "near_smallest_normal-0591",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0592",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0593",
+   "bits": "8010000000000000",
+   "readable": "-2.2250738585072014e-308"
+  },
+  {
+   "id": "near_smallest_normal-0594",
+   "bits": "8010000000000000",
+   "readable": "-2.2250738585072014e-308"
+  },
+  {
+   "id": "near_smallest_normal-0595",
+   "bits": "8010000000000001",
+   "readable": "-2.225073858507202e-308"
+  },
+  {
+   "id": "near_smallest_normal-0596",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0597",
+   "bits": "0010000000000000",
+   "readable": "2.2250738585072014e-308"
+  },
+  {
+   "id": "near_smallest_normal-0598",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0599",
+   "bits": "0010000000000000",
+   "readable": "2.2250738585072014e-308"
+  },
+  {
+   "id": "near_smallest_normal-0600",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "near_smallest_normal_fraction-0601",
+   "refusal": "underflow"
+  },
+  {
+   "id": "near_smallest_normal-0602",
+   "bits": "0010000000000000",
+   "readable": "2.2250738585072014e-308"
+  },
+  {
+   "id": "near_smallest_normal-0603",
+   "bits": "0010000000000000",
+   "readable": "2.2250738585072014e-308"
+  },
+  {
+   "id": "order_overflow-0604",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_overflow_fraction-0605",
+   "bits": "40aa400000000000",
+   "readable": "3360.0"
+  },
+  {
+   "id": "order_overflow-0606",
+   "bits": "40aa400000000000",
+   "readable": "3360.0"
+  },
+  {
+   "id": "order_overflow-0607",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_overflow_fraction-0608",
+   "bits": "40aa400000000000",
+   "readable": "3360.0"
+  },
+  {
+   "id": "order_overflow-0609",
+   "bits": "40aa400000000000",
+   "readable": "3360.0"
+  },
+  {
+   "id": "order_overflow-0610",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_overflow_fraction-0611",
+   "bits": "40aa400000000000",
+   "readable": "3360.0"
+  },
+  {
+   "id": "order_overflow-0612",
+   "bits": "40aa400000000000",
+   "readable": "3360.0"
+  },
+  {
+   "id": "order_overflow-0613",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_overflow_fraction-0614",
+   "bits": "40ae000000000000",
+   "readable": "3840.0"
+  },
+  {
+   "id": "order_overflow-0615",
+   "bits": "40ae000000000000",
+   "readable": "3840.0"
+  },
+  {
+   "id": "order_underflow-0616",
+   "bits": "3f5a98ef606a63bc",
+   "readable": "0.001623376623376623"
+  },
+  {
+   "id": "order_underflow-0617",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_underflow_fraction-0618",
+   "bits": "3f5a98ef606a63bc",
+   "readable": "0.001623376623376623"
+  },
+  {
+   "id": "order_underflow-0619",
+   "bits": "3f5a98ef606a63bc",
+   "readable": "0.001623376623376623"
+  },
+  {
+   "id": "order_underflow-0620",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_underflow_fraction-0621",
+   "bits": "3f5a98ef606a63bc",
+   "readable": "0.001623376623376623"
+  },
+  {
+   "id": "order_underflow-0622",
+   "bits": "3f5a98ef606a63bc",
+   "readable": "0.001623376623376623"
+  },
+  {
+   "id": "order_underflow-0623",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_underflow_fraction-0624",
+   "bits": "3f5a98ef606a63bc",
+   "readable": "0.001623376623376623"
+  },
+  {
+   "id": "order_mixed-0625",
+   "bits": "3b3a400000000000",
+   "readable": "2.1713491079516976e-23"
+  },
+  {
+   "id": "order_mixed-0626",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_mixed_fraction-0627",
+   "bits": "3b3a400000000000",
+   "readable": "2.1713491079516976e-23"
+  },
+  {
+   "id": "order_mixed-0628",
+   "bits": "338a400000000000",
+   "readable": "2.041926888048187e-60"
+  },
+  {
+   "id": "order_mixed-0629",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_mixed_fraction-0630",
+   "bits": "338a400000000000",
+   "readable": "2.041926888048187e-60"
+  },
+  {
+   "id": "order_mixed-0631",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_mixed_fraction-0632",
+   "bits": "428a400000000000",
+   "readable": "3607772528640.0"
+  },
+  {
+   "id": "order_mixed-0633",
+   "bits": "428a400000000000",
+   "readable": "3607772528640.0"
+  },
+  {
+   "id": "order_mixed-0634",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_mixed_fraction-0635",
+   "bits": "4aaa400000000000",
+   "readable": "4.910645501431834e+51"
+  },
+  {
+   "id": "order_mixed-0636",
+   "bits": "4aaa400000000000",
+   "readable": "4.910645501431834e+51"
+  },
+  {
+   "id": "order_random-0637",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0638",
+   "bits": "68f88ed4472039bf",
+   "readable": "4.589325591216439e+197"
+  },
+  {
+   "id": "order_random-0639",
+   "bits": "107005bb5ed36dd2",
+   "readable": "1.6512415926180445e-229"
+  },
+  {
+   "id": "order_random-0640",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0641",
+   "bits": "676447dade6b2de6",
+   "readable": "1.1295094458392475e+190"
+  },
+  {
+   "id": "order_random-0642",
+   "bits": "0bb7458d1671f845",
+   "readable": "3.174179297675987e-252"
+  },
+  {
+   "id": "order_random-0643",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0644",
+   "bits": "6b685fe3caba0e05",
+   "readable": "2.504170869629873e+209"
+  },
+  {
+   "id": "order_random-0645",
+   "bits": "1186d896ca225754",
+   "readable": "3.0860600919482276e-224"
+  },
+  {
+   "id": "order_random-0646",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0647",
+   "bits": "7351f0907372b107",
+   "readable": "3.135824361498242e+247"
+  },
+  {
+   "id": "order_random-0648",
+   "bits": "1422c8746a80a574",
+   "readable": "1.1158829067780969e-211"
+  },
+  {
+   "id": "order_random-0649",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0650",
+   "bits": "588014174383b2a2",
+   "readable": "2.0272779764981765e+118"
+  },
+  {
+   "id": "order_random-0651",
+   "bits": "0f175e5960d93883",
+   "readable": "5.741894358996959e-236"
+  },
+  {
+   "id": "order_random-0652",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0653",
+   "bits": "53ea4f7fcfa593bb",
+   "readable": "1.756218152403502e+96"
+  },
+  {
+   "id": "order_random-0654",
+   "bits": "2304fc03d5acfcef",
+   "readable": "5.506672832969012e-140"
+  },
+  {
+   "id": "order_random-0655",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0656",
+   "bits": "706cc5f6f35c6772",
+   "readable": "3.5736854336748637e+233"
+  },
+  {
+   "id": "order_random-0657",
+   "bits": "02569fd037c5b800",
+   "readable": "2.1621154742666573e-297"
+  },
+  {
+   "id": "order_random-0658",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0659",
+   "bits": "5f58fc69e611fc15",
+   "readable": "2.0447226973890517e+151"
+  },
+  {
+   "id": "order_random-0660",
+   "bits": "0c07463c99f38a8d",
+   "readable": "1.0158542672326211e-250"
+  },
+  {
+   "id": "order_random-0661",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0662",
+   "bits": "731921ca63f17a7b",
+   "readable": "2.7456389437225984e+246"
+  },
+  {
+   "id": "order_random-0663",
+   "bits": "26bb114538058c29",
+   "readable": "4.094579539933855e-122"
+  },
+  {
+   "id": "order_random-0664",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0665",
+   "bits": "75b400c315fe3759",
+   "readable": "9.611051824809958e+258"
+  },
+  {
+   "id": "order_random-0666",
+   "bits": "0233be606afe1011",
+   "readable": "4.717065825395023e-298"
+  },
+  {
+   "id": "order_random-0667",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0668",
+   "bits": "777ab7ad2368b9c4",
+   "readable": "3.445972056782568e+267"
+  },
+  {
+   "id": "order_random-0669",
+   "bits": "0852bf58ae29d4c1",
+   "readable": "1.419469314897824e-268"
+  },
+  {
+   "id": "order_random-0670",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0671",
+   "bits": "7816f5c34509eb5e",
+   "readable": "3.032412038930513e+270"
+  },
+  {
+   "id": "order_random-0672",
+   "bits": "31193bf1b4536b6f",
+   "readable": "3.5705066626108775e-72"
+  },
+  {
+   "id": "order_random-0673",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0674",
+   "bits": "58473f69bfbe4641",
+   "readable": "1.8320126182426036e+117"
+  },
+  {
+   "id": "order_random-0675",
+   "bits": "17f5761861e6e20b",
+   "readable": "2.939943681602597e-193"
+  },
+  {
+   "id": "order_random-0676",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0677",
+   "bits": "6e28235becf6221f",
+   "readable": "4.3626490776210114e+222"
+  },
+  {
+   "id": "order_random-0678",
+   "bits": "05c2ee96243cf5b6",
+   "readable": "6.518535818683066e-281"
+  },
+  {
+   "id": "order_random-0679",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0680",
+   "bits": "75e5e61c525da644",
+   "readable": "8.417593982479864e+259"
+  },
+  {
+   "id": "order_random-0681",
+   "bits": "11240e3dd6dc9ed9",
+   "readable": "4.233012954316415e-226"
+  },
+  {
+   "id": "order_random-0682",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0683",
+   "bits": "6979e31cf5f91fe5",
+   "readable": "1.2384587822659828e+200"
+  },
+  {
+   "id": "order_random-0684",
+   "bits": "20d10928ad697cbb",
+   "readable": "1.3010803611882313e-150"
+  },
+  {
+   "id": "order_random-0685",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0686",
+   "bits": "77a0ed8081c3599e",
+   "readable": "1.7466471837723824e+268"
+  },
+  {
+   "id": "order_random-0687",
+   "bits": "0a1bd9ca97ccc262",
+   "readable": "5.660575822146906e-260"
+  },
+  {
+   "id": "order_random-0688",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0689",
+   "bits": "52557481eb3179c9",
+   "readable": "4.268049380352465e+88"
+  },
+  {
+   "id": "order_random-0690",
+   "bits": "3258ddeeaab0b922",
+   "readable": "3.6894617519451063e-66"
+  },
+  {
+   "id": "order_random-0691",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0692",
+   "bits": "74e05793d5b473d5",
+   "readable": "9.58504587796467e+254"
+  },
+  {
+   "id": "order_random-0693",
+   "bits": "06d0acd063b84b3a",
+   "readable": "7.5254287728653e-276"
+  },
+  {
+   "id": "order_random-0694",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "order_random_fraction-0695",
+   "bits": "6439ff78bb2e9fc8",
+   "readable": "6.43007993885746e+174"
+  },
+  {
+   "id": "order_random-0696",
+   "bits": "1e04cbaca698f866",
+   "readable": "4.5140243110531465e-164"
+  },
+  {
+   "id": "subnormal_input-0697",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "subnormal_input_fraction-0698",
+   "bits": "3f1f333333333334",
+   "readable": "0.00011901855468750001"
+  },
+  {
+   "id": "subnormal_input-0699",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "subnormal_input_fraction-0700",
+   "bits": "3ffc99999999999a",
+   "readable": "1.7875"
+  },
+  {
+   "id": "subnormal_input-0701",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "subnormal_input_fraction-0702",
+   "bits": "00e372b020c2d70a",
+   "readable": "2.215589703645804e-304"
+  },
+  {
+   "id": "subnormal_input-0703",
+   "refusal": "underflow"
+  },
+  {
+   "id": "tie-0704",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "tie_fraction-0705",
+   "bits": "400d1863ce152382",
+   "readable": "3.6369091129494686"
+  },
+  {
+   "id": "tie-0706",
+   "bits": "400d1863ce152382",
+   "readable": "3.6369091129494686"
+  },
+  {
+   "id": "tie-0707",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "tie_fraction-0708",
+   "bits": "400ace3a682a21ca",
+   "readable": "3.3506973398072875"
+  },
+  {
+   "id": "tie-0709",
+   "bits": "400ace3a682a21ca",
+   "readable": "3.3506973398072875"
+  },
+  {
+   "id": "tie-0710",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "tie_fraction-0711",
+   "bits": "400b1522370591c6",
+   "readable": "3.38531916604754"
+  },
+  {
+   "id": "tie-0712",
+   "bits": "400b1522370591c6",
+   "readable": "3.38531916604754"
+  },
+  {
+   "id": "tie-0713",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "tie_fraction-0714",
+   "bits": "400ca2b5b53bb318",
+   "readable": "3.5794481428951137"
+  },
+  {
+   "id": "tie-0715",
+   "bits": "400ca2b5b53bb318",
+   "readable": "3.5794481428951137"
+  },
+  {
+   "id": "tie-0716",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "tie_fraction-0717",
+   "bits": "400909236277c51a",
+   "readable": "3.1294620220948106"
+  },
+  {
+   "id": "tie-0718",
+   "bits": "400909236277c51a",
+   "readable": "3.1294620220948106"
+  },
+  {
+   "id": "tie-0719",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "tie_fraction-0720",
+   "bits": "400ec12504599a3a",
+   "readable": "3.844308885559511"
+  },
+  {
+   "id": "tie-0721",
+   "bits": "400ec12504599a3a",
+   "readable": "3.844308885559511"
+  },
+  {
+   "id": "tie-0722",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "tie_fraction-0723",
+   "bits": "400d95324943329c",
+   "readable": "3.6978498195297345"
+  },
+  {
+   "id": "tie-0724",
+   "bits": "400d95324943329c",
+   "readable": "3.6978498195297345"
+  },
+  {
+   "id": "tie-0725",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "tie_fraction-0726",
+   "bits": "400ae7e020214fc0",
+   "readable": "3.363220454231822"
+  },
+  {
+   "id": "tie-0727",
+   "bits": "400ae7e020214fc0",
+   "readable": "3.363220454231822"
+  },
+  {
+   "id": "tie-0728",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "tie_fraction-0729",
+   "bits": "4009058a3296f1d4",
+   "readable": "3.127704997283425"
+  },
+  {
+   "id": "tie-0730",
+   "bits": "4009058a3296f1d4",
+   "readable": "3.127704997283425"
+  },
+  {
+   "id": "tie-0731",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "tie_fraction-0732",
+   "bits": "400ada897c04d57e",
+   "readable": "3.356707543275376"
+  },
+  {
+   "id": "tie-0733",
+   "bits": "400ada897c04d57e",
+   "readable": "3.356707543275376"
+  },
+  {
+   "id": "tie-0734",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "tie_fraction-0735",
+   "bits": "400d0d34bbac6014",
+   "readable": "3.6314482366542595"
+  },
+  {
+   "id": "tie-0736",
+   "bits": "400d0d34bbac6014",
+   "readable": "3.6314482366542595"
+  },
+  {
+   "id": "tie-0737",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "tie_fraction-0738",
+   "bits": "4009e159f730f7e4",
+   "readable": "3.2350348769968935"
+  },
+  {
+   "id": "tie-0739",
+   "bits": "4009e159f730f7e4",
+   "readable": "3.2350348769968935"
+  },
+  {
+   "id": "refuse_margin-0740",
+   "refusal": "margin"
+  },
+  {
+   "id": "refuse_spend-0741",
+   "refusal": "spend"
+  },
+  {
+   "id": "refuse_transactions-0742",
+   "refusal": "transactions"
+  },
+  {
+   "id": "refuse_margin-0743",
+   "refusal": "margin"
+  },
+  {
+   "id": "refuse_margin-0744",
+   "refusal": "margin"
+  },
+  {
+   "id": "refuse_spend-0745",
+   "refusal": "spend"
+  },
+  {
+   "id": "refuse_transactions-0746",
+   "refusal": "transactions"
+  },
+  {
+   "id": "refuse_margin-0747",
+   "refusal": "margin"
+  },
+  {
+   "id": "refuse_margin-0748",
+   "refusal": "margin"
+  },
+  {
+   "id": "refuse_spend-0749",
+   "refusal": "spend"
+  },
+  {
+   "id": "refuse_transactions-0750",
+   "refusal": "transactions"
+  },
+  {
+   "id": "refuse_margin-0751",
+   "refusal": "margin"
+  },
+  {
+   "id": "refuse_spend-0752",
+   "refusal": "spend"
+  },
+  {
+   "id": "refuse_transactions-0753",
+   "refusal": "transactions"
+  },
+  {
+   "id": "refuse_spend-0754",
+   "refusal": "spend"
+  },
+  {
+   "id": "refuse_transactions-0755",
+   "refusal": "transactions"
+  },
+  {
+   "id": "refuse_spend-0756",
+   "refusal": "spend"
+  },
+  {
+   "id": "refuse_transactions-0757",
+   "refusal": "transactions"
+  },
+  {
+   "id": "refuse_spend-0758",
+   "refusal": "spend"
+  },
+  {
+   "id": "refuse_transactions-0759",
+   "refusal": "transactions"
+  },
+  {
+   "id": "refuse_spend-0760",
+   "refusal": "spend"
+  },
+  {
+   "id": "refuse_transactions-0761",
+   "refusal": "transactions"
+  },
+  {
+   "id": "refuse_spend-0762",
+   "refusal": "spend"
+  },
+  {
+   "id": "refuse_transactions-0763",
+   "refusal": "transactions"
+  },
+  {
+   "id": "refuse_order-0764",
+   "refusal": "margin"
+  },
+  {
+   "id": "refuse_order-0765",
+   "refusal": "spend"
+  },
+  {
+   "id": "refuse_order-0766",
+   "refusal": "spend"
+  },
+  {
+   "id": "refuse_overflow-0767",
+   "refusal": "margin_fraction"
+  },
+  {
+   "id": "refuse_overflow-0768",
+   "refusal": "overflow"
+  },
+  {
+   "id": "refuse_underflow-0769",
+   "refusal": "underflow"
+  },
+  {
+   "id": "refuse_underflow-0770",
+   "refusal": "underflow"
+  },
+  {
+   "id": "refuse_underflow-0771",
+   "refusal": "underflow"
+  },
+  {
+   "id": "tie_dropped_bits-0772",
+   "bits": "407fdd40f16c99b3",
+   "readable": "509.8283552400782"
+  },
+  {
+   "id": "tie_dropped_bits-0773",
+   "bits": "c09a54b4c57d9123",
+   "readable": "-1685.1765346164545"
+  },
+  {
+   "id": "tie_dropped_bits-0774",
+   "bits": "3fffc3c921a52ead",
+   "readable": "1.9852992357508967"
+  },
+  {
+   "id": "tie_dropped_bits-0775",
+   "bits": "c05fc55a63c5fe81",
+   "readable": "-127.08364195189826"
+  },
+  {
+   "id": "tie_dropped_bits-0776",
+   "bits": "3fed6f27c7a75aa1",
+   "readable": "0.9198187732207154"
+  },
+  {
+   "id": "tie_dropped_bits-0777",
+   "bits": "bf85e250b20e180d",
+   "readable": "-0.010685568269547497"
+  },
+  {
+   "id": "tie_dropped_bits-0778",
+   "bits": "3faf1061dd8925c5",
+   "readable": "0.06067186192792521"
+  },
+  {
+   "id": "tie_dropped_bits-0779",
+   "bits": "c07df92e1a5eb467",
+   "readable": "-479.5737556170847"
+  },
+  {
+   "id": "tie_dropped_bits-0780",
+   "bits": "402e2d92c1ea7900",
+   "readable": "15.089010295745993"
+  },
+  {
+   "id": "tie_dropped_bits-0781",
+   "bits": "bfbc87c05b1a8a54",
+   "readable": "-0.11144640182696125"
+  },
+  {
+   "id": "tie_dropped_bits-0782",
+   "bits": "3fc9b378b549ab08",
+   "readable": "0.20078953601781557"
+  },
+  {
+   "id": "tie_dropped_bits-0783",
+   "bits": "bfec85fd038c2a86",
+   "readable": "-0.8913559979713035"
+  },
+  {
+   "id": "tie_dropped_bits-0784",
+   "bits": "3f8bf9ee67b49754",
+   "readable": "0.013660299815977751"
+  },
+  {
+   "id": "tie_dropped_bits-0785",
+   "bits": "c02e7e870c014434",
+   "readable": "-15.247124076037018"
+  },
+  {
+   "id": "tie_dropped_bits-0786",
+   "bits": "3fcadfc9c9ebbae4",
+   "readable": "0.2099544750157839"
+  },
+  {
+   "id": "tie_dropped_bits-0787",
+   "bits": "bfcc1f62b7368164",
+   "readable": "-0.21970781274741136"
+  },
+  {
+   "id": "tie_dropped_bits-0788",
+   "bits": "3fbe242f9d065b8f",
+   "readable": "0.11773965438474775"
+  },
+  {
+   "id": "tie_dropped_bits-0789",
+   "bits": "bfbdfd1e1175f31d",
+   "readable": "-0.1171435158375513"
+  },
+  {
+   "id": "tie_dropped_bits-0790",
+   "bits": "3f97ccfaacba8315",
+   "readable": "0.023242871086611567"
+  },
+  {
+   "id": "tie_dropped_bits-0791",
+   "bits": "c05cc0ad0e4befe7",
+   "readable": "-115.01056249061331"
+  },
+  {
+   "id": "tie_dropped_bits-0792",
+   "bits": "3fe9da95320863e5",
+   "readable": "0.8079324700548766"
+  },
+  {
+   "id": "tie_dropped_bits-0793",
+   "bits": "c02f212b55873129",
+   "readable": "-15.56478373790067"
+  },
+  {
+   "id": "tie_dropped_bits-0794",
+   "bits": "40f9b1c29a15cab3",
+   "readable": "105244.16261843852"
+  },
+  {
+   "id": "tie_dropped_bits-0795",
+   "bits": "c0c8a7f8230ad375",
+   "readable": "-12623.938569405795"
+  },
+  {
+   "id": "tie_dropped_bits-0796",
+   "bits": "4000b4614580e66c",
+   "readable": "2.0880761556589302"
+  },
+  {
+   "id": "tie_dropped_bits-0797",
+   "bits": "c03745210dd00528",
+   "readable": "-23.270035613332908"
+  },
+  {
+   "id": "tie_dropped_bits-0798",
+   "bits": "4070bd768efc33bc",
+   "readable": "267.8414449550289"
+  },
+  {
+   "id": "tie_dropped_bits-0799",
+   "bits": "c042d3ea328440d0",
+   "readable": "-37.65558463533091"
+  },
+  {
+   "id": "tie_dropped_bits-0800",
+   "bits": "406e1db670f9c6e0",
+   "readable": "240.92852066788237"
+  },
+  {
+   "id": "tie_dropped_bits-0801",
+   "bits": "c0682385fbdaaef4",
+   "readable": "-193.1101054450188"
+  },
+  {
+   "id": "tie_dropped_bits-0802",
+   "bits": "40953646e0c81abe",
+   "readable": "1357.5692168489763"
+  },
+  {
+   "id": "tie_dropped_bits-0803",
+   "bits": "bf9e7f5e109c66b2",
+   "readable": "-0.029782743228770676"
+  },
+  {
+   "id": "tie_dropped_bits-0804",
+   "bits": "40d0c8f5320075e9",
+   "readable": "17187.831176867625"
+  },
+  {
+   "id": "tie_dropped_bits-0805",
+   "bits": "c091801e0cc62027",
+   "readable": "-1120.0293456036686"
+  },
+  {
+   "id": "tie_dropped_bits-0806",
+   "bits": "4090e1f000f651db",
+   "readable": "1080.4843786704503"
+  },
+  {
+   "id": "tie_dropped_bits-0807",
+   "bits": "c090a12a4537b1d9",
+   "readable": "-1064.2912796690273"
+  },
+  {
+   "id": "tie_dropped_bits-0808",
+   "bits": "4113845cb3b53cb5",
+   "readable": "319767.1754960523"
+  },
+  {
+   "id": "tie_dropped_bits-0809",
+   "bits": "bff01b77ca7211d1",
+   "readable": "-1.0067060382872237"
+  },
+  {
+   "id": "tie_dropped_bits-0810",
+   "bits": "401293be6cf74211",
+   "readable": "4.644281103698192"
+  },
+  {
+   "id": "tie_dropped_bits-0811",
+   "bits": "c0213a9453e940b9",
+   "readable": "-8.614412901137586"
+  },
+  {
+   "id": "tie_dropped_bits-0812",
+   "bits": "4092ddf99e4af5c2",
+   "readable": "1207.4937679016589"
+  },
+  {
+   "id": "tie_dropped_bits-0813",
+   "bits": "c01482b568940b92",
+   "readable": "-5.127645143543207"
+  },
+  {
+   "id": "tie_dropped_bits-0814",
+   "bits": "4036bf4f50714df8",
+   "readable": "22.747303989088294"
+  },
+  {
+   "id": "tie_dropped_bits-0815",
+   "bits": "c080770064e9a6b6",
+   "readable": "-526.8751924757005"
+  },
+  {
+   "id": "tie_dropped_bits-0816",
+   "bits": "40b6c7f3bcc88074",
+   "readable": "5831.9520993531805"
+  },
+  {
+   "id": "tie_dropped_bits-0817",
+   "bits": "c02434252af5bc92",
+   "readable": "-10.101846067902702"
+  },
+  {
+   "id": "tie_dropped_bits-0818",
+   "bits": "410464f5c95bbaca",
+   "readable": "167070.72331949166"
+  },
+  {
+   "id": "tie_dropped_bits-0819",
+   "bits": "bfd80e32ead2fda6",
+   "readable": "-0.37586663181351765"
+  },
+  {
+   "id": "tie_dropped_bits-0820",
+   "bits": "4050000000000000",
+   "readable": "64.0"
+  },
+  {
+   "id": "tie_dropped_bits-0821",
+   "bits": "bff0000000000000",
+   "readable": "-1.0"
+  },
+  {
+   "id": "tie_dropped_bits-0822",
+   "bits": "40b0000000000000",
+   "readable": "4096.0"
+  },
+  {
+   "id": "tie_dropped_bits-0823",
+   "bits": "c0d0000000000000",
+   "readable": "-16384.0"
+  },
+  {
+   "id": "tie_dropped_bits-0824",
+   "bits": "3423c9e5e4033e49",
+   "readable": "1.5762580357549712e-57"
+  }
+ ]
+}

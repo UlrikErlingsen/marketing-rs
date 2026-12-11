@@ -1,0 +1,19 @@
+{
+  "cases": 60,
+  "files": {
+    "../../../tools/reference/generate.py": "84eb8cb8cee0364117117b9de8cab9819fbd7ec5b41ce9067774d6feb00e9843",
+    "keys.json": "315b5a4fa170adf21f3a585507f7edffb07888041d97185189ae31c504e7956e"
+  },
+  "generator": "tools/reference/generate.py",
+  "generator_license": "MIT",
+  "null_convention": "analytic null key is a mathematical diagnostic, not an expected answer for the finite simplex implementation",
+  "parameter_convention": "intercept plus observed-group dummies, first sorted group baseline",
+  "precisions": [
+    120,
+    180
+  ],
+  "schema": 1,
+  "tolerance": {
+    "coefficient_uncertainty_probability_and_log_likelihood_absolute": 1e-10
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "license": "MIT OR Apache-2.0",
+  "cases": 7336,
+  "high_precision_cases": 5878,
+  "relative_error_budget": "2^-50",
+  "files": {
+    "LICENSE-APACHE": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+    "LICENSE-MIT": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312",
+    "ORIGIN.md": "c24c7c8702b3b714c67afa3294e1f354022807ef8135106864354622b4836823",
+    "answers.tsv": "2bd87650a9eac4b260f75015945e778782355dde0f8a45b5c7f9c576133adfa5",
+    "generate.py": "0ce11ff6fdce2df33bd083352063c2b119c2fb892b32dcd7dc215348aa667bb9",
+    "high_precision.jsonl": "4ad5b3d745809f5b5498615f1817b0d365416b3410b88794b06bff517b864d85",
+    "inputs.tsv": "332a1c4482c55e06504dec85a6c5a311606b738f9b3ff6dcd1af86671ef59e71"
+  }
+}

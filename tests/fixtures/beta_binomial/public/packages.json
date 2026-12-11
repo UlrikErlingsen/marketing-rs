@@ -1,0 +1,110 @@
+[
+  {
+    "name": "numpy",
+    "pypi_metadata_sha256": "3d5ab646290a0954f48ca6139bccb402377e54165b064b567d50c1106ce5678f",
+    "pypi_metadata_url": "https://pypi.org/pypi/numpy/2.5.4/json",
+    "source_archive": {
+      "digests": {
+        "blake2b_256": "95b0c7453d0b6e2073c3264468b106ee1563750cecc910965e67357e3698c83e",
+        "md5": "c7537c082af848103bb3ae9945b5e65e",
+        "sha256": "9a94cf751c9ad8ebaa835bcd3d40dacf8534ad086b88c38029b65123c7999d2a"
+      },
+      "filename": "numpy-2.5.4.tar.gz",
+      "size": 20866315,
+      "url": "https://files.pythonhosted.org/packages/95/b0/c7453d0b6e2073c3264468b106ee1563750cecc910965e67357e3698c83e/numpy-2.5.4.tar.gz"
+    },
+    "source_archive_hash_status": "Downloaded source archive bytes verified against PyPI SHA-256; archive not included in this bundle.",
+    "source_repository": {
+      "commit": "a3d0ef1df045b858e68115001fdabc930bb3b68c",
+      "tag": "v2.5.4",
+      "tag_object": "627ccd5805847ac16b1368f847109a818b356489",
+      "url": "https://github.com/numpy/numpy",
+      "verification_url": "https://api.github.com/repos/numpy/numpy/git/ref/tags/v2.5.4"
+    },
+    "version": "2.5.4",
+    "wheel": {
+      "digests": {
+        "blake2b_256": "e2846a3d75b3ba3dfe84ac0053450753d1e6d250a8bf80f66474cc46d1fb643f",
+        "md5": "d1a755f52457824a3b6c091fca6a09b7",
+        "sha256": "6d6a71b9d9a97c03633aa12565ef2825ffa036cc1d99cfd50dacf0f128af4fe2"
+      },
+      "filename": "numpy-2.5.4-cp313-cp313-macosx_14_0_arm64.whl",
+      "size": 5445803,
+      "upload_time_iso_8601": "2026-10-10T20:03:14.329645Z",
+      "url": "https://files.pythonhosted.org/packages/e2/84/6a3d75b3ba3dfe84ac0053450753d1e6d250a8bf80f66474cc46d1fb643f/numpy-2.5.4-cp313-cp313-macosx_14_0_arm64.whl"
+    },
+    "wheel_hash_status": "Downloaded bytes verified against PyPI SHA-256"
+  },
+  {
+    "name": "scipy",
+    "pypi_metadata_sha256": "003f89e63577c9b3aea547a4971d75f913c77da717308e3f39fc04bef7fc971d",
+    "pypi_metadata_url": "https://pypi.org/pypi/scipy/1.18.1/json",
+    "source_archive": {
+      "digests": {
+        "blake2b_256": "7e7466de6258867beb2ef08f35f9f2ac017a52cacd5081714d239ff1a442d458",
+        "md5": "e71b80d5afd37a5abf6e413f287315d3",
+        "sha256": "52c4b7422442aba924d03ad4019852b08a92e64ea187b933135687bfe2747307"
+      },
+      "filename": "scipy-1.18.1.tar.gz",
+      "size": 30781235,
+      "url": "https://files.pythonhosted.org/packages/7e/74/66de6258867beb2ef08f35f9f2ac017a52cacd5081714d239ff1a442d458/scipy-1.18.1.tar.gz"
+    },
+    "source_archive_hash_status": "Downloaded source archive bytes verified against PyPI SHA-256; archive not included in this bundle.",
+    "source_repository": {
+      "commit": "e4e854eaa8f18d807cd3496028e257e36caa93cc",
+      "tag": "v1.18.1",
+      "tag_object": "c2df8ace0d9859f090e79058b2bd2ffc584f19e6",
+      "url": "https://github.com/scipy/scipy",
+      "verification_url": "https://api.github.com/repos/scipy/scipy/git/ref/tags/v1.18.1"
+    },
+    "version": "1.18.1",
+    "wheel": {
+      "digests": {
+        "blake2b_256": "9ad721d890274f75ea37a8209d5519e72da3da90302e3b9fb8397a0918386a62",
+        "md5": "55afceb57830cde068eec870c34263eb",
+        "sha256": "ea324d9dd34c38bfb9bec8ca4d1b407db97dbb74029f566b8e322b1b6fe56fe6"
+      },
+      "filename": "scipy-1.18.1-cp313-cp313-macosx_14_0_arm64.whl",
+      "size": 20456846,
+      "upload_time_iso_8601": "2026-08-21T23:24:45.066854Z",
+      "url": "https://files.pythonhosted.org/packages/9a/d7/21d890274f75ea37a8209d5519e72da3da90302e3b9fb8397a0918386a62/scipy-1.18.1-cp313-cp313-macosx_14_0_arm64.whl"
+    },
+    "wheel_hash_status": "Downloaded bytes verified against PyPI SHA-256"
+  },
+  {
+    "name": "mpmath",
+    "pypi_metadata_sha256": "cc8d63714e311b9a2f9419d8dcb63d52190b5f69a63bc85e570987a434dc7a57",
+    "pypi_metadata_url": "https://pypi.org/pypi/mpmath/1.3.0/json",
+    "source_archive": {
+      "digests": {
+        "blake2b_256": "e047dd32fa426cc72114383ac549964eecb20ecfd886d1e5ccf5340b55b02f57",
+        "md5": "d5d17bbefea73eeb959967351d905306",
+        "sha256": "7a28eb2a9774d00c7bc92411c19a89209d5da7c4c9a9e227be8330a23a25b91f"
+      },
+      "filename": "mpmath-1.3.0.tar.gz",
+      "size": 508106,
+      "url": "https://files.pythonhosted.org/packages/e0/47/dd32fa426cc72114383ac549964eecb20ecfd886d1e5ccf5340b55b02f57/mpmath-1.3.0.tar.gz"
+    },
+    "source_archive_hash_status": "Downloaded source archive bytes verified against PyPI SHA-256; archive not included in this bundle.",
+    "source_repository": {
+      "commit": "b5c04506ef0cd4a1f1213f8389ee21c9c3551582",
+      "tag": "1.3.0",
+      "tag_object": "b5c04506ef0cd4a1f1213f8389ee21c9c3551582",
+      "url": "https://github.com/mpmath/mpmath",
+      "verification_url": "https://api.github.com/repos/mpmath/mpmath/git/ref/tags/1.3.0"
+    },
+    "version": "1.3.0",
+    "wheel": {
+      "digests": {
+        "blake2b_256": "43e37d92a15f894aa0c9c4b49b8ee9ac9850d6e63b03c9c32c0367a13ae62209",
+        "md5": "b602f86c858661636d89f4a40402360d",
+        "sha256": "a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c"
+      },
+      "filename": "mpmath-1.3.0-py3-none-any.whl",
+      "size": 536198,
+      "upload_time_iso_8601": "2023-03-07T16:47:09.197171Z",
+      "url": "https://files.pythonhosted.org/packages/43/e3/7d92a15f894aa0c9c4b49b8ee9ac9850d6e63b03c9c32c0367a13ae62209/mpmath-1.3.0-py3-none-any.whl"
+    },
+    "wheel_hash_status": "Downloaded bytes verified against PyPI SHA-256"
+  }
+]

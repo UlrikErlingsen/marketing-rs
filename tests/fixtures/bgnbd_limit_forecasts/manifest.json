@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "data_origin": "The first baseline pair (r = 0.243, alpha = 4.414, a = 0.793, b = 2.426) gives the CDNOW BG/NBD estimates from Table 2, p. 281 of Fader, Hardie and Lee (2005), Marketing Science 24(2), 275-284, DOI 10.1287/mksc.1040.0098; all other parameter sets, histories and horizons are invented; no customer data and no other published numerical observations.",
+  "model": "Fader, Hardie and Lee (2005), Marketing Science 24(2), 275-284, DOI 10.1287/mksc.1040.0098.",
+  "generator": {
+    "path": "tools/reference/bgnbd_limit_forecasts/generate.py",
+    "sha256": "ba6b6734c04f08b5c7d2de0b64a719d4343f27a8587411376ec43508c4b311f0"
+  },
+  "python": "3.11.18",
+  "python_implementation": "CPython",
+  "packages": {
+    "mpmath": "1.4.1"
+  },
+  "mpmath_backend": "python",
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "LICENSE-mpmath": {
+      "bytes": 1537,
+      "sha256": "01cb9dc26c9afd5804c2ebf72f9ef03b5fd48972875ed59a483a45f441971f1e"
+    },
+    "README.md": {
+      "bytes": 4617,
+      "sha256": "5085ea2461f2bb725e9f3c18c5d3f1a937e96b6f26622807f50961cef83fee7d"
+    },
+    "expected.json": {
+      "bytes": 398604,
+      "sha256": "175926ee9bfea1ad08768731e8012dc4932865d8f024a57e40ed9d9165cd1881"
+    },
+    "inputs.json": {
+      "bytes": 336030,
+      "sha256": "5ab6196b5e09cf9a1e96b3c44e1961efbdacdf4abb1547eed8323d84197368fe"
+    },
+    "requirements.txt": {
+      "bytes": 14,
+      "sha256": "947062fb767d3dc8a5b3dc4876d67269d9f36510931af227b09f9eb202cd21a9"
+    }
+  }
+}

@@ -15,11 +15,13 @@ from pathlib import Path
 def reference(margin, retention, discount):
     margin, retention, discount = map(F, (margin, retention, discount))
     q = retention / (1 + discount)
-    assert 0 <= q < 1
+    if not 0 <= q < 1:
+        raise AssertionError(q)
     multiple = q / (1 - q)
     # Verify the closed form against a finite sum plus its exact remainder.
     partial = sum((q**t for t in range(1, 33)), F(0))
-    assert multiple == partial + q**33 / (1 - q)
+    if multiple != partial + q**33 / (1 - q):
+        raise AssertionError("geometric series remainder mismatch")
     return {"margin": float(margin), "retention": float(retention), "discount": float(discount),
             "expected_value": float(margin * multiple), "expected_multiple": float(multiple),
             "exact_value": str(margin * multiple), "exact_multiple": str(multiple)}

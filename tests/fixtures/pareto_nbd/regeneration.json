@@ -1,0 +1,34 @@
+{
+  "files": {
+    "fit-input.json": {
+      "bytes": 87930,
+      "sha256": "3d6b93559697dc4a4fbf28ffd2310fe30f2aa99372bb216c876fd5dd6536fd51"
+    },
+    "fit.json": {
+      "bytes": 22798,
+      "sha256": "f5fe56c577f24f75d5bb256b045049be53da0c6a4f7f77fe7745dcdf397c18da"
+    },
+    "fixed-expected.json": {
+      "bytes": 78349,
+      "sha256": "caac8cb34b3ae633d77c2d31d70dad60c395aecd32dc5a46561841f56d3847a5"
+    },
+    "fixed-input.json": {
+      "bytes": 8636,
+      "sha256": "6f550914d875544faf50df22e49416d917ce908db5c80c54226ff9aa3efd9af9"
+    },
+    "runtime.json": {
+      "bytes": 816,
+      "sha256": "78ec08243e350acaf3e2e833d1732ed8e6c3d093923edf9148a26e21c22fe40b"
+    },
+    "simulation.json": {
+      "bytes": 611,
+      "sha256": "be19bc399e5239db7a8c75c26537eb3046e73663cc44de0b10eb7447a560d51e"
+    }
+  },
+  "generator_sha256": "3c2c062075874d5d2c31e1645f1df7c132b64cde74bf59af1b5df52cfb7b7126",
+  "independent_processes": 2,
+  "numeric_thread_pool_limit": 1,
+  "runtime_sha256": "78ec08243e350acaf3e2e833d1732ed8e6c3d093923edf9148a26e21c22fe40b",
+  "same_actual_environment": true,
+  "status": "byte_identical"
+}

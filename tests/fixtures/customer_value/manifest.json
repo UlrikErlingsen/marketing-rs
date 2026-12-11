@@ -1,0 +1,36 @@
+{
+ "licence": "The data in this folder were generated for this crate and are under MIT OR Apache-2.0; a third-party licence file here keeps its own terms.",
+ "format": "customer-value-reference-v1",
+ "source": "https://doi.org/10.1509/jmkr.2005.42.4.415",
+ "stated_in": "equation (1), page 417",
+ "fixed_cases": 825,
+ "outcomes": {
+  "value": 678,
+  "spend": 13,
+  "margin_fraction": 82,
+  "overflow": 7,
+  "underflow": 29,
+  "margin": 7,
+  "transactions": 9
+ },
+ "routes": "route 1: fractions.Fraction with integer rounding to binary64; route 2: decimal at 2500 digits with Inexact trapped, then float() of the decimal string",
+ "native_calls_for_expected_answers": 0,
+ "files": {
+  "README.md": {
+   "sha256": "04849bfe553f29fd7c73232eaca8cc4cc390c0d5dec84a3d5deb9de4d9592f10",
+   "bytes": 2998
+  },
+  "expected.json": {
+   "sha256": "7865770ead504f2ef26f0efe5b7620246653488ed353b562e08ddeb67d7b1b37",
+   "bytes": 77765
+  },
+  "inputs.json": {
+   "sha256": "7e7b720fa13aff0b5cb149c1511a6785af7b060e2584afe86c059e09b3c57583",
+   "bytes": 194528
+  },
+  "runtime.json": {
+   "sha256": "6b68fecaaec73cb567a5b2fb3c24306d1347b930339615b3918c3541eeb7ec11",
+   "bytes": 277
+  }
+ }
+}

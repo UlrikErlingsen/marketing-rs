@@ -1,0 +1,5 @@
+# External dependencies that the user installs; their source and binaries are not part of this repository.
+# NumPy and SciPy are under the BSD 3-Clause licence; see README.md. These are the versions of the Linux x86_64 run
+# in RESULTS.md, with Python 3.14.
+numpy==2.3.5
+scipy==1.17.1

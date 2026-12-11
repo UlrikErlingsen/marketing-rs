@@ -1,0 +1,15 @@
+{
+  "absolute_tolerance": 1e-10,
+  "analytic_lr_is_not_a_target_null_answer": true,
+  "cases": 27,
+  "files": {
+    "../../../tools/reference/generate_numeric.py": "c999d397668959023e82fc96d178d07dfc221115497ed0d16cdb7fe4012cb677",
+    "keys.json": "b44d736bbfc013be997559ef0bed879e6c5b3da4e7b3e5b1b46747fb7c90b1ad"
+  },
+  "generator": "tools/reference/generate_numeric.py",
+  "generator_license": "MIT",
+  "precisions": [
+    120,
+    180
+  ]
+}

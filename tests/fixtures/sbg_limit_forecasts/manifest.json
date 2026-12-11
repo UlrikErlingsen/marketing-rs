@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "data_origin": "Invented limit models and arguments; no customer data and no published numerical observations.",
+  "model": "Fader and Hardie (2007), Journal of Interactive Marketing 21(1), 76-90, DOI 10.1002/dir.20074.",
+  "generator": {
+    "path": "tools/reference/sbg_limit_forecasts/generate.py",
+    "sha256": "da8d25eeb57d098a215b36948b2675af65e13d8ccb5a89c2fe0a98346fffac41"
+  },
+  "python": "3.13.18",
+  "python_implementation": "CPython",
+  "packages": {
+    "mpmath": "1.4.1"
+  },
+  "mpmath_backend": "python",
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "LICENSE-mpmath": {
+      "bytes": 1537,
+      "sha256": "01cb9dc26c9afd5804c2ebf72f9ef03b5fd48972875ed59a483a45f441971f1e"
+    },
+    "README.md": {
+      "bytes": 2502,
+      "sha256": "1c6e03e343d6b32dbd26dc9af2c4b805c46b9522b6c7e725e2323e2d01ff93c1"
+    },
+    "expected.json": {
+      "bytes": 613415,
+      "sha256": "403b531f345382270b84365329bad95e7f93ebfa54b54d5a429f2c96cc3e8be5"
+    },
+    "inputs.json": {
+      "bytes": 539874,
+      "sha256": "029c91ad1790c969a40ceca3c5c13a1efc1440c59a03f0bc23af8b4a2e4c3631"
+    },
+    "requirements.txt": {
+      "bytes": 14,
+      "sha256": "947062fb767d3dc8a5b3dc4876d67269d9f36510931af227b09f9eb202cd21a9"
+    }
+  }
+}

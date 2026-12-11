@@ -3797,39 +3797,39 @@
       "history": {
         "x": 0,
         "tx": 0.0,
-        "t": 38.86,
+        "t": 39.0,
         "weight": 1.0
       },
       "predictions": [
         {
           "horizon": 1.0,
           "probability_active": 1.0,
-          "expected_if_active": 0.005595657889484052,
-          "expected_purchases": 0.005595657889484052
+          "expected_if_active": 0.005577676140332769,
+          "expected_purchases": 0.005577676140332769
         },
         {
           "horizon": 13.0,
           "probability_active": 1.0,
-          "expected_if_active": 0.06992659460176553,
-          "expected_purchases": 0.06992659460176553
+          "expected_if_active": 0.06971016642929365,
+          "expected_purchases": 0.06971016642929365
         },
         {
           "horizon": 52.0,
           "probability_active": 1.0,
-          "expected_if_active": 0.2520730222824589,
-          "expected_purchases": 0.2520730222824589
+          "expected_if_active": 0.25135803489444575,
+          "expected_purchases": 0.25135803489444575
         },
         {
           "horizon": 260.0,
           "probability_active": 1.0,
-          "expected_if_active": 0.9155490824561618,
-          "expected_purchases": 0.9155490824561618
+          "expected_if_active": 0.9134344285114842,
+          "expected_purchases": 0.9134344285114842
         },
         {
           "horizon": 1040.0,
           "probability_active": 1.0,
-          "expected_if_active": 2.2279285832336857,
-          "expected_purchases": 2.2279285832336857
+          "expected_if_active": 2.2238192808895954,
+          "expected_purchases": 2.2238192808895954
         }
       ]
     },
@@ -3844,40 +3844,40 @@
       },
       "history": {
         "x": 2,
-        "tx": 30.43,
-        "t": 38.86,
+        "tx": 12.875,
+        "t": 36.375,
         "weight": 1.0
       },
       "predictions": [
         {
           "horizon": 1.0,
-          "probability_active": 0.726578570080673,
-          "expected_if_active": 0.05154015172450568,
-          "expected_purchases": 0.037447969741732264
+          "probability_active": 0.38652674746048665,
+          "expected_if_active": 0.054661436908469675,
+          "expected_purchases": 0.021128107419747383
         },
         {
           "horizon": 13.0,
-          "probability_active": 0.726578570080673,
-          "expected_if_active": 0.6292640677469336,
-          "expected_purchases": 0.4572097865467146
+          "probability_active": 0.38652674746048665,
+          "expected_if_active": 0.6650362155585217,
+          "expected_purchases": 0.25705428534326646
         },
         {
           "horizon": 52.0,
-          "probability_active": 0.726578570080673,
-          "expected_if_active": 2.145288714280441,
-          "expected_purchases": 1.5587208064320879
+          "probability_active": 0.38652674746048665,
+          "expected_if_active": 2.2512318486299794,
+          "expected_purchases": 0.8701613242304045
         },
         {
           "horizon": 260.0,
-          "probability_active": 0.726578570080673,
-          "expected_if_active": 6.792186244832903,
-          "expected_purchases": 4.935056969492306
+          "probability_active": 0.38652674746048665,
+          "expected_if_active": 7.0404071267755945,
+          "expected_purchases": 2.721305667510201
         },
         {
           "horizon": 1040.0,
-          "probability_active": 0.726578570080673,
-          "expected_if_active": 14.184152963458407,
-          "expected_purchases": 10.305901577995149
+          "probability_active": 0.38652674746048665,
+          "expected_if_active": 14.574063956270551,
+          "expected_purchases": 5.633265538298368
         }
       ]
     },
@@ -3941,21 +3941,21 @@
       "history": {
         "x": 0,
         "tx": 0.0,
-        "t": 38.86,
+        "t": 39.0,
         "weight": 1.0
       },
       "predictions": [
         {
-          "horizon": 167000.0,
-          "probability_active": 1.0,
-          "expected_if_active": 2.317674789215842,
-          "expected_purchases": 2.317674789215842
-        },
-        {
           "horizon": 168000.0,
           "probability_active": 1.0,
-          "expected_if_active": 2.3184671014955076,
-          "expected_purchases": 2.3184671014955076
+          "expected_if_active": 2.3180385854514145,
+          "expected_purchases": 2.3180385854514145
+        },
+        {
+          "horizon": 169000.0,
+          "probability_active": 1.0,
+          "expected_if_active": 2.3188256831977263,
+          "expected_purchases": 2.3188256831977263
         }
       ]
     },

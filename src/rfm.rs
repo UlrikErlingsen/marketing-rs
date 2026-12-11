@@ -21,11 +21,11 @@
 //!
 //! Academic context: Jan Roelf Bult and Tom Wansbeek (1995), Optimal Selection
 //! for Direct Mail, *Marketing Science* 14(4), 378–394.
-//! <https://doi.org/10.1287/mksc.14.4.378>. That paper studies profit-based
-//! selection. This module provides descriptive RFM bands, not its optimized
-//! selection procedure. Exact quantile, tie and missing-value conventions are
-//! documented above and are checked against an independent answer key on
-//! synthetic inputs.
+//! <https://doi.org/10.1287/mksc.14.4.378>. Not opened (abstract only). Its abstract describes profit-based
+//! selection for direct mail; this module's RFM bands are descriptive.
+//! This module provides descriptive RFM bands with explicit quantile, tie and
+//! missing-value conventions documented above and checked against an independent
+//! answer key on synthetic inputs.
 
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // MIT License
@@ -52,6 +52,7 @@
 
 /// Original row order is retained. On every dimension, 1 means best.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct RfmScore {
     /// Recency band. Lower elapsed time is better.
     pub r: Option<u8>,
@@ -74,16 +75,28 @@ impl RfmScore {
         Some(format!("{}-{}-{}", self.r?, self.f?, self.m?))
     }
 
-    /// Missing dimensions or a sum outside the requested u8 output type yield None.
-    /// The standard five-band RFM total always fits.
+    /// The sum of the three bands, or `None` when any band is missing. Three bands of at most
+    /// 255 always fit in a `u16`, so `None` means a missing band only.
     ///
     /// ```
     /// use marketing::rfm::RfmScore;
     /// assert_eq!(RfmScore { r: Some(1), f: Some(2), m: Some(3) }.total(), Some(6));
+    /// assert_eq!(RfmScore { r: Some(100), f: Some(100), m: Some(100) }.total(), Some(300));
     /// ```
-    pub fn total(self) -> Option<u8> {
-        self.r?.checked_add(self.f?)?.checked_add(self.m?)
+    pub fn total(self) -> Option<u16> {
+        Some(u16::from(self.r?) + u16::from(self.f?) + u16::from(self.m?))
     }
+}
+
+/// How [`scores`] ranks frequency and monetary value.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum Scoring {
+    /// Rank each column over all rows.
+    Independent,
+    /// Rank frequency within each recency band and monetary value within each recency and
+    /// frequency cell.
+    Nested,
 }
 
 #[derive(Clone, Copy)]
@@ -182,41 +195,42 @@ impl RowGroups {
 
 /// Score borrowed columns, preserving their row order. NaN represents missing.
 /// Infinities are ranked as numeric values; +0 and -0 are tied.
-/// `groups` supports 1..=255; prefer 5 (totals above 255 cannot fit `total()`).
+/// `groups` supports 1..=255; 5 is the common choice.
 ///
-/// Nested mode ranks F within each R band and M within each R/F cell.
-/// A customer missing R or F has no M, total or segment.
+/// `time_since_last_purchase` is the recency column: the time from each customer's last
+/// purchase to the end of the observation window, so a smaller value is better. It is not the
+/// age at the last purchase that the BG/NBD, Pareto/NBD and BG/BB histories take.
+///
+/// [`Scoring::Nested`] ranks F within each R band and M within each R/F cell.
+/// A customer missing R or F then has no M, total or segment.
+///
+/// Empty columns give an empty list. A column with no usable value gives every row a missing
+/// band on that dimension, as a single missing value does for its row.
 ///
 /// # Errors
-/// Rejects unequal column lengths, zero groups, or a dimension with no usable
-/// values. Partial rows remain in place with missing scores.
+/// Rejects unequal column lengths and zero groups, both with
+/// [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput). Partial rows remain in place
+/// with missing scores.
 ///
 /// ```
-/// use marketing::rfm::scores;
-/// let result = scores(&[1., 10., 30.], &[9., 5., 1.], &[100., 50., 10.], 3, false)?;
+/// use marketing::rfm::{Scoring, scores};
+/// let result = scores(&[1., 10., 30.], &[9., 5., 1.], &[100., 50., 10.], 3, Scoring::Independent)?;
 /// assert_eq!(result[0].segment().as_deref(), Some("1-1-1"));
 /// # Ok::<(), marketing::Error>(())
 /// ```
 pub fn scores(
-    recency: &[f64],
+    time_since_last_purchase: &[f64],
     frequency: &[f64],
     monetary: &[f64],
     groups: u8,
-    nested: bool,
+    scoring: Scoring,
 ) -> Result<Vec<RfmScore>, crate::Error> {
+    let recency = time_since_last_purchase;
     if recency.len() != frequency.len() || recency.len() != monetary.len() {
-        return Err(crate::Error("RFM columns must have equal lengths"));
+        return Err(crate::Error::invalid("RFM columns must have equal lengths"));
     }
     if groups == 0 {
-        return Err(crate::Error("RFM groups must be at least one"));
-    }
-    if [recency, frequency, monetary]
-        .iter()
-        .any(|v| v.iter().all(|x| x.is_nan()))
-    {
-        return Err(crate::Error(
-            "Each RFM dimension needs at least one usable value",
-        ));
+        return Err(crate::Error::invalid("RFM groups must be at least one"));
     }
     let mut output = vec![RfmScore::default(); recency.len()];
     let mut scratch = Vec::with_capacity(recency.len());
@@ -228,7 +242,7 @@ pub fn scores(
         &mut output,
         &mut scratch,
     );
-    if !nested {
+    if scoring == Scoring::Independent {
         rank_into(
             frequency,
             0..frequency.len(),

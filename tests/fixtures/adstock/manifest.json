@@ -1,0 +1,75 @@
+{
+  "author": "Ulrik Øhrn Erlingsen",
+  "counts": {
+    "batch": {
+      "input": 2,
+      "no_rows": 2,
+      "ok": 9,
+      "overflow": 2,
+      "retention": 2,
+      "shape": 10
+    },
+    "half_life": {
+      "infinite_half_life": 1,
+      "ok": 24,
+      "retention": 7
+    },
+    "recurrence": {
+      "input": 8,
+      "ok": 372,
+      "overflow": 21,
+      "retention": 6
+    }
+  },
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "README.md": {
+      "bytes": 5445,
+      "sha256": "7ac17a8031e6149544832123c0abc3066e41f9161dd1f05e402a879a6f2764ae"
+    },
+    "batch.tsv": {
+      "bytes": 3574,
+      "sha256": "f8143d7833eb5c0ef70e03d92f3464a85f7c0f6001fe8d3568ee1add6de1fe90"
+    },
+    "half_life.tsv": {
+      "bytes": 1970,
+      "sha256": "91f504a4263e5d0a9e279ac456c4c07b0bd891344438107118a581b3fb2f2deb"
+    },
+    "inputs.tsv": {
+      "bytes": 314733,
+      "sha256": "13966fd2c96357709a700ee4e99ec7f37ebc7cfd8f4ee70a6209663e03c9a7a0"
+    },
+    "limits.tsv": {
+      "bytes": 183736,
+      "sha256": "e79f496de610a37f4c2c53ea7361270491cf884097fc1a9410f23ac55838e457"
+    },
+    "recurrence.tsv": {
+      "bytes": 1427259,
+      "sha256": "4d0b14cdc9b310e31a41fd772fce4029709ab943b10483430b621fa50600133b"
+    }
+  },
+  "generator": {
+    "implementation": "CPython",
+    "mpmath": "1.3.0",
+    "mpmath_backend": "gmpy",
+    "path": "tools/reference/adstock/generate.py",
+    "python": "3.13.5",
+    "sha256": "0538496135252ed990aba597d291e912019b4d2c25c7f448780ce8a4563d2962"
+  },
+  "licence": "MIT OR Apache-2.0",
+  "ok_periods": 27830,
+  "origin": "Original synthetic inputs. inputs.tsv was written for these tests, with no generator or seed kept; limits.tsv is built by the generator from exact operations. Every key is computed from them by the generator with exact rational arithmetic and, for the half-life, 220-digit decimal and 800-bit mpmath logarithms. No output of the Rust crate is read.",
+  "schema": 1,
+  "tolerances": {
+    "half_life": "4 units in the last place against the correctly rounded value",
+    "lower_upper": "every returned value lies from lower to upper, which is the same as lying within the stated bound of the exact recurrence",
+    "two_step": "bit for bit"
+  }
+}

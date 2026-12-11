@@ -1,0 +1,21 @@
+{
+  "algorithm": "SHA-256",
+  "file": "fresh-keys.json",
+  "bytes": 40123,
+  "sha256": "63b7baebbf03dd30c11f0d2bb7409554db4441a157ff68ccf9af9703d3837616",
+  "cases": 77,
+  "precision_digits": [
+    [
+      200,
+      320
+    ],
+    [
+      850,
+      1000
+    ]
+  ],
+  "agreement_digits": 160,
+  "inputs": "Exact binary64 values parsed from decimal input strings; exact integer counts",
+  "oracle": "Exact rational beta rising-factorial ratios followed by Python Decimal logarithms; independent of native likelihood implementation",
+  "sealed_before_native_execution": true
+}

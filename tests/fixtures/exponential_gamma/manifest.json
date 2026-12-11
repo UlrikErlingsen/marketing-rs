@@ -1,0 +1,160 @@
+{
+  "licence": "The data in this folder were generated for this crate and are under MIT OR Apache-2.0; a third-party licence file here keeps its own terms.",
+  "format": "exponential-gamma-reference-v1",
+  "sources": {
+    "stated": [
+      "https://doi.org/10.1016/0030-5073(80)90065-3",
+      "Journal of Retailing 67(1), 68-92 (1991), no DOI",
+      "https://doi.org/10.2307/3213124"
+    ],
+    "derived_here": [
+      "retention",
+      "discounted_lifetime",
+      "scaled_integral"
+    ]
+  },
+  "fixed_cases": 392,
+  "fixed_answers": 2744,
+  "median_refusals": 28,
+  "unbounded_expected_lifetimes": 126,
+  "scaled_integral_cases": 451,
+  "large_shape_cases": 114,
+  "median_shape_cases": 46,
+  "median_shape_refusals": 16,
+  "ratio_overflow_cases": 6,
+  "fits": 8,
+  "refusals": 43,
+  "fit_refusals": 7,
+  "routes": {
+    "expected.json": "route 1: numerical integration of the gamma mixture; route 2: closed forms, hyperu for the discounted lifetime and scaled_integral; both at 60 and 90 digits, identical bytes",
+    "large_shape.json": "route A: numerical integration of the gamma mixture; route B: time integral of exp(-z v) (1 + v)^(-r); both at 60 and 90 digits, identical bytes; hyperu and expint not used",
+    "extra.json": "median_shape: closed form and bisection on the conditional survival; ratio_overflow: numerical integration of the gamma mixture and closed forms; both at 60 and 90 digits, identical bytes",
+    "validate.py": "third route at 80 digits: incomplete beta, its numerical derivative, beta function, secant root in logarithms, time integral, continued fraction, profile likelihood"
+  },
+  "single_route_cases": 0,
+  "largest_route_disagreement": {
+    "expected.json": {
+      "60_digits": {
+        "discounted_lifetime": {
+          "relative": "1.66e-61",
+          "case": "r12_z07"
+        },
+        "expected_lifetime": {
+          "relative": "1.79e-61",
+          "case": "r15_z11"
+        },
+        "log_likelihood_active": {
+          "relative": "5.74e-56",
+          "case": "r26_z05"
+        },
+        "log_likelihood_cancelled": {
+          "relative": "4.08e-57",
+          "case": "r26_z10"
+        },
+        "median_lifetime": {
+          "relative": "1.45e-49",
+          "case": "r00_z00"
+        },
+        "retention": {
+          "relative": "6.22e-47",
+          "case": "r27_z01"
+        },
+        "scaled_integral": {
+          "relative": "1.37e-61",
+          "case": "s109"
+        },
+        "survival": {
+          "relative": "5.74e-56",
+          "case": "r26_z05"
+        }
+      },
+      "90_digits": {
+        "discounted_lifetime": {
+          "relative": "2.92e-91",
+          "case": "r06_z01"
+        },
+        "expected_lifetime": {
+          "relative": "3.03e-91",
+          "case": "r23_z08"
+        },
+        "log_likelihood_active": {
+          "relative": "1.22e-85",
+          "case": "r26_z00"
+        },
+        "log_likelihood_cancelled": {
+          "relative": "6.43e-87",
+          "case": "r26_z10"
+        },
+        "median_lifetime": {
+          "relative": "1.82e-79",
+          "case": "r00_z13"
+        },
+        "retention": {
+          "relative": "1.06e-76",
+          "case": "r27_z06"
+        },
+        "scaled_integral": {
+          "relative": "2.1e-91",
+          "case": "s101"
+        },
+        "survival": {
+          "relative": "1.22e-85",
+          "case": "r26_z00"
+        }
+      }
+    },
+    "large_shape.json": {
+      "60_digits": "1.32e-61",
+      "90_digits": "1.9e-91"
+    },
+    "extra.json": {
+      "60_digits": {
+        "median_shape": "1.2e-55",
+        "ratio_overflow": "1.52e-61"
+      },
+      "90_digits": {
+        "median_shape": "2.64e-86",
+        "ratio_overflow": "2.39e-91"
+      }
+    }
+  },
+  "native_calls_for_expected_answers": 0,
+  "files": {
+    "README.md": {
+      "sha256": "e00523a4b4ff3750dd7c13aa60ad5716d6e5ae778602f12e9654399b1385b2cf",
+      "bytes": 10997
+    },
+    "expected.json": {
+      "sha256": "22bb1bd4697f08d4bfe7345f528f561c442c8935d34ae2acc47250a40619d995",
+      "bytes": 236918
+    },
+    "extra.json": {
+      "sha256": "fd9f0205c003827c7448e4ca1b0400ac8288078baf72da2825724c320f1350d4",
+      "bytes": 9280
+    },
+    "inputs.json": {
+      "sha256": "a1938b0ffa841ca3d9f01070e35281da35b52049bea5685a80dd7896c70c79df",
+      "bytes": 362471
+    },
+    "large_shape.json": {
+      "sha256": "0ee73cb97193b67f75ce25e8975a868690db843a7ab9e2e15be814b8c65072e6",
+      "bytes": 13383
+    },
+    "requirements.txt": {
+      "sha256": "a699f46ed76bd216f1081b6b2330e4fb45d7c8c5a5354b208694d6590a5a8645",
+      "bytes": 14
+    },
+    "runtime.json": {
+      "sha256": "df9495e699fe0c04d23d8533573816e245b1932480bd1797df9a3a566e85f08b",
+      "bytes": 231
+    },
+    "validate.py": {
+      "sha256": "ff33ecb760343c43323a1488d169f10d2f4713ddc7af5c223b52bc95e95d485c",
+      "bytes": 10147
+    },
+    "validation.json": {
+      "sha256": "76cd2d7565a3da096c426776d4cecb012dac7663b0549ddb8bef6807839601ea",
+      "bytes": 854
+    }
+  }
+}

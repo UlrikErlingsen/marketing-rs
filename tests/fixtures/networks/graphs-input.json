@@ -1,0 +1,4357 @@
+{
+  "graphs": [
+    {
+      "construction_case": "tiny_two_triples",
+      "declared_partitions": {
+        "two_triples": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            3,
+            4,
+            5
+          ]
+        ]
+      },
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          2,
+          3,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          3,
+          4,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          3,
+          5,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          4,
+          5,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ]
+      ],
+      "id": "posts_tiny_two_triples",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "token_by_fixture_vertex": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+      ]
+    },
+    {
+      "construction_case": "repeated_tokens_and_posts",
+      "declared_partitions": {},
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          2,
+          3,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          4,
+          5,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ]
+      ],
+      "id": "posts_repeated_tokens_and_posts",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "token_by_fixture_vertex": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "rare",
+        "solo"
+      ]
+    },
+    {
+      "construction_case": "posts_reversed",
+      "declared_partitions": {},
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          2,
+          3,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          4,
+          5,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ]
+      ],
+      "id": "posts_posts_reversed",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "token_by_fixture_vertex": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "rare",
+        "solo"
+      ]
+    },
+    {
+      "construction_case": "tokens_reversed",
+      "declared_partitions": {},
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          2,
+          3,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          4,
+          5,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ]
+      ],
+      "id": "posts_tokens_reversed",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "token_by_fixture_vertex": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "rare",
+        "solo"
+      ]
+    },
+    {
+      "construction_case": "minimum_tf_2",
+      "declared_partitions": {},
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ]
+      ],
+      "id": "posts_minimum_tf_2",
+      "nodes": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "token_by_fixture_vertex": [
+        "a",
+        "b",
+        "c",
+        "solo"
+      ]
+    },
+    {
+      "construction_case": "minimum_edge_2_keep",
+      "declared_partitions": {},
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ]
+      ],
+      "id": "posts_minimum_edge_2_keep",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "token_by_fixture_vertex": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "rare",
+        "solo"
+      ]
+    },
+    {
+      "construction_case": "both_filters_2_drop",
+      "declared_partitions": {},
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ]
+      ],
+      "id": "posts_both_filters_2_drop",
+      "nodes": [
+        0,
+        1,
+        2
+      ],
+      "token_by_fixture_vertex": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "construction_case": "minimum_tf_99_empty",
+      "declared_partitions": {},
+      "edges": [],
+      "id": "posts_minimum_tf_99_empty",
+      "nodes": [],
+      "token_by_fixture_vertex": []
+    },
+    {
+      "construction_case": "minimum_edge_99_keep",
+      "declared_partitions": {},
+      "edges": [],
+      "id": "posts_minimum_edge_99_keep",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "token_by_fixture_vertex": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "rare",
+        "solo"
+      ]
+    },
+    {
+      "construction_case": "minimum_edge_99_drop",
+      "declared_partitions": {},
+      "edges": [],
+      "id": "posts_minimum_edge_99_drop",
+      "nodes": [],
+      "token_by_fixture_vertex": []
+    },
+    {
+      "construction_case": "singletons_only",
+      "declared_partitions": {},
+      "edges": [],
+      "id": "posts_singletons_only",
+      "nodes": [
+        0,
+        1
+      ],
+      "token_by_fixture_vertex": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "construction_case": "empty_corpus",
+      "declared_partitions": {},
+      "edges": [],
+      "id": "posts_empty_corpus",
+      "nodes": [],
+      "token_by_fixture_vertex": []
+    },
+    {
+      "construction_case": "empty_posts",
+      "declared_partitions": {},
+      "edges": [],
+      "id": "posts_empty_posts",
+      "nodes": [],
+      "token_by_fixture_vertex": []
+    },
+    {
+      "construction_case": "prepared_tokens_unchanged",
+      "declared_partitions": {},
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          0,
+          3,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          0,
+          4,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          1,
+          3,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          1,
+          4,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          2,
+          3,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          2,
+          4,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          3,
+          4,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ]
+      ],
+      "id": "posts_prepared_tokens_unchanged",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "token_by_fixture_vertex": [
+        "#tag",
+        "Tag",
+        "é",
+        "tag",
+        "é",
+        "孤立"
+      ]
+    },
+    {
+      "declared_partitions": {
+        "two_triples": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            3,
+            4,
+            5
+          ]
+        ]
+      },
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 14.0,
+            "fraction": "14",
+            "numerator": 14
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 14.0,
+            "fraction": "14",
+            "numerator": 14
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 14.0,
+            "fraction": "14",
+            "numerator": 14
+          }
+        ],
+        [
+          2,
+          3,
+          {
+            "denominator": 1,
+            "float": 7.0,
+            "fraction": "7",
+            "numerator": 7
+          }
+        ],
+        [
+          3,
+          4,
+          {
+            "denominator": 1,
+            "float": 14.0,
+            "fraction": "14",
+            "numerator": 14
+          }
+        ],
+        [
+          3,
+          5,
+          {
+            "denominator": 1,
+            "float": 14.0,
+            "fraction": "14",
+            "numerator": 14
+          }
+        ],
+        [
+          4,
+          5,
+          {
+            "denominator": 1,
+            "float": 14.0,
+            "fraction": "14",
+            "numerator": 14
+          }
+        ]
+      ],
+      "id": "tiny_times_7",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rescaling_of": "posts_tiny_two_triples",
+      "scale": "7"
+    },
+    {
+      "declared_partitions": {
+        "two_triples": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            3,
+            4,
+            5
+          ]
+        ]
+      },
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 2,
+            "float": 0.5,
+            "fraction": "1/2",
+            "numerator": 1
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 2,
+            "float": 0.5,
+            "fraction": "1/2",
+            "numerator": 1
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 2,
+            "float": 0.5,
+            "fraction": "1/2",
+            "numerator": 1
+          }
+        ],
+        [
+          2,
+          3,
+          {
+            "denominator": 4,
+            "float": 0.25,
+            "fraction": "1/4",
+            "numerator": 1
+          }
+        ],
+        [
+          3,
+          4,
+          {
+            "denominator": 2,
+            "float": 0.5,
+            "fraction": "1/2",
+            "numerator": 1
+          }
+        ],
+        [
+          3,
+          5,
+          {
+            "denominator": 2,
+            "float": 0.5,
+            "fraction": "1/2",
+            "numerator": 1
+          }
+        ],
+        [
+          4,
+          5,
+          {
+            "denominator": 2,
+            "float": 0.5,
+            "fraction": "1/2",
+            "numerator": 1
+          }
+        ]
+      ],
+      "id": "tiny_times_quarter",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rescaling_of": "posts_tiny_two_triples",
+      "scale": "1/4"
+    },
+    {
+      "declared_partitions": {
+        "two_triples": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            3,
+            4,
+            5
+          ]
+        ]
+      },
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 2000000.0,
+            "fraction": "2000000",
+            "numerator": 2000000
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 2000000.0,
+            "fraction": "2000000",
+            "numerator": 2000000
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 2000000.0,
+            "fraction": "2000000",
+            "numerator": 2000000
+          }
+        ],
+        [
+          2,
+          3,
+          {
+            "denominator": 1,
+            "float": 1000000.0,
+            "fraction": "1000000",
+            "numerator": 1000000
+          }
+        ],
+        [
+          3,
+          4,
+          {
+            "denominator": 1,
+            "float": 2000000.0,
+            "fraction": "2000000",
+            "numerator": 2000000
+          }
+        ],
+        [
+          3,
+          5,
+          {
+            "denominator": 1,
+            "float": 2000000.0,
+            "fraction": "2000000",
+            "numerator": 2000000
+          }
+        ],
+        [
+          4,
+          5,
+          {
+            "denominator": 1,
+            "float": 2000000.0,
+            "fraction": "2000000",
+            "numerator": 2000000
+          }
+        ]
+      ],
+      "id": "tiny_times_million",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rescaling_of": "posts_tiny_two_triples",
+      "scale": "1000000"
+    },
+    {
+      "declared_partitions": {
+        "alternating": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "pairs_01_23": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "pairs_03_12": [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          0,
+          3,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          2,
+          3,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ]
+      ],
+      "id": "cycle4_prescribed_order",
+      "nodes": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "declared_partitions": {
+        "alternating": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "pairs_01_23": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "pairs_03_12": [
+          [
+            0,
+            3
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "edges": [
+        [
+          2,
+          3,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          0,
+          3,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ]
+      ],
+      "id": "cycle4_reversed_edges",
+      "nodes": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "declared_partitions": {},
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ]
+      ],
+      "id": "one_edge",
+      "nodes": [
+        0,
+        1
+      ]
+    },
+    {
+      "declared_partitions": {
+        "isolate_joined": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            3
+          ],
+          [
+            4
+          ]
+        ]
+      },
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 9.0,
+            "fraction": "9",
+            "numerator": 9
+          }
+        ]
+      ],
+      "id": "one_edge_and_isolates",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "declared_partitions": {},
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ]
+      ],
+      "id": "triangle",
+      "nodes": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "declared_partitions": {},
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          0,
+          3,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          0,
+          4,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          1,
+          3,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          1,
+          4,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          2,
+          3,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          2,
+          4,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          3,
+          4,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ]
+      ],
+      "id": "clique5",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "declared_partitions": {},
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 7.0,
+            "fraction": "7",
+            "numerator": 7
+          }
+        ],
+        [
+          2,
+          3,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          3,
+          4,
+          {
+            "denominator": 1,
+            "float": 11.0,
+            "fraction": "11",
+            "numerator": 11
+          }
+        ]
+      ],
+      "id": "weighted_path5",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "declared_partitions": {},
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          0,
+          3,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          0,
+          4,
+          {
+            "denominator": 1,
+            "float": 4.0,
+            "fraction": "4",
+            "numerator": 4
+          }
+        ],
+        [
+          0,
+          5,
+          {
+            "denominator": 1,
+            "float": 5.0,
+            "fraction": "5",
+            "numerator": 5
+          }
+        ],
+        [
+          0,
+          6,
+          {
+            "denominator": 1,
+            "float": 6.0,
+            "fraction": "6",
+            "numerator": 6
+          }
+        ]
+      ],
+      "id": "weighted_star7",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "declared_partitions": {},
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 4.0,
+            "fraction": "4",
+            "numerator": 4
+          }
+        ],
+        [
+          3,
+          4,
+          {
+            "denominator": 1,
+            "float": 7.0,
+            "fraction": "7",
+            "numerator": 7
+          }
+        ],
+        [
+          5,
+          6,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ]
+      ],
+      "id": "weighted_disconnected8",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "declared_partitions": {
+        "two_cliques": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6,
+            7
+          ]
+        ]
+      },
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          0,
+          3,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          1,
+          3,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          2,
+          3,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          4,
+          5,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          4,
+          6,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          4,
+          7,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          5,
+          6,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          5,
+          7,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          6,
+          7,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          3,
+          4,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ]
+      ],
+      "id": "two_cliques_bridge",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "declared_partitions": {
+        "adjacent_pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            8,
+            9
+          ],
+          [
+            10,
+            11
+          ]
+        ]
+      },
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          2,
+          3,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          3,
+          4,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          4,
+          5,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          5,
+          6,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          6,
+          7,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          7,
+          8,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          8,
+          9,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          9,
+          10,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          10,
+          11,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          11,
+          0,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ]
+      ],
+      "id": "ring12",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "declared_partitions": {
+        "paired_triangles": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          [
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          [
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29
+          ],
+          [
+            30,
+            31,
+            32,
+            33,
+            34,
+            35
+          ]
+        ],
+        "triangles": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            3,
+            4,
+            5
+          ],
+          [
+            6,
+            7,
+            8
+          ],
+          [
+            9,
+            10,
+            11
+          ],
+          [
+            12,
+            13,
+            14
+          ],
+          [
+            15,
+            16,
+            17
+          ],
+          [
+            18,
+            19,
+            20
+          ],
+          [
+            21,
+            22,
+            23
+          ],
+          [
+            24,
+            25,
+            26
+          ],
+          [
+            27,
+            28,
+            29
+          ],
+          [
+            30,
+            31,
+            32
+          ],
+          [
+            33,
+            34,
+            35
+          ]
+        ]
+      },
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          2,
+          3,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          3,
+          4,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          3,
+          5,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          4,
+          5,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          5,
+          6,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          6,
+          7,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          6,
+          8,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          7,
+          8,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          8,
+          9,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          9,
+          10,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          9,
+          11,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          10,
+          11,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          11,
+          12,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          12,
+          13,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          12,
+          14,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          13,
+          14,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          14,
+          15,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          15,
+          16,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          15,
+          17,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          16,
+          17,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          17,
+          18,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          18,
+          19,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          18,
+          20,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          19,
+          20,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          20,
+          21,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          21,
+          22,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          21,
+          23,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          22,
+          23,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          23,
+          24,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          24,
+          25,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          24,
+          26,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          25,
+          26,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          26,
+          27,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          27,
+          28,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          27,
+          29,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          28,
+          29,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          29,
+          30,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          30,
+          31,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          30,
+          32,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          31,
+          32,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          32,
+          33,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          33,
+          34,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          33,
+          35,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          34,
+          35,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          35,
+          0,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ]
+      ],
+      "id": "ring12_triangles_aggregation",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ]
+    },
+    {
+      "declared_partitions": {
+        "cliques": [
+          [
+            0,
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6,
+            7
+          ],
+          [
+            8,
+            9,
+            10,
+            11
+          ],
+          [
+            12,
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18,
+            19
+          ],
+          [
+            20,
+            21,
+            22,
+            23
+          ],
+          [
+            24,
+            25,
+            26,
+            27
+          ],
+          [
+            28,
+            29,
+            30,
+            31
+          ]
+        ],
+        "paired_cliques": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          [
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          [
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ]
+        ]
+      },
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          0,
+          3,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          1,
+          3,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          2,
+          3,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          4,
+          5,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          4,
+          6,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          4,
+          7,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          5,
+          6,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          5,
+          7,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          6,
+          7,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          8,
+          9,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          8,
+          10,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          8,
+          11,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          9,
+          10,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          9,
+          11,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          10,
+          11,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          12,
+          13,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          12,
+          14,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          12,
+          15,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          13,
+          14,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          13,
+          15,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          14,
+          15,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          16,
+          17,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          16,
+          18,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          16,
+          19,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          17,
+          18,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          17,
+          19,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          18,
+          19,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          20,
+          21,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          20,
+          22,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          20,
+          23,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          21,
+          22,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          21,
+          23,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          22,
+          23,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          24,
+          25,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          24,
+          26,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          24,
+          27,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          25,
+          26,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          25,
+          27,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          26,
+          27,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          28,
+          29,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          28,
+          30,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          28,
+          31,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          29,
+          30,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          29,
+          31,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          30,
+          31,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          3,
+          4,
+          {
+            "denominator": 1,
+            "float": 4.0,
+            "fraction": "4",
+            "numerator": 4
+          }
+        ],
+        [
+          7,
+          8,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          11,
+          12,
+          {
+            "denominator": 1,
+            "float": 4.0,
+            "fraction": "4",
+            "numerator": 4
+          }
+        ],
+        [
+          15,
+          16,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          19,
+          20,
+          {
+            "denominator": 1,
+            "float": 4.0,
+            "fraction": "4",
+            "numerator": 4
+          }
+        ],
+        [
+          23,
+          24,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          27,
+          28,
+          {
+            "denominator": 1,
+            "float": 4.0,
+            "fraction": "4",
+            "numerator": 4
+          }
+        ],
+        [
+          31,
+          0,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ]
+      ],
+      "id": "hierarchical_cliques32",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ]
+    },
+    {
+      "declared_partitions": {},
+      "edges": [
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 5.0,
+            "fraction": "5",
+            "numerator": 5
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 5.0,
+            "fraction": "5",
+            "numerator": 5
+          }
+        ],
+        [
+          1,
+          3,
+          {
+            "denominator": 1,
+            "float": 5.0,
+            "fraction": "5",
+            "numerator": 5
+          }
+        ],
+        [
+          1,
+          4,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          2,
+          4,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ]
+      ],
+      "id": "synthetic_random_n5_seed101",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "synthesis": {
+        "draws": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "presence_draw_0_to_9": 9,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "presence_draw_0_to_9": 3,
+            "weight_draw_1_to_5": 5
+          },
+          {
+            "pair": [
+              0,
+              3
+            ],
+            "presence_draw_0_to_9": 5,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              0,
+              4
+            ],
+            "presence_draw_0_to_9": 7,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "presence_draw_0_to_9": 0,
+            "weight_draw_1_to_5": 5
+          },
+          {
+            "pair": [
+              1,
+              3
+            ],
+            "presence_draw_0_to_9": 3,
+            "weight_draw_1_to_5": 5
+          },
+          {
+            "pair": [
+              1,
+              4
+            ],
+            "presence_draw_0_to_9": 3,
+            "weight_draw_1_to_5": 3
+          },
+          {
+            "pair": [
+              2,
+              3
+            ],
+            "presence_draw_0_to_9": 7,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              2,
+              4
+            ],
+            "presence_draw_0_to_9": 3,
+            "weight_draw_1_to_5": 3
+          },
+          {
+            "pair": [
+              3,
+              4
+            ],
+            "presence_draw_0_to_9": 7,
+            "weight_draw_1_to_5": null
+          }
+        ],
+        "pair_order": "lexicographic",
+        "presence": "randrange(10) < 5",
+        "rng": "CPython random.Random MT19937",
+        "seed": 101,
+        "weight": "randrange(1,6) only when present"
+      }
+    },
+    {
+      "declared_partitions": {},
+      "edges": [
+        [
+          0,
+          4,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 4.0,
+            "fraction": "4",
+            "numerator": 4
+          }
+        ],
+        [
+          1,
+          5,
+          {
+            "denominator": 1,
+            "float": 5.0,
+            "fraction": "5",
+            "numerator": 5
+          }
+        ],
+        [
+          2,
+          4,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          4,
+          5,
+          {
+            "denominator": 1,
+            "float": 4.0,
+            "fraction": "4",
+            "numerator": 4
+          }
+        ]
+      ],
+      "id": "synthetic_random_n6_seed202",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "synthesis": {
+        "draws": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "presence_draw_0_to_9": 6,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "presence_draw_0_to_9": 7,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              0,
+              3
+            ],
+            "presence_draw_0_to_9": 6,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              0,
+              4
+            ],
+            "presence_draw_0_to_9": 3,
+            "weight_draw_1_to_5": 2
+          },
+          {
+            "pair": [
+              0,
+              5
+            ],
+            "presence_draw_0_to_9": 6,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "presence_draw_0_to_9": 0,
+            "weight_draw_1_to_5": 4
+          },
+          {
+            "pair": [
+              1,
+              3
+            ],
+            "presence_draw_0_to_9": 7,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              1,
+              4
+            ],
+            "presence_draw_0_to_9": 7,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              1,
+              5
+            ],
+            "presence_draw_0_to_9": 0,
+            "weight_draw_1_to_5": 5
+          },
+          {
+            "pair": [
+              2,
+              3
+            ],
+            "presence_draw_0_to_9": 5,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              2,
+              4
+            ],
+            "presence_draw_0_to_9": 3,
+            "weight_draw_1_to_5": 2
+          },
+          {
+            "pair": [
+              2,
+              5
+            ],
+            "presence_draw_0_to_9": 7,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              3,
+              4
+            ],
+            "presence_draw_0_to_9": 9,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              3,
+              5
+            ],
+            "presence_draw_0_to_9": 8,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              4,
+              5
+            ],
+            "presence_draw_0_to_9": 3,
+            "weight_draw_1_to_5": 4
+          }
+        ],
+        "pair_order": "lexicographic",
+        "presence": "randrange(10) < 5",
+        "rng": "CPython random.Random MT19937",
+        "seed": 202,
+        "weight": "randrange(1,6) only when present"
+      }
+    },
+    {
+      "declared_partitions": {},
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          0,
+          5,
+          {
+            "denominator": 1,
+            "float": 5.0,
+            "fraction": "5",
+            "numerator": 5
+          }
+        ],
+        [
+          1,
+          3,
+          {
+            "denominator": 1,
+            "float": 4.0,
+            "fraction": "4",
+            "numerator": 4
+          }
+        ],
+        [
+          1,
+          6,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          2,
+          5,
+          {
+            "denominator": 1,
+            "float": 5.0,
+            "fraction": "5",
+            "numerator": 5
+          }
+        ],
+        [
+          2,
+          6,
+          {
+            "denominator": 1,
+            "float": 4.0,
+            "fraction": "4",
+            "numerator": 4
+          }
+        ],
+        [
+          3,
+          4,
+          {
+            "denominator": 1,
+            "float": 4.0,
+            "fraction": "4",
+            "numerator": 4
+          }
+        ],
+        [
+          3,
+          5,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          4,
+          6,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          5,
+          6,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ]
+      ],
+      "id": "synthetic_random_n7_seed303",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "synthesis": {
+        "draws": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "presence_draw_0_to_9": 0,
+            "weight_draw_1_to_5": 2
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "presence_draw_0_to_9": 3,
+            "weight_draw_1_to_5": 1
+          },
+          {
+            "pair": [
+              0,
+              3
+            ],
+            "presence_draw_0_to_9": 9,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              0,
+              4
+            ],
+            "presence_draw_0_to_9": 9,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              0,
+              5
+            ],
+            "presence_draw_0_to_9": 4,
+            "weight_draw_1_to_5": 5
+          },
+          {
+            "pair": [
+              0,
+              6
+            ],
+            "presence_draw_0_to_9": 8,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "presence_draw_0_to_9": 6,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              1,
+              3
+            ],
+            "presence_draw_0_to_9": 2,
+            "weight_draw_1_to_5": 4
+          },
+          {
+            "pair": [
+              1,
+              4
+            ],
+            "presence_draw_0_to_9": 7,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              1,
+              5
+            ],
+            "presence_draw_0_to_9": 9,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              1,
+              6
+            ],
+            "presence_draw_0_to_9": 1,
+            "weight_draw_1_to_5": 3
+          },
+          {
+            "pair": [
+              2,
+              3
+            ],
+            "presence_draw_0_to_9": 8,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              2,
+              4
+            ],
+            "presence_draw_0_to_9": 8,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              2,
+              5
+            ],
+            "presence_draw_0_to_9": 0,
+            "weight_draw_1_to_5": 5
+          },
+          {
+            "pair": [
+              2,
+              6
+            ],
+            "presence_draw_0_to_9": 1,
+            "weight_draw_1_to_5": 4
+          },
+          {
+            "pair": [
+              3,
+              4
+            ],
+            "presence_draw_0_to_9": 2,
+            "weight_draw_1_to_5": 4
+          },
+          {
+            "pair": [
+              3,
+              5
+            ],
+            "presence_draw_0_to_9": 4,
+            "weight_draw_1_to_5": 1
+          },
+          {
+            "pair": [
+              3,
+              6
+            ],
+            "presence_draw_0_to_9": 9,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              4,
+              5
+            ],
+            "presence_draw_0_to_9": 6,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              4,
+              6
+            ],
+            "presence_draw_0_to_9": 4,
+            "weight_draw_1_to_5": 1
+          },
+          {
+            "pair": [
+              5,
+              6
+            ],
+            "presence_draw_0_to_9": 3,
+            "weight_draw_1_to_5": 2
+          }
+        ],
+        "pair_order": "lexicographic",
+        "presence": "randrange(10) < 5",
+        "rng": "CPython random.Random MT19937",
+        "seed": 303,
+        "weight": "randrange(1,6) only when present"
+      }
+    },
+    {
+      "declared_partitions": {},
+      "edges": [
+        [
+          0,
+          1,
+          {
+            "denominator": 1,
+            "float": 4.0,
+            "fraction": "4",
+            "numerator": 4
+          }
+        ],
+        [
+          0,
+          2,
+          {
+            "denominator": 1,
+            "float": 5.0,
+            "fraction": "5",
+            "numerator": 5
+          }
+        ],
+        [
+          0,
+          3,
+          {
+            "denominator": 1,
+            "float": 5.0,
+            "fraction": "5",
+            "numerator": 5
+          }
+        ],
+        [
+          0,
+          4,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          0,
+          5,
+          {
+            "denominator": 1,
+            "float": 4.0,
+            "fraction": "4",
+            "numerator": 4
+          }
+        ],
+        [
+          0,
+          6,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 5.0,
+            "fraction": "5",
+            "numerator": 5
+          }
+        ],
+        [
+          1,
+          3,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          1,
+          5,
+          {
+            "denominator": 1,
+            "float": 2.0,
+            "fraction": "2",
+            "numerator": 2
+          }
+        ],
+        [
+          1,
+          6,
+          {
+            "denominator": 1,
+            "float": 5.0,
+            "fraction": "5",
+            "numerator": 5
+          }
+        ],
+        [
+          1,
+          7,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          2,
+          4,
+          {
+            "denominator": 1,
+            "float": 5.0,
+            "fraction": "5",
+            "numerator": 5
+          }
+        ],
+        [
+          2,
+          5,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          3,
+          5,
+          {
+            "denominator": 1,
+            "float": 1.0,
+            "fraction": "1",
+            "numerator": 1
+          }
+        ],
+        [
+          3,
+          6,
+          {
+            "denominator": 1,
+            "float": 3.0,
+            "fraction": "3",
+            "numerator": 3
+          }
+        ],
+        [
+          3,
+          7,
+          {
+            "denominator": 1,
+            "float": 4.0,
+            "fraction": "4",
+            "numerator": 4
+          }
+        ],
+        [
+          5,
+          6,
+          {
+            "denominator": 1,
+            "float": 5.0,
+            "fraction": "5",
+            "numerator": 5
+          }
+        ],
+        [
+          6,
+          7,
+          {
+            "denominator": 1,
+            "float": 5.0,
+            "fraction": "5",
+            "numerator": 5
+          }
+        ]
+      ],
+      "id": "synthetic_random_n8_seed404",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "synthesis": {
+        "draws": [
+          {
+            "pair": [
+              0,
+              1
+            ],
+            "presence_draw_0_to_9": 1,
+            "weight_draw_1_to_5": 4
+          },
+          {
+            "pair": [
+              0,
+              2
+            ],
+            "presence_draw_0_to_9": 0,
+            "weight_draw_1_to_5": 5
+          },
+          {
+            "pair": [
+              0,
+              3
+            ],
+            "presence_draw_0_to_9": 1,
+            "weight_draw_1_to_5": 5
+          },
+          {
+            "pair": [
+              0,
+              4
+            ],
+            "presence_draw_0_to_9": 1,
+            "weight_draw_1_to_5": 3
+          },
+          {
+            "pair": [
+              0,
+              5
+            ],
+            "presence_draw_0_to_9": 2,
+            "weight_draw_1_to_5": 4
+          },
+          {
+            "pair": [
+              0,
+              6
+            ],
+            "presence_draw_0_to_9": 1,
+            "weight_draw_1_to_5": 1
+          },
+          {
+            "pair": [
+              0,
+              7
+            ],
+            "presence_draw_0_to_9": 7,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              1,
+              2
+            ],
+            "presence_draw_0_to_9": 1,
+            "weight_draw_1_to_5": 5
+          },
+          {
+            "pair": [
+              1,
+              3
+            ],
+            "presence_draw_0_to_9": 0,
+            "weight_draw_1_to_5": 2
+          },
+          {
+            "pair": [
+              1,
+              4
+            ],
+            "presence_draw_0_to_9": 9,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              1,
+              5
+            ],
+            "presence_draw_0_to_9": 2,
+            "weight_draw_1_to_5": 2
+          },
+          {
+            "pair": [
+              1,
+              6
+            ],
+            "presence_draw_0_to_9": 2,
+            "weight_draw_1_to_5": 5
+          },
+          {
+            "pair": [
+              1,
+              7
+            ],
+            "presence_draw_0_to_9": 2,
+            "weight_draw_1_to_5": 3
+          },
+          {
+            "pair": [
+              2,
+              3
+            ],
+            "presence_draw_0_to_9": 6,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              2,
+              4
+            ],
+            "presence_draw_0_to_9": 4,
+            "weight_draw_1_to_5": 5
+          },
+          {
+            "pair": [
+              2,
+              5
+            ],
+            "presence_draw_0_to_9": 0,
+            "weight_draw_1_to_5": 3
+          },
+          {
+            "pair": [
+              2,
+              6
+            ],
+            "presence_draw_0_to_9": 5,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              2,
+              7
+            ],
+            "presence_draw_0_to_9": 8,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              3,
+              4
+            ],
+            "presence_draw_0_to_9": 9,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              3,
+              5
+            ],
+            "presence_draw_0_to_9": 3,
+            "weight_draw_1_to_5": 1
+          },
+          {
+            "pair": [
+              3,
+              6
+            ],
+            "presence_draw_0_to_9": 0,
+            "weight_draw_1_to_5": 3
+          },
+          {
+            "pair": [
+              3,
+              7
+            ],
+            "presence_draw_0_to_9": 1,
+            "weight_draw_1_to_5": 4
+          },
+          {
+            "pair": [
+              4,
+              5
+            ],
+            "presence_draw_0_to_9": 7,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              4,
+              6
+            ],
+            "presence_draw_0_to_9": 6,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              4,
+              7
+            ],
+            "presence_draw_0_to_9": 9,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              5,
+              6
+            ],
+            "presence_draw_0_to_9": 2,
+            "weight_draw_1_to_5": 5
+          },
+          {
+            "pair": [
+              5,
+              7
+            ],
+            "presence_draw_0_to_9": 6,
+            "weight_draw_1_to_5": null
+          },
+          {
+            "pair": [
+              6,
+              7
+            ],
+            "presence_draw_0_to_9": 1,
+            "weight_draw_1_to_5": 5
+          }
+        ],
+        "pair_order": "lexicographic",
+        "presence": "randrange(10) < 5",
+        "rng": "CPython random.Random MT19937",
+        "seed": 404,
+        "weight": "randrange(1,6) only when present"
+      }
+    },
+    {
+      "declared_partitions": {},
+      "edges": [
+        [
+          0,
+          4,
+          {
+            "denominator": 1,
+            "float": 14.0,
+            "fraction": "14",
+            "numerator": 14
+          }
+        ],
+        [
+          1,
+          2,
+          {
+            "denominator": 1,
+            "float": 28.0,
+            "fraction": "28",
+            "numerator": 28
+          }
+        ],
+        [
+          1,
+          5,
+          {
+            "denominator": 1,
+            "float": 35.0,
+            "fraction": "35",
+            "numerator": 35
+          }
+        ],
+        [
+          2,
+          4,
+          {
+            "denominator": 1,
+            "float": 14.0,
+            "fraction": "14",
+            "numerator": 14
+          }
+        ],
+        [
+          4,
+          5,
+          {
+            "denominator": 1,
+            "float": 28.0,
+            "fraction": "28",
+            "numerator": 28
+          }
+        ]
+      ],
+      "id": "random6_times7",
+      "nodes": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "rescaling_of": "synthetic_random_n6_seed202",
+      "scale": "7"
+    }
+  ]
+}

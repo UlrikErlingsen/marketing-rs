@@ -1,0 +1,24 @@
+{
+  "licence": "The data in this folder were generated for this crate and are under MIT OR Apache-2.0.",
+  "generator": "tools/reference/sbg_covariance/generate.py",
+  "generator_sha256": "10278bd0bf04608b0b7665cef1495d546f0f44d69537e20e4358622572c438cc",
+  "seed": 2026112108,
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "README.md": {
+      "bytes": 1133,
+      "sha256": "dcc1c76a44d674406e9d51549c3d482ca9075de1b5ae4b8559dd6679309f61cc"
+    },
+    "key.json": {
+      "bytes": 426,
+      "sha256": "a1713c7b849e65885c5905b49eb45651fd4a9bee8aab322a6cf61ac5ff42745a"
+    }
+  }
+}

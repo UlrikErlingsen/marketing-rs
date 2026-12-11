@@ -1,0 +1,1159 @@
+{
+  "cases": [
+    {
+      "deduplicated_token_presence_count": 14,
+      "distinct_content_set_count": 3,
+      "edge_count": 7,
+      "edges": [
+        [
+          "a",
+          "b",
+          2
+        ],
+        [
+          "a",
+          "c",
+          2
+        ],
+        [
+          "b",
+          "c",
+          2
+        ],
+        [
+          "c",
+          "d",
+          1
+        ],
+        [
+          "d",
+          "e",
+          2
+        ],
+        [
+          "d",
+          "f",
+          2
+        ],
+        [
+          "e",
+          "f",
+          2
+        ]
+      ],
+      "id": "tiny_two_triples",
+      "isolates": [],
+      "node_count": 6,
+      "nodes": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+      ],
+      "nonempty_post_count": 5,
+      "post_count": 5,
+      "raw_pair_counts": [
+        [
+          "a",
+          "b",
+          2
+        ],
+        [
+          "a",
+          "c",
+          2
+        ],
+        [
+          "b",
+          "c",
+          2
+        ],
+        [
+          "c",
+          "d",
+          1
+        ],
+        [
+          "d",
+          "e",
+          2
+        ],
+        [
+          "d",
+          "f",
+          2
+        ],
+        [
+          "e",
+          "f",
+          2
+        ]
+      ],
+      "raw_token_occurrence_count": 14,
+      "raw_token_occurrences": {
+        "a": 2,
+        "b": 2,
+        "c": 3,
+        "d": 3,
+        "e": 2,
+        "f": 2
+      },
+      "term_frequency": {
+        "a": 2,
+        "b": 2,
+        "c": 3,
+        "d": 3,
+        "e": 2,
+        "f": 2
+      },
+      "total_edge_weight_m": 13,
+      "weighted_degrees": {
+        "a": 4,
+        "b": 4,
+        "c": 5,
+        "d": 5,
+        "e": 4,
+        "f": 4
+      }
+    },
+    {
+      "deduplicated_token_presence_count": 15,
+      "distinct_content_set_count": 7,
+      "edge_count": 5,
+      "edges": [
+        [
+          "a",
+          "b",
+          2
+        ],
+        [
+          "a",
+          "c",
+          2
+        ],
+        [
+          "b",
+          "c",
+          3
+        ],
+        [
+          "c",
+          "d",
+          1
+        ],
+        [
+          "e",
+          "f",
+          1
+        ]
+      ],
+      "id": "repeated_tokens_and_posts",
+      "isolates": [
+        "rare",
+        "solo"
+      ],
+      "node_count": 8,
+      "nodes": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "rare",
+        "solo"
+      ],
+      "nonempty_post_count": 8,
+      "post_count": 9,
+      "raw_pair_counts": [
+        [
+          "a",
+          "b",
+          2
+        ],
+        [
+          "a",
+          "c",
+          2
+        ],
+        [
+          "b",
+          "c",
+          3
+        ],
+        [
+          "c",
+          "d",
+          1
+        ],
+        [
+          "e",
+          "f",
+          1
+        ]
+      ],
+      "raw_token_occurrence_count": 20,
+      "raw_token_occurrences": {
+        "a": 4,
+        "b": 5,
+        "c": 4,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 1,
+        "solo": 3
+      },
+      "term_frequency": {
+        "a": 2,
+        "b": 3,
+        "c": 4,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 1,
+        "solo": 2
+      },
+      "total_edge_weight_m": 9,
+      "weighted_degrees": {
+        "a": 4,
+        "b": 5,
+        "c": 6,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 0,
+        "solo": 0
+      }
+    },
+    {
+      "deduplicated_token_presence_count": 15,
+      "distinct_content_set_count": 7,
+      "edge_count": 5,
+      "edges": [
+        [
+          "a",
+          "b",
+          2
+        ],
+        [
+          "a",
+          "c",
+          2
+        ],
+        [
+          "b",
+          "c",
+          3
+        ],
+        [
+          "c",
+          "d",
+          1
+        ],
+        [
+          "e",
+          "f",
+          1
+        ]
+      ],
+      "id": "posts_reversed",
+      "isolates": [
+        "rare",
+        "solo"
+      ],
+      "node_count": 8,
+      "nodes": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "rare",
+        "solo"
+      ],
+      "nonempty_post_count": 8,
+      "post_count": 9,
+      "raw_pair_counts": [
+        [
+          "a",
+          "b",
+          2
+        ],
+        [
+          "a",
+          "c",
+          2
+        ],
+        [
+          "b",
+          "c",
+          3
+        ],
+        [
+          "c",
+          "d",
+          1
+        ],
+        [
+          "e",
+          "f",
+          1
+        ]
+      ],
+      "raw_token_occurrence_count": 20,
+      "raw_token_occurrences": {
+        "a": 4,
+        "b": 5,
+        "c": 4,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 1,
+        "solo": 3
+      },
+      "term_frequency": {
+        "a": 2,
+        "b": 3,
+        "c": 4,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 1,
+        "solo": 2
+      },
+      "total_edge_weight_m": 9,
+      "weighted_degrees": {
+        "a": 4,
+        "b": 5,
+        "c": 6,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 0,
+        "solo": 0
+      }
+    },
+    {
+      "deduplicated_token_presence_count": 15,
+      "distinct_content_set_count": 7,
+      "edge_count": 5,
+      "edges": [
+        [
+          "a",
+          "b",
+          2
+        ],
+        [
+          "a",
+          "c",
+          2
+        ],
+        [
+          "b",
+          "c",
+          3
+        ],
+        [
+          "c",
+          "d",
+          1
+        ],
+        [
+          "e",
+          "f",
+          1
+        ]
+      ],
+      "id": "tokens_reversed",
+      "isolates": [
+        "rare",
+        "solo"
+      ],
+      "node_count": 8,
+      "nodes": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "rare",
+        "solo"
+      ],
+      "nonempty_post_count": 8,
+      "post_count": 9,
+      "raw_pair_counts": [
+        [
+          "a",
+          "b",
+          2
+        ],
+        [
+          "a",
+          "c",
+          2
+        ],
+        [
+          "b",
+          "c",
+          3
+        ],
+        [
+          "c",
+          "d",
+          1
+        ],
+        [
+          "e",
+          "f",
+          1
+        ]
+      ],
+      "raw_token_occurrence_count": 20,
+      "raw_token_occurrences": {
+        "a": 4,
+        "b": 5,
+        "c": 4,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 1,
+        "solo": 3
+      },
+      "term_frequency": {
+        "a": 2,
+        "b": 3,
+        "c": 4,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 1,
+        "solo": 2
+      },
+      "total_edge_weight_m": 9,
+      "weighted_degrees": {
+        "a": 4,
+        "b": 5,
+        "c": 6,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 0,
+        "solo": 0
+      }
+    },
+    {
+      "deduplicated_token_presence_count": 15,
+      "distinct_content_set_count": 7,
+      "edge_count": 3,
+      "edges": [
+        [
+          "a",
+          "b",
+          2
+        ],
+        [
+          "a",
+          "c",
+          2
+        ],
+        [
+          "b",
+          "c",
+          3
+        ]
+      ],
+      "id": "minimum_tf_2",
+      "isolates": [
+        "solo"
+      ],
+      "node_count": 4,
+      "nodes": [
+        "a",
+        "b",
+        "c",
+        "solo"
+      ],
+      "nonempty_post_count": 8,
+      "post_count": 9,
+      "raw_pair_counts": [
+        [
+          "a",
+          "b",
+          2
+        ],
+        [
+          "a",
+          "c",
+          2
+        ],
+        [
+          "b",
+          "c",
+          3
+        ],
+        [
+          "c",
+          "d",
+          1
+        ],
+        [
+          "e",
+          "f",
+          1
+        ]
+      ],
+      "raw_token_occurrence_count": 20,
+      "raw_token_occurrences": {
+        "a": 4,
+        "b": 5,
+        "c": 4,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 1,
+        "solo": 3
+      },
+      "term_frequency": {
+        "a": 2,
+        "b": 3,
+        "c": 4,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 1,
+        "solo": 2
+      },
+      "total_edge_weight_m": 7,
+      "weighted_degrees": {
+        "a": 4,
+        "b": 5,
+        "c": 5,
+        "solo": 0
+      }
+    },
+    {
+      "deduplicated_token_presence_count": 15,
+      "distinct_content_set_count": 7,
+      "edge_count": 3,
+      "edges": [
+        [
+          "a",
+          "b",
+          2
+        ],
+        [
+          "a",
+          "c",
+          2
+        ],
+        [
+          "b",
+          "c",
+          3
+        ]
+      ],
+      "id": "minimum_edge_2_keep",
+      "isolates": [
+        "d",
+        "e",
+        "f",
+        "rare",
+        "solo"
+      ],
+      "node_count": 8,
+      "nodes": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "rare",
+        "solo"
+      ],
+      "nonempty_post_count": 8,
+      "post_count": 9,
+      "raw_pair_counts": [
+        [
+          "a",
+          "b",
+          2
+        ],
+        [
+          "a",
+          "c",
+          2
+        ],
+        [
+          "b",
+          "c",
+          3
+        ],
+        [
+          "c",
+          "d",
+          1
+        ],
+        [
+          "e",
+          "f",
+          1
+        ]
+      ],
+      "raw_token_occurrence_count": 20,
+      "raw_token_occurrences": {
+        "a": 4,
+        "b": 5,
+        "c": 4,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 1,
+        "solo": 3
+      },
+      "term_frequency": {
+        "a": 2,
+        "b": 3,
+        "c": 4,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 1,
+        "solo": 2
+      },
+      "total_edge_weight_m": 7,
+      "weighted_degrees": {
+        "a": 4,
+        "b": 5,
+        "c": 5,
+        "d": 0,
+        "e": 0,
+        "f": 0,
+        "rare": 0,
+        "solo": 0
+      }
+    },
+    {
+      "deduplicated_token_presence_count": 15,
+      "distinct_content_set_count": 7,
+      "edge_count": 3,
+      "edges": [
+        [
+          "a",
+          "b",
+          2
+        ],
+        [
+          "a",
+          "c",
+          2
+        ],
+        [
+          "b",
+          "c",
+          3
+        ]
+      ],
+      "id": "both_filters_2_drop",
+      "isolates": [],
+      "node_count": 3,
+      "nodes": [
+        "a",
+        "b",
+        "c"
+      ],
+      "nonempty_post_count": 8,
+      "post_count": 9,
+      "raw_pair_counts": [
+        [
+          "a",
+          "b",
+          2
+        ],
+        [
+          "a",
+          "c",
+          2
+        ],
+        [
+          "b",
+          "c",
+          3
+        ],
+        [
+          "c",
+          "d",
+          1
+        ],
+        [
+          "e",
+          "f",
+          1
+        ]
+      ],
+      "raw_token_occurrence_count": 20,
+      "raw_token_occurrences": {
+        "a": 4,
+        "b": 5,
+        "c": 4,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 1,
+        "solo": 3
+      },
+      "term_frequency": {
+        "a": 2,
+        "b": 3,
+        "c": 4,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 1,
+        "solo": 2
+      },
+      "total_edge_weight_m": 7,
+      "weighted_degrees": {
+        "a": 4,
+        "b": 5,
+        "c": 5
+      }
+    },
+    {
+      "deduplicated_token_presence_count": 15,
+      "distinct_content_set_count": 7,
+      "edge_count": 0,
+      "edges": [],
+      "id": "minimum_tf_99_empty",
+      "isolates": [],
+      "node_count": 0,
+      "nodes": [],
+      "nonempty_post_count": 8,
+      "post_count": 9,
+      "raw_pair_counts": [
+        [
+          "a",
+          "b",
+          2
+        ],
+        [
+          "a",
+          "c",
+          2
+        ],
+        [
+          "b",
+          "c",
+          3
+        ],
+        [
+          "c",
+          "d",
+          1
+        ],
+        [
+          "e",
+          "f",
+          1
+        ]
+      ],
+      "raw_token_occurrence_count": 20,
+      "raw_token_occurrences": {
+        "a": 4,
+        "b": 5,
+        "c": 4,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 1,
+        "solo": 3
+      },
+      "term_frequency": {
+        "a": 2,
+        "b": 3,
+        "c": 4,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 1,
+        "solo": 2
+      },
+      "total_edge_weight_m": 0,
+      "weighted_degrees": {}
+    },
+    {
+      "deduplicated_token_presence_count": 15,
+      "distinct_content_set_count": 7,
+      "edge_count": 0,
+      "edges": [],
+      "id": "minimum_edge_99_keep",
+      "isolates": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "rare",
+        "solo"
+      ],
+      "node_count": 8,
+      "nodes": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "rare",
+        "solo"
+      ],
+      "nonempty_post_count": 8,
+      "post_count": 9,
+      "raw_pair_counts": [
+        [
+          "a",
+          "b",
+          2
+        ],
+        [
+          "a",
+          "c",
+          2
+        ],
+        [
+          "b",
+          "c",
+          3
+        ],
+        [
+          "c",
+          "d",
+          1
+        ],
+        [
+          "e",
+          "f",
+          1
+        ]
+      ],
+      "raw_token_occurrence_count": 20,
+      "raw_token_occurrences": {
+        "a": 4,
+        "b": 5,
+        "c": 4,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 1,
+        "solo": 3
+      },
+      "term_frequency": {
+        "a": 2,
+        "b": 3,
+        "c": 4,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 1,
+        "solo": 2
+      },
+      "total_edge_weight_m": 0,
+      "weighted_degrees": {
+        "a": 0,
+        "b": 0,
+        "c": 0,
+        "d": 0,
+        "e": 0,
+        "f": 0,
+        "rare": 0,
+        "solo": 0
+      }
+    },
+    {
+      "deduplicated_token_presence_count": 15,
+      "distinct_content_set_count": 7,
+      "edge_count": 0,
+      "edges": [],
+      "id": "minimum_edge_99_drop",
+      "isolates": [],
+      "node_count": 0,
+      "nodes": [],
+      "nonempty_post_count": 8,
+      "post_count": 9,
+      "raw_pair_counts": [
+        [
+          "a",
+          "b",
+          2
+        ],
+        [
+          "a",
+          "c",
+          2
+        ],
+        [
+          "b",
+          "c",
+          3
+        ],
+        [
+          "c",
+          "d",
+          1
+        ],
+        [
+          "e",
+          "f",
+          1
+        ]
+      ],
+      "raw_token_occurrence_count": 20,
+      "raw_token_occurrences": {
+        "a": 4,
+        "b": 5,
+        "c": 4,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 1,
+        "solo": 3
+      },
+      "term_frequency": {
+        "a": 2,
+        "b": 3,
+        "c": 4,
+        "d": 1,
+        "e": 1,
+        "f": 1,
+        "rare": 1,
+        "solo": 2
+      },
+      "total_edge_weight_m": 0,
+      "weighted_degrees": {}
+    },
+    {
+      "deduplicated_token_presence_count": 3,
+      "distinct_content_set_count": 3,
+      "edge_count": 0,
+      "edges": [],
+      "id": "singletons_only",
+      "isolates": [
+        "x",
+        "y"
+      ],
+      "node_count": 2,
+      "nodes": [
+        "x",
+        "y"
+      ],
+      "nonempty_post_count": 3,
+      "post_count": 4,
+      "raw_pair_counts": [],
+      "raw_token_occurrence_count": 4,
+      "raw_token_occurrences": {
+        "x": 3,
+        "y": 1
+      },
+      "term_frequency": {
+        "x": 2,
+        "y": 1
+      },
+      "total_edge_weight_m": 0,
+      "weighted_degrees": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "deduplicated_token_presence_count": 0,
+      "distinct_content_set_count": 0,
+      "edge_count": 0,
+      "edges": [],
+      "id": "empty_corpus",
+      "isolates": [],
+      "node_count": 0,
+      "nodes": [],
+      "nonempty_post_count": 0,
+      "post_count": 0,
+      "raw_pair_counts": [],
+      "raw_token_occurrence_count": 0,
+      "raw_token_occurrences": {},
+      "term_frequency": {},
+      "total_edge_weight_m": 0,
+      "weighted_degrees": {}
+    },
+    {
+      "deduplicated_token_presence_count": 0,
+      "distinct_content_set_count": 1,
+      "edge_count": 0,
+      "edges": [],
+      "id": "empty_posts",
+      "isolates": [],
+      "node_count": 0,
+      "nodes": [],
+      "nonempty_post_count": 0,
+      "post_count": 2,
+      "raw_pair_counts": [],
+      "raw_token_occurrence_count": 0,
+      "raw_token_occurrences": {},
+      "term_frequency": {},
+      "total_edge_weight_m": 0,
+      "weighted_degrees": {}
+    },
+    {
+      "deduplicated_token_presence_count": 8,
+      "distinct_content_set_count": 3,
+      "edge_count": 10,
+      "edges": [
+        [
+          "#tag",
+          "Tag",
+          1
+        ],
+        [
+          "#tag",
+          "é",
+          1
+        ],
+        [
+          "#tag",
+          "tag",
+          1
+        ],
+        [
+          "#tag",
+          "é",
+          1
+        ],
+        [
+          "Tag",
+          "é",
+          1
+        ],
+        [
+          "Tag",
+          "tag",
+          2
+        ],
+        [
+          "Tag",
+          "é",
+          1
+        ],
+        [
+          "é",
+          "tag",
+          1
+        ],
+        [
+          "é",
+          "é",
+          1
+        ],
+        [
+          "tag",
+          "é",
+          1
+        ]
+      ],
+      "id": "prepared_tokens_unchanged",
+      "isolates": [
+        "孤立"
+      ],
+      "node_count": 6,
+      "nodes": [
+        "#tag",
+        "Tag",
+        "é",
+        "tag",
+        "é",
+        "孤立"
+      ],
+      "nonempty_post_count": 3,
+      "post_count": 3,
+      "raw_pair_counts": [
+        [
+          "#tag",
+          "Tag",
+          1
+        ],
+        [
+          "#tag",
+          "é",
+          1
+        ],
+        [
+          "#tag",
+          "tag",
+          1
+        ],
+        [
+          "#tag",
+          "é",
+          1
+        ],
+        [
+          "Tag",
+          "é",
+          1
+        ],
+        [
+          "Tag",
+          "tag",
+          2
+        ],
+        [
+          "Tag",
+          "é",
+          1
+        ],
+        [
+          "é",
+          "tag",
+          1
+        ],
+        [
+          "é",
+          "é",
+          1
+        ],
+        [
+          "tag",
+          "é",
+          1
+        ]
+      ],
+      "raw_token_occurrence_count": 9,
+      "raw_token_occurrences": {
+        "#tag": 1,
+        "Tag": 2,
+        "é": 1,
+        "tag": 3,
+        "é": 1,
+        "孤立": 1
+      },
+      "term_frequency": {
+        "#tag": 1,
+        "Tag": 2,
+        "é": 1,
+        "tag": 2,
+        "é": 1,
+        "孤立": 1
+      },
+      "total_edge_weight_m": 11,
+      "weighted_degrees": {
+        "#tag": 4,
+        "Tag": 5,
+        "é": 4,
+        "tag": 5,
+        "é": 4,
+        "孤立": 0
+      }
+    }
+  ]
+}

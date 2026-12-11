@@ -1,0 +1,37 @@
+{
+  "case_count": 216,
+  "data_origin": "original synthetic dyadic grid; no supplied examples or observations",
+  "files": {
+    "EQUATIONS.md": {
+      "bytes": 1731,
+      "sha256": "4886ffd6193d7993e8448907cbd8d8a39f69a9bfd14cf704f352687fd1916f63"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "README.md": {
+      "bytes": 539,
+      "sha256": "82d81b8b1df9f4451c215a30acda13fbfc96499514ea9d6cd6ee0374daa672d2"
+    },
+    "expected.json": {
+      "bytes": 175645,
+      "sha256": "6106f6484b68a8c40ce22db5de10ff03b79e2e632731ba58037b54b227e01cbe"
+    },
+    "generate.py": {
+      "bytes": 6903,
+      "sha256": "4de3651943c31a01c6122429746344e1b1d0b5981c0831df59b45f74392322b6"
+    },
+    "tolerances.json": {
+      "bytes": 149,
+      "sha256": "2d33e59c18d49d48482a977f4244739c87cf7333eb03d3522223e064294b988f"
+    }
+  },
+  "license": "MIT",
+  "model": "finite",
+  "precision_digits": [
+    160,
+    220
+  ],
+  "schema": 1
+}

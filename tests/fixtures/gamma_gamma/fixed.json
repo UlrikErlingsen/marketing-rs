@@ -1,0 +1,2250 @@
+{
+  "fixed_cases": [
+    {
+      "average_value": 0.03125,
+      "conditional_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "id": "fixed_001",
+      "log_likelihood": 0.6088040260799114,
+      "log_likelihood_decimal_60": "0.608804026079911330761514640442704572410609508426883762073287",
+      "parameters": {
+        "p": 0.125,
+        "q": 0.25,
+        "v": 0.75
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 0.375,
+      "reference_assessment": "reference_outside_finite_mean_domain_do_not_use_as_oracle",
+      "reference_one_row_nll": -0.6088040260799111,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": -0.15625
+      },
+      "x": 1
+    },
+    {
+      "average_value": 0.75,
+      "conditional_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "id": "fixed_002",
+      "log_likelihood": -2.0920173832137423,
+      "log_likelihood_decimal_60": "-2.09201738321374241857360278686579651482846825819161517107367",
+      "parameters": {
+        "p": 0.125,
+        "q": 0.25,
+        "v": 0.75
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 0.5,
+      "reference_assessment": "reference_outside_finite_mean_domain_do_not_use_as_oracle",
+      "reference_one_row_nll": 2.0920173832137428,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": -0.5625
+      },
+      "x": 2
+    },
+    {
+      "average_value": 7.5,
+      "conditional_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "id": "fixed_003",
+      "log_likelihood": -4.546321939178373,
+      "log_likelihood_decimal_60": "-4.54632193917837332055935335439949865785524926529887891962148",
+      "parameters": {
+        "p": 0.125,
+        "q": 0.25,
+        "v": 0.75
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 1.0,
+      "reference_assessment": "reference_outside_finite_mean_domain_do_not_use_as_oracle",
+      "reference_one_row_nll": 4.546321939178373,
+      "reference_raw_conditional_mean": {
+        "status": "positive_infinity",
+        "symbol": "+Infinity",
+        "value": null
+      },
+      "x": 6
+    },
+    {
+      "average_value": 123.25,
+      "conditional_mean": {
+        "decimal_60": "493.375",
+        "exact_rational": "3947/8",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 493.375
+      },
+      "id": "fixed_004",
+      "log_likelihood": -7.9967942307316955,
+      "log_likelihood_decimal_60": "-7.99679423073169553944306999564601464979916601580022279416539",
+      "parameters": {
+        "p": 0.125,
+        "q": 0.25,
+        "v": 0.75
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 1.25,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 7.9967942307316955,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 493.375
+      },
+      "x": 8
+    },
+    {
+      "average_value": 4096.0,
+      "conditional_mean": {
+        "decimal_60": "5389.51315789473684210526315789473684210526315789473684210526",
+        "exact_rational": "409603/76",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 5389.513157894737
+      },
+      "id": "fixed_005",
+      "log_likelihood": -12.307730182617673,
+      "log_likelihood_decimal_60": "-12.307730182617673306037659458576002475631991705383309841207",
+      "parameters": {
+        "p": 0.125,
+        "q": 0.25,
+        "v": 0.75
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 3.375,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 12.307730182617675,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 5389.513157894738
+      },
+      "x": 25
+    },
+    {
+      "average_value": 0.03125,
+      "conditional_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "id": "fixed_006",
+      "log_likelihood": 0.7572804758663525,
+      "log_likelihood_decimal_60": "0.757280475866352469386280746537965909366491444022560716033848",
+      "parameters": {
+        "p": 0.25,
+        "q": 0.5,
+        "v": 2.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 0.75,
+      "reference_assessment": "reference_outside_finite_mean_domain_do_not_use_as_oracle",
+      "reference_one_row_nll": -0.7572804758663524,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": -2.03125
+      },
+      "x": 1
+    },
+    {
+      "average_value": 0.75,
+      "conditional_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "id": "fixed_007",
+      "log_likelihood": -1.5605046375589324,
+      "log_likelihood_decimal_60": "-1.56050463755893239669470634888297158938162441832778172347832",
+      "parameters": {
+        "p": 0.25,
+        "q": 0.5,
+        "v": 2.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 1.0,
+      "reference_assessment": "reference_outside_finite_mean_domain_do_not_use_as_oracle",
+      "reference_one_row_nll": 1.5605046375589322,
+      "reference_raw_conditional_mean": {
+        "status": "positive_infinity",
+        "symbol": "+Infinity",
+        "value": null
+      },
+      "x": 2
+    },
+    {
+      "average_value": 7.5,
+      "conditional_mean": {
+        "decimal_60": "11.75",
+        "exact_rational": "47/4",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 11.75
+      },
+      "id": "fixed_008",
+      "log_likelihood": -4.110213604316384,
+      "log_likelihood_decimal_60": "-4.11021360431638450415137824679381948019286368827536373818723",
+      "parameters": {
+        "p": 0.25,
+        "q": 0.5,
+        "v": 2.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 2.0,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 4.1102136043163835,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 11.75
+      },
+      "x": 6
+    },
+    {
+      "average_value": 123.25,
+      "conditional_mean": {
+        "decimal_60": "164.666666666666666666666666666666666666666666666666666666667",
+        "exact_rational": "494/3",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 164.66666666666666
+      },
+      "id": "fixed_009",
+      "log_likelihood": -8.207217330259006,
+      "log_likelihood_decimal_60": "-8.20721733025900646487131560012080792956516186671773965474061",
+      "parameters": {
+        "p": 0.25,
+        "q": 0.5,
+        "v": 2.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 2.5,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 8.20721733025901,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 164.66666666666666
+      },
+      "x": 8
+    },
+    {
+      "average_value": 4096.0,
+      "conditional_mean": {
+        "decimal_60": "4452.26086956521739130434782608695652173913043478260869565217",
+        "exact_rational": "102402/23",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 4452.260869565217
+      },
+      "id": "fixed_010",
+      "log_likelihood": -13.415698445366584,
+      "log_likelihood_decimal_60": "-13.4156984453665837115961019034788011530072840833138364959076",
+      "parameters": {
+        "p": 0.25,
+        "q": 0.5,
+        "v": 2.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 6.75,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 13.415698445366587,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 4452.260869565217
+      },
+      "x": 25
+    },
+    {
+      "average_value": 0.03125,
+      "conditional_mean": {
+        "decimal_60": "3.03125",
+        "exact_rational": "97/32",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 3.03125
+      },
+      "id": "fixed_011",
+      "log_likelihood": 0.47487044595254324,
+      "log_likelihood_decimal_60": "0.474870445952543242975251897490172246613619413076874704856463",
+      "parameters": {
+        "p": 0.5,
+        "q": 1.0,
+        "v": 3.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 1.5,
+      "reference_assessment": "reference_nan_at_q_one_use_source_equation",
+      "reference_one_row_nll": -0.47487044595254346,
+      "reference_raw_conditional_mean": {
+        "status": "nan",
+        "symbol": "NaN",
+        "value": null
+      },
+      "x": 1
+    },
+    {
+      "average_value": 0.75,
+      "conditional_mean": {
+        "decimal_60": "2.25",
+        "exact_rational": "9/4",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 2.25
+      },
+      "id": "fixed_012",
+      "log_likelihood": -1.2163953243244932,
+      "log_likelihood_decimal_60": "-1.21639532432449314593403934639304740971597127038748259284204",
+      "parameters": {
+        "p": 0.5,
+        "q": 1.0,
+        "v": 3.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 2.0,
+      "reference_assessment": "reference_nan_at_q_one_use_source_equation",
+      "reference_one_row_nll": 1.2163953243244934,
+      "reference_raw_conditional_mean": {
+        "status": "nan",
+        "symbol": "NaN",
+        "value": null
+      },
+      "x": 2
+    },
+    {
+      "average_value": 7.5,
+      "conditional_mean": {
+        "decimal_60": "8.0",
+        "exact_rational": "8",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 8.0
+      },
+      "id": "fixed_013",
+      "log_likelihood": -3.88249501752665,
+      "log_likelihood_decimal_60": "-3.88249501752664981787122744465269612813882763339854501278082",
+      "parameters": {
+        "p": 0.5,
+        "q": 1.0,
+        "v": 3.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 4.0,
+      "reference_assessment": "reference_nan_at_q_one_use_source_equation",
+      "reference_one_row_nll": 3.882495017526651,
+      "reference_raw_conditional_mean": {
+        "status": "nan",
+        "symbol": "NaN",
+        "value": null
+      },
+      "x": 6
+    },
+    {
+      "average_value": 123.25,
+      "conditional_mean": {
+        "decimal_60": "123.625",
+        "exact_rational": "989/8",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 123.625
+      },
+      "id": "fixed_014",
+      "log_likelihood": -9.238154402837818,
+      "log_likelihood_decimal_60": "-9.23815440283781808236645456648716309750794308637969770259474",
+      "parameters": {
+        "p": 0.5,
+        "q": 1.0,
+        "v": 3.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 5.0,
+      "reference_assessment": "reference_nan_at_q_one_use_source_equation",
+      "reference_one_row_nll": 9.238154402837822,
+      "reference_raw_conditional_mean": {
+        "status": "nan",
+        "symbol": "NaN",
+        "value": null
+      },
+      "x": 8
+    },
+    {
+      "average_value": 4096.0,
+      "conditional_mean": {
+        "decimal_60": "4096.12",
+        "exact_rational": "102403/25",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 4096.12
+      },
+      "id": "fixed_015",
+      "log_likelihood": -16.230462727349565,
+      "log_likelihood_decimal_60": "-16.2304627273495647250741319611632565239396295107255235290492",
+      "parameters": {
+        "p": 0.5,
+        "q": 1.0,
+        "v": 3.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 13.5,
+      "reference_assessment": "reference_nan_at_q_one_use_source_equation",
+      "reference_one_row_nll": 16.23046272734956,
+      "reference_raw_conditional_mean": {
+        "status": "nan",
+        "symbol": "NaN",
+        "value": null
+      },
+      "x": 25
+    },
+    {
+      "average_value": 0.03125,
+      "conditional_mean": {
+        "decimal_60": "7.53125",
+        "exact_rational": "241/32",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 7.53125
+      },
+      "id": "fixed_016",
+      "log_likelihood": -6.814868793770302,
+      "log_likelihood_decimal_60": "-6.81486879377030182623090817140196818012368603635492379816006",
+      "parameters": {
+        "p": 2.0,
+        "q": 1.0,
+        "v": 7.5
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 3.0,
+      "reference_assessment": "reference_nan_at_q_one_use_source_equation",
+      "reference_one_row_nll": 6.814868793770302,
+      "reference_raw_conditional_mean": {
+        "status": "nan",
+        "symbol": "NaN",
+        "value": null
+      },
+      "x": 1
+    },
+    {
+      "average_value": 0.75,
+      "conditional_mean": {
+        "decimal_60": "4.5",
+        "exact_rational": "9/2",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 4.5
+      },
+      "id": "fixed_017",
+      "log_likelihood": -5.675383000134503,
+      "log_likelihood_decimal_60": "-5.6753830001345030831879442097671431564348421270282342426162",
+      "parameters": {
+        "p": 2.0,
+        "q": 1.0,
+        "v": 7.5
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 5.0,
+      "reference_assessment": "reference_nan_at_q_one_use_source_equation",
+      "reference_one_row_nll": 5.675383000134504,
+      "reference_raw_conditional_mean": {
+        "status": "nan",
+        "symbol": "NaN",
+        "value": null
+      },
+      "x": 2
+    },
+    {
+      "average_value": 7.5,
+      "conditional_mean": {
+        "decimal_60": "8.75",
+        "exact_rational": "35/4",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 8.75
+      },
+      "id": "fixed_018",
+      "log_likelihood": -3.3257146777366775,
+      "log_likelihood_decimal_60": "-3.32571467773667740296892033304456714790531412955589093925819",
+      "parameters": {
+        "p": 2.0,
+        "q": 1.0,
+        "v": 7.5
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 13.0,
+      "reference_assessment": "reference_nan_at_q_one_use_source_equation",
+      "reference_one_row_nll": 3.325714677736677,
+      "reference_raw_conditional_mean": {
+        "status": "nan",
+        "symbol": "NaN",
+        "value": null
+      },
+      "x": 6
+    },
+    {
+      "average_value": 123.25,
+      "conditional_mean": {
+        "decimal_60": "124.1875",
+        "exact_rational": "1987/16",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 124.1875
+      },
+      "id": "fixed_019",
+      "log_likelihood": -7.049200450360403,
+      "log_likelihood_decimal_60": "-7.04920045036040298587586699306401579903948237718861875518201",
+      "parameters": {
+        "p": 2.0,
+        "q": 1.0,
+        "v": 7.5
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 17.0,
+      "reference_assessment": "reference_nan_at_q_one_use_source_equation",
+      "reference_one_row_nll": 7.049200450360402,
+      "reference_raw_conditional_mean": {
+        "status": "nan",
+        "symbol": "NaN",
+        "value": null
+      },
+      "x": 8
+    },
+    {
+      "average_value": 4096.0,
+      "conditional_mean": {
+        "decimal_60": "4096.3",
+        "exact_rational": "40963/10",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 4096.3
+      },
+      "id": "fixed_020",
+      "log_likelihood": -13.931217347112996,
+      "log_likelihood_decimal_60": "-13.9312173471129965627008942926652758441266082799168384725588",
+      "parameters": {
+        "p": 2.0,
+        "q": 1.0,
+        "v": 7.5
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 51.0,
+      "reference_assessment": "reference_nan_at_q_one_use_source_equation",
+      "reference_one_row_nll": 13.93121734711292,
+      "reference_raw_conditional_mean": {
+        "status": "nan",
+        "symbol": "NaN",
+        "value": null
+      },
+      "x": 25
+    },
+    {
+      "average_value": 0.03125,
+      "conditional_mean": {
+        "decimal_60": "0.15625",
+        "exact_rational": "5/32",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 0.15625
+      },
+      "id": "fixed_021",
+      "log_likelihood": -0.8094258675836633,
+      "log_likelihood_decimal_60": "-0.809425867583663308913579117355096022801037139079716931106308",
+      "parameters": {
+        "p": 3.25,
+        "q": 1.0,
+        "v": 0.125
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 4.25,
+      "reference_assessment": "reference_nan_at_q_one_use_source_equation",
+      "reference_one_row_nll": 0.8094258675836628,
+      "reference_raw_conditional_mean": {
+        "status": "nan",
+        "symbol": "NaN",
+        "value": null
+      },
+      "x": 1
+    },
+    {
+      "average_value": 0.75,
+      "conditional_mean": {
+        "decimal_60": "0.8125",
+        "exact_rational": "13/16",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 0.8125
+      },
+      "id": "fixed_022",
+      "log_likelihood": -0.9257427079861511,
+      "log_likelihood_decimal_60": "-0.925742707986151149832569866686207602616041691872650714493457",
+      "parameters": {
+        "p": 3.25,
+        "q": 1.0,
+        "v": 0.125
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 7.5,
+      "reference_assessment": "reference_nan_at_q_one_use_source_equation",
+      "reference_one_row_nll": 0.9257427079861502,
+      "reference_raw_conditional_mean": {
+        "status": "nan",
+        "symbol": "NaN",
+        "value": null
+      },
+      "x": 2
+    },
+    {
+      "average_value": 7.5,
+      "conditional_mean": {
+        "decimal_60": "7.52083333333333333333333333333333333333333333333333333333333",
+        "exact_rational": "361/48",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 7.520833333333333
+      },
+      "id": "fixed_023",
+      "log_likelihood": -4.987458087518586,
+      "log_likelihood_decimal_60": "-4.98745808751858662887994625587037337703476709937433560454048",
+      "parameters": {
+        "p": 3.25,
+        "q": 1.0,
+        "v": 0.125
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 20.5,
+      "reference_assessment": "reference_nan_at_q_one_use_source_equation",
+      "reference_one_row_nll": 4.98745808751859,
+      "reference_raw_conditional_mean": {
+        "status": "nan",
+        "symbol": "NaN",
+        "value": null
+      },
+      "x": 6
+    },
+    {
+      "average_value": 123.25,
+      "conditional_mean": {
+        "decimal_60": "123.265625",
+        "exact_rational": "7889/64",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 123.265625
+      },
+      "id": "fixed_024",
+      "log_likelihood": -10.532638875124482,
+      "log_likelihood_decimal_60": "-10.5326388751244818357984079843066883825964511128027803363692",
+      "parameters": {
+        "p": 3.25,
+        "q": 1.0,
+        "v": 0.125
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 27.0,
+      "reference_assessment": "reference_nan_at_q_one_use_source_equation",
+      "reference_one_row_nll": 10.532638875124519,
+      "reference_raw_conditional_mean": {
+        "status": "nan",
+        "symbol": "NaN",
+        "value": null
+      },
+      "x": 8
+    },
+    {
+      "average_value": 4096.0,
+      "conditional_mean": {
+        "decimal_60": "4096.005",
+        "exact_rational": "819201/200",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 4096.005
+      },
+      "id": "fixed_025",
+      "log_likelihood": -17.536419281547627,
+      "log_likelihood_decimal_60": "-17.5364192815476275115071260837319419744825965295970850173521",
+      "parameters": {
+        "p": 3.25,
+        "q": 1.0,
+        "v": 0.125
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 82.25,
+      "reference_assessment": "reference_nan_at_q_one_use_source_equation",
+      "reference_one_row_nll": 17.53641928154775,
+      "reference_raw_conditional_mean": {
+        "status": "nan",
+        "symbol": "NaN",
+        "value": null
+      },
+      "x": 25
+    },
+    {
+      "average_value": 0.03125,
+      "conditional_mean": {
+        "decimal_60": "15.6375",
+        "exact_rational": "1251/80",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 15.6375
+      },
+      "id": "fixed_026",
+      "log_likelihood": -1.4594933973081454,
+      "log_likelihood_decimal_60": "-1.45949339730814550156547425408928379048188488751695836694806",
+      "parameters": {
+        "p": 0.75,
+        "q": 0.875,
+        "v": 13.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 1.625,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 1.4594933973081448,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 15.637499999999996
+      },
+      "x": 1
+    },
+    {
+      "average_value": 0.75,
+      "conditional_mean": {
+        "decimal_60": "7.90909090909090909090909090909090909090909090909090909090909",
+        "exact_rational": "87/11",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 7.909090909090909
+      },
+      "id": "fixed_027",
+      "log_likelihood": -2.975270629207767,
+      "log_likelihood_decimal_60": "-2.97527062920776682003926655555159519697324971653643678585162",
+      "parameters": {
+        "p": 0.75,
+        "q": 0.875,
+        "v": 13.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 2.375,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 2.975270629207767,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 7.909090909090903
+      },
+      "x": 2
+    },
+    {
+      "average_value": 7.5,
+      "conditional_mean": {
+        "decimal_60": "9.94285714285714285714285714285714285714285714285714285714286",
+        "exact_rational": "348/35",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 9.942857142857143
+      },
+      "id": "fixed_028",
+      "log_likelihood": -3.2470698465536305,
+      "log_likelihood_decimal_60": "-3.24706984655363041200089341301466507072902093802299050300382",
+      "parameters": {
+        "p": 0.75,
+        "q": 0.875,
+        "v": 13.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 5.375,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 3.2470698465536287,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 9.942857142857134
+      },
+      "x": 6
+    },
+    {
+      "average_value": 123.25,
+      "conditional_mean": {
+        "decimal_60": "127.531914893617021276595744680851063829787234042553191489362",
+        "exact_rational": "5994/47",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 127.53191489361703
+      },
+      "id": "fixed_029",
+      "log_likelihood": -7.218875075186485,
+      "log_likelihood_decimal_60": "-7.21887507518648502515982031822399173365262584984132930912549",
+      "parameters": {
+        "p": 0.75,
+        "q": 0.875,
+        "v": 13.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 6.875,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 7.218875075186496,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 127.531914893617
+      },
+      "x": 8
+    },
+    {
+      "average_value": 4096.0,
+      "conditional_mean": {
+        "decimal_60": "4124.01342281879194630872483221476510067114093959731543624161",
+        "exact_rational": "614478/149",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 4124.013422818792
+      },
+      "id": "fixed_030",
+      "log_likelihood": -13.694449770810857,
+      "log_likelihood_decimal_60": "-13.6944497708108581189232621409451470548997482521061868711081",
+      "parameters": {
+        "p": 0.75,
+        "q": 0.875,
+        "v": 13.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 19.625,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 13.694449770810849,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 4124.013422818793
+      },
+      "x": 25
+    },
+    {
+      "average_value": 0.03125,
+      "conditional_mean": {
+        "decimal_60": "0.155642023346303501945525291828793774319066147859922178988327",
+        "exact_rational": "40/257",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 0.1556420233463035
+      },
+      "id": "fixed_031",
+      "log_likelihood": 1.4540619499466187,
+      "log_likelihood_decimal_60": "1.45406194994661871649496837393866753651403315035642521413842",
+      "parameters": {
+        "p": 0.25,
+        "q": 1.0009765625,
+        "v": 0.125
+      },
+      "population_mean": {
+        "decimal_60": "32.0",
+        "exact_rational": "32",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 32.0
+      },
+      "posterior_shape": 1.2509765625,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": -1.4540619499466185,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 0.15564202334630306
+      },
+      "x": 1
+    },
+    {
+      "average_value": 0.75,
+      "conditional_mean": {
+        "decimal_60": "0.810916179337231968810916179337231968810916179337231968810916",
+        "exact_rational": "416/513",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 0.8109161793372319
+      },
+      "id": "fixed_032",
+      "log_likelihood": -3.012341669223329,
+      "log_likelihood_decimal_60": "-3.01234166922332871298465718883722647288390192870032224103514",
+      "parameters": {
+        "p": 0.25,
+        "q": 1.0009765625,
+        "v": 0.125
+      },
+      "population_mean": {
+        "decimal_60": "32.0",
+        "exact_rational": "32",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 32.0
+      },
+      "posterior_shape": 1.5009765625,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 3.0123416692233285,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 0.8109161793372337
+      },
+      "x": 2
+    },
+    {
+      "average_value": 7.5,
+      "conditional_mean": {
+        "decimal_60": "7.51594014313597918022121014964216005204944697462589459986988",
+        "exact_rational": "11552/1537",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 7.515940143135979
+      },
+      "id": "fixed_033",
+      "log_likelihood": -7.506977805101238,
+      "log_likelihood_decimal_60": "-7.50697780510123856509999094296953881960754106476464060982952",
+      "parameters": {
+        "p": 0.25,
+        "q": 1.0009765625,
+        "v": 0.125
+      },
+      "population_mean": {
+        "decimal_60": "32.0",
+        "exact_rational": "32",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 32.0
+      },
+      "posterior_shape": 2.5009765625,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 7.506977805101238,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 7.515940143135979
+      },
+      "x": 6
+    },
+    {
+      "average_value": 123.25,
+      "conditional_mean": {
+        "decimal_60": "123.20546608101512933138116154221571498291849682772083943387",
+        "exact_rational": "252448/2049",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 123.20546608101513
+      },
+      "id": "fixed_034",
+      "log_likelihood": -13.101844495740677,
+      "log_likelihood_decimal_60": "-13.1018444957406772957050546332214337708858441262208837713207",
+      "parameters": {
+        "p": 0.25,
+        "q": 1.0009765625,
+        "v": 0.125
+      },
+      "population_mean": {
+        "decimal_60": "32.0",
+        "exact_rational": "32",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 32.0
+      },
+      "posterior_shape": 3.0009765625,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 13.101844495740677,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 123.20546608101513
+      },
+      "x": 8
+    },
+    {
+      "average_value": 4096.0,
+      "conditional_mean": {
+        "decimal_60": "4095.36509920324949226683330729573504139978128417434775816279",
+        "exact_rational": "26214432/6401",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 4095.3650992032494
+      },
+      "id": "fixed_035",
+      "log_likelihood": -20.112145393134952,
+      "log_likelihood_decimal_60": "-20.1121453931349533063578126911552342321042814253784684310888",
+      "parameters": {
+        "p": 0.25,
+        "q": 1.0009765625,
+        "v": 0.125
+      },
+      "population_mean": {
+        "decimal_60": "32.0",
+        "exact_rational": "32",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 32.0
+      },
+      "posterior_shape": 7.2509765625,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 20.112145393134952,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 4095.3650992032494
+      },
+      "x": 25
+    },
+    {
+      "average_value": 0.03125,
+      "conditional_mean": {
+        "decimal_60": "4.46180555555555555555555555555555555555555555555555555555556",
+        "exact_rational": "1285/288",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 4.461805555555555
+      },
+      "id": "fixed_036",
+      "log_likelihood": -2.444332716620074,
+      "log_likelihood_decimal_60": "-2.44433271662007432715913565111383951164377094016921477820654",
+      "parameters": {
+        "p": 1.25,
+        "q": 2.0,
+        "v": 8.0
+      },
+      "population_mean": {
+        "decimal_60": "10.0",
+        "exact_rational": "10",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 10.0
+      },
+      "posterior_shape": 3.25,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 2.4443327166200737,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 4.461805555555555
+      },
+      "x": 1
+    },
+    {
+      "average_value": 0.75,
+      "conditional_mean": {
+        "decimal_60": "3.39285714285714285714285714285714285714285714285714285714286",
+        "exact_rational": "95/28",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 3.392857142857143
+      },
+      "id": "fixed_037",
+      "log_likelihood": -2.5015314672778413,
+      "log_likelihood_decimal_60": "-2.5015314672778413779037865397767724468302836803795345624813",
+      "parameters": {
+        "p": 1.25,
+        "q": 2.0,
+        "v": 8.0
+      },
+      "population_mean": {
+        "decimal_60": "10.0",
+        "exact_rational": "10",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 10.0
+      },
+      "posterior_shape": 4.5,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 2.5015314672778404,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 3.3928571428571423
+      },
+      "x": 2
+    },
+    {
+      "average_value": 7.5,
+      "conditional_mean": {
+        "decimal_60": "7.79411764705882352941176470588235294117647058823529411764706",
+        "exact_rational": "265/34",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 7.794117647058823
+      },
+      "id": "fixed_038",
+      "log_likelihood": -2.868855258611817,
+      "log_likelihood_decimal_60": "-2.86885525861181661660238804257774657629971644391442148069132",
+      "parameters": {
+        "p": 1.25,
+        "q": 2.0,
+        "v": 8.0
+      },
+      "population_mean": {
+        "decimal_60": "10.0",
+        "exact_rational": "10",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 10.0
+      },
+      "posterior_shape": 9.5,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 2.8688552586118163,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 7.794117647058823
+      },
+      "x": 6
+    },
+    {
+      "average_value": 123.25,
+      "conditional_mean": {
+        "decimal_60": "112.954545454545454545454545454545454545454545454545454545455",
+        "exact_rational": "2485/22",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 112.95454545454545
+      },
+      "id": "fixed_039",
+      "log_likelihood": -9.839134297623247,
+      "log_likelihood_decimal_60": "-9.83913429762324566573909969796066973113968258820500608702364",
+      "parameters": {
+        "p": 1.25,
+        "q": 2.0,
+        "v": 8.0
+      },
+      "population_mean": {
+        "decimal_60": "10.0",
+        "exact_rational": "10",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 10.0
+      },
+      "posterior_shape": 12.0,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 9.83913429762326,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 112.95454545454545
+      },
+      "x": 8
+    },
+    {
+      "average_value": 4096.0,
+      "conditional_mean": {
+        "decimal_60": "3969.30232558139534883720930232558139534883720930232558139535",
+        "exact_rational": "170680/43",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 3969.3023255813955
+      },
+      "id": "fixed_040",
+      "log_likelihood": -20.319227201894908,
+      "log_likelihood_decimal_60": "-20.3192272018949061498182450756148594492151268478917979999834",
+      "parameters": {
+        "p": 1.25,
+        "q": 2.0,
+        "v": 8.0
+      },
+      "population_mean": {
+        "decimal_60": "10.0",
+        "exact_rational": "10",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 10.0
+      },
+      "posterior_shape": 33.25,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 20.31922720189499,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 3969.302325581395
+      },
+      "x": 25
+    },
+    {
+      "average_value": 0.03125,
+      "conditional_mean": {
+        "decimal_60": "9.24519230769230769230769230769230769230769230769230769230769",
+        "exact_rational": "1923/208",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 9.245192307692308
+      },
+      "id": "fixed_041",
+      "log_likelihood": -11.542897745157225,
+      "log_likelihood_decimal_60": "-11.5428977451572243940811665947279192397708373452024383637012",
+      "parameters": {
+        "p": 3.0,
+        "q": 4.5,
+        "v": 20.0
+      },
+      "population_mean": {
+        "decimal_60": "17.1428571428571428571428571428571428571428571428571428571429",
+        "exact_rational": "120/7",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 17.142857142857142
+      },
+      "posterior_shape": 7.5,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 11.542897745157227,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 9.245192307692307
+      },
+      "x": 1
+    },
+    {
+      "average_value": 0.75,
+      "conditional_mean": {
+        "decimal_60": "6.78947368421052631578947368421052631578947368421052631578947",
+        "exact_rational": "129/19",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 6.7894736842105265
+      },
+      "id": "fixed_042",
+      "log_likelihood": -9.313890961029978,
+      "log_likelihood_decimal_60": "-9.31389096102997758940871087338629389302998199636459889950569",
+      "parameters": {
+        "p": 3.0,
+        "q": 4.5,
+        "v": 20.0
+      },
+      "population_mean": {
+        "decimal_60": "17.1428571428571428571428571428571428571428571428571428571429",
+        "exact_rational": "120/7",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 17.142857142857142
+      },
+      "posterior_shape": 10.5,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 9.31389096102998,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 6.7894736842105265
+      },
+      "x": 2
+    },
+    {
+      "average_value": 7.5,
+      "conditional_mean": {
+        "decimal_60": "9.06976744186046511627906976744186046511627906976744186046512",
+        "exact_rational": "390/43",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 9.069767441860465
+      },
+      "id": "fixed_043",
+      "log_likelihood": -2.976727771505938,
+      "log_likelihood_decimal_60": "-2.97672777150593802902913802815428473316358018943703368297732",
+      "parameters": {
+        "p": 3.0,
+        "q": 4.5,
+        "v": 20.0
+      },
+      "population_mean": {
+        "decimal_60": "17.1428571428571428571428571428571428571428571428571428571429",
+        "exact_rational": "120/7",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 17.142857142857142
+      },
+      "posterior_shape": 22.5,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 2.9767277715059492,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 9.069767441860465
+      },
+      "x": 6
+    },
+    {
+      "average_value": 123.25,
+      "conditional_mean": {
+        "decimal_60": "109.745454545454545454545454545454545454545454545454545454545",
+        "exact_rational": "6036/55",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 109.74545454545455
+      },
+      "id": "fixed_044",
+      "log_likelihood": -10.768416870325385,
+      "log_likelihood_decimal_60": "-10.7684168703253851653625637927277003731388400955529956043496",
+      "parameters": {
+        "p": 3.0,
+        "q": 4.5,
+        "v": 20.0
+      },
+      "population_mean": {
+        "decimal_60": "17.1428571428571428571428571428571428571428571428571428571429",
+        "exact_rational": "120/7",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 17.142857142857142
+      },
+      "posterior_shape": 28.5,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 10.76841687032541,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 109.74545454545455
+      },
+      "x": 8
+    },
+    {
+      "average_value": 4096.0,
+      "conditional_mean": {
+        "decimal_60": "3914.14012738853503184713375796178343949044585987261146496815",
+        "exact_rational": "614520/157",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 3914.140127388535
+      },
+      "id": "fixed_045",
+      "log_likelihood": -29.68924493563638,
+      "log_likelihood_decimal_60": "-29.6892449356363824747582259216930727909764413375194359743478",
+      "parameters": {
+        "p": 3.0,
+        "q": 4.5,
+        "v": 20.0
+      },
+      "population_mean": {
+        "decimal_60": "17.1428571428571428571428571428571428571428571428571428571429",
+        "exact_rational": "120/7",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 17.142857142857142
+      },
+      "posterior_shape": 79.5,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 29.689244935636566,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 3914.140127388535
+      },
+      "x": 25
+    },
+    {
+      "average_value": 0.03125,
+      "conditional_mean": {
+        "decimal_60": "0.0203684210526315789473684210526315789473684210526315789473684",
+        "exact_rational": "387/19000",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 0.020368421052631577
+      },
+      "id": "fixed_046",
+      "log_likelihood": -11.387977467586783,
+      "log_likelihood_decimal_60": "-11.3879774675867834172010760075989354923975514071224983709316",
+      "parameters": {
+        "p": 12.0,
+        "q": 8.0,
+        "v": 0.001
+      },
+      "population_mean": {
+        "decimal_60": "0.00171428571428571428571428571428571428571428571428571428571429",
+        "exact_rational": "3/1750",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 0.0017142857142857142
+      },
+      "posterior_shape": 20.0,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 11.387977467586765,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 0.020368421052631577
+      },
+      "x": 1
+    },
+    {
+      "average_value": 0.75,
+      "conditional_mean": {
+        "decimal_60": "0.581032258064516129032258064516129032258064516129032258064516",
+        "exact_rational": "4503/7750",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 0.5810322580645161
+      },
+      "id": "fixed_047",
+      "log_likelihood": -40.27902062516625,
+      "log_likelihood_decimal_60": "-40.2790206251662444288113420933399635266689739135767614042727",
+      "parameters": {
+        "p": 12.0,
+        "q": 8.0,
+        "v": 0.001
+      },
+      "population_mean": {
+        "decimal_60": "0.00171428571428571428571428571428571428571428571428571428571429",
+        "exact_rational": "3/1750",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 0.0017142857142857142
+      },
+      "posterior_shape": 32.0,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 40.279020625166225,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 0.5810322580645161
+      },
+      "x": 2
+    },
+    {
+      "average_value": 7.5,
+      "conditional_mean": {
+        "decimal_60": "6.83559493670886075949367088607594936708860759493670886075949",
+        "exact_rational": "135003/19750",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 6.835594936708861
+      },
+      "id": "fixed_048",
+      "log_likelihood": -61.66781008145076,
+      "log_likelihood_decimal_60": "-61.6678100814507627302048135754647673275896040704072160442375",
+      "parameters": {
+        "p": 12.0,
+        "q": 8.0,
+        "v": 0.001
+      },
+      "population_mean": {
+        "decimal_60": "0.00171428571428571428571428571428571428571428571428571428571429",
+        "exact_rational": "3/1750",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 0.0017142857142857142
+      },
+      "posterior_shape": 80.0,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 61.66781008145085,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 6.835594936708861
+      },
+      "x": 6
+    },
+    {
+      "average_value": 123.25,
+      "conditional_mean": {
+        "decimal_60": "114.873902912621359223300970873786407766990291262135922330097",
+        "exact_rational": "2958003/25750",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 114.87390291262136
+      },
+      "id": "fixed_049",
+      "log_likelihood": -86.95163571616669,
+      "log_likelihood_decimal_60": "-86.9516357161666958333067260664789256441858815804101043181459",
+      "parameters": {
+        "p": 12.0,
+        "q": 8.0,
+        "v": 0.001
+      },
+      "population_mean": {
+        "decimal_60": "0.00171428571428571428571428571428571428571428571428571428571429",
+        "exact_rational": "3/1750",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 0.0017142857142857142
+      },
+      "posterior_shape": 104.0,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 86.95163571616672,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 114.87390291262138
+      },
+      "x": 8
+    },
+    {
+      "average_value": 4096.0,
+      "conditional_mean": {
+        "decimal_60": "4002.60590228013029315960912052117263843648208469055374592834",
+        "exact_rational": "307200003/76750",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 4002.60590228013
+      },
+      "id": "fixed_050",
+      "log_likelihood": -118.67528381031217,
+      "log_likelihood_decimal_60": "-118.67528381031216862509800789471790689885987036926179994597",
+      "parameters": {
+        "p": 12.0,
+        "q": 8.0,
+        "v": 0.001
+      },
+      "population_mean": {
+        "decimal_60": "0.00171428571428571428571428571428571428571428571428571428571429",
+        "exact_rational": "3/1750",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 0.0017142857142857142
+      },
+      "posterior_shape": 308.0,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 118.67528381031207,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 4002.60590228013
+      },
+      "x": 25
+    },
+    {
+      "average_value": 0.03125,
+      "conditional_mean": {
+        "decimal_60": "1025.17541899441340782122905027932960893854748603351955307263",
+        "exact_rational": "917532/895",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 1025.1754189944133
+      },
+      "id": "fixed_051",
+      "log_likelihood": -5.766304461199465,
+      "log_likelihood_decimal_60": "-5.76630446119946516157960715553926752399819660845945002308722",
+      "parameters": {
+        "p": 0.875,
+        "q": 0.9990234375,
+        "v": 1024.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 1.8740234375,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 5.766304461199466,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 1025.1754189944634
+      },
+      "x": 1
+    },
+    {
+      "average_value": 0.75,
+      "conditional_mean": {
+        "decimal_60": "513.036292573981016192071468453378001116694584031267448352875",
+        "exact_rational": "918848/1791",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 513.036292573981
+      },
+      "id": "fixed_052",
+      "log_likelihood": -10.578601774783019,
+      "log_likelihood_decimal_60": "-10.5786017747830181625743460185448344997127825394228842526404",
+      "parameters": {
+        "p": 0.875,
+        "q": 0.9990234375,
+        "v": 1024.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 2.7490234375,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 10.57860177478302,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 513.0362925739945
+      },
+      "x": 2
+    },
+    {
+      "average_value": 7.5,
+      "conditional_mean": {
+        "decimal_60": "178.199813953488372093023255813953488372093023255813953488372",
+        "exact_rational": "957824/5375",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 178.19981395348836
+      },
+      "id": "fixed_053",
+      "log_likelihood": -17.032950078283438,
+      "log_likelihood_decimal_60": "-17.0329500782834387548976809088623862968484195712591872837317",
+      "parameters": {
+        "p": 0.875,
+        "q": 0.9990234375,
+        "v": 1024.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 6.2490234375,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 17.03295007828344,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 178.19981395348378
+      },
+      "x": 6
+    },
+    {
+      "average_value": 123.25,
+      "conditional_mean": {
+        "decimal_60": "251.285056508999581414817915445793218920050230221850146504814",
+        "exact_rational": "600320/2389",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 251.2850565089996
+      },
+      "id": "fixed_054",
+      "log_likelihood": -8.530232581260806,
+      "log_likelihood_decimal_60": "-8.53023258126080682664965358344700089883494625693526275768358",
+      "parameters": {
+        "p": 0.875,
+        "q": 0.9990234375,
+        "v": 1024.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 7.9990234375,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 8.530232581260812,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 251.28505650901252
+      },
+      "x": 8
+    },
+    {
+      "average_value": 4096.0,
+      "conditional_mean": {
+        "decimal_60": "4137.14469395955176570382606366355640876824858252600562525113",
+        "exact_rational": "92667904/22399",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 4137.144693959552
+      },
+      "id": "fixed_055",
+      "log_likelihood": -10.064298418772344,
+      "log_likelihood_decimal_60": "-10.064298418772343856240942049491328609687688395929383408362",
+      "parameters": {
+        "p": 0.875,
+        "q": 0.9990234375,
+        "v": 1024.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "posterior_shape": 22.8740234375,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 10.064298418772353,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 4137.144693959518
+      },
+      "x": 25
+    },
+    {
+      "average_value": 0.03125,
+      "conditional_mean": {
+        "decimal_60": "612.264030612244897959183673469387755102040816326530612244898",
+        "exact_rational": "480015/784",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 612.2640306122449
+      },
+      "id": "fixed_056",
+      "log_likelihood": -273.7717412342652,
+      "log_likelihood_decimal_60": "-273.771741234265244578879957300916138995924614667629546497244",
+      "parameters": {
+        "p": 30.0,
+        "q": 20.0,
+        "v": 1000.0
+      },
+      "population_mean": {
+        "decimal_60": "1578.94736842105263157894736842105263157894736842105263157895",
+        "exact_rational": "30000/19",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 1578.9473684210527
+      },
+      "posterior_shape": 50.0,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 273.7717412342653,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 612.2640306122449
+      },
+      "x": 1
+    },
+    {
+      "average_value": 0.75,
+      "conditional_mean": {
+        "decimal_60": "380.316455696202531645569620253164556962025316455696202531646",
+        "exact_rational": "30045/79",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 380.3164556962025
+      },
+      "id": "fixed_057",
+      "log_likelihood": -344.5522536675146,
+      "log_likelihood_decimal_60": "-344.552253667514612627832008807881636312328656106765611912618",
+      "parameters": {
+        "p": 30.0,
+        "q": 20.0,
+        "v": 1000.0
+      },
+      "population_mean": {
+        "decimal_60": "1578.94736842105263157894736842105263157894736842105263157895",
+        "exact_rational": "30000/19",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 1578.9473684210527
+      },
+      "posterior_shape": 80.0,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 344.5522536675147,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 380.31645569620247
+      },
+      "x": 2
+    },
+    {
+      "average_value": 7.5,
+      "conditional_mean": {
+        "decimal_60": "157.537688442211055276381909547738693467336683417085427135678",
+        "exact_rational": "31350/199",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 157.53768844221105
+      },
+      "id": "fixed_058",
+      "log_likelihood": -503.4763527538504,
+      "log_likelihood_decimal_60": "-503.476352753850403430111867586860918782841299219729796206987",
+      "parameters": {
+        "p": 30.0,
+        "q": 20.0,
+        "v": 1000.0
+      },
+      "population_mean": {
+        "decimal_60": "1578.94736842105263157894736842105263157894736842105263157895",
+        "exact_rational": "30000/19",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 1578.9473684210527
+      },
+      "posterior_shape": 200.0,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 503.4763527538505,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 157.53768844221102
+      },
+      "x": 6
+    },
+    {
+      "average_value": 123.25,
+      "conditional_mean": {
+        "decimal_60": "230.038610038610038610038610038610038610038610038610038610039",
+        "exact_rational": "59580/259",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 230.03861003861005
+      },
+      "id": "fixed_059",
+      "log_likelihood": -115.545873514414,
+      "log_likelihood_decimal_60": "-115.545873514413993021943621106261909520559668430161932928897",
+      "parameters": {
+        "p": 30.0,
+        "q": 20.0,
+        "v": 1000.0
+      },
+      "population_mean": {
+        "decimal_60": "1578.94736842105263157894736842105263157894736842105263157895",
+        "exact_rational": "30000/19",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 1578.9473684210527
+      },
+      "posterior_shape": 260.0,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 115.5458735144141,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 230.03861003861
+      },
+      "x": 8
+    },
+    {
+      "average_value": 4096.0,
+      "conditional_mean": {
+        "decimal_60": "4033.81014304291287386215864759427828348504551365409622886866",
+        "exact_rational": "3102000/769",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 4033.810143042913
+      },
+      "id": "fixed_060",
+      "log_likelihood": -15.065806702272848,
+      "log_likelihood_decimal_60": "-15.0658067022728482305668162736231120664607695922134934059194",
+      "parameters": {
+        "p": 30.0,
+        "q": 20.0,
+        "v": 1000.0
+      },
+      "population_mean": {
+        "decimal_60": "1578.94736842105263157894736842105263157894736842105263157895",
+        "exact_rational": "30000/19",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 1578.9473684210527
+      },
+      "posterior_shape": 770.0,
+      "reference_assessment": "agrees_on_finite_conditional_mean",
+      "reference_one_row_nll": 15.065806702270493,
+      "reference_raw_conditional_mean": {
+        "status": "finite",
+        "symbol": null,
+        "value": 4033.810143042913
+      },
+      "x": 25
+    }
+  ],
+  "population_only_cases": [
+    {
+      "id": "population_01",
+      "parameters": {
+        "p": 0.125,
+        "q": 0.25,
+        "v": 0.75
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "scope": "population_only_no_observed_average_or_likelihood",
+      "x": 0
+    },
+    {
+      "id": "population_02",
+      "parameters": {
+        "p": 0.25,
+        "q": 0.5,
+        "v": 2.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "scope": "population_only_no_observed_average_or_likelihood",
+      "x": 0
+    },
+    {
+      "id": "population_03",
+      "parameters": {
+        "p": 0.5,
+        "q": 1.0,
+        "v": 3.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "scope": "population_only_no_observed_average_or_likelihood",
+      "x": 0
+    },
+    {
+      "id": "population_04",
+      "parameters": {
+        "p": 2.0,
+        "q": 1.0,
+        "v": 7.5
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "scope": "population_only_no_observed_average_or_likelihood",
+      "x": 0
+    },
+    {
+      "id": "population_05",
+      "parameters": {
+        "p": 3.25,
+        "q": 1.0,
+        "v": 0.125
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "scope": "population_only_no_observed_average_or_likelihood",
+      "x": 0
+    },
+    {
+      "id": "population_06",
+      "parameters": {
+        "p": 0.75,
+        "q": 0.875,
+        "v": 13.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "scope": "population_only_no_observed_average_or_likelihood",
+      "x": 0
+    },
+    {
+      "id": "population_07",
+      "parameters": {
+        "p": 0.25,
+        "q": 1.0009765625,
+        "v": 0.125
+      },
+      "population_mean": {
+        "decimal_60": "32.0",
+        "exact_rational": "32",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 32.0
+      },
+      "scope": "population_only_no_observed_average_or_likelihood",
+      "x": 0
+    },
+    {
+      "id": "population_08",
+      "parameters": {
+        "p": 1.25,
+        "q": 2.0,
+        "v": 8.0
+      },
+      "population_mean": {
+        "decimal_60": "10.0",
+        "exact_rational": "10",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 10.0
+      },
+      "scope": "population_only_no_observed_average_or_likelihood",
+      "x": 0
+    },
+    {
+      "id": "population_09",
+      "parameters": {
+        "p": 3.0,
+        "q": 4.5,
+        "v": 20.0
+      },
+      "population_mean": {
+        "decimal_60": "17.1428571428571428571428571428571428571428571428571428571429",
+        "exact_rational": "120/7",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 17.142857142857142
+      },
+      "scope": "population_only_no_observed_average_or_likelihood",
+      "x": 0
+    },
+    {
+      "id": "population_10",
+      "parameters": {
+        "p": 12.0,
+        "q": 8.0,
+        "v": 0.001
+      },
+      "population_mean": {
+        "decimal_60": "0.00171428571428571428571428571428571428571428571428571428571429",
+        "exact_rational": "3/1750",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 0.0017142857142857142
+      },
+      "scope": "population_only_no_observed_average_or_likelihood",
+      "x": 0
+    },
+    {
+      "id": "population_11",
+      "parameters": {
+        "p": 0.875,
+        "q": 0.9990234375,
+        "v": 1024.0
+      },
+      "population_mean": {
+        "decimal_60": null,
+        "exact_rational": null,
+        "required_api_action": "refuse_unbounded_mean",
+        "status": "unbounded",
+        "value": null
+      },
+      "scope": "population_only_no_observed_average_or_likelihood",
+      "x": 0
+    },
+    {
+      "id": "population_12",
+      "parameters": {
+        "p": 30.0,
+        "q": 20.0,
+        "v": 1000.0
+      },
+      "population_mean": {
+        "decimal_60": "1578.94736842105263157894736842105263157894736842105263157895",
+        "exact_rational": "30000/19",
+        "required_api_action": "return_finite_mean",
+        "status": "finite",
+        "value": 1578.9473684210527
+      },
+      "scope": "population_only_no_observed_average_or_likelihood",
+      "x": 0
+    }
+  ]
+}

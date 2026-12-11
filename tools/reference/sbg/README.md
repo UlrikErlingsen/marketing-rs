@@ -13,7 +13,7 @@ The generator writes `sbg.json` and `validation.json` to the supplied directory.
 
 ## Distribution convention
 
-Peter S. Fader and Bruce G. S. Hardie define the sBG distribution in [How to project customer retention, 2007](https://doi.org/10.1002/dir.20074), Journal of Interactive Marketing 21, pages 76-90. Their equations 5 and 6 identify the churn mass and survivor function. Equation 2 defines retention; B3 gives the censored loglikelihood.
+Peter S. Fader and Bruce G. S. Hardie define the sBG distribution in [How to project customer retention, 2007](https://doi.org/10.1002/dir.20074), Journal of Interactive Marketing 21, pages 76-90 (read in the authors' May 2006 working paper). Their equations 5 and 6 identify the churn mass and survivor function. Equation 2 defines retention; B3 gives the censored loglikelihood.
 
 SciPy's documented beta-negative-binomial mass at `n=1` equals that churn mass after shifting the failure count `K` by one. Therefore `T=K+1`, `S(t)=P(T>t)=P(K>=t)`, and `S(t)=betanbinom.sf(t-1,1,alpha,beta)`. Churn at period `t` uses `betanbinom.pmf(t-1,1,alpha,beta)`. Retention is the ratio of consecutive survivor probabilities. The mean duration is `betanbinom.mean(1,alpha,beta)+1`. A null mean denotes an unbounded expectation when `alpha<=1`.
 
@@ -35,4 +35,4 @@ The generator checks fixed values against direct beta-function evaluations at 60
 
 The recommended absolute tolerances in `sbg.json` are `1e-9` for fixed values, `5e-5` for fitted parameters, `1e-7` for fitted loglikelihoods, `2e-5` for fitted curve probabilities, and `0.002` for a finite fitted mean. The largest discrepancy across fitted starts is below `2.1e-7` for parameters and `1e-12` for likelihoods in the recorded run. The wider fit tolerances allow different optimizer stopping rules. They are numerical comparison thresholds, not confidence limits.
 
-The inherited SciPy survival implementation subtracts a finite mass sum from one. The checks qualify the supplied parameters and periods through 20. They make no claim about numerical accuracy arbitrarily far into the tail.
+SciPy's survival function for `betanbinom`, which that distribution inherits from SciPy's discrete-distribution base class, subtracts a finite mass sum from one. The checks qualify the supplied parameters and periods through 20. They make no claim about numerical accuracy arbitrarily far into the tail.

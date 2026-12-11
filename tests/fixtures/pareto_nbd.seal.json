@@ -1,0 +1,12 @@
+{
+  "all_public_files_accounted_for": true,
+  "fit_customer_count": 1000,
+  "fixed_case_count": 52,
+  "manifest_file": "manifest.json",
+  "manifest_sha256": "56f3d567beeb41cd3d527141a20b594ad713df1c11ddc803d420f4f46a8e88ac",
+  "public_file_count": 45,
+  "public_total_bytes": 1484022,
+  "schema": 1,
+  "separate_process_regeneration": "byte_identical",
+  "validator": "passed"
+}

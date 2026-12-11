@@ -1,10 +1,10 @@
 [package]
 name = "marketing"
-version = "0.2.2"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT OR Apache-2.0"
-description = "Marketing formulas and customer lifetime models, tested against independent answer keys"
+description = "Marketing methods, tested against independent answer keys"
 authors = ["Ulrik Øhrn Erlingsen"]
 documentation = "https://docs.rs/marketing"
 repository = "https://github.com/UlrikErlingsen/marketing-rs"
@@ -14,11 +14,26 @@ readme = "README.md"
 publish = true
 include = ["/src/**", "/examples/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/CONTRIBUTING.md", "/LICENSE-MIT", "/LICENSE-APACHE", "/CHANGELOG.md", "/licenses/**"]
 
+[package.metadata.docs.rs]
+features = ["serde"]
+
 [dependencies]
 statrs = { version = "0.18.0", default-features = false }
+serde = { version = "1", features = ["derive"], optional = true }
+
+[features]
+# Serialize and Deserialize on parameters, histories and plain results, and Serialize on fits. Off by default.
+serde = ["dep:serde"]
 
 [dev-dependencies]
+proptest = { version = "1.12.0", default-features = false, features = ["std"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 csv = "1"
 sha2 = "0.10"
+num-bigint = "0.4.8"
+num-rational = "0.4.2"
+num-traits = "0.2.19"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(repository_tests)'] }

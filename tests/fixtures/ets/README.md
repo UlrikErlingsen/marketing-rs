@@ -1,0 +1,15 @@
+# Synthetic additive ETS answers
+
+This bundle contains 46 fixed known-state cases, 14 invalid-input records and three known-state smoothing fits. The principal reference is BSD-3-Clause statsmodels 0.15.0 ETSModel. Exact Fraction outputs and a separate Decimal validator check the fixed mathematics. Raw package results and failures remain visible per output. Read METHODS.md before comparing state arrays or fit scores.
+
+`fixed.json` pairs each input with exact rational values, independent floating answers, raw package results and output qualification. `fits.json` stores all starts, raw ML results, independent analytic-gradient solves, objective and score checks, local curvature and forecasts. `fit-outcomes.json` records refusal policies and scaling checks. JSON has no bare NaN or Infinity; raw nonfinite values use explicit tagged objects.
+
+`provenance.json` records the published wheel and source archive hashes, the release source commit, installed-source checks, interpreter and numerical runtime hashes. `requirements.txt` pins the dependency closure with wheel hashes for the recorded macOS arm64 CPython 3.13 environment. It intentionally omits unrelated installed packages. Full dependency notices are under licenses/. The dependency closure includes formulaic and its dependencies because the release declares them, even though ETSModel does not use formulas here.
+
+To regenerate with the recorded runtime, install the pinned requirements using pip's `--require-hashes` option. Run `python generate.py --output NEW_DIRECTORY` in a separate process. The generator sets all numerical pool limits to one before importing numerical libraries and checks loaded pool thread counts. The output directory must not exist. Before creating it, the generator checks the complete source tree against a fixed inventory, rejects links, special entries and unexpected files, then copies the approved regular files from checked descriptors. It recomputes every numerical JSON file and manifest. It does not access a network or any other project.
+
+Run `python validate.py BUNDLE_DIRECTORY --seal EXTERNAL_SEAL_JSON`. The validator uses only the standard library and does not import the generator, package or native implementation. It checks strict JSON, complete file accounting, hashes, independent high-precision arithmetic, transformation laws, all invalid records, fit gradients, objectives and forecast policy. Without `--seal`, it still checks the manifest and all mathematical invariants but cannot authenticate the manifest's own bytes.
+
+`manifest.json` accounts for every file except itself. A separate seal outside the bundle hashes the manifest. There is no circular self-hash. Two separate-process generations must match every file byte for byte before the directory becomes read-only. The external seal is the trust anchor; preserve it separately.
+
+Original material is MIT OR Apache-2.0. Third-party licenses retain their terms. The installed reference is used only to prepare test answers. No Python runtime is required by a native consumer of these JSON files.

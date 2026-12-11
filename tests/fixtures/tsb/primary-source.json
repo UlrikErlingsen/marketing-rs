@@ -1,0 +1,68 @@
+{
+  "DOI": "10.1016/j.ejor.2011.05.018",
+  "URL": "https://doi.org/10.1016/j.ejor.2011.05.018",
+  "author": [
+    {
+      "affiliation": [],
+      "family": "Teunter",
+      "given": "Ruud H.",
+      "role": [
+        {
+          "role": "author",
+          "vocabulary": "crossref"
+        }
+      ],
+      "sequence": "first"
+    },
+    {
+      "affiliation": [],
+      "family": "Syntetos",
+      "given": "Aris A.",
+      "role": [
+        {
+          "role": "author",
+          "vocabulary": "crossref"
+        }
+      ],
+      "sequence": "additional"
+    },
+    {
+      "affiliation": [],
+      "family": "Zied Babai",
+      "given": "M.",
+      "role": [
+        {
+          "role": "author",
+          "vocabulary": "crossref"
+        }
+      ],
+      "sequence": "additional"
+    }
+  ],
+  "author_repository_pdf": {
+    "sha256": "84ab88b28e941eed6158128d94058a3421081c5680dc92ce97aef27979be333d",
+    "url": "https://pure.rug.nl/ws/portalfiles/portal/145394864/Intermittent_demand_Linking_forecasting_to_inventory_obsolescence.pdf",
+    "version": "Published version of record; not included"
+  },
+  "container-title": [
+    "European Journal of Operational Research"
+  ],
+  "crossref_response_sha256": "e51df6839ffce6d65adb6428eb06438a96bedd4f2b1c57c1c68595d3ee258d96",
+  "crossref_url": "https://api.crossref.org/works/10.1016/j.ejor.2011.05.018",
+  "issue": "3",
+  "page": "606-615",
+  "published": {
+    "date-parts": [
+      [
+        2011,
+        11
+      ]
+    ]
+  },
+  "publisher": "Elsevier BV",
+  "title": [
+    "Intermittent demand: Linking forecasting to inventory obsolescence"
+  ],
+  "verification": "Independent Crossref response and author institution published PDF. Section 3.1 defines updates and phase; the numerical study uses supplied true starting values.",
+  "volume": "214"
+}

@@ -1,0 +1,1650 @@
+[
+  {
+    "id": "short_000",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_001",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_002",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_003",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_004",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_005",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_006",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_007",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_008",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_009",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_010",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_011",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_012",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_013",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_014",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_015",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_016",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_017",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_018",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_019",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_020",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_021",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_022",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_023",
+    "parameters": {
+      "r": 0.05,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_024",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_025",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_026",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_027",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_028",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_029",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_030",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_031",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_032",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_033",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_034",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_035",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_036",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_037",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_038",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_039",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_040",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_041",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_042",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_043",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_044",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_045",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_046",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_047",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_048",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_049",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_050",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_051",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_052",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_053",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_054",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_055",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_056",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_057",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_058",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_059",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_060",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_061",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_062",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_063",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_064",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_065",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_066",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_067",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_068",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_069",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_070",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_071",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_072",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_073",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_074",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_075",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_076",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_077",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_078",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_079",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 0.2,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_080",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_081",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_082",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_083",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_084",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_085",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_086",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_087",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_088",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_089",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_090",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_091",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 0.01
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "short_092",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1.0000000000000001e-16
+  },
+  {
+    "id": "short_093",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "short_094",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "short_095",
+    "parameters": {
+      "r": 1024.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 0.0025
+  },
+  {
+    "id": "subtraction_1e-16",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-16
+  },
+  {
+    "id": "subtraction_1e-12",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-12
+  },
+  {
+    "id": "subtraction_1e-08",
+    "parameters": {
+      "r": 0.8,
+      "alpha": 5.0,
+      "a": 2.0,
+      "b": 3.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 1e-08
+  },
+  {
+    "id": "euler_100.0",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 10.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 2500.0
+  },
+  {
+    "id": "euler_10000.0",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 10.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 250000.0
+  },
+  {
+    "id": "euler_100000000.0",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 10.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 2500000000.0
+  },
+  {
+    "id": "euler_1000000000000.0",
+    "parameters": {
+      "r": 8.0,
+      "alpha": 5.0,
+      "a": 5.0,
+      "b": 10.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "weight": 1.0
+    },
+    "horizon": 25000000000000.0
+  }
+]

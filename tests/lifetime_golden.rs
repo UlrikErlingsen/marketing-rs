@@ -27,9 +27,9 @@ fn bg_p(v: &Value) -> bg::Parameters {
 }
 fn bg_h(v: &Value) -> bg::History {
     bg::History {
-        x: v["x"].as_u64().unwrap() as u32,
-        tx: n(v, "tx"),
-        t: n(v, "t"),
+        repeat_purchases: v["x"].as_u64().unwrap() as u32,
+        last_repeat_age: n(v, "tx"),
+        observed_age: n(v, "t"),
         weight: n(v, "weight"),
     }
 }
@@ -43,9 +43,9 @@ fn bb_p(v: &Value) -> bb::Parameters {
 }
 fn bb_h(v: &Value) -> bb::History {
     bb::History {
-        n: v["n"].as_u64().unwrap() as u32,
-        tx: v["tx"].as_u64().unwrap() as u32,
-        x: v["x"].as_u64().unwrap() as u32,
+        opportunities: v["n"].as_u64().unwrap() as u32,
+        last_repeat_opportunity: v["tx"].as_u64().unwrap() as u32,
+        repeat_purchases: v["x"].as_u64().unwrap() as u32,
         weight: n(v, "weight"),
     }
 }
@@ -103,7 +103,7 @@ fn positive_age_bgnbd_fixed_cases_match_lifetimes_and_zero_age_is_refused() {
     for row in raw["fixed_cases"].as_array().unwrap() {
         let p = bg_p(&row["parameters"]);
         let h = bg_h(&row["history"]);
-        if h.t == 0. {
+        if h.observed_age == 0. {
             assert!(bg::log_likelihood(p, h).is_err());
             assert!(bg::predict(p, h, n(row, "horizon")).is_err());
             refused += 1;
@@ -149,12 +149,12 @@ fn bgnbd_synthetic_mle_matches_independent_optimum_and_is_stationary() {
     assert_eq!(rows.len(), 1000);
     let a = bg::fit(&rows).unwrap();
     let e = &fit["expected"];
-    assert_eq!(a.converged, e["converged"].as_bool().unwrap());
+    assert_eq!(a.converged(), e["converged"].as_bool().unwrap());
     for (key, value) in [
-        ("r", a.parameters.r),
-        ("alpha", a.parameters.alpha),
-        ("a", a.parameters.a),
-        ("b", a.parameters.b),
+        ("r", a.parameters().r),
+        ("alpha", a.parameters().alpha),
+        ("a", a.parameters().a),
+        ("b", a.parameters().b),
     ] {
         close(
             key,
@@ -165,16 +165,16 @@ fn bgnbd_synthetic_mle_matches_independent_optimum_and_is_stationary() {
     }
     close(
         "BG/NBD fit LL",
-        a.log_likelihood,
+        a.log_likelihood(),
         n(e, "log_likelihood"),
         &rules["mle_total_log_likelihood"],
     );
     stationary(
         [
-            a.parameters.r,
-            a.parameters.alpha,
-            a.parameters.a,
-            a.parameters.b,
+            a.parameters().r,
+            a.parameters().alpha,
+            a.parameters().a,
+            a.parameters().b,
         ]
         .map(f64::ln),
         n(rules, "mle_log_parameter_mean_nll_gradient_max_abs"),
@@ -189,11 +189,7 @@ fn bgnbd_synthetic_mle_matches_independent_optimum_and_is_stationary() {
                 / 1000.
         },
     );
-    let reference = bg::Fit {
-        parameters: bg_p(&e["parameters"]),
-        log_likelihood: n(e, "log_likelihood"),
-        converged: true,
-    };
+    let reference = bg_p(&e["parameters"]);
     for expected in fit["diagnostics"]["predicted_purchases"]
         .as_array()
         .unwrap()
@@ -201,8 +197,7 @@ fn bgnbd_synthetic_mle_matches_independent_optimum_and_is_stationary() {
         let total = rows
             .iter()
             .map(|h| {
-                reference
-                    .predict(*h, n(expected, "horizon"))
+                bg::predict(reference, *h, n(expected, "horizon"))
                     .unwrap()
                     .expected_purchases
             })
@@ -235,13 +230,13 @@ fn bgbb_fixed_likelihoods_and_forecasts_match_lifetimes_and_forward_checks() {
             );
             close(
                 "BG/BB activity",
-                a.probability_alive,
+                a.probability_active_next_opportunity,
                 n(e, "probability_alive"),
                 rule,
             );
             close(
                 "BG/BB mean",
-                a.expected_future_purchases,
+                a.expected_purchases,
                 n(e, "expected_future_purchases"),
                 rule,
             );
@@ -266,11 +261,11 @@ fn fixed_probability_kernels_match_independent_finite_state_calculations() {
             rule,
         );
         if row["status"] == "zero_likelihood" {
-            assert!(bb::probability_alive_no_heterogeneity(h, p, q).is_err());
+            assert!(bb::probability_active_next_opportunity_no_heterogeneity(h, p, q).is_err());
         } else {
             close(
                 "fixed activity",
-                bb::probability_alive_no_heterogeneity(h, p, q).unwrap(),
+                bb::probability_active_next_opportunity_no_heterogeneity(h, p, q).unwrap(),
                 n(&row["expected"], "probability_alive"),
                 rule,
             );
@@ -287,17 +282,17 @@ fn bgbb_synthetic_mle_matches_independent_optimum_and_is_stationary() {
     assert_eq!(rows.len(), 1000);
     let a = bb::fit(&rows).unwrap();
     let e = &fit["expected"];
-    assert_eq!(a.converged, e["converged"].as_bool().unwrap());
-    assert!(!a.at_bound);
+    assert_eq!(a.converged(), e["converged"].as_bool().unwrap());
+    assert_ne!(a.status(), marketing::FitStatus::BoxLimited);
     assert_eq!(
-        a.distinct_histories,
+        a.distinct_histories(),
         fit["diagnostics"]["unique_summary_count"].as_u64().unwrap() as usize
     );
     for (key, value) in [
-        ("alpha", a.parameters.alpha),
-        ("beta", a.parameters.beta),
-        ("gamma", a.parameters.gamma),
-        ("delta", a.parameters.delta),
+        ("alpha", a.parameters().alpha),
+        ("beta", a.parameters().beta),
+        ("gamma", a.parameters().gamma),
+        ("delta", a.parameters().delta),
     ] {
         close(
             key,
@@ -308,16 +303,16 @@ fn bgbb_synthetic_mle_matches_independent_optimum_and_is_stationary() {
     }
     close(
         "BG/BB fit LL",
-        a.log_likelihood,
+        a.log_likelihood(),
         n(e, "log_likelihood"),
         &rules["mle_total_log_likelihood"],
     );
     stationary(
         [
-            a.parameters.alpha,
-            a.parameters.beta,
-            a.parameters.gamma,
-            a.parameters.delta,
+            a.parameters().alpha,
+            a.parameters().beta,
+            a.parameters().gamma,
+            a.parameters().delta,
         ]
         .map(f64::ln),
         n(rules, "mle_log_parameter_mean_nll_gradient_max_abs"),
@@ -342,13 +337,7 @@ fn bgbb_synthetic_mle_matches_independent_optimum_and_is_stationary() {
                 / 1000.
         },
     );
-    let reference = bb::Fit {
-        parameters: bb_p(&e["parameters"]),
-        log_likelihood: n(e, "log_likelihood"),
-        converged: true,
-        at_bound: false,
-        distinct_histories: a.distinct_histories,
-    };
+    let reference = bb_p(&e["parameters"]);
     for expected in fit["diagnostics"]["predicted_purchases"]
         .as_array()
         .unwrap()
@@ -356,10 +345,9 @@ fn bgbb_synthetic_mle_matches_independent_optimum_and_is_stationary() {
         let total = rows
             .iter()
             .map(|h| {
-                reference
-                    .predict(*h, n(expected, "horizon") as u32)
+                bb::predict(reference, *h, n(expected, "horizon") as u32)
                     .unwrap()
-                    .expected_future_purchases
+                    .expected_purchases
             })
             .sum::<f64>();
         close(
@@ -447,22 +435,25 @@ fn sbg_synthetic_fits_match_independent_scipy_and_high_precision_checks() {
         );
         let a = sbg::fit(&survivors).unwrap();
         let e = &row["expected"];
-        assert_eq!(a.converged, e["convergence"]["success"].as_bool().unwrap());
+        assert_eq!(
+            a.converged(),
+            e["convergence"]["success"].as_bool().unwrap()
+        );
         absolute(
             "sBG fitted alpha",
-            a.parameters.alpha,
+            a.parameters().alpha,
             n(e, "alpha"),
             n(tolerances, "fit_parameters_absolute"),
         );
         absolute(
             "sBG fitted beta",
-            a.parameters.beta,
+            a.parameters().beta,
             n(e, "beta"),
             n(tolerances, "fit_parameters_absolute"),
         );
         absolute(
             "sBG fitted LL",
-            a.log_likelihood,
+            a.log_likelihood(),
             n(e, "loglikelihood"),
             n(tolerances, "fit_loglikelihood_absolute"),
         );
@@ -474,20 +465,20 @@ fn sbg_synthetic_fits_match_independent_scipy_and_high_precision_checks() {
         {
             absolute(
                 "sBG fitted survival",
-                a.survival(period as u32).unwrap(),
+                a.survival(period as u32).unwrap().value,
                 expected.as_f64().unwrap(),
                 n(tolerances, "fit_curves_absolute"),
             );
             if period > 0 {
                 absolute(
                     "sBG fitted retention",
-                    a.retention(period as u32).unwrap(),
+                    a.retention(period as u32).unwrap().value,
                     e["curves"]["retention"][period - 1].as_f64().unwrap(),
                     n(tolerances, "fit_curves_absolute"),
                 );
             }
         }
-        let lifetime = a.expected_lifetime().unwrap();
+        let lifetime = a.expected_lifetime().unwrap().value;
         if e["curves"]["mean_duration"].is_null() {
             assert!(lifetime.is_none());
         } else {
@@ -519,5 +510,30 @@ fn sbg_synthetic_fits_match_independent_scipy_and_high_precision_checks() {
                 n(tolerances, "fixed_absolute"),
             );
         }
+    }
+}
+
+#[path = "support/sbg_fit_contract.rs"]
+mod sbg_fit_contract;
+
+/// The status of the two synthetic sBG fits: both are interior maxima (the independent fits converge from every start
+/// to one point with a gradient below 1e-8), so each is `InteriorMaximum` with a covariance and no limit model, and
+/// meets the status contract of `tests/support/sbg_fit_contract.rs`.
+#[test]
+fn sbg_synthetic_fits_report_an_interior_maximum() {
+    let raw = data("sbg.json");
+    for row in raw["fit_cases"].as_array().unwrap() {
+        let survivors: Vec<u64> = serde_json::from_value(row["survivors"].clone()).unwrap();
+        let name = row["name"].as_str().unwrap();
+        assert!(row["expected"]["convergence"]["success"].as_bool().unwrap());
+        let fit = sbg::fit(&survivors).unwrap();
+        sbg_fit_contract::check(&fit, name);
+        assert_eq!(
+            fit.status(),
+            marketing::FitStatus::InteriorMaximum,
+            "{name}"
+        );
+        assert!(fit.log_covariance().is_some(), "{name}");
+        assert!(fit.limit_model().is_none(), "{name}");
     }
 }

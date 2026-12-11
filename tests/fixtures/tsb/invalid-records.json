@@ -1,0 +1,675 @@
+[
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "empty",
+    "input": {
+      "alpha_size": ".25",
+      "beta_probability": ".5",
+      "demand": [],
+      "horizon": 3,
+      "policy": "data_start"
+    },
+    "package": {
+      "message": "index 0 is out of bounds for axis 0 with size 0",
+      "status": "exception",
+      "type": "IndexError",
+      "warnings": []
+    },
+    "required_native_status": "empty_batch"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "negative",
+    "input": {
+      "alpha_size": ".25",
+      "beta_probability": ".5",
+      "demand": [
+        "3",
+        "-1"
+      ],
+      "horizon": 3,
+      "policy": "data_start"
+    },
+    "package": {
+      "raw": {
+        "fitted": {
+          "dtype": "float64",
+          "shape": [
+            2
+          ],
+          "values": [
+            {
+              "nonfinite": "nan"
+            },
+            3.0
+          ]
+        },
+        "mean": {
+          "dtype": "float64",
+          "shape": [
+            3
+          ],
+          "values": [
+            3.0,
+            3.0,
+            3.0
+          ]
+        }
+      },
+      "status": "returned",
+      "warnings": []
+    },
+    "required_native_status": "invalid_demand"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "nan",
+    "input": {
+      "alpha_size": ".25",
+      "beta_probability": ".5",
+      "demand": [
+        "NaN"
+      ],
+      "horizon": 3,
+      "policy": "data_start"
+    },
+    "package": {
+      "message": "ses_forecast requires at least 1 data point",
+      "status": "exception",
+      "type": "ValueError",
+      "warnings": []
+    },
+    "required_native_status": "invalid_demand"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "infinity",
+    "input": {
+      "alpha_size": ".25",
+      "beta_probability": ".5",
+      "demand": [
+        "Infinity"
+      ],
+      "horizon": 3,
+      "policy": "data_start"
+    },
+    "package": {
+      "raw": {
+        "fitted": {
+          "dtype": "float64",
+          "shape": [
+            1
+          ],
+          "values": [
+            {
+              "nonfinite": "nan"
+            }
+          ]
+        },
+        "mean": {
+          "dtype": "float64",
+          "shape": [
+            3
+          ],
+          "values": [
+            {
+              "nonfinite": "positive_infinity"
+            },
+            {
+              "nonfinite": "positive_infinity"
+            },
+            {
+              "nonfinite": "positive_infinity"
+            }
+          ]
+        }
+      },
+      "status": "returned",
+      "warnings": []
+    },
+    "required_native_status": "invalid_demand"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "negative_infinity",
+    "input": {
+      "alpha_size": ".25",
+      "beta_probability": ".5",
+      "demand": [
+        "-Infinity"
+      ],
+      "horizon": 3,
+      "policy": "data_start"
+    },
+    "package": {
+      "message": "ses_forecast requires at least 1 data point",
+      "status": "exception",
+      "type": "ValueError",
+      "warnings": []
+    },
+    "required_native_status": "invalid_demand"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "alpha_negative",
+    "input": {
+      "alpha_size": "-.01",
+      "beta_probability": ".5",
+      "demand": [
+        "3",
+        "0",
+        "7"
+      ],
+      "horizon": 3,
+      "policy": "data_start"
+    },
+    "package": {
+      "raw": {
+        "fitted": {
+          "dtype": "float64",
+          "shape": [
+            3
+          ],
+          "values": [
+            {
+              "nonfinite": "nan"
+            },
+            3.0000000000000004,
+            1.5000000000000002
+          ]
+        },
+        "mean": {
+          "dtype": "float64",
+          "shape": [
+            3
+          ],
+          "values": [
+            2.2200000000000006,
+            2.2200000000000006,
+            2.2200000000000006
+          ]
+        }
+      },
+      "status": "returned",
+      "warnings": []
+    },
+    "required_native_status": "invalid_coefficient"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "alpha_above_one",
+    "input": {
+      "alpha_size": "1.01",
+      "beta_probability": ".5",
+      "demand": [
+        "3",
+        "0",
+        "7"
+      ],
+      "horizon": 3,
+      "policy": "data_start"
+    },
+    "package": {
+      "raw": {
+        "fitted": {
+          "dtype": "float64",
+          "shape": [
+            3
+          ],
+          "values": [
+            {
+              "nonfinite": "nan"
+            },
+            3.0,
+            1.5
+          ]
+        },
+        "mean": {
+          "dtype": "float64",
+          "shape": [
+            3
+          ],
+          "values": [
+            5.28,
+            5.28,
+            5.28
+          ]
+        }
+      },
+      "status": "returned",
+      "warnings": []
+    },
+    "required_native_status": "invalid_coefficient"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "beta_negative",
+    "input": {
+      "alpha_size": ".25",
+      "beta_probability": "-.01",
+      "demand": [
+        "3",
+        "0",
+        "7"
+      ],
+      "horizon": 3,
+      "policy": "data_start"
+    },
+    "package": {
+      "raw": {
+        "fitted": {
+          "dtype": "float64",
+          "shape": [
+            3
+          ],
+          "values": [
+            {
+              "nonfinite": "nan"
+            },
+            3.0,
+            3.0300000000000002
+          ]
+        },
+        "mean": {
+          "dtype": "float64",
+          "shape": [
+            3
+          ],
+          "values": [
+            4.0404,
+            4.0404,
+            4.0404
+          ]
+        }
+      },
+      "status": "returned",
+      "warnings": []
+    },
+    "required_native_status": "invalid_coefficient"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "beta_above_one",
+    "input": {
+      "alpha_size": ".25",
+      "beta_probability": "1.01",
+      "demand": [
+        "3",
+        "0",
+        "7"
+      ],
+      "horizon": 3,
+      "policy": "data_start"
+    },
+    "package": {
+      "raw": {
+        "fitted": {
+          "dtype": "float64",
+          "shape": [
+            3
+          ],
+          "values": [
+            {
+              "nonfinite": "nan"
+            },
+            3.0,
+            -0.030000000000000027
+          ]
+        },
+        "mean": {
+          "dtype": "float64",
+          "shape": [
+            3
+          ],
+          "values": [
+            4.0404,
+            4.0404,
+            4.0404
+          ]
+        }
+      },
+      "status": "returned",
+      "warnings": []
+    },
+    "required_native_status": "invalid_coefficient"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "alpha_nan",
+    "input": {
+      "alpha_size": "NaN",
+      "beta_probability": ".5",
+      "demand": [
+        "3",
+        "0",
+        "7"
+      ],
+      "horizon": 3,
+      "policy": "data_start"
+    },
+    "package": {
+      "raw": {
+        "fitted": {
+          "dtype": "float64",
+          "shape": [
+            3
+          ],
+          "values": [
+            {
+              "nonfinite": "nan"
+            },
+            {
+              "nonfinite": "nan"
+            },
+            {
+              "nonfinite": "nan"
+            }
+          ]
+        },
+        "mean": {
+          "dtype": "float64",
+          "shape": [
+            3
+          ],
+          "values": [
+            {
+              "nonfinite": "nan"
+            },
+            {
+              "nonfinite": "nan"
+            },
+            {
+              "nonfinite": "nan"
+            }
+          ]
+        }
+      },
+      "status": "returned",
+      "warnings": []
+    },
+    "required_native_status": "invalid_coefficient"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "beta_infinite",
+    "input": {
+      "alpha_size": ".25",
+      "beta_probability": "Infinity",
+      "demand": [
+        "3",
+        "0",
+        "7"
+      ],
+      "horizon": 3,
+      "policy": "data_start"
+    },
+    "package": {
+      "raw": {
+        "fitted": {
+          "dtype": "float64",
+          "shape": [
+            3
+          ],
+          "values": [
+            {
+              "nonfinite": "nan"
+            },
+            {
+              "nonfinite": "nan"
+            },
+            {
+              "nonfinite": "nan"
+            }
+          ]
+        },
+        "mean": {
+          "dtype": "float64",
+          "shape": [
+            3
+          ],
+          "values": [
+            {
+              "nonfinite": "nan"
+            },
+            {
+              "nonfinite": "nan"
+            },
+            {
+              "nonfinite": "nan"
+            }
+          ]
+        }
+      },
+      "status": "returned",
+      "warnings": []
+    },
+    "required_native_status": "invalid_coefficient"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "horizon_negative",
+    "input": {
+      "alpha_size": ".25",
+      "beta_probability": ".5",
+      "demand": [
+        "3",
+        "0",
+        "7"
+      ],
+      "horizon": -1,
+      "policy": "data_start"
+    },
+    "package": {
+      "message": "negative dimensions are not allowed",
+      "status": "exception",
+      "type": "ValueError",
+      "warnings": []
+    },
+    "required_native_status": "invalid_horizon"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "matrix",
+    "input": {
+      "alpha_size": ".25",
+      "beta_probability": ".5",
+      "demand": [
+        [
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "1"
+        ]
+      ],
+      "horizon": 3,
+      "policy": "data_start"
+    },
+    "package": {
+      "message": "ses_forecast(): incompatible function arguments. The following argument types are supported:\n    1. (arg0: typing.Annotated[numpy.typing.NDArray[numpy.float64], \"[m, 1]\"], arg1: typing.SupportsFloat | typing.SupportsIndex) -> tuple[float, typing.Annotated[numpy.typing.NDArray[numpy.float64], \"[m, 1]\"]]\n\nInvoked with: array([[1., 0.],\n       [0., 1.]]), 0.5",
+      "status": "exception",
+      "type": "TypeError",
+      "warnings": []
+    },
+    "required_native_status": "invalid_dimensions"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "known_size_zero",
+    "input": {
+      "alpha_size": ".25",
+      "beta_probability": ".5",
+      "demand": [
+        "3",
+        "0",
+        "7"
+      ],
+      "horizon": 3,
+      "policy": "known_state",
+      "positive_size": "0",
+      "probability": ".5"
+    },
+    "package": {
+      "reason": "No corresponding supplied-state or parameter-search argument.",
+      "status": "not_called"
+    },
+    "required_native_status": "invalid_state"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "known_size_negative",
+    "input": {
+      "alpha_size": ".25",
+      "beta_probability": ".5",
+      "demand": [
+        "3",
+        "0",
+        "7"
+      ],
+      "horizon": 3,
+      "policy": "known_state",
+      "positive_size": "-1",
+      "probability": ".5"
+    },
+    "package": {
+      "reason": "No corresponding supplied-state or parameter-search argument.",
+      "status": "not_called"
+    },
+    "required_native_status": "invalid_state"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "known_size_infinite",
+    "input": {
+      "alpha_size": ".25",
+      "beta_probability": ".5",
+      "demand": [
+        "3",
+        "0",
+        "7"
+      ],
+      "horizon": 3,
+      "policy": "known_state",
+      "positive_size": "Infinity",
+      "probability": ".5"
+    },
+    "package": {
+      "reason": "No corresponding supplied-state or parameter-search argument.",
+      "status": "not_called"
+    },
+    "required_native_status": "invalid_state"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "known_probability_negative",
+    "input": {
+      "alpha_size": ".25",
+      "beta_probability": ".5",
+      "demand": [
+        "3",
+        "0",
+        "7"
+      ],
+      "horizon": 3,
+      "policy": "known_state",
+      "positive_size": "1",
+      "probability": "-.01"
+    },
+    "package": {
+      "reason": "No corresponding supplied-state or parameter-search argument.",
+      "status": "not_called"
+    },
+    "required_native_status": "invalid_state"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "known_probability_above_one",
+    "input": {
+      "alpha_size": ".25",
+      "beta_probability": ".5",
+      "demand": [
+        "3",
+        "0",
+        "7"
+      ],
+      "horizon": 3,
+      "policy": "known_state",
+      "positive_size": "1",
+      "probability": "1.01"
+    },
+    "package": {
+      "reason": "No corresponding supplied-state or parameter-search argument.",
+      "status": "not_called"
+    },
+    "required_native_status": "invalid_state"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "known_probability_nan",
+    "input": {
+      "alpha_size": ".25",
+      "beta_probability": ".5",
+      "demand": [
+        "3",
+        "0",
+        "7"
+      ],
+      "horizon": 3,
+      "policy": "known_state",
+      "positive_size": "1",
+      "probability": "NaN"
+    },
+    "package": {
+      "reason": "No corresponding supplied-state or parameter-search argument.",
+      "status": "not_called"
+    },
+    "required_native_status": "invalid_state"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "intervals",
+    "input": {
+      "alpha_size": ".25",
+      "beta_probability": ".5",
+      "demand": [
+        "3",
+        "0",
+        "7"
+      ],
+      "horizon": 3,
+      "interval_levels": [
+        95
+      ],
+      "policy": "data_start"
+    },
+    "package": {
+      "message": "You must pass `prediction_intervals` to compute them.",
+      "status": "exception",
+      "type": "Exception",
+      "warnings": []
+    },
+    "required_native_status": "unsupported_intervals"
+  },
+  {
+    "atomic_update": "If an existing state is supplied, refusal leaves that state unchanged.",
+    "id": "automatic_parameters",
+    "input": {
+      "alpha_size": ".25",
+      "automatic_parameters": true,
+      "beta_probability": ".5",
+      "demand": [
+        "3",
+        "0",
+        "7"
+      ],
+      "horizon": 3,
+      "policy": "data_start"
+    },
+    "package": {
+      "reason": "No corresponding supplied-state or parameter-search argument.",
+      "status": "not_called"
+    },
+    "required_native_status": "unsupported_parameter_search"
+  }
+]

@@ -1,0 +1,152 @@
+[
+  {
+    "id": "sweep_2167",
+    "probability_active": 7.476931764409172e-65,
+    "expected_if_active": 0.0003712704227636049,
+    "expected_purchases": 2.7759636171468192e-68
+  },
+  {
+    "id": "sweep_2355",
+    "probability_active": 1.0,
+    "expected_if_active": 0.0008452078914659084,
+    "expected_purchases": 0.0008452078914659084
+  },
+  {
+    "id": "sweep_2388",
+    "probability_active": 0.0,
+    "expected_if_active": 3.0049482464313084,
+    "expected_purchases": 0.0
+  },
+  {
+    "id": "sweep_2545",
+    "probability_active": 0.0,
+    "expected_if_active": 0.2958675166737745,
+    "expected_purchases": 0.0
+  },
+  {
+    "id": "sweep_2708",
+    "probability_active": 0.0,
+    "expected_if_active": 18.18524446250757,
+    "expected_purchases": 0.0
+  },
+  {
+    "id": "sweep_2785",
+    "probability_active": 0.0,
+    "expected_if_active": 14.41074137216688,
+    "expected_purchases": 0.0
+  },
+  {
+    "id": "sweep_2977",
+    "probability_active": 1.2041908683080766e-06,
+    "expected_if_active": 0.00031092042034337486,
+    "expected_purchases": 3.744075309480008e-10
+  },
+  {
+    "id": "sweep_3021",
+    "probability_active": 0.0,
+    "expected_if_active": 9.658823524213258,
+    "expected_purchases": 0.0
+  },
+  {
+    "id": "sweep_3022",
+    "probability_active": 0.0,
+    "expected_if_active": 14.275458554821098,
+    "expected_purchases": 0.0
+  },
+  {
+    "id": "sweep_3085",
+    "probability_active": 1.0,
+    "expected_if_active": 977.4708091155933,
+    "expected_purchases": 977.4708091155933
+  },
+  {
+    "id": "sweep_3091",
+    "probability_active": 0.0,
+    "expected_if_active": 121.47460110030863,
+    "expected_purchases": 0.0
+  },
+  {
+    "id": "sweep_3225",
+    "probability_active": 1.0,
+    "expected_if_active": 0.009761114816809599,
+    "expected_purchases": 0.009761114816809599
+  },
+  {
+    "id": "sweep_3311",
+    "probability_active": 1.0,
+    "expected_if_active": 0.03870525691241339,
+    "expected_purchases": 0.03870525691241339
+  },
+  {
+    "id": "sweep_3362",
+    "probability_active": 0.0,
+    "expected_if_active": 32.932275904441916,
+    "expected_purchases": 0.0
+  },
+  {
+    "id": "sweep_3675",
+    "probability_active": 1.0,
+    "expected_if_active": 0.0005687404718238365,
+    "expected_purchases": 0.0005687404718238365
+  },
+  {
+    "id": "sweep_3684",
+    "probability_active": 2.745077122472338e-20,
+    "expected_if_active": 0.002890104486146406,
+    "expected_purchases": 7.93355970647517e-23
+  },
+  {
+    "id": "sweep_3725",
+    "probability_active": 0.0,
+    "expected_if_active": 0.07761256294214329,
+    "expected_purchases": 0.0
+  },
+  {
+    "id": "sweep_4096",
+    "probability_active": 1.0,
+    "expected_if_active": 0.001300069438785299,
+    "expected_purchases": 0.001300069438785299
+  },
+  {
+    "id": "sweep_4231",
+    "probability_active": 0.0,
+    "expected_if_active": 7.686199060234834,
+    "expected_purchases": 0.0
+  },
+  {
+    "id": "sweep_4888",
+    "probability_active": 1.0,
+    "expected_if_active": 0.6321205588101637,
+    "expected_purchases": 0.6321205588101637
+  },
+  {
+    "id": "sweep_4904",
+    "probability_active": 1.0,
+    "expected_if_active": 0.6321205588128062,
+    "expected_purchases": 0.6321205588128062
+  },
+  {
+    "id": "sweep_4920",
+    "probability_active": 1.0,
+    "expected_if_active": 0.6321205588365878,
+    "expected_purchases": 0.6321205588365878
+  },
+  {
+    "id": "sweep_4936",
+    "probability_active": 1.0,
+    "expected_if_active": 0.7869386805610087,
+    "expected_purchases": 0.7869386805610087
+  },
+  {
+    "id": "power_subtraction",
+    "probability_active": 1.0,
+    "expected_if_active": 0.009950166250997367,
+    "expected_purchases": 0.009950166250997367
+  },
+  {
+    "id": "formed_shape",
+    "probability_active": 1.0,
+    "expected_if_active": 977.4708091155933,
+    "expected_purchases": 977.4708091155933
+  }
+]

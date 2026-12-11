@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "generator": "tools/reference/prediction_corners/generate.py",
+  "generator_sha256": "5d7258ba3598fdb06570d672d8dd5d4449be34f5c3acb86b421f6360a81b3dd1",
+  "python": "3.13.18",
+  "mpmath": "1.4.1",
+  "mpmath_backend": "python",
+  "seed": 20261202,
+  "cases": {
+    "gamma_gamma": 461,
+    "bgbb": 313
+  },
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "README.md": {
+      "bytes": 3670,
+      "sha256": "5d723c974b7ea2d5a7d5648ab52e6884fbbd75a4167880866a5a9d4e0ff1f07a"
+    },
+    "bgbb.json": {
+      "bytes": 112035,
+      "sha256": "7e801f0d601217593a50806b87c66873a457be9133c60957727dd8a9b42aa334"
+    },
+    "gamma_gamma.json": {
+      "bytes": 187290,
+      "sha256": "0e5846132759230f98b095ff316af91bde711b00068c5b679623e54b197189f3"
+    }
+  }
+}

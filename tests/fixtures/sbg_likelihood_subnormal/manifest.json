@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "generator": "tools/reference/sbg_likelihood_subnormal/generate.py",
+  "generator_sha256": "ff1d3bbd089eb7380184f009fd8076555596d7243b2e5868965704c1923cf7b3",
+  "sample_sha256": "b11c7c09d46e35213db386deaa80e6b264b2f25ab9454bb51925752c5dbf4408",
+  "python": "3.13.5",
+  "mpmath": "1.3.0",
+  "mpmath_backend": "python",
+  "cases": 33,
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "README.md": {
+      "bytes": 1357,
+      "sha256": "8a0826615b974d1a3c76ce716745f775e8710dc8ef64894de838ff55b623837b"
+    },
+    "keys.json": {
+      "bytes": 28356,
+      "sha256": "642109999406305d23ff3470ec33bb951015d6a93fa3eee585ad9541c6561f6c"
+    }
+  }
+}

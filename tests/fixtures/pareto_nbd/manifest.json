@@ -1,0 +1,193 @@
+{
+  "bundle": "Original synthetic Pareto/NBD references",
+  "files": {
+    "EQUATIONS.md": {
+      "bytes": 6743,
+      "sha256": "1f143d5322e1b0031c3ac22cd7cb651dfa0df7459525735f84cea369eaf9e3a8"
+    },
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "README.md": {
+      "bytes": 3987,
+      "sha256": "ac269a236a3bd3c4f2fb253bd00064729d4f63f3e119012f53ad07e49e5dc698"
+    },
+    "THIRD_PARTY_NOTICES.md": {
+      "bytes": 1326,
+      "sha256": "d41d2c2d4970b2416f082941f59e05d0ca45d077efbc0fee849cd557f9c68b25"
+    },
+    "binary-hashes.json": {
+      "bytes": 35392,
+      "sha256": "1e359b054ea81ef3757da937db4b85edeb2c3c271db44f9b91ce4b6e1e8bac47"
+    },
+    "dependency-hashes.json": {
+      "bytes": 601174,
+      "sha256": "ed4549b6e7c512bd52625b0c8dbf0a2c6b9d6851d9db277488d217b05fb1c1b1"
+    },
+    "fit-input.json": {
+      "bytes": 87930,
+      "sha256": "3d6b93559697dc4a4fbf28ffd2310fe30f2aa99372bb216c876fd5dd6536fd51"
+    },
+    "fit.json": {
+      "bytes": 22798,
+      "sha256": "f5fe56c577f24f75d5bb256b045049be53da0c6a4f7f77fe7745dcdf397c18da"
+    },
+    "fixed-expected.json": {
+      "bytes": 78349,
+      "sha256": "caac8cb34b3ae633d77c2d31d70dad60c395aecd32dc5a46561841f56d3847a5"
+    },
+    "fixed-input.json": {
+      "bytes": 8636,
+      "sha256": "6f550914d875544faf50df22e49416d917ce908db5c80c54226ff9aa3efd9af9"
+    },
+    "generate.py": {
+      "bytes": 17830,
+      "sha256": "fc317580ee2332eb3b0be071b6d2e1adbb35a15eea5ac0446ea0b2c035086f9c"
+    },
+    "installed-hashes.json": {
+      "bytes": 371224,
+      "sha256": "c2b5550f02224ab8ff35593d013bb1d290404ad9f1da91e84751dbab35a65e61"
+    },
+    "licenses/Lifetimes__Lifetimes-0.11.3.dist-info__LICENSE.txt": {
+      "bytes": 1094,
+      "sha256": "eabba5d927630ba270781bd2704815fd9ec942bceb418ffc05b43fec4d4ac2cc"
+    },
+    "licenses/Python-3.13.5-LICENSE": {
+      "bytes": 13809,
+      "sha256": "78b12c3a81360b357002334f0e70ea0e92eebf7a9b358805c03c48484945f3bb"
+    },
+    "licenses/autograd__license.txt": {
+      "bytes": 1117,
+      "sha256": "026a4de32aeee573f5049220bb9f8cd1ad6a3e1bab3cecb7a28b652c2c6d5099"
+    },
+    "licenses/dill__dill-0.4.1.dist-info__LICENSE": {
+      "bytes": 1790,
+      "sha256": "f669d63bebf765baaa0b20d8b0c1193296a7e0ea0c22c50a308b74d76ab3939c"
+    },
+    "licenses/mpmath__mpmath-1.3.0.dist-info__LICENSE": {
+      "bytes": 1537,
+      "sha256": "c26cae81da4508e5e249985777a33821f183223ebb74d7f8cfbf90fe7eef2fb7"
+    },
+    "licenses/numpy__numpy-2.2.6.dist-info__LICENSE.txt": {
+      "bytes": 47786,
+      "sha256": "b4ae62887f4dd6e9430b1a8d7017a3ba84c5d7aa630b9d17ed6f25c21b0ec5b4"
+    },
+    "licenses/numpy__numpy___core__include__numpy__random__LICENSE.txt": {
+      "bytes": 1018,
+      "sha256": "fbc539f47d0cf83bc61378080fb873d5c14630126cacbfe754035c3926daa5ec"
+    },
+    "licenses/numpy__numpy__ma__LICENSE": {
+      "bytes": 1593,
+      "sha256": "05f3b88351988ecfad10abe92c0c50e5875c6452d5009a0084cc291551ffcca6"
+    },
+    "licenses/numpy__numpy__random__LICENSE.md": {
+      "bytes": 3511,
+      "sha256": "103166b62b80443afb9eb3488e052ea06be0cff566b908f199e561fde49af19f"
+    },
+    "licenses/pandas__pandas-2.2.3.dist-info__LICENSE": {
+      "bytes": 62399,
+      "sha256": "1dea2e80ed1cbd0233f84cee4486b29689f133babaccf4d295e51c43051f3216"
+    },
+    "licenses/python_dateutil__python_dateutil-4.0.0.dist-info__licenses__LICENSE": {
+      "bytes": 2889,
+      "sha256": "ba00f51a0d92823b5a1cde27d8b5b9d2321e67ed8da9bc163eff96d5e17e577e"
+    },
+    "licenses/pytz__pytz-2026.6.dist-info__LICENSE.txt": {
+      "bytes": 1088,
+      "sha256": "be8b1a37ebe26c592a90f6c0eb33103a7f383ce2f4d7498c0af9a526990a07b8"
+    },
+    "licenses/scipy__scipy-1.16.2.dist-info__LICENSE.txt": {
+      "bytes": 46841,
+      "sha256": "60a7d05d729ed5c763852a324a1cb4223d665d4ad3f4b8a0c130ae5c60c93e49"
+    },
+    "licenses/scipy__scipy___lib___uarray__LICENSE": {
+      "bytes": 1514,
+      "sha256": "c80c39b5fce06ba4897e14e0b0a88b54458334d951eb1361402ffad2cfb863b4"
+    },
+    "licenses/scipy__scipy__fft___pocketfft__LICENSE.md": {
+      "bytes": 1498,
+      "sha256": "c254b2b5fd30ae3c89d36ba061730563b9760fca04f1b746a1b2c3157da2c789"
+    },
+    "licenses/scipy__scipy__sparse__linalg___eigen__arpack__COPYING": {
+      "bytes": 1892,
+      "sha256": "0926566f9f406178d1214f8cc796e166b1213dd7c05e0c5b461a8b8ac9e50bbe"
+    },
+    "licenses/scipy__scipy__spatial__qhull_src__COPYING_QHULL.txt": {
+      "bytes": 1720,
+      "sha256": "106d55c931fd6a84822e5345d900273d059f1c27310d02567ccb313c5d18c55d"
+    },
+    "licenses/tzdata__tzdata-2026.6.dist-info__licenses__LICENSE": {
+      "bytes": 625,
+      "sha256": "df58f69ea88683035d720b5375bcef0cf5aeaa98a1d098d572e0992c378deb46"
+    },
+    "licenses/tzdata__tzdata-2026.6.dist-info__licenses__licenses__LICENSE_APACHE": {
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    "provenance.json": {
+      "bytes": 1433,
+      "sha256": "4614137fc1a337bca97b74580824432d4312b41f574a2596a24d54af661a69b5"
+    },
+    "qualification.json": {
+      "bytes": 1513,
+      "sha256": "b05c448066407769b91d3b55993feeebb9979ebd122a853f100c39929b91d54a"
+    },
+    "refusals.json": {
+      "bytes": 5891,
+      "sha256": "bb8da419c8de4132f3ba57570db076a4a60e3b33f2c316d2de234cf5ef8132f1"
+    },
+    "regeneration.json": {
+      "bytes": 1138,
+      "sha256": "63f886fab3113f8dadeb4a85641adc5f9cd7f155b2d190785652ca9c687c9674"
+    },
+    "requirements.txt": {
+      "bytes": 942,
+      "sha256": "6023ade7b3e2af9e6ce8ff2b79de29c40285ccd1f92ab87b3333b7f48193398e"
+    },
+    "runtime.json": {
+      "bytes": 816,
+      "sha256": "78ec08243e350acaf3e2e833d1732ed8e6c3d093923edf9148a26e21c22fe40b"
+    },
+    "simulation.json": {
+      "bytes": 611,
+      "sha256": "be19bc399e5239db7a8c75c26537eb3046e73663cc44de0b10eb7447a560d51e"
+    },
+    "source-archives.json": {
+      "bytes": 1618,
+      "sha256": "2b1bb1c4899cd3f3d6784b569b1175ca256083d14539c0522ed88c1690f0193b"
+    },
+    "source-check.json": {
+      "bytes": 1253,
+      "sha256": "4668173f3b810a1675031ab3432587e0deb0a127ad6691b8a0150706512520d4"
+    },
+    "sources.json": {
+      "bytes": 2108,
+      "sha256": "77aafac2a255bd70a07cde911d392ad802d26c7c258830f8a2c5746b2b84e410"
+    },
+    "tolerances.json": {
+      "bytes": 1347,
+      "sha256": "66429daeb0c1741b2a70ff3bf71ea8fee7973c99af18b5c1f32d89fd8b3f4742"
+    },
+    "validate.py": {
+      "bytes": 7046,
+      "sha256": "34384a31f603ec850ff715c77a227758d3ba791d0ad567574a97126344f33aa4"
+    }
+  },
+  "fit_customer_count": 1000,
+  "fixed_case_count": 52,
+  "generated_files": [
+    "fixed-input.json",
+    "fixed-expected.json",
+    "fit-input.json",
+    "simulation.json",
+    "fit.json",
+    "runtime.json"
+  ],
+  "original_license": "MIT OR Apache-2.0",
+  "schema": 1
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "data_origin": "Synthetic bases: purchases drawn from Python's integer random draws, subscription prices, and prices at quantiles of an inverse gamma law, in whole cents; no customer data and no published numerical observations.",
+  "model": "Fader and Hardie (2013), The Gamma-Gamma Model of Monetary Value, technical note, equation 1b and the population and conditional means.",
+  "generator": {
+    "path": "tools/reference/gamma_gamma_limit_forecasts/generate.py",
+    "sha256": "67688ba1086091ab1e562e1937f4998e5496084d5b430246215691047515a9d3"
+  },
+  "python": "3.14.4",
+  "python_implementation": "CPython",
+  "packages": {
+    "mpmath": "1.4.1"
+  },
+  "mpmath_backend": "python",
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "LICENSE-mpmath": {
+      "bytes": 1537,
+      "sha256": "01cb9dc26c9afd5804c2ebf72f9ef03b5fd48972875ed59a483a45f441971f1e"
+    },
+    "README.md": {
+      "bytes": 5147,
+      "sha256": "e17e0f6374a4943f0802ca45550298f2cbf9cf303da7ef165d602f36584069eb"
+    },
+    "expected.json": {
+      "bytes": 33431,
+      "sha256": "02007bef9ad33a5dae5d43efa49a3ed33b755cffd74773e1d870d5d347e25cfc"
+    },
+    "inputs.json": {
+      "bytes": 117927,
+      "sha256": "3dd24a2131fba90de29ecd251f9561c40528fde6d0d2839decf4c74d514ff44e"
+    },
+    "requirements.txt": {
+      "bytes": 14,
+      "sha256": "947062fb767d3dc8a5b3dc4876d67269d9f36510931af227b09f9eb202cd21a9"
+    }
+  }
+}

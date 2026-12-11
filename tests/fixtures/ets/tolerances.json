@@ -1,0 +1,32 @@
+{
+  "fit_comparison": {
+    "fitted_absolute": 0.002,
+    "fitted_relative": 2e-06,
+    "forecast_absolute": 0.002,
+    "forecast_relative": 2e-06,
+    "mean_negative_loglik_absolute": 2e-08,
+    "physical_coefficient_absolute": 0.0002,
+    "residual_absolute": 0.002,
+    "residual_relative": 2e-06,
+    "sse_relative": 5e-08,
+    "state_absolute": 0.002,
+    "state_relative": 2e-06,
+    "total_loglik_absolute_rule": "n * mean_negative_loglik_absolute",
+    "variance_relative": 5e-08,
+    "z_stationarity_score_infinity_max": 1e-06
+  },
+  "fixed": {
+    "absolute": 1e-09,
+    "relative": 2e-11
+  },
+  "frozen_before_native_inspection": true,
+  "native_inspection_permitted": false,
+  "qualification": {
+    "bound_distance_z_min": 1e-05,
+    "hessian_condition_max": 10000,
+    "hessian_smallest_eigenvalue_min": 0.01,
+    "independent_gradient_central_difference_absolute": 2e-07,
+    "unconstrained_mean_nll_z_score_infinity_max": 1e-06
+  },
+  "rationale": "Fixed arithmetic tolerances cover binary64 cancellation and accumulated updates in short rational sequences. Fit tolerances compare local optima after independent score and positive-curvature checks; coefficient tolerance is wider than objective tolerance because parameter curvature varies. Qualification never uses parameter comparison as a convergence test. These tolerances are independent of any native implementation."
+}

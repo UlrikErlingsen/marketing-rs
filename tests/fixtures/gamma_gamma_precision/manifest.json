@@ -1,0 +1,49 @@
+{
+ "format": "gamma-gamma-precision-v1",
+ "sources": [
+  "Fader, Hardie and Lee (2005), Journal of Marketing Research 42(4), 415-430, https://doi.org/10.1509/jmkr.2005.42.4.415, equation (3), p. 419",
+  "Fader and Hardie (2013), The Gamma-Gamma Model of Monetary Value, equations (1a) and (1b), https://www.brucehardie.com/notes/025/gamma_gamma.pdf"
+ ],
+ "counts": {
+  "grid": 968,
+  "mode": 1470,
+  "random": 1500,
+  "edge": 4175
+ },
+ "finite_answers": 7773,
+ "outside_binary64": 340,
+ "fits": [
+  "mixed",
+  "mixed-120",
+  "ordinary"
+ ],
+ "largest_route_disagreement": "3.6487e-62",
+ "tolerance": "|crate - key| <= 32 * 2^-53 * (1 + |l| + |ln m| + |ln v|)",
+ "fit_tolerance": "log parameters within 1e-8; mean log likelihood within 1e-10 per history",
+ "runtime": {
+  "python": "3.12.10",
+  "mpmath": "1.3.0"
+ },
+ "files": {
+  "expected.json": {
+   "bytes": 1416650,
+   "sha256": "400cb039b9bf103a616d5a84c666b608fee7ebab5aebff706015fb5cf41ecffb"
+  },
+  "fits.json": {
+   "bytes": 30039,
+   "sha256": "51325854d92ebbb31e4afc2a19516322b0bee8bbd1d73c9e4f7602769412ca1d"
+  },
+  "inputs.json": {
+   "bytes": 1042121,
+   "sha256": "af9a29d7f1ecbe1ace21b2c08c5a4479ba23766b06682a1136a0f5f67c9b4aac"
+  },
+  "README.md": {
+   "bytes": 4392,
+   "sha256": "0732265d73229e41f94a15ba944a6a776b86b678b83e113a45144048d8df8948"
+  },
+  "requirements.txt": {
+   "bytes": 93,
+   "sha256": "102dbd42277fb5a2f2ac55548a3e7ea0ddb21b2f2dd4edae6e36f5c9b2f65ae6"
+  }
+ }
+}

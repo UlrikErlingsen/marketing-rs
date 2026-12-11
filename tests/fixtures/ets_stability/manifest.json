@@ -1,0 +1,31 @@
+{
+ "licence": "The data in this folder were generated for this crate and are under MIT OR Apache-2.0.",
+ "cases": 89,
+ "inside": 62,
+ "files": {
+  "LICENSE-APACHE": {
+   "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+   "bytes": 9723
+  },
+  "LICENSE-MIT": {
+   "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312",
+   "bytes": 1078
+  },
+  "README.md": {
+   "sha256": "994b822e24176c35411dca1020ea474b7804d08d0dce46759c9577e7b036b9f6",
+   "bytes": 869
+  },
+  "generate.py": {
+   "sha256": "d83ac5a4baacf8dd9c14ee5aac71df545a3804633a5dfe6679fa5177b5580280",
+   "bytes": 8933
+  },
+  "keys.json": {
+   "sha256": "ec6e5dced0144428e64e049ecfece56c098d5fd14ec9c101cb4db2bd37aaff9d",
+   "bytes": 22449
+  },
+  "requirements.txt": {
+   "sha256": "bdc2232d4482abd3124d5f7a4fc1dcc154057e0cf908f471b4f8baf1e0aef295",
+   "bytes": 93
+  }
+ }
+}

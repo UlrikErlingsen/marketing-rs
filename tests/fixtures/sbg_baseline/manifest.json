@@ -1,0 +1,29 @@
+{
+  "cases": 301,
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "README.md": {
+      "bytes": 2302,
+      "sha256": "f694e93c99d979f0dfa69cdcad97c66b66ddd46daf54724676eae68c3f5587d4"
+    },
+    "cases.json": {
+      "bytes": 71620,
+      "sha256": "9f0d18ea2cc8215fe12a6f99c4c83866be6d610a2c2addb04f2efd31d68cda80"
+    },
+    "edge.json": {
+      "bytes": 1973,
+      "sha256": "de85bc79b7ba5d121f791aa68734c6dcc239308386c0513b89489f25d00676c7"
+    },
+    "generate.py": {
+      "bytes": 7458,
+      "sha256": "eafa0432fe5e0302cfa78176b9389b1f862a505e42989160934d754f2d1ac218"
+    }
+  }
+}

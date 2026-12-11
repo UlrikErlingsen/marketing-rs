@@ -1,0 +1,6482 @@
+[
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-20,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-16,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1e-12,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 0.05,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 1e-08
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 0.1
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 2.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 0.984375,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.0,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5e-12
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 120.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 5000.0
+  },
+  {
+    "parameters": {
+      "r": 1.0000000000000002,
+      "alpha": 2.0,
+      "a": 1.015625,
+      "b": 10000.0
+    },
+    "history": {
+      "x": 0,
+      "tx": 0.0,
+      "t": 3.0,
+      "weight": 1.0
+    },
+    "horizon": 500000000.0
+  }
+]

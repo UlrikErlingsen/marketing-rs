@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "data_origin": "Synthetic customer bases only; no customer data and no published numerical observations.",
+  "model": "Fader, Hardie and Lee (2005), Marketing Science 24(2), 275-284, DOI 10.1287/mksc.1040.0098.",
+  "generator": {
+    "path": "tools/reference/bgnbd_covariance/generate.py",
+    "sha256": "f3d0f7a7cd15f00d1e25e0266b980fffe50ac97351761d9d5f0320a73c7542ee"
+  },
+  "python": "3.13.18",
+  "python_implementation": "CPython",
+  "packages": {
+    "mpmath": "1.4.1"
+  },
+  "mpmath_backend": "python",
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "LICENSE-mpmath": {
+      "bytes": 1537,
+      "sha256": "01cb9dc26c9afd5804c2ebf72f9ef03b5fd48972875ed59a483a45f441971f1e"
+    },
+    "README.md": {
+      "bytes": 5363,
+      "sha256": "ec38c6fd83fddfd51aab21bb445a5842a17c3689ea947444967795c0b7b392dc"
+    },
+    "expected.json": {
+      "bytes": 78408,
+      "sha256": "e5d456378caa20535e08801fd95453438413da30ab167d91014a2f1464039935"
+    },
+    "inputs.json": {
+      "bytes": 600669,
+      "sha256": "72fada6b386fd6ddadf24854b2dad47d422713a7b5479bac8c07df8758ec4561"
+    },
+    "requirements.txt": {
+      "bytes": 14,
+      "sha256": "947062fb767d3dc8a5b3dc4876d67269d9f36510931af227b09f9eb202cd21a9"
+    }
+  }
+}

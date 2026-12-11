@@ -1,0 +1,75 @@
+{
+  "licence": "The data in this folder were generated for this crate and are under MIT OR Apache-2.0; a third-party licence file here keeps its own terms.",
+  "bases": {
+    "generator": "tools/reference/bgnbd_customer_bases/generate.py",
+    "generator_sha256": "13168aba7874c15aac15562b07c848d0c86b51c3badbc2fe9dcea9a398299336",
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "seeds": {
+      "loyal": 31337,
+      "mixed": 4711
+    }
+  },
+  "outcomes": {
+    "recorder": "tools/reference/bgnbd_customer_bases (src/main.rs, record.py)",
+    "recorder_sha256": {
+      "src/main.rs": "c4367b48d2ad3c620b63c9feb6580c0c93b5c4af2fbc9ec6b6f9dcd41e7fea90",
+      "record.py": "26d7832262e3e59c64ca8275dd28a611a2c4724bb296ce4ef83cb0ee4dad2256"
+    },
+    "crate_version": "0.2.2",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "platform": "Linux x86_64",
+    "profile": "release"
+  },
+  "regular_bases": {
+    "generator": "tools/reference/bgnbd_customer_bases/generate.py",
+    "generator_sha256": "13168aba7874c15aac15562b07c848d0c86b51c3badbc2fe9dcea9a398299336",
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "option": "--regular",
+    "seeds": {
+      "regular": 20261119
+    }
+  },
+  "regular_outcomes": {
+    "recorder": "tools/reference/bgnbd_customer_bases (src/main.rs, record.py)",
+    "recorder_sha256": {
+      "src/main.rs": "c4367b48d2ad3c620b63c9feb6580c0c93b5c4af2fbc9ec6b6f9dcd41e7fea90",
+      "record.py": "26d7832262e3e59c64ca8275dd28a611a2c4724bb296ce4ef83cb0ee4dad2256"
+    },
+    "crate_version": "0.2.2",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+    "platform": "Darwin arm64",
+    "profile": "release"
+  },
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "README.md": {
+      "bytes": 3723,
+      "sha256": "d2e52bce90552c199cc59278c7ae2fa3a38718961aaa6af79574a8899bf3afe0"
+    },
+    "bases.json": {
+      "bytes": 584810,
+      "sha256": "1c1c4ff50ce67b679b4a5d766aeb6880fbdc9f1b579ef4c4e8e7d094ac9e0a59"
+    },
+    "outcomes.json": {
+      "bytes": 7836,
+      "sha256": "2f7e1a1821c6fdcfe949db6ec66ee82c859b17f228cabbb5f3018026678b6895"
+    },
+    "regular_bases.json": {
+      "bytes": 257490,
+      "sha256": "b31bafadfbf043df16b8b2df96e7fc4a302a49d89876dc57081c0506e53e16f1"
+    },
+    "regular_outcomes.json": {
+      "bytes": 1755,
+      "sha256": "14d9629a57b96e9eacd6013161224a4840a86060f15039bc7e5baa2fba33b421"
+    }
+  }
+}

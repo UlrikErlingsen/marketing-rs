@@ -1,0 +1,210 @@
+[
+  {
+    "id": "grid_r20_a1.5_b0.6_x3_horizon610",
+    "parameters": {
+      "a": 1.5,
+      "alpha": 20.0,
+      "b": 0.6,
+      "r": 20.0
+    },
+    "history": {
+      "t": 52.0,
+      "tx": 30.0,
+      "weight": 1.0,
+      "x": 3
+    },
+    "horizon": 610
+  },
+  {
+    "id": "grid_r50_a1.5_b0.6_x3_horizon495",
+    "parameters": {
+      "a": 1.5,
+      "alpha": 50.0,
+      "b": 0.6,
+      "r": 50.0
+    },
+    "history": {
+      "t": 52.0,
+      "tx": 30.0,
+      "weight": 1.0,
+      "x": 3
+    },
+    "horizon": 495
+  },
+  {
+    "id": "grid_r50_a1.5_b0.6_x3_horizon685",
+    "parameters": {
+      "a": 1.5,
+      "alpha": 50.0,
+      "b": 0.6,
+      "r": 50.0
+    },
+    "history": {
+      "t": 52.0,
+      "tx": 30.0,
+      "weight": 1.0,
+      "x": 3
+    },
+    "horizon": 685
+  },
+  {
+    "id": "grid_r50_a1.5_b0.6_x40_horizon977",
+    "parameters": {
+      "a": 1.5,
+      "alpha": 50.0,
+      "b": 0.6,
+      "r": 50.0
+    },
+    "history": {
+      "t": 52.0,
+      "tx": 45.0,
+      "weight": 1.0,
+      "x": 40
+    },
+    "horizon": 977
+  },
+  {
+    "id": "grid_r200_a0.8_b2.5_x3_horizon680",
+    "parameters": {
+      "a": 0.8,
+      "alpha": 200.0,
+      "b": 2.5,
+      "r": 200.0
+    },
+    "history": {
+      "t": 52.0,
+      "tx": 30.0,
+      "weight": 1.0,
+      "x": 3
+    },
+    "horizon": 680
+  },
+  {
+    "id": "grid_r500_a1.5_b0.6_x3_horizon1016",
+    "parameters": {
+      "a": 1.5,
+      "alpha": 500.0,
+      "b": 0.6,
+      "r": 500.0
+    },
+    "history": {
+      "t": 52.0,
+      "tx": 30.0,
+      "weight": 1.0,
+      "x": 3
+    },
+    "horizon": 1016
+  },
+  {
+    "id": "grid_r500_a3_b40_x3_horizon868",
+    "parameters": {
+      "a": 3.0,
+      "alpha": 500.0,
+      "b": 40.0,
+      "r": 500.0
+    },
+    "history": {
+      "t": 52.0,
+      "tx": 30.0,
+      "weight": 1.0,
+      "x": 3
+    },
+    "horizon": 868
+  },
+  {
+    "id": "grid_r2000_a1.5_b0.6_x3_horizon639",
+    "parameters": {
+      "a": 1.5,
+      "alpha": 2000.0,
+      "b": 0.6,
+      "r": 2000.0
+    },
+    "history": {
+      "t": 52.0,
+      "tx": 30.0,
+      "weight": 1.0,
+      "x": 3
+    },
+    "horizon": 639
+  },
+  {
+    "id": "grid_r2000_a1.5_b0.6_x3_horizon955",
+    "parameters": {
+      "a": 1.5,
+      "alpha": 2000.0,
+      "b": 0.6,
+      "r": 2000.0
+    },
+    "history": {
+      "t": 52.0,
+      "tx": 30.0,
+      "weight": 1.0,
+      "x": 3
+    },
+    "horizon": 955
+  },
+  {
+    "id": "rate_ten_x400_horizon120",
+    "parameters": {
+      "a": 0.8,
+      "alpha": 20.0,
+      "b": 2.5,
+      "r": 200.0
+    },
+    "history": {
+      "t": 52.0,
+      "tx": 50.0,
+      "weight": 1.0,
+      "x": 400
+    },
+    "horizon": 120
+  },
+  {
+    "id": "homogeneous_a0.8_x5_horizon584",
+    "parameters": {
+      "a": 0.8,
+      "alpha": 500000.0,
+      "b": 2.5,
+      "r": 50000.0
+    },
+    "history": {
+      "t": 52.0,
+      "tx": 40.0,
+      "weight": 1.0,
+      "x": 5
+    },
+    "horizon": 584
+  },
+  {
+    "id": "homogeneous_a0.8_x5_horizon871",
+    "parameters": {
+      "a": 0.8,
+      "alpha": 500000.0,
+      "b": 2.5,
+      "r": 50000.0
+    },
+    "history": {
+      "t": 52.0,
+      "tx": 40.0,
+      "weight": 1.0,
+      "x": 5
+    },
+    "horizon": 871
+  },
+  {
+    "id": "homogeneous_a0.8_x5_horizon1031",
+    "parameters": {
+      "a": 0.8,
+      "alpha": 500000.0,
+      "b": 2.5,
+      "r": 50000.0
+    },
+    "history": {
+      "t": 52.0,
+      "tx": 40.0,
+      "weight": 1.0,
+      "x": 5
+    },
+    "horizon": 1031
+  }
+]

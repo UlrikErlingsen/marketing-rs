@@ -1,0 +1,187 @@
+{
+  "bundle": "supplied-prior-beta-binomial-synthetic-reference-v1",
+  "comparison_policy": {
+    "frozen_before_target_comparison": true,
+    "numeric_qualification": "Only per-output qualified values are ordinary golden references. Underflow, subnormal precision loss, endpoint resolution loss and reference disagreement remain explicit. Independent decimals never silently replace raw double answers.",
+    "original_scipy_outputs_preserved": true,
+    "target_code_inspected": false,
+    "target_comparisons_performed": false,
+    "tolerance_file": "tolerances.json"
+  },
+  "counts": {
+    "fixed_cases": 64,
+    "fixed_cdf_locations": 305,
+    "fixed_fraction_cases": 26,
+    "fixed_full_pmf_checks": 61,
+    "fixed_intervals": 61,
+    "fixed_scalar_mass_locations": 163,
+    "numerical_cases": 4,
+    "numerical_full_pmf_checks": 1,
+    "numerical_scalar_mass_locations": 7,
+    "validation_cases": 13
+  },
+  "created_date": "2026-11-09",
+  "files": [
+    {
+      "bytes": 9723,
+      "path": "LICENSE-APACHE",
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    {
+      "bytes": 1078,
+      "path": "LICENSE-MIT",
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    {
+      "bytes": 9873,
+      "path": "README.md",
+      "sha256": "0d1215fb4c48a201d91c0b400bea7bd4b9be69fe6a0241646376446399c2ca26"
+    },
+    {
+      "bytes": 1134,
+      "path": "THIRD_PARTY_NOTICES.md",
+      "sha256": "3da2b482307527ff346211de272b62d0dd79b0fcc680fecdd7cc69d6a254ff6e"
+    },
+    {
+      "bytes": 1409,
+      "path": "citation.json",
+      "sha256": "ae778e3601ec8f2f1a0181a9efbc50ad20e5b6832001a2b6bc733d6b583e1615"
+    },
+    {
+      "bytes": 2017,
+      "path": "environment.json",
+      "sha256": "94f7ebda598e555df1d658883b5059feb9deea1a852599744c05640b2a563226"
+    },
+    {
+      "bytes": 863359,
+      "path": "expected.json",
+      "sha256": "efcfa671c51ad20d48accae8bdbf2e6467abb67341551d0e9231b34b1a58d485"
+    },
+    {
+      "bytes": 16269,
+      "path": "generate.py",
+      "sha256": "e7dcb817de6d8cd60499eb3a7ab2a196d1f438d7061a95ba39d87bd6187b168a"
+    },
+    {
+      "bytes": 25284,
+      "path": "inputs.json",
+      "sha256": "92ff0b510ed29de86cad93bb6fb3a2ebb02b0d0aa48af951397982f7a3e6bc46"
+    },
+    {
+      "bytes": 1473,
+      "path": "notice-provenance.json",
+      "sha256": "97941a572af3333ec391ffecd5e494afec4ad94d8740607d5b7caeef37385cba"
+    },
+    {
+      "bytes": 1537,
+      "path": "notices/mpmath-BSD-3-Clause.txt",
+      "sha256": "c26cae81da4508e5e249985777a33821f183223ebb74d7f8cfbf90fe7eef2fb7"
+    },
+    {
+      "bytes": 1543,
+      "path": "notices/numpy-BSD-3-Clause.txt",
+      "sha256": "1be1df33863f97a7bc1c4d67980bd6c69c9a6fef0a5ee76e6ad6cb91e56e8491"
+    },
+    {
+      "bytes": 1531,
+      "path": "notices/scipy-BSD-3-Clause.txt",
+      "sha256": "221e59f5e910fd7f94e44f0dac77436a11338c285c6346232e4a850a50da0e94"
+    },
+    {
+      "bytes": 5479,
+      "path": "packages.json",
+      "sha256": "ed60db1f7406fad958b0b62427a4709df2fdb2495ae88875860c226d0a771efd"
+    },
+    {
+      "bytes": 278,
+      "path": "requirements.txt",
+      "sha256": "3f34b757ad7f619af1d517038f082df335b180d9452a1ffcb1c62299f8f6bfde"
+    },
+    {
+      "bytes": 2597,
+      "path": "tolerances.json",
+      "sha256": "428de07cb492000687cf3bfe175d18fc3783e46e1b3aa6ae94f79c61a0f9aef9"
+    },
+    {
+      "bytes": 8928,
+      "path": "verification-summary.json",
+      "sha256": "8769d02526873dfdb301c7eea68cf980c72d936e09396ce1b536a0cd0cd4b2f6"
+    },
+    {
+      "bytes": 1377,
+      "path": "verify.py",
+      "sha256": "99bd5cdb41a83c2f913bbe096bd9fb20cff0a898dc415ffcfde599419608c040"
+    }
+  ],
+  "hash_policy": "SHA-256 of every file except this manifest and SHA256SUMS. SHA256SUMS seals this manifest. No self-hash is asserted.",
+  "license": "MIT OR Apache-2.0 for original generator, synthetic data and documentation; external dependency notices retain their own terms.",
+  "original_source": {
+    "bibliographic_verification": "Crossref bibliographic fields match; article content not reproduced.",
+    "citation_file": "citation.json",
+    "doi": "10.1111/j.2517-6161.1948.tb00014.x"
+  },
+  "reference_sources": {
+    "environment": "environment.json",
+    "notices": "notice-provenance.json",
+    "packages": "packages.json",
+    "source_archives_bundled": false,
+    "source_implementations_bundled": false,
+    "wheels_bundled": false
+  },
+  "schema_version": 1,
+  "scope": {
+    "bounds": "Fixed main grid uses prior shapes 0.1 through 100, observed n<=100 and future N<=1000. Three diagnostic cases additionally use observed n up to 1000000 and future N up to 1000000000. Numerical cases use shape 1000 and future N=100000. These samples do not certify a full numerical range.",
+    "count_policy": "All numeric reference counts are exact nonnegative Python integers below 2^53. Validation records document reference limits without imposing a target count cutoff.",
+    "excluded": [
+      "empirical-Bayes fitting",
+      "regression",
+      "shared-prior estimation",
+      "customer-dropout models",
+      "causal lift",
+      "customer data"
+    ],
+    "full_pmf_max_N": 1000,
+    "interpretation": "Latent rate uncertainty and future success-count uncertainty are reported separately.",
+    "large_counts": "Scalar locations only; no large arrays.",
+    "posterior": "Conjugate rounded binary64 shapes, rate mean/variance, equal-tailed interval endpoints and optional CDF/survival probabilities.",
+    "predictive": "Scalar PMF/logPMF, count mean/variance, explicit N=0 point mass.",
+    "prior": "Supplied positive finite Beta shapes only."
+  },
+  "synthetic_provenance": {
+    "construction": "Fresh fixed shape grid and explicit identity/boundary cases. No imported or adapted dataset.",
+    "input_sha256": "92ff0b510ed29de86cad93bb6fb3a2ebb02b0d0aa48af951397982f7a3e6bc46",
+    "random_sampling": false,
+    "seed": null
+  },
+  "verification": {
+    "claim_limit": "Numerical oracle cross-checks only on recorded cases and environment. No target equivalence or universal accuracy claim.",
+    "independent_paths": [
+      "mpmath log-gamma/log-beta equations",
+      "mpmath incomplete-beta integrals",
+      "exact Fraction rising products and uniform-prior identities",
+      "finite predictive PMF recurrence and centered sums"
+    ],
+    "recurrence_dps": 90,
+    "scalar_high_precision_dps": [
+      90,
+      130
+    ],
+    "separate_process_regeneration": {
+      "environment_identical": true,
+      "environment_sha256": "94f7ebda598e555df1d658883b5059feb9deea1a852599744c05640b2a563226",
+      "expected_identical": true,
+      "expected_sha256": "efcfa671c51ad20d48accae8bdbf2e6467abb67341551d0e9231b34b1a58d485",
+      "fresh_processes": 2
+    },
+    "status_counts": {
+      "endpoint_resolution_loss": 5,
+      "not_evaluated": 12,
+      "numerical_underflow": 7,
+      "qualified": 1699,
+      "reference_disagreement": 7,
+      "subnormal_precision_loss": 2
+    },
+    "summary_file": "verification-summary.json",
+    "warnings": {}
+  }
+}

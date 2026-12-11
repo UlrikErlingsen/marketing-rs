@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "sha256": {
+    "tests/fixtures/logistic-numeric/LICENSE-MIT": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312",
+    "tests/fixtures/logistic-numeric/keys.json": "b44d736bbfc013be997559ef0bed879e6c5b3da4e7b3e5b1b46747fb7c90b1ad",
+    "tests/fixtures/logistic-numeric/manifest.json": "7b578b2828e1d48ea4784a81964801713eaa18347f41502013658d5a23584f41",
+    "tests/fixtures/logistic/LICENSE-MIT": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312",
+    "tests/fixtures/logistic/keys.json": "315b5a4fa170adf21f3a585507f7edffb07888041d97185189ae31c504e7956e",
+    "tests/fixtures/logistic/manifest.json": "8a3726b6ce7e20b9298a6f24fedb9afc5ebfb12e67a6c6d158250d0c20d20d5c",
+    "tools/reference/LOGISTIC_EQUATIONS.md": "fcd87569d285afc103086873f686707e84e00209e02b49061ef49d6f0c298f6b",
+    "tools/reference/generate.py": "84eb8cb8cee0364117117b9de8cab9819fbd7ec5b41ce9067774d6feb00e9843",
+    "tools/reference/generate_numeric.py": "c999d397668959023e82fc96d178d07dfc221115497ed0d16cdb7fe4012cb677"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "frozen_before_target_access": true,
+  "target_access": "None. No Rust, native source, target artifacts or native tests read or called.",
+  "rule": "abs(actual - rounded_exact) <= relative * abs(rounded_exact). Exact zero requires zero. Null and status must agree exactly. Nonfinite numbers have tagged JSON encodings.",
+  "fields": {
+    "probability_after": {"relative": 2e-12, "absolute": 0},
+    "positive_size_after": {"relative": 2e-12, "absolute": 0},
+    "rate_after": {"relative": 2e-12, "absolute": 0},
+    "one_step_before": {"relative": 2e-12, "absolute": 0},
+    "future_mean": {"relative": 2e-12, "absolute": 0},
+    "package_f64_mean_and_fitted": {"relative": 2e-12, "absolute": 0},
+    "package_f32_mean_and_fitted": {"relative": 0.00002, "absolute": 0}
+  },
+  "extreme_rule": "Record exact rational truth and binary64 rounding for each field. Underflow-to-zero or positive subnormal outputs are flagged individually. An implementation may explicitly refuse unsupported arithmetic; silent false zero is not qualified. Package precision deviations remain raw and do not widen bounds.",
+  "initialization_rule": "Known-state cases qualify exact recurrences only. Package APIs do not accept supplied states. Data-start package comparison uses its own empirical initialization and exposes no internal states. In-sample undefined fields are tagged and compared by declared phase."
+}

@@ -1,0 +1,18 @@
+{
+  "different_files": [],
+  "pinned_package_python_files_checked": 12,
+  "sha256": {
+    "__init__.py": "2193c2028404aa9732e59127de89a9f0a6d99fcbb83f625cc22c50a52522c461",
+    "datasets/__init__.py": "bda7298f7966714dcc8d182662da251a8171b5da885319520246da6c6432cdf2",
+    "fitters/__init__.py": "77a75fc3763c63943884f2d70c4386f28e3e23c80b1d34ec36469607f0816b8c",
+    "fitters/beta_geo_beta_binom_fitter.py": "a58207289f533c11459b0dc3320e3738d9aeac8083ef0ec7b5042c7572e01fcd",
+    "fitters/beta_geo_fitter.py": "1304c4c12da26125069a564fc7747d4589f7563c1941cd70e105675368ef6069",
+    "fitters/gamma_gamma_fitter.py": "47568cfa16a9c9f45b7b09148e58836bb0ddac9c600200410d0f125393ce65d0",
+    "fitters/modified_beta_geo_fitter.py": "006e1f17916a01324cdb6fa9d135c024646659f6dd9be4c1581e95afe661b7fc",
+    "fitters/pareto_nbd_fitter.py": "697f99183a25d44bde4f692b8f1d14c06c2cfa5cdb633f1703891fa357b362da",
+    "generate_data.py": "25fb0ef174dfe845cb5b8b97fde3dd0ae215f6bb7b782ca6da2b24788866623c",
+    "plotting.py": "6c0b68850c5812b63b5861f9b3e2411ea796d9221feab7b6f99a0fd59946fffb",
+    "utils.py": "036f46b5b2aef3ba39868f9ad38b9e7e11dc19d14775def9c47babc2fc02f4c4",
+    "version.py": "6bb2eba09452bc496cc9662de9a403f4d66e1fda2b72b8be6ebcb9b7eafbfaf1"
+  }
+}
