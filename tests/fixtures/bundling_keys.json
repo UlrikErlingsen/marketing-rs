@@ -1,0 +1,712 @@
+{
+  "payload_sha256": "f3cf932ddeec0adc70f10c46330b87519e1bc915c7c4ec2d4debc8556416ae49",
+  "schema_version": 1,
+  "generator": "tools/reference/bundling/generate_keys.py",
+  "method": "Fraction enumeration of choice vertices + welfare/savings identities",
+  "bundling_cases": [
+    {
+      "name": "negative_correlation_classic_4_types",
+      "costs": {
+        "c1": 2.0,
+        "c2": 2.0,
+        "cb": null
+      },
+      "profiles": [
+        {
+          "v1": 9.0,
+          "v2": 1.0,
+          "weight": 1.0
+        },
+        {
+          "v1": 6.0,
+          "v2": 6.0,
+          "weight": 1.0
+        },
+        {
+          "v1": 5.0,
+          "v2": 5.0,
+          "weight": 1.0
+        },
+        {
+          "v1": 1.0,
+          "v2": 9.0,
+          "weight": 1.0
+        }
+      ],
+      "eval_menu": {
+        "p1": 9.0,
+        "p2": 9.0,
+        "p_bundle": 10.0
+      },
+      "expected": {
+        "explicit_eval": {
+          "p1": 9.0,
+          "p2": 9.0,
+          "p_bundle": 10.0,
+          "profit": 26.0,
+          "revenue": 38.0,
+          "total_cost": 12.0,
+          "consumer_surplus": 2.0,
+          "total_welfare": 28.0,
+          "first_best_welfare": 28.0,
+          "deadweight_loss": 0.0,
+          "weight_good1": 1.0,
+          "weight_good2": 1.0,
+          "weight_bundle": 2.0,
+          "weight_none": 0.0,
+          "excluded_positive_surplus_weight": 0.0,
+          "inefficient_inclusion_weight": 0.0,
+          "choices": [
+            "Good1",
+            "Bundle",
+            "Bundle",
+            "Good2"
+          ]
+        },
+        "pure_components_profit": 18.0,
+        "pure_bundling_profit": 24.0,
+        "mixed_bundling_profit": 26.0,
+        "optimal_strategy": "MixedBundling",
+        "mixed_over_components_gain": 8.0,
+        "mixed_over_pure_bundle_gain": 2.0
+      }
+    },
+    {
+      "name": "zero_cost_pure_bundling_dominates_components",
+      "costs": {
+        "c1": 0.0,
+        "c2": 0.0,
+        "cb": null
+      },
+      "profiles": [
+        {
+          "v1": 10.0,
+          "v2": 3.0,
+          "weight": 2.0
+        },
+        {
+          "v1": 3.0,
+          "v2": 10.0,
+          "weight": 2.0
+        }
+      ],
+      "eval_menu": {
+        "p1": null,
+        "p2": null,
+        "p_bundle": 13.0
+      },
+      "expected": {
+        "explicit_eval": {
+          "p1": null,
+          "p2": null,
+          "p_bundle": 13.0,
+          "profit": 52.0,
+          "revenue": 52.0,
+          "total_cost": 0.0,
+          "consumer_surplus": 0.0,
+          "total_welfare": 52.0,
+          "first_best_welfare": 52.0,
+          "deadweight_loss": 0.0,
+          "weight_good1": 0.0,
+          "weight_good2": 0.0,
+          "weight_bundle": 4.0,
+          "weight_none": 0.0,
+          "excluded_positive_surplus_weight": 0.0,
+          "inefficient_inclusion_weight": 0.0,
+          "choices": [
+            "Bundle",
+            "Bundle"
+          ]
+        },
+        "pure_components_profit": 40.0,
+        "pure_bundling_profit": 52.0,
+        "mixed_bundling_profit": 52.0,
+        "optimal_strategy": "PureBundling",
+        "mixed_over_components_gain": 12.0,
+        "mixed_over_pure_bundle_gain": 0.0
+      }
+    },
+    {
+      "name": "high_cost_inclusion_inefficiency_mixed_wins",
+      "costs": {
+        "c1": 4.0,
+        "c2": 4.0,
+        "cb": null
+      },
+      "profiles": [
+        {
+          "v1": 12.0,
+          "v2": 1.0,
+          "weight": 3.0
+        },
+        {
+          "v1": 8.0,
+          "v2": 8.0,
+          "weight": 5.0
+        },
+        {
+          "v1": 1.0,
+          "v2": 12.0,
+          "weight": 3.0
+        },
+        {
+          "v1": 3.0,
+          "v2": 3.0,
+          "weight": 2.0
+        }
+      ],
+      "eval_menu": {
+        "p1": null,
+        "p2": null,
+        "p_bundle": 13.0
+      },
+      "expected": {
+        "explicit_eval": {
+          "p1": null,
+          "p2": null,
+          "p_bundle": 13.0,
+          "profit": 55.0,
+          "revenue": 143.0,
+          "total_cost": 88.0,
+          "consumer_surplus": 15.0,
+          "total_welfare": 70.0,
+          "first_best_welfare": 88.0,
+          "deadweight_loss": 18.0,
+          "weight_good1": 0.0,
+          "weight_good2": 0.0,
+          "weight_bundle": 11.0,
+          "weight_none": 2.0,
+          "excluded_positive_surplus_weight": 0.0,
+          "inefficient_inclusion_weight": 6.0,
+          "choices": [
+            "Bundle",
+            "Bundle",
+            "Bundle",
+            "None"
+          ]
+        },
+        "pure_components_profit": 64.0,
+        "pure_bundling_profit": 55.0,
+        "mixed_bundling_profit": 88.0,
+        "optimal_strategy": "MixedBundling",
+        "mixed_over_components_gain": 24.0,
+        "mixed_over_pure_bundle_gain": 33.0
+      }
+    },
+    {
+      "name": "positive_correlation_components_optimal",
+      "costs": {
+        "c1": 3.0,
+        "c2": 5.0,
+        "cb": null
+      },
+      "profiles": [
+        {
+          "v1": 15.0,
+          "v2": 20.0,
+          "weight": 4.0
+        },
+        {
+          "v1": 10.0,
+          "v2": 12.0,
+          "weight": 6.0
+        },
+        {
+          "v1": 4.0,
+          "v2": 6.0,
+          "weight": 5.0
+        }
+      ],
+      "eval_menu": {
+        "p1": 10.0,
+        "p2": 12.0,
+        "p_bundle": null
+      },
+      "expected": {
+        "explicit_eval": {
+          "p1": 10.0,
+          "p2": 12.0,
+          "p_bundle": null,
+          "profit": 140.0,
+          "revenue": 220.0,
+          "total_cost": 80.0,
+          "consumer_surplus": 52.0,
+          "total_welfare": 192.0,
+          "first_best_welfare": 202.0,
+          "deadweight_loss": 10.0,
+          "weight_good1": 0.0,
+          "weight_good2": 0.0,
+          "weight_bundle": 10.0,
+          "weight_none": 5.0,
+          "excluded_positive_surplus_weight": 5.0,
+          "inefficient_inclusion_weight": 0.0,
+          "choices": [
+            "Bundle",
+            "Bundle",
+            "None"
+          ]
+        },
+        "pure_components_profit": 140.0,
+        "pure_bundling_profit": 140.0,
+        "mixed_bundling_profit": 140.0,
+        "optimal_strategy": "PureComponents",
+        "mixed_over_components_gain": 0.0,
+        "mixed_over_pure_bundle_gain": 0.0
+      }
+    },
+    {
+      "name": "superadditive_bundle_synergy_and_cost_saving",
+      "costs": {
+        "c1": 3.0,
+        "c2": 4.0,
+        "cb": 5.5
+      },
+      "profiles": [
+        {
+          "v1": 8.0,
+          "v2": 2.0,
+          "vb": 12.0,
+          "weight": 2.0
+        },
+        {
+          "v1": 5.0,
+          "v2": 7.0,
+          "vb": 15.0,
+          "weight": 4.0
+        },
+        {
+          "v1": 2.0,
+          "v2": 9.0,
+          "vb": 12.5,
+          "weight": 3.0
+        }
+      ],
+      "eval_menu": {
+        "p1": 8.0,
+        "p2": 9.0,
+        "p_bundle": 12.0
+      },
+      "expected": {
+        "explicit_eval": {
+          "p1": 8.0,
+          "p2": 9.0,
+          "p_bundle": 12.0,
+          "profit": 58.5,
+          "revenue": 108.0,
+          "total_cost": 49.5,
+          "consumer_surplus": 13.5,
+          "total_welfare": 72.0,
+          "first_best_welfare": 72.0,
+          "deadweight_loss": 0.0,
+          "weight_good1": 0.0,
+          "weight_good2": 0.0,
+          "weight_bundle": 9.0,
+          "weight_none": 0.0,
+          "excluded_positive_surplus_weight": 0.0,
+          "inefficient_inclusion_weight": 0.0,
+          "choices": [
+            "Bundle",
+            "Bundle",
+            "Bundle"
+          ]
+        },
+        "pure_components_profit": 53.0,
+        "pure_bundling_profit": 58.5,
+        "mixed_bundling_profit": 63.0,
+        "optimal_strategy": "MixedBundling",
+        "mixed_over_components_gain": 10.0,
+        "mixed_over_pure_bundle_gain": 4.5
+      }
+    },
+    {
+      "name": "separate_supply_cheaper_than_the_bundle_cost",
+      "costs": {
+        "c1": 1.0,
+        "c2": 1.0,
+        "cb": 10.0
+      },
+      "profiles": [
+        {
+          "v1": 0.0,
+          "v2": 0.0,
+          "vb": 10.0,
+          "weight": 1.0
+        },
+        {
+          "v1": 6.0,
+          "v2": 1.0,
+          "vb": 8.0,
+          "weight": 2.0
+        },
+        {
+          "v1": 1.0,
+          "v2": 7.0,
+          "vb": 9.0,
+          "weight": 3.0
+        },
+        {
+          "v1": 0.0,
+          "v2": 0.0,
+          "vb": 3.0,
+          "weight": 2.0
+        }
+      ],
+      "eval_menu": {
+        "p1": 5.0,
+        "p2": 5.0,
+        "p_bundle": null
+      },
+      "expected": {
+        "explicit_eval": {
+          "p1": 5.0,
+          "p2": 5.0,
+          "p_bundle": null,
+          "profit": 28.0,
+          "revenue": 35.0,
+          "total_cost": 7.0,
+          "consumer_surplus": 8.0,
+          "total_welfare": 36.0,
+          "first_best_welfare": 43.0,
+          "deadweight_loss": 7.0,
+          "weight_good1": 2.0,
+          "weight_good2": 3.0,
+          "weight_bundle": 1.0,
+          "weight_none": 2.0,
+          "excluded_positive_surplus_weight": 2.0,
+          "inefficient_inclusion_weight": 0.0,
+          "choices": [
+            "Bundle",
+            "Good1",
+            "Good2",
+            "None"
+          ]
+        },
+        "pure_components_profit": 30.0,
+        "pure_bundling_profit": 0.0,
+        "mixed_bundling_profit": 30.0,
+        "optimal_strategy": "PureComponents",
+        "mixed_over_components_gain": 0.0,
+        "mixed_over_pure_bundle_gain": 30.0
+      }
+    },
+    {
+      "name": "explicit_bundle_value_equal_to_the_sum",
+      "costs": {
+        "c1": 2.0,
+        "c2": 1.0,
+        "cb": 3.0
+      },
+      "profiles": [
+        {
+          "v1": 0.0,
+          "v2": 8.0,
+          "vb": 8.0,
+          "weight": 2.0
+        },
+        {
+          "v1": 6.0,
+          "v2": 5.0,
+          "vb": 11.0,
+          "weight": 3.0
+        },
+        {
+          "v1": 9.0,
+          "v2": 1.0,
+          "vb": 10.0,
+          "weight": 1.0
+        },
+        {
+          "v1": 1.0,
+          "v2": 0.5,
+          "vb": 1.5,
+          "weight": 4.0
+        }
+      ],
+      "eval_menu": {
+        "p1": null,
+        "p2": null,
+        "p_bundle": 8.0
+      },
+      "expected": {
+        "explicit_eval": {
+          "p1": null,
+          "p2": null,
+          "p_bundle": 8.0,
+          "profit": 30.0,
+          "revenue": 48.0,
+          "total_cost": 18.0,
+          "consumer_surplus": 11.0,
+          "total_welfare": 41.0,
+          "first_best_welfare": 45.0,
+          "deadweight_loss": 4.0,
+          "weight_good1": 0.0,
+          "weight_good2": 0.0,
+          "weight_bundle": 6.0,
+          "weight_none": 4.0,
+          "excluded_positive_surplus_weight": 0.0,
+          "inefficient_inclusion_weight": 2.0,
+          "choices": [
+            "Bundle",
+            "Bundle",
+            "Bundle",
+            "None"
+          ]
+        },
+        "pure_components_profit": 36.0,
+        "pure_bundling_profit": 30.0,
+        "mixed_bundling_profit": 45.0,
+        "optimal_strategy": "MixedBundling",
+        "mixed_over_components_gain": 9.0,
+        "mixed_over_pure_bundle_gain": 15.0
+      }
+    },
+    {
+      "name": "second_price_set_by_indifference",
+      "costs": {
+        "c1": 4,
+        "c2": 2,
+        "cb": null
+      },
+      "profiles": [
+        {
+          "v1": 7,
+          "v2": 10,
+          "weight": 1
+        },
+        {
+          "v1": 8,
+          "v2": 12,
+          "weight": 1
+        },
+        {
+          "v1": 6,
+          "v2": 10,
+          "weight": 1
+        },
+        {
+          "v1": 1,
+          "v2": 18,
+          "weight": 1
+        },
+        {
+          "v1": 5,
+          "v2": 9,
+          "weight": 1
+        },
+        {
+          "v1": 2,
+          "v2": 2,
+          "weight": 1
+        }
+      ],
+      "eval_menu": {
+        "p1": 5,
+        "p2": 13,
+        "p_bundle": 14
+      },
+      "expected": {
+        "explicit_eval": {
+          "p1": 5.0,
+          "p2": 13.0,
+          "p_bundle": 14.0,
+          "profit": 43.0,
+          "revenue": 69.0,
+          "total_cost": 26.0,
+          "consumer_surplus": 16.0,
+          "total_welfare": 59.0,
+          "first_best_welfare": 59.0,
+          "deadweight_loss": 0.0,
+          "weight_good1": 0.0,
+          "weight_good2": 1.0,
+          "weight_bundle": 4.0,
+          "weight_none": 1.0,
+          "excluded_positive_surplus_weight": 0.0,
+          "inefficient_inclusion_weight": 0.0,
+          "choices": [
+            "Bundle",
+            "Bundle",
+            "Bundle",
+            "Good2",
+            "Bundle",
+            "None"
+          ]
+        },
+        "pure_components_profit": 41.0,
+        "pure_bundling_profit": 40.0,
+        "mixed_bundling_profit": 43.0,
+        "optimal_strategy": "MixedBundling",
+        "mixed_over_components_gain": 2.0,
+        "mixed_over_pure_bundle_gain": 3.0
+      }
+    }
+  ],
+  "reference_price_cases": [
+    {
+      "name": "perceived_gain",
+      "reservation_price": 100.0,
+      "reference_price": 90.0,
+      "offer_price": 75.0,
+      "params": {
+        "acquisition_weight": 1.0,
+        "gain_weight": 0.8,
+        "loss_weight": 1.8
+      },
+      "expected": {
+        "acquisition_utility": 25.0,
+        "reference_gap": 15.0,
+        "transaction_utility": 12.0,
+        "total_utility": 37.0,
+        "is_gain": true,
+        "loss_aversion_ratio": 2.25
+      }
+    },
+    {
+      "name": "perceived_loss_asymmetric",
+      "reservation_price": 100.0,
+      "reference_price": 70.0,
+      "offer_price": 85.0,
+      "params": {
+        "acquisition_weight": 1.0,
+        "gain_weight": 0.8,
+        "loss_weight": 1.8
+      },
+      "expected": {
+        "acquisition_utility": 15.0,
+        "reference_gap": -15.0,
+        "transaction_utility": -27.0,
+        "total_utility": -12.0,
+        "is_gain": false,
+        "loss_aversion_ratio": 2.25
+      }
+    },
+    {
+      "name": "exact_neutral_reference",
+      "reservation_price": 60.0,
+      "reference_price": 50.0,
+      "offer_price": 50.0,
+      "params": {
+        "acquisition_weight": 1.0,
+        "gain_weight": 0.5,
+        "loss_weight": 1.25
+      },
+      "expected": {
+        "acquisition_utility": 10.0,
+        "reference_gap": 0.0,
+        "transaction_utility": 0.0,
+        "total_utility": 10.0,
+        "is_gain": true,
+        "loss_aversion_ratio": 2.5
+      }
+    },
+    {
+      "name": "zero_gain_weight",
+      "reservation_price": 80.0,
+      "reference_price": 60.0,
+      "offer_price": 70.0,
+      "params": {
+        "acquisition_weight": 1.0,
+        "gain_weight": 0.0,
+        "loss_weight": 2.0
+      },
+      "expected": {
+        "acquisition_utility": 10.0,
+        "reference_gap": -10.0,
+        "transaction_utility": -20.0,
+        "total_utility": -10.0,
+        "is_gain": false,
+        "loss_aversion_ratio": null
+      }
+    }
+  ],
+  "bundle_savings_cases": [
+    {
+      "name": "two_item_discount_plus_bundle",
+      "component_reference_prices": [
+        60.0,
+        40.0
+      ],
+      "component_offer_prices": [
+        50.0,
+        35.0
+      ],
+      "bundle_price": 70.0,
+      "bundle_reservation_value": 110.0,
+      "params": {
+        "acquisition_weight": 1.0,
+        "gain_weight": 0.6,
+        "loss_weight": 1.5
+      },
+      "expected": {
+        "component_reference_sum": 100.0,
+        "component_price_sum": 85.0,
+        "individual_item_savings": 15.0,
+        "additional_bundle_savings": 15.0,
+        "total_savings": 30.0,
+        "acquisition_utility": 40.0,
+        "individual_transaction_utility": 9.0,
+        "bundle_transaction_utility": 9.0,
+        "total_perceived_value": 58.0
+      }
+    },
+    {
+      "name": "three_item_mixed_gain_loss",
+      "component_reference_prices": [
+        50.0,
+        30.0,
+        20.0
+      ],
+      "component_offer_prices": [
+        55.0,
+        25.0,
+        20.0
+      ],
+      "bundle_price": 85.0,
+      "bundle_reservation_value": 120.0,
+      "params": {
+        "acquisition_weight": 1.0,
+        "gain_weight": 0.5,
+        "loss_weight": 1.25
+      },
+      "expected": {
+        "component_reference_sum": 100.0,
+        "component_price_sum": 100.0,
+        "individual_item_savings": 0.0,
+        "additional_bundle_savings": 15.0,
+        "total_savings": 15.0,
+        "acquisition_utility": 35.0,
+        "individual_transaction_utility": -3.75,
+        "bundle_transaction_utility": 7.5,
+        "total_perceived_value": 38.75
+      }
+    },
+    {
+      "name": "bundle_surcharge_loss",
+      "component_reference_prices": [
+        40.0,
+        40.0
+      ],
+      "component_offer_prices": [
+        35.0,
+        35.0
+      ],
+      "bundle_price": 75.0,
+      "bundle_reservation_value": 90.0,
+      "params": {
+        "acquisition_weight": 1.0,
+        "gain_weight": 0.7,
+        "loss_weight": 1.4
+      },
+      "expected": {
+        "component_reference_sum": 80.0,
+        "component_price_sum": 70.0,
+        "individual_item_savings": 10.0,
+        "additional_bundle_savings": -5.0,
+        "total_savings": 5.0,
+        "acquisition_utility": 15.0,
+        "individual_transaction_utility": 7.0,
+        "bundle_transaction_utility": -7.0,
+        "total_perceived_value": 15.0
+      }
+    }
+  ]
+}

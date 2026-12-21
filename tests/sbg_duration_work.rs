@@ -8,10 +8,7 @@ use std::time::Instant;
 
 // alpha = 0.704, beta = 1.182 are the Regular segment's estimates, first reported in Fader and Hardie (2007),
 // "How to Project Customer Retention", Journal of Interactive Marketing 21(1), 76-90, DOI 10.1002/dir.20074
-// (p. 9 printed, eleventh PDF page, of the May 2006 working paper), and restated in Table 2, p. 3, of Fader, Hardie,
-// Liu, Davin and Steenburgh (2018), "'How to Project Customer Retention' Revisited: The Role of Duration Dependence",
-// Journal of Interactive Marketing 43, 1-16, DOI 10.1016/j.intmar.2018.01.002, where the article writes the two
-// shapes gamma and delta.
+// (p. 9 printed, eleventh PDF page, of the May 2006 working paper).
 const SETS: [(f64, f64); 3] = [(0.704, 1.182), (2., 7.), (40., 160.)];
 
 fn median_seconds(mut f: impl FnMut(), calls: usize) -> f64 {
@@ -72,10 +69,10 @@ fn time_per_call_grows_as_the_discount_falls() {
     }
 }
 
-// Every call is bounded: a discount far below the cap refuses after at most
-// 1,000,000 terms, and a smaller cap refuses sooner.
+// The term cap bounds the work: with a cap of 1,000 terms, discounts of 1e-9 and
+// below refuse, and a discount of 0.1 answers in fewer than 1,000 terms.
 #[test]
-fn the_term_cap_bounds_every_call() {
+fn the_term_cap_bounds_calls_at_small_discounts() {
     let p = Parameters {
         alpha: 2.,
         beta: 7.,

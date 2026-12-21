@@ -274,123 +274,353 @@ impl<'a> Kernel<'a> {
         }
     }
 
+    // At the no-dropout gamma limit, the likelihood is just the purchase density.
+    // Near its maximum, changing time units can change the last simplex move even
+    // though the score is invariant. Take one local Newton step using that score.
+    // Only use counts covered by the existing product cache. Long histories use
+    // a different evaluation of the rising factorial in the objective.
+    fn no_dropout_step(&self, rates: [f64; 2]) -> Option<[f64; 2]> {
+        let [r, alpha] = rates.map(f64::exp);
+        let mut sums = vec![(0., 0.); self.max_x + 1];
+        for k in 0..self.max_x {
+            let j = k as f64;
+            let v = r / (r + j);
+            sums[k + 1] = (sums[k].0 + v, sums[k].1 + v * (j / (r + j)));
+        }
+        let mut d = [0.; 5];
+        for (h, &w) in self.histories.iter().zip(self.relative) {
+            if w == 0. {
+                continue;
+            }
+            let &(r1, r2) = sums.get(h.repeat_purchases as usize)?;
+            let row = super::screen::purchase(
+                f64::from(h.repeat_purchases),
+                h.observed_age,
+                r,
+                alpha,
+                r1,
+                r2,
+            );
+            for (sum, term) in d.iter_mut().zip(row) {
+                *sum += w * term;
+            }
+        }
+        let [g, h, a, b, c] = d.map(|v| v / self.total);
+        let step = crate::cholesky::solver(2, &[-a, -b, -b, -c])
+            .ok()?
+            .solve(&[g, h])
+            .ok()?;
+        let next = [rates[0] + step[0], rates[1] + step[1]];
+        (step.iter().all(|s| s.abs() < 1e-4)
+            && next.iter().all(|&v| SEARCH_BOX.0 < v && v < SEARCH_BOX.1))
+        .then_some(next)
+    }
+
     /// The weighted mean log likelihood at `p`. Minus infinity when a counted history has probability zero, and not
     /// finite when the likelihood cannot be calculated.
     pub(crate) fn mean(&mut self, p: Point) -> f64 {
-        let (r, alpha) = (p.rates[0].exp(), p.rates[1].exp());
-        let (a, b) = (p.loss[0].exp(), p.loss[1].exp());
-        if p.family.purchase == Purchase::Gamma {
-            for k in 1..=self.max_x {
-                self.rising[k] = self.rising[k - 1] + (r + (k - 1) as f64).ln();
+        match (p.family.purchase, p.family.loss) {
+            (Purchase::Gamma, Loss::Beta) => {
+                let (r, alpha) = (p.rates[0].exp(), p.rates[1].exp());
+                let (a, b) = (p.loss[0].exp(), p.loss[1].exp());
+                let (ln_alpha, ln_a) = (p.rates[1], p.loss[0]);
+                for k in 1..=self.max_x {
+                    let j = (k - 1) as f64;
+                    self.rising[k] = self.rising[k - 1] + (r + j).ln();
+                    self.beta[k] = self.beta[k - 1] + (b + j).ln() - (a + b + j).ln();
+                }
+                self.sum_rows(|h| {
+                    let x = h.repeat_purchases;
+                    let m0 = Self::beta_m0(x, a, b, self.max_x, &self.beta);
+                    let m1 = if x == 0 {
+                        f64::NEG_INFINITY
+                    } else {
+                        ln_a - (b + (f64::from(x) - 1.)).ln() + m0
+                    };
+                    Self::combine(
+                        m0,
+                        m1,
+                        |t| {
+                            Self::gamma_purchase(x, t, r, alpha, ln_alpha, self.max_x, &self.rising)
+                        },
+                        h,
+                    )
+                })
+            }
+            (Purchase::Gamma, Loss::Common) => {
+                let (r, alpha) = (p.rates[0].exp(), p.rates[1].exp());
+                let ln_alpha = p.rates[1];
+                for k in 1..=self.max_x {
+                    self.rising[k] = self.rising[k - 1] + (r + (k - 1) as f64).ln();
+                }
+                let l = p.loss[0];
+                let (stay, leave) = (log_complement(l), log_complement(-l));
+                self.sum_rows(|h| {
+                    let x = h.repeat_purchases;
+                    let xf = f64::from(x);
+                    let (m0, m1) = if x == 0 {
+                        (0., f64::NEG_INFINITY)
+                    } else {
+                        (xf * stay, leave + (xf - 1.) * stay)
+                    };
+                    Self::combine(
+                        m0,
+                        m1,
+                        |t| {
+                            Self::gamma_purchase(x, t, r, alpha, ln_alpha, self.max_x, &self.rising)
+                        },
+                        h,
+                    )
+                })
+            }
+            (Purchase::Gamma, Loss::Polarized) => {
+                let (r, alpha) = (p.rates[0].exp(), p.rates[1].exp());
+                let ln_alpha = p.rates[1];
+                for k in 1..=self.max_x {
+                    self.rising[k] = self.rising[k - 1] + (r + (k - 1) as f64).ln();
+                }
+                let l = p.loss[0];
+                let (stay, leave) = (log_complement(l), log_complement(-l));
+                self.sum_rows(|h| {
+                    let x = h.repeat_purchases;
+                    let (m0, m1) = match x {
+                        0 => (0., f64::NEG_INFINITY),
+                        1 => (stay, leave),
+                        _ => (stay, f64::NEG_INFINITY),
+                    };
+                    Self::combine(
+                        m0,
+                        m1,
+                        |t| {
+                            Self::gamma_purchase(x, t, r, alpha, ln_alpha, self.max_x, &self.rising)
+                        },
+                        h,
+                    )
+                })
+            }
+            (Purchase::Gamma, Loss::Never) => {
+                let (r, alpha) = (p.rates[0].exp(), p.rates[1].exp());
+                let ln_alpha = p.rates[1];
+                for k in 1..=self.max_x {
+                    self.rising[k] = self.rising[k - 1] + (r + (k - 1) as f64).ln();
+                }
+                self.sum_rows(|h| {
+                    let first = Self::gamma_purchase(
+                        h.repeat_purchases,
+                        h.observed_age,
+                        r,
+                        alpha,
+                        ln_alpha,
+                        self.max_x,
+                        &self.rising,
+                    ) + 0.;
+                    if first == f64::NEG_INFINITY {
+                        f64::NEG_INFINITY
+                    } else {
+                        logadd(first, f64::NEG_INFINITY)
+                    }
+                })
+            }
+            (Purchase::Gamma, Loss::Immediate) => {
+                let (r, alpha) = (p.rates[0].exp(), p.rates[1].exp());
+                let ln_alpha = p.rates[1];
+                for k in 1..=self.max_x {
+                    self.rising[k] = self.rising[k - 1] + (r + (k - 1) as f64).ln();
+                }
+                self.sum_rows(|h| match h.repeat_purchases {
+                    0 => {
+                        let first = Self::gamma_purchase(
+                            0,
+                            h.observed_age,
+                            r,
+                            alpha,
+                            ln_alpha,
+                            self.max_x,
+                            &self.rising,
+                        ) + 0.;
+                        if first == f64::NEG_INFINITY {
+                            f64::NEG_INFINITY
+                        } else {
+                            logadd(first, f64::NEG_INFINITY)
+                        }
+                    }
+                    1 => {
+                        let second = Self::gamma_purchase(
+                            1,
+                            h.last_repeat_age,
+                            r,
+                            alpha,
+                            ln_alpha,
+                            self.max_x,
+                            &self.rising,
+                        ) + 0.;
+                        if second == f64::NEG_INFINITY {
+                            f64::NEG_INFINITY
+                        } else {
+                            logadd(f64::NEG_INFINITY, second)
+                        }
+                    }
+                    _ => f64::NEG_INFINITY,
+                })
+            }
+            (Purchase::Common, Loss::Beta) => {
+                let (a, b) = (p.loss[0].exp(), p.loss[1].exp());
+                let ln_a = p.loss[0];
+                for k in 1..=self.max_x {
+                    let j = (k - 1) as f64;
+                    self.beta[k] = self.beta[k - 1] + (b + j).ln() - (a + b + j).ln();
+                }
+                let (rate, rate_exp) = (p.rates[0], p.rates[0].exp());
+                self.sum_rows(|h| {
+                    let x = h.repeat_purchases;
+                    let m0 = Self::beta_m0(x, a, b, self.max_x, &self.beta);
+                    let m1 = if x == 0 {
+                        f64::NEG_INFINITY
+                    } else {
+                        ln_a - (b + (f64::from(x) - 1.)).ln() + m0
+                    };
+                    Self::combine(m0, m1, |t| Self::common_purchase(x, t, rate, rate_exp), h)
+                })
+            }
+            (Purchase::Common, Loss::Common) => {
+                let (rate, rate_exp) = (p.rates[0], p.rates[0].exp());
+                let l = p.loss[0];
+                let (stay, leave) = (log_complement(l), log_complement(-l));
+                self.sum_rows(|h| {
+                    let x = h.repeat_purchases;
+                    let xf = f64::from(x);
+                    let (m0, m1) = if x == 0 {
+                        (0., f64::NEG_INFINITY)
+                    } else {
+                        (xf * stay, leave + (xf - 1.) * stay)
+                    };
+                    Self::combine(m0, m1, |t| Self::common_purchase(x, t, rate, rate_exp), h)
+                })
+            }
+            (Purchase::Common, Loss::Polarized) => {
+                let (rate, rate_exp) = (p.rates[0], p.rates[0].exp());
+                let l = p.loss[0];
+                let (stay, leave) = (log_complement(l), log_complement(-l));
+                self.sum_rows(|h| {
+                    let x = h.repeat_purchases;
+                    let (m0, m1) = match x {
+                        0 => (0., f64::NEG_INFINITY),
+                        1 => (stay, leave),
+                        _ => (stay, f64::NEG_INFINITY),
+                    };
+                    Self::combine(m0, m1, |t| Self::common_purchase(x, t, rate, rate_exp), h)
+                })
+            }
+            (Purchase::Common, Loss::Never) => {
+                let (rate, rate_exp) = (p.rates[0], p.rates[0].exp());
+                self.sum_rows(|h| {
+                    let first =
+                        Self::common_purchase(h.repeat_purchases, h.observed_age, rate, rate_exp)
+                            + 0.;
+                    if first == f64::NEG_INFINITY {
+                        f64::NEG_INFINITY
+                    } else {
+                        logadd(first, f64::NEG_INFINITY)
+                    }
+                })
+            }
+            (Purchase::Common, Loss::Immediate) => {
+                let (rate, rate_exp) = (p.rates[0], p.rates[0].exp());
+                self.sum_rows(|h| match h.repeat_purchases {
+                    0 => {
+                        let first = Self::common_purchase(0, h.observed_age, rate, rate_exp) + 0.;
+                        if first == f64::NEG_INFINITY {
+                            f64::NEG_INFINITY
+                        } else {
+                            logadd(first, f64::NEG_INFINITY)
+                        }
+                    }
+                    1 => {
+                        let second =
+                            Self::common_purchase(1, h.last_repeat_age, rate, rate_exp) + 0.;
+                        if second == f64::NEG_INFINITY {
+                            f64::NEG_INFINITY
+                        } else {
+                            logadd(f64::NEG_INFINITY, second)
+                        }
+                    }
+                    _ => f64::NEG_INFINITY,
+                })
             }
         }
-        if p.family.loss == Loss::Beta {
-            for k in 1..=self.max_x {
-                let j = (k - 1) as f64;
-                self.beta[k] = self.beta[k - 1] + (b + j).ln() - (a + b + j).ln();
-            }
-        }
+    }
+
+    #[inline]
+    fn sum_rows(&self, mut row_fn: impl FnMut(History) -> f64) -> f64 {
         let mut sum = 0.;
         for (&h, &w) in self.histories.iter().zip(self.relative) {
             if w > 0. {
-                sum += w * self.row(p, h, (r, alpha), (a, b));
+                sum += w * row_fn(h);
             }
         }
         sum / self.total
     }
 
-    /// `ln G(x, t)` for the purchase law of `p`.
-    fn purchase(&self, p: Point, x: u32, t: f64, (r, alpha): (f64, f64)) -> f64 {
-        let xf = f64::from(x);
-        match p.family.purchase {
-            Purchase::Gamma => {
-                let rising = if (x as usize) <= self.max_x {
-                    self.rising[x as usize]
-                } else {
-                    ln_gamma(r + xf) - ln_gamma(r)
-                };
-                // r ln alpha - (r + x) ln(alpha + t) = -r ln(1 + t / alpha) - x ln(alpha + t).
-                let ratio = t / alpha;
-                let log_ratio = if ratio.is_finite() {
-                    ratio.ln_1p()
-                } else {
-                    (alpha + t).ln() - p.rates[1]
-                };
-                let tail = if x == 0 { 0. } else { xf * (alpha + t).ln() };
-                rising - r * log_ratio - tail
-            }
-            Purchase::Common => {
-                let rate = p.rates[0];
-                let front = if x == 0 { 0. } else { xf * rate };
-                front - rate.exp() * t
-            }
-        }
-    }
-
-    /// `ln M(0, x)` and `ln M(1, x - 1)` for the dropout law of `p`; the second is minus infinity for `x = 0`.
-    fn loss(&self, p: Point, x: u32, (a, b): (f64, f64)) -> (f64, f64) {
-        let xf = f64::from(x);
-        let none = f64::NEG_INFINITY;
-        match p.family.loss {
-            Loss::Beta => {
-                let sum = if (x as usize) <= self.max_x {
-                    self.beta[x as usize]
-                } else {
-                    ln_gamma(b + xf) - ln_gamma(b) - ln_gamma(a + b + xf) + ln_gamma(a + b)
-                };
-                // `b + (x - 1)`: `x - 1` is exact, and adding it to `b` rounds once, also when `b` is small.
-                let second = if x == 0 {
-                    none
-                } else {
-                    p.loss[0] - (b + (xf - 1.)).ln() + sum
-                };
-                (sum, second)
-            }
-            Loss::Common => {
-                let l = p.loss[0];
-                let (stay, leave) = (log_complement(l), log_complement(-l));
-                if x == 0 {
-                    (0., none)
-                } else {
-                    (xf * stay, leave + (xf - 1.) * stay)
-                }
-            }
-            Loss::Polarized => {
-                let l = p.loss[0];
-                let (stay, leave) = (log_complement(l), log_complement(-l));
-                match x {
-                    0 => (0., none),
-                    1 => (stay, leave),
-                    _ => (stay, none),
-                }
-            }
-            Loss::Never => (0., none),
-            Loss::Immediate => match x {
-                0 => (0., none),
-                1 => (none, 0.),
-                _ => (none, none),
-            },
-        }
-    }
-
-    /// The log likelihood of one history at `p`.
-    fn row(&self, p: Point, h: History, rates: (f64, f64), shapes: (f64, f64)) -> f64 {
-        let (m0, m1) = self.loss(p, h.repeat_purchases, shapes);
+    #[inline]
+    fn combine(m0: f64, m1: f64, mut purchase: impl FnMut(f64) -> f64, h: History) -> f64 {
         let first = if m0 == f64::NEG_INFINITY {
             m0
         } else {
-            self.purchase(p, h.repeat_purchases, h.observed_age, rates) + m0
+            purchase(h.observed_age) + m0
         };
         let second = if m1 == f64::NEG_INFINITY {
             m1
         } else {
-            self.purchase(p, h.repeat_purchases, h.last_repeat_age, rates) + m1
+            purchase(h.last_repeat_age) + m1
         };
         if first == f64::NEG_INFINITY && second == f64::NEG_INFINITY {
             f64::NEG_INFINITY
         } else {
             logadd(first, second)
         }
+    }
+
+    #[inline]
+    fn beta_m0(x: u32, a: f64, b: f64, max_x: usize, beta: &[f64]) -> f64 {
+        if (x as usize) <= max_x {
+            beta[x as usize]
+        } else {
+            let xf = f64::from(x);
+            ln_gamma(b + xf) - ln_gamma(b) - ln_gamma(a + b + xf) + ln_gamma(a + b)
+        }
+    }
+
+    #[inline]
+    fn gamma_purchase(
+        x: u32,
+        t: f64,
+        r: f64,
+        alpha: f64,
+        ln_alpha: f64,
+        max_x: usize,
+        rising_table: &[f64],
+    ) -> f64 {
+        let xf = f64::from(x);
+        let rising = if (x as usize) <= max_x {
+            rising_table[x as usize]
+        } else {
+            ln_gamma(r + xf) - ln_gamma(r)
+        };
+        // r ln alpha - (r + x) ln(alpha + t) = -r ln(1 + t / alpha) - x ln(alpha + t).
+        let ratio = t / alpha;
+        let log_ratio = if ratio.is_finite() {
+            ratio.ln_1p()
+        } else {
+            (alpha + t).ln() - ln_alpha
+        };
+        let tail = if x == 0 { 0. } else { xf * (alpha + t).ln() };
+        rising - r * log_ratio - tail
+    }
+
+    #[inline]
+    fn common_purchase(x: u32, t: f64, rate: f64, rate_exp: f64) -> f64 {
+        let front = if x == 0 { 0. } else { f64::from(x) * rate };
+        front - rate_exp * t
     }
 }
 
@@ -403,11 +633,14 @@ pub(crate) struct LimitSearch {
 
 /// The search of one model, with `N` free coordinates, from the given starts.
 fn search<const N: usize>(family: Family, kernel: &mut Kernel, starts: &[Vec<f64>]) -> LimitSearch {
-    let starts: Vec<[f64; N]> = starts
-        .iter()
-        .map(|s| std::array::from_fn(|i| s[i]))
-        .collect();
-    let (solution, _) = optimizer::minimize_counted(&starts, SEARCH_BOX, |y: [f64; N]| {
+    let mut unique: Vec<[f64; N]> = Vec::with_capacity(starts.len());
+    for s in starts {
+        let clamped: [f64; N] = std::array::from_fn(|i| s[i].clamp(SEARCH_BOX.0, SEARCH_BOX.1));
+        if !unique.contains(&clamped) {
+            unique.push(clamped);
+        }
+    }
+    let (solution, _) = optimizer::minimize_counted(&unique, SEARCH_BOX, |y: [f64; N]| {
         -kernel.mean(Point::at(family, &y))
     });
     LimitSearch {
@@ -420,9 +653,20 @@ fn search<const N: usize>(family: Family, kernel: &mut Kernel, starts: &[Vec<f64
 /// points of the full model, in the box of [`SEARCH_BOX`] in each coordinate of the search.
 pub(crate) fn fit_family(family: Family, kernel: &mut Kernel, from: &[[f64; 4]]) -> LimitSearch {
     let starts: Vec<Vec<f64>> = from.iter().map(|&z| Point::project(family, z)).collect();
-    match family.dimension() {
+    let mut fit = match family.dimension() {
         1 => search::<1>(family, kernel, &starts),
         2 => search::<2>(family, kernel, &starts),
         _ => search::<3>(family, kernel, &starts),
+    };
+    if family.purchase == Purchase::Gamma
+        && family.loss == Loss::Never
+        && let Some(rates) = kernel.no_dropout_step(fit.point.rates)
+    {
+        let point = Point { rates, ..fit.point };
+        let cost = -kernel.mean(point);
+        if cost.is_finite() && cost - fit.cost <= 32. * f64::EPSILON * (1. + fit.cost.abs()) {
+            fit = LimitSearch { point, cost };
+        }
     }
+    fit
 }

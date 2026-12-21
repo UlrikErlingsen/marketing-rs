@@ -526,7 +526,7 @@ fn pareto_nbd_total_log_likelihood_equals_the_fit() {
         .collect();
     let fit = pareto_nbd::fit(&rows).unwrap();
     let total = pareto_nbd::total_log_likelihood(fit.parameters(), &rows).unwrap();
-    assert_eq!(total.to_bits(), fit.log_likelihood().to_bits());
+    assert_eq!(total.to_bits(), fit.search_log_likelihood().to_bits());
     assert!(pareto_nbd::validate_histories(&rows).is_ok());
     let none: Vec<_> = rows
         .iter()
@@ -680,10 +680,15 @@ fn unqualified_fits_of_all_six_models_refuse_every_checked_method() {
     not_qualified(f.population_mean(), f.status());
     not_qualified(f.conditional_mean(2, 10.), f.status());
 
-    let mut rows: Vec<_> = (1..=40)
-        .map(|i| pareto_nbd::History::new(0, 0., 20. + f64::from(i)))
-        .collect();
-    rows[0] = pareto_nbd::History::new(1, 10., 21.);
+    // Extreme sub-microsecond burst mixed with long-horizon customers drives alpha below exp(-16)
+    // while keeping both purchase and dropout heterogeneity finite: BoxLimited.
+    let rows = [
+        pareto_nbd::History::new(6, 1e-10, 1.0).with_weight(10.),
+        pareto_nbd::History::new(4, 1e-9, 1.0).with_weight(10.),
+        pareto_nbd::History::new(1, 0.2, 1.0).with_weight(10.),
+        pareto_nbd::History::new(2, 0.8, 1.0).with_weight(10.),
+        pareto_nbd::History::new(0, 0.0, 1.0).with_weight(30.),
+    ];
     let f = pareto_nbd::fit(&rows).unwrap();
     assert!(!f.is_qualified() && !f.converged(), "{:?}", f.status());
     not_qualified(f.predict(rows[0], 1.), f.status());
@@ -692,13 +697,31 @@ fn unqualified_fits_of_all_six_models_refuse_every_checked_method() {
 
 #[test]
 fn limit_model_fits_are_qualified_not_converged_and_carry_warnings() {
-    use marketing::{FitStatus, ModelLimit, bgbb, bgnbd, exponential_gamma, gamma_gamma, sbg};
+    use marketing::{
+        FitStatus, ModelLimit, bgbb, bgnbd, exponential_gamma, gamma_gamma, pareto_nbd, sbg,
+    };
 
     let f = bgnbd::fit(&[bgnbd::History::new(2, 8., 12.)]).unwrap();
     assert_eq!(f.status(), FitStatus::AtModelLimit(ModelLimit::NoDropout));
     assert!(f.is_qualified() && !f.converged() && f.log_covariance().is_none());
     let pred = f.predict(bgnbd::History::new(2, 8., 12.), 10.).unwrap();
     assert_eq!(pred.warning, Some(ModelLimit::NoDropout));
+
+    let f = pareto_nbd::fit(&[
+        pareto_nbd::History::new(2, 12., 12.).with_weight(20.),
+        pareto_nbd::History::new(5, 12., 12.).with_weight(20.),
+    ])
+    .unwrap();
+    assert_eq!(f.status(), FitStatus::AtModelLimit(ModelLimit::NoDropout));
+    assert!(f.is_qualified() && !f.converged() && f.limit_model().is_some());
+    let pred = f
+        .predict(pareto_nbd::History::new(2, 12., 12.), 10.)
+        .unwrap();
+    assert_eq!(pred.warning, Some(ModelLimit::NoDropout));
+    let dert = f
+        .discounted_expected_purchases(pareto_nbd::History::new(2, 12., 12.), 0.05)
+        .unwrap();
+    assert_eq!(dert.warning, Some(ModelLimit::NoDropout));
 
     let f = bgbb::fit(&[
         bgbb::History::new(4, 4, 4).with_weight(20.),

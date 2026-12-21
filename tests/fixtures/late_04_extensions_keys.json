@@ -1,0 +1,1321 @@
+{
+  "payload_sha256": "8f34219b0fdb9e873456f2cfc3d5a757db24b26243704a83760c6efc3c823ca2",
+  "schema_version": 1,
+  "generator": "tools/reference/late_04_extensions/generate_keys.py",
+  "method": "Exact Fraction OLS/sandwich/ANOVA/RFM/CART/CV + 64-digit Decimal Hill calibration",
+  "anova_cases": [
+    {
+      "name": "balanced_4_arms",
+      "groups": [
+        [
+          10.0,
+          12.0,
+          11.0,
+          13.0,
+          9.0
+        ],
+        [
+          15.0,
+          16.0,
+          14.0,
+          17.0,
+          13.0
+        ],
+        [
+          18.0,
+          20.0,
+          19.0,
+          21.0,
+          17.0
+        ],
+        [
+          11.0,
+          13.0,
+          12.0,
+          10.0,
+          14.0
+        ]
+      ],
+      "expected": {
+        "one_way": {
+          "f_statistic": 25.833333333333332,
+          "df_between": 3,
+          "df_within": 16,
+          "p_value": 2.2602834158990427e-06,
+          "ss_between": 193.75,
+          "ss_within": 40.0,
+          "eta_squared": 0.8288770053475936,
+          "omega_squared": 0.7883597883597884
+        },
+        "welch": {
+          "f_statistic": 22.463768115942027,
+          "df1": 3.0,
+          "df2": 8.88888888888889,
+          "p_value": 0.00017360941975779238
+        }
+      }
+    },
+    {
+      "name": "unbalanced_heteroskedastic_3_arms",
+      "groups": [
+        [
+          1.0,
+          2.0,
+          1.5,
+          1.8
+        ],
+        [
+          5.0,
+          12.0,
+          2.0,
+          9.0,
+          15.0,
+          3.0
+        ],
+        [
+          8.0,
+          8.2,
+          7.9,
+          8.1,
+          8.0
+        ]
+      ],
+      "expected": {
+        "one_way": {
+          "f_statistic": 5.092082180462096,
+          "df_between": 2,
+          "df_within": 12,
+          "p_value": 0.02505122864627844,
+          "ss_between": 115.3805,
+          "ss_within": 135.95283333333333,
+          "eta_squared": 0.4590736074270557,
+          "omega_squared": 0.3530066571956423
+        },
+        "welch": {
+          "f_statistic": 372.3297721047917,
+          "df1": 2.0,
+          "df2": 5.333453134447762,
+          "p_value": 1.869568563782298e-06
+        }
+      }
+    }
+  ],
+  "did_cases": [
+    {
+      "name": "did_hc2_95",
+      "cov_type": "HC2",
+      "confidence": 0.95,
+      "observations": [
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 10.0,
+          "cluster": 1
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 12.0,
+          "cluster": 1
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 11.0,
+          "cluster": 2
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 13.0,
+          "cluster": 2
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 9.5,
+          "cluster": 3
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 10.5,
+          "cluster": 3
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 14.0,
+          "cluster": 4
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 12.0,
+          "cluster": 4
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 12.0,
+          "cluster": 1
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 13.5,
+          "cluster": 1
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 12.5,
+          "cluster": 2
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 14.5,
+          "cluster": 2
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 11.0,
+          "cluster": 3
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 12.0,
+          "cluster": 3
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 15.5,
+          "cluster": 4
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 13.0,
+          "cluster": 4
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 15.0,
+          "cluster": 5
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 17.0,
+          "cluster": 5
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 14.5,
+          "cluster": 6
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 16.5,
+          "cluster": 6
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 13.0,
+          "cluster": 7
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 15.0,
+          "cluster": 7
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 18.0,
+          "cluster": 8
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 16.0,
+          "cluster": 8
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 22.0,
+          "cluster": 5
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 24.5,
+          "cluster": 5
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 20.5,
+          "cluster": 6
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 23.0,
+          "cluster": 6
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 19.0,
+          "cluster": 7
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 21.5,
+          "cluster": 7
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 25.0,
+          "cluster": 8
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 22.5,
+          "cluster": 8
+        }
+      ],
+      "expected": {
+        "estimate": 5.125,
+        "standard_error": 1.1678352990530325,
+        "t_statistic": 4.388461287439873,
+        "df": 28.0,
+        "p_value": 0.0001471700613393424,
+        "ci_lower": 2.7327978329791796,
+        "ci_upper": 7.5172021670208204,
+        "treated_pre_mean": 15.625,
+        "treated_post_mean": 22.25,
+        "control_pre_mean": 11.5,
+        "control_post_mean": 13.0,
+        "n_clusters": null
+      }
+    },
+    {
+      "name": "did_hc3_95",
+      "cov_type": "HC3",
+      "confidence": 0.95,
+      "observations": [
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 10.0,
+          "cluster": 1
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 12.0,
+          "cluster": 1
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 11.0,
+          "cluster": 2
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 13.0,
+          "cluster": 2
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 9.5,
+          "cluster": 3
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 10.5,
+          "cluster": 3
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 14.0,
+          "cluster": 4
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 12.0,
+          "cluster": 4
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 12.0,
+          "cluster": 1
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 13.5,
+          "cluster": 1
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 12.5,
+          "cluster": 2
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 14.5,
+          "cluster": 2
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 11.0,
+          "cluster": 3
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 12.0,
+          "cluster": 3
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 15.5,
+          "cluster": 4
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 13.0,
+          "cluster": 4
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 15.0,
+          "cluster": 5
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 17.0,
+          "cluster": 5
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 14.5,
+          "cluster": 6
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 16.5,
+          "cluster": 6
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 13.0,
+          "cluster": 7
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 15.0,
+          "cluster": 7
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 18.0,
+          "cluster": 8
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 16.0,
+          "cluster": 8
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 22.0,
+          "cluster": 5
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 24.5,
+          "cluster": 5
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 20.5,
+          "cluster": 6
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 23.0,
+          "cluster": 6
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 19.0,
+          "cluster": 7
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 21.5,
+          "cluster": 7
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 25.0,
+          "cluster": 8
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 22.5,
+          "cluster": 8
+        }
+      ],
+      "expected": {
+        "estimate": 5.125,
+        "standard_error": 1.2484684494963239,
+        "t_statistic": 4.105029648180221,
+        "df": 28.0,
+        "p_value": 0.0003168755496699826,
+        "ci_lower": 2.5676283117456906,
+        "ci_upper": 7.682371688254309,
+        "treated_pre_mean": 15.625,
+        "treated_post_mean": 22.25,
+        "control_pre_mean": 11.5,
+        "control_post_mean": 13.0,
+        "n_clusters": null
+      }
+    },
+    {
+      "name": "did_cr1_95",
+      "cov_type": "ClusterCr1",
+      "confidence": 0.95,
+      "observations": [
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 10.0,
+          "cluster": 1
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 12.0,
+          "cluster": 1
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 11.0,
+          "cluster": 2
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 13.0,
+          "cluster": 2
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 9.5,
+          "cluster": 3
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 10.5,
+          "cluster": 3
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 14.0,
+          "cluster": 4
+        },
+        {
+          "treated": false,
+          "post": false,
+          "outcome": 12.0,
+          "cluster": 4
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 12.0,
+          "cluster": 1
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 13.5,
+          "cluster": 1
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 12.5,
+          "cluster": 2
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 14.5,
+          "cluster": 2
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 11.0,
+          "cluster": 3
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 12.0,
+          "cluster": 3
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 15.5,
+          "cluster": 4
+        },
+        {
+          "treated": false,
+          "post": true,
+          "outcome": 13.0,
+          "cluster": 4
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 15.0,
+          "cluster": 5
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 17.0,
+          "cluster": 5
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 14.5,
+          "cluster": 6
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 16.5,
+          "cluster": 6
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 13.0,
+          "cluster": 7
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 15.0,
+          "cluster": 7
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 18.0,
+          "cluster": 8
+        },
+        {
+          "treated": true,
+          "post": false,
+          "outcome": 16.0,
+          "cluster": 8
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 22.0,
+          "cluster": 5
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 24.5,
+          "cluster": 5
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 20.5,
+          "cluster": 6
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 23.0,
+          "cluster": 6
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 19.0,
+          "cluster": 7
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 21.5,
+          "cluster": 7
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 25.0,
+          "cluster": 8
+        },
+        {
+          "treated": true,
+          "post": true,
+          "outcome": 22.5,
+          "cluster": 8
+        }
+      ],
+      "expected": {
+        "estimate": 5.125,
+        "standard_error": 0.25348338511747126,
+        "t_statistic": 20.218287670511156,
+        "df": 7.0,
+        "p_value": 1.813925380571985e-07,
+        "ci_lower": 4.5256070401753945,
+        "ci_upper": 5.7243929598246055,
+        "treated_pre_mean": 15.625,
+        "treated_post_mean": 22.25,
+        "control_pre_mean": 11.5,
+        "control_post_mean": 13.0,
+        "n_clusters": 8
+      }
+    }
+  ],
+  "hill_cases": [
+    {
+      "name": "s_shaped_hill",
+      "x1": 10.0,
+      "y1": 25.0,
+      "x2": 30.0,
+      "y2": 85.0,
+      "vmax": 100.0,
+      "eval_x": 20.0,
+      "expected": {
+        "max": 100.0,
+        "half_saturation": 15.311208163372552,
+        "shape": 2.578901923162566,
+        "eval_x": 20.0,
+        "value": 66.57324868127102,
+        "derivative": 2.8694505920596067,
+        "elasticity": 0.8620431326094697
+      }
+    },
+    {
+      "name": "concave_hill",
+      "x1": 5.0,
+      "y1": 30.0,
+      "x2": 20.0,
+      "y2": 50.0,
+      "vmax": 100.0,
+      "eval_x": 12.0,
+      "expected": {
+        "max": 100.0,
+        "half_saturation": 20.0,
+        "shape": 0.6111962106682239,
+        "eval_x": 12.0,
+        "value": 42.257425149857305,
+        "derivative": 1.242792385861571,
+        "elasticity": 0.35292042942633506
+      }
+    }
+  ],
+  "rfm_cell_case": {
+    "name": "three_rfm_cells",
+    "segments": [
+      "1-1-1",
+      "1-1-1",
+      "1-1-1",
+      "1-1-1",
+      "1-1-1",
+      "1-2-1",
+      "1-2-1",
+      "1-2-1",
+      "1-2-1",
+      "1-2-1",
+      "3-3-3",
+      "3-3-3",
+      "3-3-3",
+      "3-3-3",
+      "3-3-3",
+      "3-3-3"
+    ],
+    "outcomes": [
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    "positive_margin": 40.0,
+    "contact_cost": 12.0,
+    "confidence_level": 0.95,
+    "expected": {
+      "n_obs": 16,
+      "total_positives": 7,
+      "overall_response_rate": 0.4375,
+      "break_even_rate": 0.3,
+      "recommended_contacted": 10,
+      "recommended_total_profit": 120.0,
+      "cells": [
+        {
+          "segment": "1-1-1",
+          "n_obs": 5,
+          "n_positive": 4,
+          "response_rate": 0.8,
+          "ci_lower": 0.37553462976252544,
+          "ci_upper": 0.9637758913675698,
+          "lift": 1.8285714285714285,
+          "expected_profit_per_contact": 20.0,
+          "total_expected_profit": 100.0,
+          "should_target": true
+        },
+        {
+          "segment": "1-2-1",
+          "n_obs": 5,
+          "n_positive": 2,
+          "response_rate": 0.4,
+          "ci_lower": 0.117620774232648,
+          "ci_upper": 0.7692757187239871,
+          "lift": 0.9142857142857143,
+          "expected_profit_per_contact": 4.0,
+          "total_expected_profit": 20.0,
+          "should_target": true
+        },
+        {
+          "segment": "3-3-3",
+          "n_obs": 6,
+          "n_positive": 1,
+          "response_rate": 0.16666666666666666,
+          "ci_lower": 0.03005336974830669,
+          "ci_upper": 0.56350282218647,
+          "lift": 0.38095238095238093,
+          "expected_profit_per_contact": -5.333333333333333,
+          "total_expected_profit": -32.0,
+          "should_target": false
+        }
+      ]
+    }
+  },
+  "cart_cases": [
+    {
+      "name": "gini_depth_2",
+      "features": [
+        [
+          1.0,
+          10.0
+        ],
+        [
+          1.5,
+          12.0
+        ],
+        [
+          2.0,
+          11.0
+        ],
+        [
+          2.5,
+          15.0
+        ],
+        [
+          6.0,
+          10.0
+        ],
+        [
+          6.5,
+          12.0
+        ],
+        [
+          7.0,
+          2.0
+        ],
+        [
+          7.5,
+          1.0
+        ],
+        [
+          8.0,
+          14.0
+        ],
+        [
+          8.5,
+          15.0
+        ],
+        [
+          9.0,
+          3.0
+        ],
+        [
+          9.5,
+          2.0
+        ]
+      ],
+      "outcomes": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false
+      ],
+      "max_depth": 2,
+      "min_samples_split": 2,
+      "min_samples_leaf": 2,
+      "criterion": "Gini",
+      "expected": {
+        "root_feature": 0,
+        "root_threshold": 4.25,
+        "root_impurity": 0.4444444444444445,
+        "leaf_impurities": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n_leaves": 3,
+        "train_predictions": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "entropy_depth_2",
+      "features": [
+        [
+          1.0,
+          10.0
+        ],
+        [
+          1.5,
+          12.0
+        ],
+        [
+          2.0,
+          11.0
+        ],
+        [
+          2.5,
+          15.0
+        ],
+        [
+          6.0,
+          10.0
+        ],
+        [
+          6.5,
+          12.0
+        ],
+        [
+          7.0,
+          2.0
+        ],
+        [
+          7.5,
+          1.0
+        ],
+        [
+          8.0,
+          14.0
+        ],
+        [
+          8.5,
+          15.0
+        ],
+        [
+          9.0,
+          3.0
+        ],
+        [
+          9.5,
+          2.0
+        ]
+      ],
+      "outcomes": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false
+      ],
+      "max_depth": 2,
+      "min_samples_split": 2,
+      "min_samples_leaf": 2,
+      "criterion": "Entropy",
+      "expected": {
+        "root_feature": 0,
+        "root_threshold": 4.25,
+        "root_impurity": 0.6365141682948128,
+        "leaf_impurities": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "n_leaves": 3,
+        "train_predictions": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "gini_impure_competing_features_depth_1",
+      "features": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          1.5,
+          2.0
+        ],
+        [
+          2.0,
+          8.0
+        ],
+        [
+          2.5,
+          9.0
+        ],
+        [
+          3.0,
+          3.0
+        ],
+        [
+          3.5,
+          7.0
+        ],
+        [
+          7.0,
+          1.5
+        ],
+        [
+          7.5,
+          2.5
+        ],
+        [
+          8.0,
+          8.5
+        ],
+        [
+          8.5,
+          9.5
+        ],
+        [
+          9.0,
+          3.5
+        ],
+        [
+          9.5,
+          7.5
+        ]
+      ],
+      "outcomes": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "max_depth": 1,
+      "min_samples_split": 2,
+      "min_samples_leaf": 2,
+      "criterion": "Gini",
+      "expected": {
+        "root_feature": 0,
+        "root_threshold": 3.25,
+        "root_impurity": 0.5,
+        "leaf_impurities": [
+          0.0,
+          0.24489795918367346
+        ],
+        "n_leaves": 2,
+        "train_predictions": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.14285714285714285,
+          0.14285714285714285,
+          0.14285714285714285,
+          0.14285714285714285,
+          0.14285714285714285,
+          0.14285714285714285,
+          0.14285714285714285
+        ]
+      }
+    }
+  ],
+  "cbs_regularity_case": {
+    "name": "regular_weekly_replenishment",
+    "transactions": [
+      {
+        "customer_id": 1,
+        "day": 0
+      },
+      {
+        "customer_id": 1,
+        "day": 7
+      },
+      {
+        "customer_id": 1,
+        "day": 14
+      },
+      {
+        "customer_id": 1,
+        "day": 22
+      },
+      {
+        "customer_id": 1,
+        "day": 28
+      },
+      {
+        "customer_id": 1,
+        "day": 35
+      },
+      {
+        "customer_id": 2,
+        "day": 0
+      },
+      {
+        "customer_id": 2,
+        "day": 7
+      },
+      {
+        "customer_id": 2,
+        "day": 14
+      },
+      {
+        "customer_id": 2,
+        "day": 22
+      },
+      {
+        "customer_id": 2,
+        "day": 28
+      },
+      {
+        "customer_id": 2,
+        "day": 35
+      },
+      {
+        "customer_id": 3,
+        "day": 0
+      },
+      {
+        "customer_id": 3,
+        "day": 7
+      },
+      {
+        "customer_id": 3,
+        "day": 14
+      },
+      {
+        "customer_id": 3,
+        "day": 22
+      },
+      {
+        "customer_id": 3,
+        "day": 28
+      },
+      {
+        "customer_id": 3,
+        "day": 35
+      },
+      {
+        "customer_id": 4,
+        "day": 0
+      },
+      {
+        "customer_id": 4,
+        "day": 7
+      },
+      {
+        "customer_id": 4,
+        "day": 14
+      },
+      {
+        "customer_id": 4,
+        "day": 22
+      },
+      {
+        "customer_id": 4,
+        "day": 28
+      },
+      {
+        "customer_id": 4,
+        "day": 35
+      },
+      {
+        "customer_id": 5,
+        "day": 0
+      },
+      {
+        "customer_id": 5,
+        "day": 7
+      },
+      {
+        "customer_id": 5,
+        "day": 14
+      },
+      {
+        "customer_id": 5,
+        "day": 22
+      },
+      {
+        "customer_id": 5,
+        "day": 28
+      },
+      {
+        "customer_id": 5,
+        "day": 35
+      },
+      {
+        "customer_id": 6,
+        "day": 0
+      },
+      {
+        "customer_id": 6,
+        "day": 7
+      },
+      {
+        "customer_id": 6,
+        "day": 14
+      },
+      {
+        "customer_id": 6,
+        "day": 22
+      },
+      {
+        "customer_id": 6,
+        "day": 28
+      },
+      {
+        "customer_id": 6,
+        "day": 35
+      }
+    ],
+    "calibration_end_day": 60,
+    "period_days": 7.0,
+    "expected": {
+      "n_customers": 6,
+      "n_repeat_customers": 6,
+      "total_repeat_purchases": 30,
+      "n_multi_gap_customers": 6,
+      "pooled_gap_mean": 1.0,
+      "pooled_gap_std": 0.09189536012895384,
+      "pooled_gap_cv": 0.09189536012895384,
+      "within_customer_cv_mean": 0.10101525445522107,
+      "implied_erlang_k": 97.8
+    }
+  }
+}

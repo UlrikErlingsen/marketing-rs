@@ -149,8 +149,9 @@ impl Ord for Candidate {
 }
 
 /// Sparse CNM-style agglomeration. Merge adjacent communities with the largest nonnegative
-/// delta, including zero. Exact ties choose the lexicographically smallest pair of minimum
-/// member IDs. Isolates stay separate. A bounded stale-entry heap avoids dense matrices.
+/// delta, including zero. Ties are judged on the computed gains, and the lexicographically
+/// smallest pair of minimum member IDs wins when those are equal. Merges with mathematically
+/// equal gains can compute to different values. Isolates stay separate. A bounded stale-entry heap avoids dense matrices.
 ///
 /// The heap has a work budget. On some graphs that `Graph::new` admits, greedy
 /// refuses with "greedy heap work budget exhausted". One example has 20,000 nodes
@@ -349,14 +350,35 @@ impl Work {
         if graph.total_weight() == 0. {
             return Err(fail("modularity is undefined for zero total edge weight"));
         }
+        // Dividing by an already rounded total can change exact gain ties when the
+        // edge unit changes. Rescale by a power of two, keep the low part of the
+        // total, then recover each quotient's residual with one fused operation.
+        // The graph's ratio floor (1e-150) keeps the scaled products normal.
+        let scale = f64::from_bits(
+            graph.total_weight().max(f64::MIN_POSITIVE).to_bits() & 0x7ff0_0000_0000_0000,
+        );
+        let (mut total, mut low) = (0_f64, 0.);
+        for edge in graph.edges() {
+            let w = edge.weight / scale;
+            let next = total + w;
+            low += if total >= w {
+                (total - next) + w
+            } else {
+                (w - next) + total
+            };
+            total = next;
+        }
         let edges = graph
             .edges()
             .iter()
             .map(|e| {
+                let w = e.weight / scale;
+                let q = w / total;
+                let residual = (-q).mul_add(total, w) - q * low;
                 (
                     graph.nodes().binary_search(&e.u).unwrap(),
                     graph.nodes().binary_search(&e.v).unwrap(),
-                    e.weight / graph.total_weight(),
+                    q + residual / total,
                 )
             })
             .collect();
@@ -404,7 +426,9 @@ impl Work {
 }
 
 /// Multilevel Louvain with positive local moves and actual graph contraction.
-/// Positive moves require delta > 1e-14; exact score ties choose the lowest community ID.
+/// Positive moves require delta > 1e-14. A node moves to the destination with the largest
+/// computed score, the lowest community ID winning when computed scores are equal.
+/// Mathematically equal scores can compute to different values.
 /// Each level converges to a full sweep without a move, or returns an exhaustion error.
 ///
 /// After the local moves of each level, `louvain` recomputes the modularity of the partition

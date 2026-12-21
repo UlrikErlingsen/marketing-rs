@@ -5,7 +5,7 @@
     python3 -B tools/reference/exponential_gamma_fit_status/status_oracle.py SAMPLE_DIR [--workers 3] [--only ID,ID]
 
 Reads SAMPLE_DIR/bases.jsonl (status_sample.py) and SAMPLE_DIR/head.out and base.out (status_measure.rs on the
-library to grade and on an earlier one, for the comparison of `converged` and of the bits), never calls the crate, and
+library to grade and on one whose fit reports no status, for the comparison of `converged` and of the bits), never calls the crate, and
 writes SAMPLE_DIR/oracle.jsonl (one record per base) and SAMPLE_DIR/report.txt. Python with numpy and mpmath.
 
 The oracle works on the exact shares `w_i / sum w_j` of the binary64 weights (fractions) and the exact times, with

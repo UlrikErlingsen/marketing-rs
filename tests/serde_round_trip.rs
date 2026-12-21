@@ -1,4 +1,4 @@
-//! The optional `serde` feature: every type that derives both traits reads back the same bits, a history read
+//! The optional `serde` feature: the types tested here that derive both traits read back the same bits, a history read
 //! without a weight gets weight 1, and the fits that derive `Serialize` write their fields. Run with
 //! `cargo test --features serde`.
 #![cfg(feature = "serde")]

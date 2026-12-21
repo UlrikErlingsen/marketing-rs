@@ -23,7 +23,7 @@
 
 //! Bounded simplex solver in log-parameter space. This is a Nelder–Mead simplex search, named
 //! after J. A. Nelder and R. Mead (1965), "A Simplex Method for Function Minimization", *The
-//! Computer Journal* 7(4), 308–313, DOI 10.1093/comjnl/7.4.308 (not opened). This solver uses the reflection,
+//! Computer Journal* 7(4), 308–313, DOI 10.1093/comjnl/7.4.308. This solver uses the reflection,
 //! expansion, contraction and shrink factors 1, 2, 0.5 and 0.5, accepts an expansion
 //! only when it improves on reflection, and uses strict tie comparisons, a fixed `0.2` initial
 //! step, a finite penalty for nonfinite objectives and box clamping. A search from one start

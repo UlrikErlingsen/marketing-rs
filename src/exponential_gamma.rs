@@ -208,19 +208,15 @@
 //! `ln(alpha / m)`, where `m` is the weighted mean time served, each bounded to
 //! `[-12, 12]`, with the crate's bounded multistart search. It returns an
 //! attempt. Weights must be finite and nonnegative, with at least one
-//! positive; a zero weight leaves its history out. The search uses each
-//! weight divided by the largest weight and then by their total, so its
-//! result does not depend on the scale of the weights: a common factor that
-//! keeps the ratios of the weights exact, for example a power of two, gives
-//! the same parameters bit for bit, from the smallest subnormal weight to the
-//! largest finite one. A factor that rounds the weights changes their ratios
-//! and can move the parameters, a little for an inexact decimal factor and
-//! much more for one that makes unequal weights subnormal. The weighted mean
+//! positive. A zero weight leaves its history out of the objective. The search
+//! normalizes ratios to the largest weight by their sum. Scaling can change
+//! the fit when a ratio changes, including when a scaled weight rounds in
+//! the subnormal range. The weighted mean
 //! time served must lie between about 3.6e-303 and 1.1e303, so that every
 //! `alpha` the search tries is a normal finite number; otherwise the fit
 //! returns an error, and the data need a different time unit. A search that
 //! met a nonfinite value is never reported as converged. The fit reports the total weighted log likelihood,
-//! which is outside the finite range when the weights are extreme, and the log
+//! which can exceed the finite range for extreme weights, and the log
 //! likelihood per unit weight, which is not. [`Fit::status`] says what the
 //! returned point is ("The status of a fit" in the documentation of [`fit`]).
 //! Data with no cancellation has no finite maximum: the likelihood rises
@@ -814,12 +810,9 @@ fn search_scale(histories: &[History], shares: &Shares) -> Result<f64, crate::Er
 /// limit" in the module documentation).
 ///
 /// Weights must be finite and nonnegative, and at least one must be positive. A zero weight leaves its history
-/// out. The search works with the weights divided by the largest weight and then by their total, so its result
-/// does not depend on the scale of the weights: multiplying every weight by a common factor that keeps the ratios
-/// of the weights exact (for example a power of two) gives the same parameters bit for bit, from the smallest
-/// subnormal weight to the largest finite one. A factor that rounds the weights changes their ratios and can move
-/// the parameters: by a few parts in 1e7 in their logarithms while the weights stay normal numbers, and by much
-/// more when unequal weights become subnormal numbers, which keep only a few significant bits (0.18 in a test).
+/// out of the objective. The search uses ratios to the largest weight, normalized
+/// by their sum. Rounding a scaled weight can move the fit. See the module notes
+/// for the effect of very unequal weights.
 ///
 /// The weighted mean time served `m` must lie between about 3.6e-303 and 1.1e303 (more precisely, `m e^-12` must
 /// be a normal number and `m e^12` finite), so that every `alpha` the search tries is a normal finite number;
@@ -838,7 +831,10 @@ fn search_scale(histories: &[History], shares: &Shares) -> Result<f64, crate::Er
 /// counted cancellation and minus infinity with one, and common dropout (exponential lifetimes with one rate, the
 /// limit as `r` and `alpha` grow with `r / alpha` fixed), at its maximum `rate = D / m` with mean
 /// `D (ln D - ln m - 1)`. These forms are derived in the crate's repository, with an answer key at 50 digits. The
-/// status is then decided in this order:
+/// search refines a converged point within `1e-5` of `ln r = 0` with up to three Newton steps.
+/// This resolves the finite-mean threshold. Each step requires a positive definite information
+/// matrix, a smaller maximum absolute score, a point strictly inside the box and no likelihood
+/// loss beyond rounding. The status is then decided in this order:
 ///
 /// 1. [`FitStatus::BoxLimited`] when a counted history is a cancellation at `t = 0` and the mean log likelihood
 ///    maximised over `r` at the lower wall of the box, `alpha = m e^-12`, is at least as high as that of the point the
@@ -931,7 +927,41 @@ pub fn fit(histories: &[History]) -> Result<Fit, crate::Error> {
         evaluations += 1;
         weights.cost(histories, parameters(z))
     };
-    let (solution, penalised) = optimizer::minimize_counted(&starts, BOUNDS, objective);
+    let (mut solution, penalised) = optimizer::minimize_counted(&starts, BOUNDS, objective);
+    // The objective is locally flat to first order. Two searches can reach its
+    // stopping tolerance on opposite sides of r = 1, which changes whether the
+    // mean exists. Refine only in this narrow region with the analytic score.
+    if solution.converged && solution.x[0].abs() <= 1e-5 && penalised == 0 {
+        let derivatives = |x| screen::derivatives(x, histories, &weights.shares, scale);
+        let norm = |s: [f64; 2]| s[0].abs().max(s[1].abs());
+        let mut d = derivatives(solution.x);
+        for _ in 0..3 {
+            let [[a, b], [c, e]] = d.hessian;
+            let Ok(step) =
+                crate::cholesky::solver(2, &[-a, -b, -c, -e]).and_then(|s| s.solve(&d.score))
+            else {
+                break;
+            };
+            let point = [solution.x[0] + step[0], solution.x[1] + step[1]];
+            if point.iter().any(|&z| !(BOUNDS.0 < z && z < BOUNDS.1)) {
+                break;
+            }
+            let next = derivatives(point);
+            if norm(next.score) >= norm(d.score) {
+                break;
+            }
+            evaluations += 1;
+            let cost = weights.cost(histories, parameters(point));
+            if !cost.is_finite()
+                || cost - solution.cost > 32. * f64::EPSILON * (1. + solution.cost.abs())
+            {
+                break;
+            }
+            solution.x = point;
+            solution.cost = cost;
+            d = next;
+        }
+    }
     let bounds = crate::Bound::of(solution.x, BOUNDS, 1e-4, true);
     let search_mean = -solution.cost;
     // The overflow-edge refusal, kept for uniformity with the other fitted modules, cannot trigger here: it needs a

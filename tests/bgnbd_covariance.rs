@@ -339,7 +339,7 @@ const OTHER_POINT: f64 = 1e-2;
 /// Every fit of the key is an interior maximum whose covariance meets the bar against the key's exact covariance at
 /// the fit's point, or has none where the key says it cannot: the exact information is not positive definite, its
 /// condition number exceeds 1e11, or an entry of the covariance exceeds the largest binary64 number. The test also
-/// prints how far the covariance of the earlier difference stencil, recorded in the key's inputs, was from the key.
+/// prints how far the covariance from central differences, recorded in the key's inputs, is from the key.
 #[test]
 fn the_covariance_of_a_fit_meets_the_bar_against_the_key() {
     let (inputs, expected) = key();

@@ -13,9 +13,11 @@
 //! leave gaps. Duplicate-content records remain separate observations.
 //!
 //! This CNM/Louvain implementation makes explicit choices. Greedy accepts zero gain
-//! and breaks exact ties by the smallest pair of minimum member IDs. Louvain can
-//! move a node into an empty singleton, accepts gain above `1e-14`, and breaks
-//! exact destination-score ties by the lowest current community ID. Each sweep
+//! and, among equal computed gains, takes the smallest pair of minimum member IDs.
+//! Merges with mathematically equal gains can compute to different values. Louvain can
+//! move a node into an empty singleton, accepts gain above `1e-14`, and among equal
+//! computed destination scores takes the lowest current community ID. Mathematically
+//! equal scores can compute to different values. Each sweep
 //! starts from ascending IDs and optionally shuffles them with MT19937 draws whose
 //! seeding and order match NumPy's legacy `RandomState`. A continuous draw stream spans sweeps and levels. This
 //! differs from Python random.Random and from other packages' visit schedules.

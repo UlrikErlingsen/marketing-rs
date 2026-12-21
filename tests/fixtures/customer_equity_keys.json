@@ -1,0 +1,498 @@
+{
+  "payload_sha256": "71d0346d4b897894c20c094d5da3bd48cc77f08ddc112a88b1aadae2a3c38e19",
+  "schema_version": 1,
+  "generator": "tools/reference/customer_equity/generate_keys.py",
+  "method": "64-digit Decimal closed-form + direct cash-flow summation & 2D primal grid verification",
+  "curve_cases": [
+    {
+      "name": "zero_floor_acq",
+      "floor": 0.0,
+      "ceiling": 0.4,
+      "cal_spend": 20.0,
+      "cal_observed_rate": 0.25,
+      "eval_spend": 15.0,
+      "expected": {
+        "rate": 0.049041462650586315,
+        "probability": 0.20831706872611827,
+        "derivative": 0.009400411314822974
+      }
+    },
+    {
+      "name": "nonzero_floor_ret",
+      "floor": 0.3,
+      "ceiling": 0.85,
+      "cal_spend": 10.0,
+      "cal_observed_rate": 0.65,
+      "eval_spend": 18.0,
+      "expected": {
+        "rate": 0.10116009116784799,
+        "probability": 0.7609643690644164,
+        "derivative": 0.009006852542630506
+      }
+    },
+    {
+      "name": "steep_acq",
+      "floor": 0.05,
+      "ceiling": 0.5,
+      "cal_spend": 5.0,
+      "cal_observed_rate": 0.35,
+      "eval_spend": 12.0,
+      "expected": {
+        "rate": 0.21972245773362195,
+        "probability": 0.4677802992511373,
+        "derivative": 0.007079391835981935
+      }
+    },
+    {
+      "name": "high_ceiling_ret",
+      "floor": 0.15,
+      "ceiling": 0.95,
+      "cal_spend": 25.0,
+      "cal_observed_rate": 0.8,
+      "eval_spend": 40.0,
+      "expected": {
+        "rate": 0.06695905734286686,
+        "probability": 0.895059574032809,
+        "derivative": 0.003678759132778676
+      }
+    }
+  ],
+  "joint_cases": [
+    {
+      "name": "infinite_before_renewal_standard",
+      "acquisition": {
+        "floor": 0.0,
+        "ceiling": 0.35,
+        "rate": 0.04
+      },
+      "retention": {
+        "floor": 0.2,
+        "ceiling": 0.85,
+        "rate": 0.06
+      },
+      "initial_margin": 40.0,
+      "recurring_margin": 120.0,
+      "discount_rate": 0.1,
+      "horizon": null,
+      "timing": "IncurredBeforeRenewal",
+      "expected": {
+        "optimal_retention_spend": 40.87282668351433,
+        "retention_rate": 0.7940419243148301,
+        "future_clv": 177.84202659927598,
+        "retention_at_zero": false,
+        "optimal_acquisition_spend": 27.876805052757735,
+        "acquisition_rate": 0.2352379387472927,
+        "acquisition_at_zero": false,
+        "acquired_customer_value": 217.84202659927598,
+        "optimal_equity_per_prospect": 23.36790425698886,
+        "myopic_acquisition_spend": 0.0,
+        "myopic_equity_per_prospect": 0.0,
+        "long_term_acquisition_gain": 23.36790425698886,
+        "average_acquisition_cost": 118.50471569853678,
+        "average_retention_cost": 51.47439377181884,
+        "marginal_acquisition_cost": 217.84202659927598,
+        "average_cost_ratio": 2.302207117267997
+      }
+    },
+    {
+      "name": "infinite_on_retained_standard",
+      "acquisition": {
+        "floor": 0.05,
+        "ceiling": 0.45,
+        "rate": 0.05
+      },
+      "retention": {
+        "floor": 0.25,
+        "ceiling": 0.88,
+        "rate": 0.05
+      },
+      "initial_margin": 25.0,
+      "recurring_margin": 100.0,
+      "discount_rate": 0.12,
+      "horizon": null,
+      "timing": "IncurredOnRetained",
+      "expected": {
+        "optimal_retention_spend": 41.73212483851143,
+        "retention_rate": 0.8018122037287931,
+        "future_clv": 146.83119194805863,
+        "retention_at_zero": false,
+        "optimal_acquisition_spend": 24.689790945862963,
+        "acquisition_rate": 0.33360669693750583,
+        "acquisition_at_zero": false,
+        "acquired_customer_value": 171.83119194805863,
+        "optimal_equity_per_prospect": 32.63424543076343,
+        "myopic_acquisition_spend": 0.0,
+        "myopic_equity_per_prospect": 8.591559597402933,
+        "long_term_acquisition_gain": 24.042685833360494,
+        "average_acquisition_cost": 74.00867899989453,
+        "average_retention_cost": 52.047255759438414,
+        "marginal_acquisition_cost": 171.83119194805863,
+        "average_cost_ratio": 1.4219516076306014
+      }
+    },
+    {
+      "name": "finite_5_before_renewal",
+      "acquisition": {
+        "floor": 0.0,
+        "ceiling": 0.4,
+        "rate": 0.03
+      },
+      "retention": {
+        "floor": 0.3,
+        "ceiling": 0.9,
+        "rate": 0.07
+      },
+      "initial_margin": 50.0,
+      "recurring_margin": 90.0,
+      "discount_rate": 0.08,
+      "horizon": 5,
+      "timing": "IncurredBeforeRenewal",
+      "expected": {
+        "optimal_retention_spend": 28.16217568680778,
+        "retention_rate": 0.8164389621406494,
+        "future_clv": 129.491937933574,
+        "retention_at_zero": false,
+        "optimal_acquisition_spend": 25.576055456881527,
+        "acquisition_rate": 0.21429063769053927,
+        "acquisition_at_zero": false,
+        "acquired_customer_value": 179.491937933574,
+        "optimal_equity_per_prospect": 12.887386383214746,
+        "myopic_acquisition_spend": 0.0,
+        "myopic_equity_per_prospect": 0.0,
+        "long_term_acquisition_gain": 12.887386383214746,
+        "average_acquisition_cost": 119.35218324291115,
+        "average_retention_cost": 34.493914417029295,
+        "marginal_acquisition_cost": 179.491937933574,
+        "average_cost_ratio": 3.4600939110577773
+      }
+    },
+    {
+      "name": "finite_12_on_retained",
+      "acquisition": {
+        "floor": 0.02,
+        "ceiling": 0.3,
+        "rate": 0.06
+      },
+      "retention": {
+        "floor": 0.15,
+        "ceiling": 0.8,
+        "rate": 0.04
+      },
+      "initial_margin": 0.0,
+      "recurring_margin": 150.0,
+      "discount_rate": 0.15,
+      "horizon": 12,
+      "timing": "IncurredOnRetained",
+      "expected": {
+        "optimal_retention_spend": 55.117360439896935,
+        "retention_rate": 0.7283152563024081,
+        "future_clv": 163.19479977675084,
+        "retention_at_zero": false,
+        "optimal_acquisition_spend": 16.80946975560608,
+        "acquisition_rate": 0.19787256279325977,
+        "acquisition_at_zero": false,
+        "acquired_customer_value": 163.19479977675084,
+        "optimal_equity_per_prospect": 15.482303510752505,
+        "myopic_acquisition_spend": 0.0,
+        "myopic_equity_per_prospect": 3.263895995535017,
+        "long_term_acquisition_gain": 12.218407515217487,
+        "average_acquisition_cost": 84.95098824372567,
+        "average_retention_cost": 75.67788806144591,
+        "marginal_acquisition_cost": 163.19479977675084,
+        "average_cost_ratio": 1.1225338129778484
+      }
+    },
+    {
+      "name": "boundary_zero_acq_spend",
+      "acquisition": {
+        "floor": 0.1,
+        "ceiling": 0.12,
+        "rate": 0.002
+      },
+      "retention": {
+        "floor": 0.4,
+        "ceiling": 0.8,
+        "rate": 0.03
+      },
+      "initial_margin": 5.0,
+      "recurring_margin": 30.0,
+      "discount_rate": 0.2,
+      "horizon": null,
+      "timing": "IncurredBeforeRenewal",
+      "expected": {
+        "optimal_retention_spend": 0.0,
+        "retention_rate": 0.4,
+        "future_clv": 15.0,
+        "retention_at_zero": true,
+        "optimal_acquisition_spend": 0.0,
+        "acquisition_rate": 0.1,
+        "acquisition_at_zero": true,
+        "acquired_customer_value": 20.0,
+        "optimal_equity_per_prospect": 2.0,
+        "myopic_acquisition_spend": 0.0,
+        "myopic_equity_per_prospect": 2.0,
+        "long_term_acquisition_gain": 0.0,
+        "average_acquisition_cost": 0.0,
+        "average_retention_cost": 0.0,
+        "marginal_acquisition_cost": 25000.0,
+        "average_cost_ratio": null
+      }
+    },
+    {
+      "name": "boundary_zero_ret_spend",
+      "acquisition": {
+        "floor": 0.0,
+        "ceiling": 0.4,
+        "rate": 0.05
+      },
+      "retention": {
+        "floor": 0.7,
+        "ceiling": 0.72,
+        "rate": 0.005
+      },
+      "initial_margin": 20.0,
+      "recurring_margin": 40.0,
+      "discount_rate": 0.15,
+      "horizon": null,
+      "timing": "IncurredBeforeRenewal",
+      "expected": {
+        "optimal_retention_spend": 0.0,
+        "retention_rate": 0.7,
+        "future_clv": 62.22222222222222,
+        "retention_at_zero": true,
+        "optimal_acquisition_spend": 9.948052068677,
+        "acquisition_rate": 0.15675675675675677,
+        "acquisition_at_zero": false,
+        "acquired_customer_value": 82.22222222222223,
+        "optimal_equity_per_prospect": 2.940836820211889,
+        "myopic_acquisition_spend": 0.0,
+        "myopic_equity_per_prospect": 0.0,
+        "long_term_acquisition_gain": 2.940836820211889,
+        "average_acquisition_cost": 63.46171147259466,
+        "average_retention_cost": 0.0,
+        "marginal_acquisition_cost": 82.22222222222223,
+        "average_cost_ratio": null
+      }
+    }
+  ],
+  "budget_cases": [
+    {
+      "name": "binding_tight_budget",
+      "acquisition": {
+        "floor": 0.0,
+        "ceiling": 0.35,
+        "rate": 0.04
+      },
+      "retention": {
+        "floor": 0.2,
+        "ceiling": 0.85,
+        "rate": 0.06
+      },
+      "initial_margin": 40.0,
+      "recurring_margin": 120.0,
+      "discount_rate": 0.1,
+      "horizon": null,
+      "timing": "IncurredBeforeRenewal",
+      "prospects": 1000.0,
+      "existing_customers": 500.0,
+      "total_budget": 35000.0,
+      "expected": {
+        "acquisition_spend_per_prospect": 15.72407415629521,
+        "retention_spend_per_customer": 38.55185168740958,
+        "total_acquisition_spend": 15724.074156295208,
+        "total_retention_spend": 19275.92584370479,
+        "unused_budget": 0.0,
+        "budget_binding": true,
+        "shadow_price": 0.6219554447094972,
+        "acquisition_rate": 0.1633994588931006,
+        "retention_rate": 0.7856806022398514,
+        "future_clv": 177.30315398446703,
+        "prospect_equity": 19783.14362053082,
+        "existing_base_equity": 88651.57699223352,
+        "total_customer_equity": 108434.72061276433
+      }
+    },
+    {
+      "name": "non_binding_ample_budget",
+      "acquisition": {
+        "floor": 0.0,
+        "ceiling": 0.35,
+        "rate": 0.04
+      },
+      "retention": {
+        "floor": 0.2,
+        "ceiling": 0.85,
+        "rate": 0.06
+      },
+      "initial_margin": 40.0,
+      "recurring_margin": 120.0,
+      "discount_rate": 0.1,
+      "horizon": null,
+      "timing": "IncurredBeforeRenewal",
+      "prospects": 1000.0,
+      "existing_customers": 500.0,
+      "total_budget": 250000.0,
+      "expected": {
+        "acquisition_spend_per_prospect": 27.876805052757735,
+        "retention_spend_per_customer": 40.87282668351433,
+        "total_acquisition_spend": 27876.805052757732,
+        "total_retention_spend": 20436.41334175717,
+        "unused_budget": 201686.7816054851,
+        "budget_binding": false,
+        "shadow_price": 0.0,
+        "acquisition_rate": 0.2352379387472927,
+        "retention_rate": 0.7940419243148301,
+        "future_clv": 177.84202659927598,
+        "prospect_equity": 23367.904256988862,
+        "existing_base_equity": 88921.013299638,
+        "total_customer_equity": 112288.91755662685
+      }
+    },
+    {
+      "name": "near_boundary_non_binding_budget",
+      "acquisition": {
+        "floor": 0.0,
+        "ceiling": 0.35,
+        "rate": 0.04
+      },
+      "retention": {
+        "floor": 0.2,
+        "ceiling": 0.85,
+        "rate": 0.06
+      },
+      "initial_margin": 40.0,
+      "recurring_margin": 120.0,
+      "discount_rate": 0.1,
+      "horizon": null,
+      "timing": "IncurredBeforeRenewal",
+      "prospects": 1000.0,
+      "existing_customers": 500.0,
+      "total_budget": 50000.0,
+      "expected": {
+        "acquisition_spend_per_prospect": 27.876805052757735,
+        "retention_spend_per_customer": 40.87282668351433,
+        "total_acquisition_spend": 27876.805052757732,
+        "total_retention_spend": 20436.41334175717,
+        "unused_budget": 1686.781605485098,
+        "budget_binding": false,
+        "shadow_price": 0.0,
+        "acquisition_rate": 0.2352379387472927,
+        "retention_rate": 0.7940419243148301,
+        "future_clv": 177.84202659927598,
+        "prospect_equity": 23367.904256988862,
+        "existing_base_equity": 88921.013299638,
+        "total_customer_equity": 112288.91755662685
+      }
+    },
+    {
+      "name": "binding_finite_on_retained",
+      "acquisition": {
+        "floor": 0.05,
+        "ceiling": 0.45,
+        "rate": 0.05
+      },
+      "retention": {
+        "floor": 0.25,
+        "ceiling": 0.88,
+        "rate": 0.05
+      },
+      "initial_margin": 25.0,
+      "recurring_margin": 100.0,
+      "discount_rate": 0.12,
+      "horizon": 8,
+      "timing": "IncurredOnRetained",
+      "prospects": 800.0,
+      "existing_customers": 600.0,
+      "total_budget": 22000.0,
+      "expected": {
+        "acquisition_spend_per_prospect": 4.434496427633412,
+        "retention_spend_per_customer": 30.75400476315545,
+        "total_acquisition_spend": 3547.5971421067293,
+        "total_retention_spend": 18452.40285789327,
+        "unused_budget": 0.0,
+        "budget_binding": true,
+        "shadow_price": 1.5174961355600678,
+        "acquisition_rate": 0.1295456842220947,
+        "retention_rate": 0.7446289426167243,
+        "future_clv": 132.12043880256857,
+        "prospect_equity": 12735.822657856872,
+        "existing_base_equity": 79272.26328154115,
+        "total_customer_equity": 92008.08593939802
+      }
+    },
+    {
+      "name": "binding_retention_heavy_base",
+      "acquisition": {
+        "floor": 0.0,
+        "ceiling": 0.3,
+        "rate": 0.03
+      },
+      "retention": {
+        "floor": 0.2,
+        "ceiling": 0.9,
+        "rate": 0.05
+      },
+      "initial_margin": 10.0,
+      "recurring_margin": 150.0,
+      "discount_rate": 0.1,
+      "horizon": null,
+      "timing": "IncurredBeforeRenewal",
+      "prospects": 200.0,
+      "existing_customers": 2000.0,
+      "total_budget": 40000.0,
+      "expected": {
+        "acquisition_spend_per_prospect": 0.0,
+        "retention_spend_per_customer": 20.0,
+        "total_acquisition_spend": 0.0,
+        "total_retention_spend": 40000.0,
+        "unused_budget": 0.0,
+        "budget_binding": true,
+        "shadow_price": 6.7335609151380265,
+        "acquisition_rate": 0.0,
+        "retention_rate": 0.6424843911799903,
+        "future_clv": 166.92907783840045,
+        "prospect_equity": 0.0,
+        "existing_base_equity": 333858.1556768009,
+        "total_customer_equity": 333858.1556768009
+      }
+    }
+  ],
+  "romi_cases": [
+    {
+      "name": "positive_romi",
+      "baseline_equity": 1000000.0,
+      "post_initiative_equity": 1350000.0,
+      "discounted_expenditure": 200000.0,
+      "expected": {
+        "delta_customer_equity": 350000.0,
+        "net_value_created": 150000.0,
+        "romi": 0.75,
+        "benefit_cost_ratio": 1.75
+      }
+    },
+    {
+      "name": "negative_romi",
+      "baseline_equity": 500000.0,
+      "post_initiative_equity": 540000.0,
+      "discounted_expenditure": 100000.0,
+      "expected": {
+        "delta_customer_equity": 40000.0,
+        "net_value_created": -60000.0,
+        "romi": -0.6,
+        "benefit_cost_ratio": 0.4
+      }
+    },
+    {
+      "name": "breakeven_romi",
+      "baseline_equity": 800000.0,
+      "post_initiative_equity": 850000.0,
+      "discounted_expenditure": 50000.0,
+      "expected": {
+        "delta_customer_equity": 50000.0,
+        "net_value_created": 0.0,
+        "romi": 0.0,
+        "benefit_cost_ratio": 1.0
+      }
+    }
+  ]
+}

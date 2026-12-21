@@ -10,8 +10,8 @@ docstring says what it counts.
 
 ## Recorded run, 2026-12-04
 
-Linux x86_64, rustc 1.100.1, release builds. "Before" is the library whose BG/NBD fit searched on the times as
-given only; "after" also searches on the times divided by the pooled gap between repeat purchases and keeps the
+Linux x86_64, rustc 1.100.1, release builds. "Before" is a BG/NBD fit that searches on the times as given only;
+"after" also searches on the times divided by the pooled gap between repeat purchases and keeps the
 search on the times as given only when its total is higher by more than `1e-10 (1 + |l|)`.
 
 On the 2,000 bases of seed 20261202 (2 to 30 customers each, unequal weights), each in four units:
@@ -33,7 +33,7 @@ On the 20,000 bases of seed 20261124, in the units the generator gives
 264 higher, none by more than 1e-3 (largest gain 2.1e-5); `converged` changed on 137 fits, 72 to true and 65 to
 false; 44 fits gained a covariance and 38 lost one; the fits took 77.2 s before and 149.3 s after in all.
 `tools/reference/weighted_fits/study/compare.py` on the same two outputs also prints that a log parameter moved by
-more than 1e-3 on 395 fits and by up to 20.2 (4.37 where both versions converge away from the walls), and a
+more than 1e-3 on 395 fits and by up to 20.2 (4.37 where both fits converge away from the walls), and a
 covariance entry by up to 4.12 of the square root of the product of its diagonal entries.
 
 One base each of 1,000, 10,000 and 100,000 customers that `tools/reference/bgnbd_two_starts/generate.py large`

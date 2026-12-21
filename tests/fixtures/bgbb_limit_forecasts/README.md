@@ -1,9 +1,9 @@
 # BG/BB forecasts at a model limit
 
 The answer key of `tests/support/bgbb_limit_forecast_checks.rs` (unit tests of `src/bgbb.rs`): the forecasts of
-the 15 limit models of BG/BB that `bgbb::Fit::predict` and `bgbb::Fit::discounted_expected_remaining` return
+the 15 limit models of BG/BB that `bgbb::Fit::predict` and `bgbb::Fit::discounted_expected_purchases` return
 under `FitStatus::AtModelLimit`. Each case specifies one limit model, one history `(x, tx, n)`, and either a
-forecast horizon `future_periods` (`predict`) or a per-period discount `discount` (`discounted_expected_remaining`),
+forecast horizon `future_periods` (`predict`) or a per-period discount `discount` (`discounted_expected_purchases`),
 with either the high-precision expected values or the expected refusal.
 
 Two independent routes verify every case (see the docstring of `tools/reference/bgbb_limit_forecasts/generate.py`):
@@ -15,7 +15,7 @@ Two independent routes verify every case (see the docstring of `tools/reference/
   along concentration paths approaching each limit at two concentrations `c1` and `c2`.
 
 The key has 1,187 `predict` cases (931 answered, 256 zero-probability refusals) and 892
-`discounted_expected_remaining` cases (699 answered, 192 zero-probability refusals, 1 series-cap refusal), covering
+cases under the JSON key `discounted_expected_remaining` (699 answered, 192 zero-probability refusals, 1 series-cap refusal), covering
 all 15 limit models plus three subnormal/underflow-`alive` cases verifying log-space scaling. Across all 1,630
 answered cases, Route 1 and Route 2 agree to `2.0e-27` relative at worst.
 

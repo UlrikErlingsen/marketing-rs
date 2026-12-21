@@ -446,7 +446,7 @@ fn study_cohorts() -> Vec<(&'static str, Vec<u64>)> {
     out
 }
 
-/// The search of `sbg::fit`, as it stands, to its end point and mean cost: the same starts, box and objective.
+/// The numerical search of `sbg::fit` before any two-period refinement, with the same starts, box and objective.
 fn search_end(s: &[u64]) -> ([f64; 2], f64, bool) {
     let n = s[0] as f64;
     let starts = [[1f64, 1.], [0.5, 2.], [2., 5.], [0.2, 0.8]].map(|p| p.map(f64::ln));
@@ -471,6 +471,7 @@ fn search_end(s: &[u64]) -> ([f64; 2], f64, bool) {
 #[ignore]
 fn screen_at_the_fit_s_end_points() {
     let mut table = std::collections::BTreeMap::new();
+    let (mut refined, mut unrefined) = (0, 0);
     for (family, s) in study_cohorts() {
         let fit = super::super::fit(&s).unwrap();
         let (z, cost, converged) = search_end(&s);
@@ -480,10 +481,25 @@ fn screen_at_the_fit_s_end_points() {
             fit.status == crate::FitStatus::InteriorMaximum,
             "{s:?}"
         );
-        assert_eq!(
-            super::super::Parameters::from_log(z).alpha,
-            fit.parameters.alpha
-        );
+        let (expected, total) = if fit.converged() && s.len() == 3 {
+            // Solve S(1) = n1/n0 and S(2) = n2/n0 directly. Form the determinant
+            // before converting to floats, even on the nearly homogeneous cohorts.
+            let [n0, n1, n2] = [s[0], s[1], s[2]].map(u128::from);
+            assert!(n0 * n2 > n1 * n1 && n1 > n2, "{s:?}");
+            let det = (n0 * n2 - n1 * n1) as f64;
+            let p = super::super::Parameters {
+                alpha: ((n0 - n1) * (n1 - n2)) as f64 / det,
+                beta: (n1 * (n1 - n2)) as f64 / det,
+            };
+            refined += 1;
+            (p, super::super::log_likelihood(p, &s).unwrap())
+        } else {
+            unrefined += 1;
+            (super::super::Parameters::from_log(z), -cost * s[0] as f64)
+        };
+        assert_eq!(fit.parameters(), expected, "{s:?}");
+        assert_eq!(fit.search_log_likelihood(), total, "{s:?}");
+        // Compare the screen at the original numerical end point with the historical flag.
         let (verdict, wall) = screen(z, &s, cost);
         let on = z
             .iter()
@@ -494,6 +510,8 @@ fn screen_at_the_fit_s_end_points() {
         );
         *table.entry(key).or_insert(0) += 1;
     }
+    assert!(refined > 0 && unrefined > 0);
+    println!("{refined} exact two-period fits, {unrefined} unrefined search points");
     for (k, v) in table {
         println!("{v:>4}  {k}");
     }

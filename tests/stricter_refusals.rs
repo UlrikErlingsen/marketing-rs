@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Ulrik Øhrn Erlingsen
 
-//! Three refusals: a Pareto/NBD fit with no repeat purchase, an infinite-horizon
-//! CLV whose discount is lost to rounding, and the message of the discounted
-//! BG/BB series at its term cap. The CLV checks compare with the exact rational
+//! Refusals and small-discount bounds: a Pareto/NBD fit with no repeat purchase,
+//! an infinite-horizon CLV whose discount is lost to rounding, and the small-discount
+//! behavior of discounted BG/BB (which now answers via the Euler Beta integral down to
+//! binary64 discount resolution). The CLV checks compare with the exact rational
 //! value of `r / (1 + d - r)` for the binary64 inputs.
 use marketing::clv::{
     Discount, DiscountConvention, constant_margin_value, finite_multiple, infinite_multiple,
@@ -20,10 +21,6 @@ const TOO_SMALL: &str = "The discount rate is too small for the infinite-horizon
      the discount would move the value by more than 1e-9 relative. Use \
      clv::finite_multiple over a stated horizon, or longer periods.";
 const DIVERGES: &str = "The infinite-horizon CLV does not converge for these inputs.";
-const SERIES_CAP: &str = "BG/BB discounted-series precision was not reached within 1000000 terms because the \
-     per-period discount is small; no estimate is shown. Use coarser opportunities (for \
-     example weeks in place of days), whose discount per opportunity is larger, or a \
-     larger discount.";
 /// One binary64 step below one.
 const BELOW_ONE: f64 = 1. - f64::EPSILON / 2.;
 
@@ -256,7 +253,7 @@ fn infinite_clv_answers_realistic_units() {
 }
 
 #[test]
-fn discounted_bgbb_cap_names_the_small_discount_and_the_way_out() {
+fn discounted_bgbb_small_discounts_answer_via_beta_integral() {
     let fixed = bgbb::Parameters {
         alpha: 1.8,
         beta: 2.4,
@@ -269,12 +266,12 @@ fn discounted_bgbb_cap_names_the_small_discount_and_the_way_out() {
         repeat_purchases: 3,
         weight: 1.,
     };
-    let message = bgbb::discounted_expected_purchases(fixed, history, 2.4e-5)
-        .unwrap_err()
-        .to_string();
-    assert_eq!(message, SERIES_CAP);
-    assert!(bgbb::discounted_expected_purchases(fixed, history, 2.5e-5).is_ok());
-    // Daily opportunities at 1% a year with low dropout refuse; at 3% they answer.
+    let at_24e5 = bgbb::discounted_expected_purchases(fixed, history, 2.4e-5).unwrap();
+    let at_25e5 = bgbb::discounted_expected_purchases(fixed, history, 2.5e-5).unwrap();
+    assert!(at_24e5.value > at_25e5.value && at_24e5.value.is_finite());
+    assert_eq!(at_24e5.series_terms, 0);
+    assert!(at_24e5.remaining_upper_bound <= 2e-14 * at_24e5.value);
+    // Daily opportunities at 1% and 3% a year with low dropout now both answer cleanly.
     let low_dropout = bgbb::Parameters {
         alpha: 1.2,
         beta: 4.,
@@ -289,11 +286,17 @@ fn discounted_bgbb_cap_names_the_small_discount_and_the_way_out() {
     };
     // `(1 + a)^(1/365) - 1` at a = 1% and 3%, written out so that no platform function forms them.
     let (one_percent, three_percent) = (2.7261552008994167e-5, 8.098629905311848e-5);
-    let message = bgbb::discounted_expected_purchases(low_dropout, year, one_percent)
-        .unwrap_err()
-        .to_string();
-    assert_eq!(message, SERIES_CAP);
-    assert!(bgbb::discounted_expected_purchases(low_dropout, year, three_percent).is_ok());
+    let d1 = bgbb::discounted_expected_purchases(low_dropout, year, one_percent).unwrap();
+    let d3 = bgbb::discounted_expected_purchases(low_dropout, year, three_percent).unwrap();
+    assert!(d1.value > d3.value && d1.value.is_finite());
+    assert!(d1.remaining_upper_bound <= 2e-14 * d1.value);
+    // A discount so small that 1 / (1 + d) rounds to 1 still refuses.
+    assert_eq!(
+        bgbb::discounted_expected_purchases(fixed, history, 1e-17)
+            .unwrap_err()
+            .to_string(),
+        "The per-period discount is below floating-point precision."
+    );
 }
 
 /// With retention one the multiple is `1 / d`. Every discount from `1.12e-7` up answers, since the rounding error

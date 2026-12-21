@@ -414,7 +414,8 @@ proptest! {
             prop_assert!(fit.log_likelihood() >= total - 1e-9 * (1. + total.abs()));
         }
         let own: f64 = rows.iter().map(|&h| h.weight * pareto_nbd::log_likelihood(fit.parameters(), h).unwrap_or(f64::NAN)).sum();
-        close(fit.log_likelihood(), own, 1e-12, 0.)?;
+        close(fit.search_log_likelihood(), own, 1e-12, 0.)?;
+        prop_assert!(fit.log_likelihood() >= fit.search_log_likelihood() - 1e-12 * (1. + fit.search_log_likelihood().abs()));
         prop_assert_eq!(fit.predict(rows[0], 4.).is_ok(), fit.is_qualified());
 
         if fit.is_qualified() {
@@ -429,11 +430,11 @@ proptest! {
                 close(other.log_likelihood() + unit.ln() * purchases, fit.log_likelihood(), 1e-8, 0.)?;
                 for &h in &rows {
                     let g = pareto_nbd::History { last_repeat_age: unit * h.last_repeat_age, observed_age: unit * h.observed_age, ..h };
-                    let (a, b) = (fit.predict(h, 13.)?, other.predict(g, 13. * unit)?);
+                    let (a, b) = (fit.predict(h, 13.)?.value, other.predict(g, 13. * unit)?.value);
                     close(b.probability_active, a.probability_active, 1e-5, 0.)?;
                     close(b.expected_purchases, a.expected_purchases, 1e-5, 1e-12)?;
-                    close(other.discounted_expected_purchases(g, 0.01 / unit)?,
-                        fit.discounted_expected_purchases(h, 0.01)?, 1e-5, 0.)?;
+                    close(other.discounted_expected_purchases(g, 0.01 / unit)?.value,
+                        fit.discounted_expected_purchases(h, 0.01)?.value, 1e-5, 0.)?;
                 }
             }
         }

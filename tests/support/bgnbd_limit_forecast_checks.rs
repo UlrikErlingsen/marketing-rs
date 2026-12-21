@@ -810,3 +810,65 @@ fn a_tiny_horizon_keeps_the_bound_of_each_field() {
     }
     assert!(failed.is_empty(), "{failed:#?}");
 }
+
+/// Overflowing `alpha + last_repeat_age` and `alpha + observed_age` keep scale-invariant forecasts,
+/// verified against independent 500-digit Decimal arithmetic for both ordinary horizons and
+/// subnormal `u = horizon / (alpha + observed_age)`.
+#[test]
+fn overflowing_alpha_plus_age_keeps_scale_invariant_limit_forecasts() {
+    let model = LimitModel {
+        purchase: PurchaseRates::Gamma {
+            r: 0.8,
+            alpha: 1.2e308,
+        },
+        dropout: Dropout::Common { p: 0.25 },
+    };
+    let h = History {
+        repeat_purchases: 2,
+        last_repeat_age: 1.0e308,
+        observed_age: 1.5e308,
+        weight: 1.,
+    };
+    assert!((1.2e308_f64 + 1.0e308_f64).is_infinite());
+    let got = limit_forecast::forecast(&model, h, 1.0e308).unwrap();
+    for (label, v, want) in [
+        ("p_active", got.probability_active, 0.628_360_076_222_286_6),
+        (
+            "expected_if_active",
+            got.expected_if_active,
+            0.878_402_629_393_948_9,
+        ),
+        (
+            "expected_purchases",
+            got.expected_purchases,
+            0.551_953_143_159_838_7,
+        ),
+    ] {
+        let rel = (v - want).abs() / want;
+        assert!(rel < 1e-14, "{label}: got={v}, want={want}, rel={rel:.3e}");
+    }
+
+    // Tiny horizon where u = horizon / (alpha + T) < f64::MIN_POSITIVE while alpha + T overflows.
+    let tiny_model = LimitModel {
+        purchase: PurchaseRates::Gamma {
+            r: 1e10,
+            alpha: 1.2e308,
+        },
+        dropout: Dropout::Never,
+    };
+    let h0 = History {
+        repeat_purchases: 0,
+        last_repeat_age: 0.0,
+        observed_age: 1.5e308,
+        weight: 1.,
+    };
+    let got_tiny = limit_forecast::forecast(&tiny_model, h0, 1.0).unwrap();
+    let want_tiny = 3.703_703_703_703_704e-299;
+    let rel = (got_tiny.expected_if_active - want_tiny).abs() / want_tiny;
+    assert!(
+        rel < 1e-14,
+        "tiny horizon: got={}, want={want_tiny}, rel={rel:.3e}",
+        got_tiny.expected_if_active
+    );
+    assert_eq!(got_tiny.expected_purchases, got_tiny.expected_if_active);
+}

@@ -219,8 +219,7 @@ pub(crate) const NOT_POSITIVE_DEFINITE: Error =
 pub(crate) struct Solver {
     factor: Factor,
     inverse: Vec<f64>,
-    // Read by the tests only.
-    #[cfg_attr(not(test), allow(dead_code))]
+    // Read by the logistic Firth line search and by tests.
     condition: f64,
 }
 
@@ -230,7 +229,24 @@ pub(crate) struct Solver {
 /// [`factor_unchecked`] and [`Factor::inverse`] is passed on; a condition number above the limit, or one that
 /// overflows, is refused with its own message.
 pub(crate) fn solver(n: usize, a: &[f64]) -> Result<Solver, Error> {
-    let factor = factor_unchecked(n, a)?;
+    checked_solver(factor_unchecked(n, a)?, a)
+}
+
+// Opt in only for callers with independent coverage above the ordinary
+// order limit. The pivot floor and condition check use the actual order.
+pub(crate) const MAX_WIDE_ORDER: usize = 128;
+
+pub(crate) fn wide_solver(n: usize, a: &[f64]) -> Result<Solver, Error> {
+    if n == 0 || n > MAX_WIDE_ORDER {
+        return Err(Error::invalid(
+            "The wide matrix order must be between 1 and 128.",
+        ));
+    }
+    checked_solver(factor_at_order(n, a)?, a)
+}
+
+fn checked_solver(factor: Factor, a: &[f64]) -> Result<Solver, Error> {
+    let n = factor.n;
     let inverse = factor.inverse()?;
     let condition = scaled_condition(n, a, &inverse);
     // The condition cannot be NaN: `||H||_1 >= 1` and every term is finite or infinite. It is refused anyway.
@@ -251,14 +267,24 @@ impl Solver {
         self.factor.solve(b)
     }
 
+    /// Solves `L y = b` into `out` without allocating, where `A = L L^T`.
+    pub(crate) fn solve_lower_into(&self, b: &[f64], out: &mut [f64]) -> Result<(), Error> {
+        self.factor.solve_lower_into(b, out)
+    }
+
+    /// Returns `0.5 * ln det(A) = sum_j ln(L_jj)`.
+    pub(crate) fn half_log_det(&self) -> f64 {
+        let n = self.factor.n;
+        (0..n).map(|j| self.factor.l[j * n + j].ln()).sum::<f64>()
+    }
+
     /// The inverse of `A` in row-major order, as [`Factor::inverse`] returns it: symmetric bit for bit.
     pub(crate) fn inverse(&self) -> &[f64] {
         &self.inverse
     }
 
     /// The scaled condition number that the accuracy test accepted.
-    #[cfg(test)]
-    fn condition(&self) -> f64 {
+    pub(crate) fn condition(&self) -> f64 {
         self.condition
     }
 }
@@ -284,6 +310,10 @@ fn factor_unchecked(n: usize, a: &[f64]) -> Result<Factor, Error> {
             "The matrix order must be between 1 and 64.",
         ));
     }
+    factor_at_order(n, a)
+}
+
+fn factor_at_order(n: usize, a: &[f64]) -> Result<Factor, Error> {
     if a.len() != n * n {
         return Err(crate::Error::invalid("The matrix must have n * n entries."));
     }
@@ -372,6 +402,24 @@ impl Factor {
             return Err(crate::Error::out_of_range("The solution is not finite."));
         }
         Ok(x)
+    }
+
+    /// Solves `L y = b` into `out` without allocating.
+    fn solve_lower_into(&self, b: &[f64], out: &mut [f64]) -> Result<(), Error> {
+        if b.len() != self.n || out.len() != self.n {
+            return Err(crate::Error::invalid(
+                "The right-hand side must have n entries.",
+            ));
+        }
+        if b.iter().any(|v| !v.is_finite()) {
+            return Err(crate::Error::invalid("The right-hand side must be finite."));
+        }
+        out.copy_from_slice(b);
+        self.forward(out, 0);
+        if out.iter().any(|v| !v.is_finite()) {
+            return Err(crate::Error::out_of_range("The solution is not finite."));
+        }
+        Ok(())
     }
 
     /// The inverse of `A` in row-major order. Column `j` comes from solving `A x = e_j`; its entries on and
@@ -465,3 +513,62 @@ fn unscaled_condition(n: usize, a: &[f64], inverse: &[f64]) -> f64 {
 #[cfg(all(test, repository_tests))]
 #[path = "../tests/support/cholesky_checks.rs"]
 mod internal;
+
+#[cfg(test)]
+mod helper_tests {
+    use super::*;
+
+    #[test]
+    fn solve_lower_into_matches_inverse_quadratic_form_and_refuses_bad_inputs() {
+        // 3x3 SPD matrix A = [[4, 2, 1], [2, 5, 3], [1, 3, 6]]
+        let a = [4., 2., 1., 2., 5., 3., 1., 3., 6.];
+        let s = solver(3, &a).unwrap();
+        let x = [1.5, -2.0, 0.75];
+        let mut y = [0.0; 3];
+        s.solve_lower_into(&x, &mut y).unwrap();
+
+        let quad_lower: f64 = y.iter().map(|v| v * v).sum();
+        let inv = s.inverse();
+        let mut quad_inv = 0.0;
+        for i in 0..3 {
+            for j in 0..3 {
+                quad_inv += x[i] * inv[i * 3 + j] * x[j];
+            }
+        }
+        assert!(
+            (quad_lower - quad_inv).abs() <= 1e-13 * quad_inv.abs(),
+            "{quad_lower} vs {quad_inv}"
+        );
+
+        // Wrong lengths and non-finite inputs refuse.
+        assert!(s.solve_lower_into(&[1.0, 2.0], &mut y).is_err());
+        let mut short = [0.0; 2];
+        assert!(s.solve_lower_into(&x, &mut short).is_err());
+        assert!(s.solve_lower_into(&[1.0, f64::NAN, 0.0], &mut y).is_err());
+        assert!(
+            s.solve_lower_into(&[1.0, f64::INFINITY, 0.0], &mut y)
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn half_log_det_matches_exact_determinant_and_avoids_det_overflow() {
+        // 1x1: A = [9], 0.5 ln det(A) = ln 3
+        let s1 = solver(1, &[9.0]).unwrap();
+        assert!((s1.half_log_det() - 3.0_f64.ln()).abs() <= 1e-15);
+
+        // 2x2: A = [[4, 2], [2, 5]], det = 16, 0.5 ln det = ln 4
+        let s2 = solver(2, &[4.0, 2.0, 2.0, 5.0]).unwrap();
+        assert!((s2.half_log_det() - 4.0_f64.ln()).abs() <= 1e-15);
+
+        // 3x3: A = [[4, 2, 1], [2, 5, 3], [1, 3, 6]], det = 4*(30-9) - 2*(12-3) + 1*(6-5) = 67
+        let s3 = solver(3, &[4., 2., 1., 2., 5., 3., 1., 3., 6.]).unwrap();
+        assert!((s3.half_log_det() - 0.5 * 67.0_f64.ln()).abs() <= 1e-14);
+
+        // Diagonal 3x3 with 1e200 entries: det = 1e600 overflows f64, but half_log_det = 300 * ln(10).
+        let big = 1e200;
+        let sb = solver(3, &[big, 0., 0., 0., big, 0., 0., 0., big]).unwrap();
+        let expected = 1.5 * big.ln(); // 3 * 0.5 * ln(1e200) = 300 * ln(10)
+        assert!((sb.half_log_det() - expected).abs() <= 1e-12 * expected.abs());
+    }
+}

@@ -1,0 +1,558 @@
+{
+  "payload_sha256": "64285768552bc3a13a8fb868872b00e0625261c9487d9b5c8af5ce48beebf7cb",
+  "schema_version": 1,
+  "generator": "tools/reference/bgnbd_complaints/generate_keys.py",
+  "method": "Two-route verification: composite Gauss-Legendre on closed-form BG/NBD-with-complaints & MBG/NBD expressions vs direct latent Gamma-Beta-Beta mixture integrals",
+  "van_oest_knox_cases": [
+    {
+      "name": "moderate_complaints_regime__zero_repeat_no_complaint",
+      "params": {
+        "r": 1.2,
+        "alpha": 4.0,
+        "u_p": 1.5,
+        "v_p": 6.0,
+        "a": 1.2,
+        "b": 8.0,
+        "s": 1.4,
+        "beta": 10.0,
+        "u_c": 3.0,
+        "v_c": 2.5
+      },
+      "history": {
+        "repeat_purchases": 0,
+        "same_day_complaints": 0,
+        "lagged_complaints": 0,
+        "last_event_had_complaint": false,
+        "last_event_age": 0.0,
+        "observed_age": 12.0
+      },
+      "horizon": 8.0,
+      "discount_rate": 0.02,
+      "expected": {
+        "log_likelihood": -1.5250151051789271,
+        "p_alive": 0.20083252516578912,
+        "expected_purchases": 0.0955560012897476,
+        "dert": 0.22479988319198932
+      }
+    },
+    {
+      "name": "moderate_complaints_regime__zero_repeat_initial_complaint",
+      "params": {
+        "r": 1.2,
+        "alpha": 4.0,
+        "u_p": 1.5,
+        "v_p": 6.0,
+        "a": 1.2,
+        "b": 8.0,
+        "s": 1.4,
+        "beta": 10.0,
+        "u_c": 3.0,
+        "v_c": 2.5
+      },
+      "history": {
+        "repeat_purchases": 0,
+        "same_day_complaints": 1,
+        "lagged_complaints": 0,
+        "last_event_had_complaint": true,
+        "last_event_age": 0.0,
+        "observed_age": 12.0
+      },
+      "horizon": 13.0,
+      "discount_rate": 0.02,
+      "expected": {
+        "log_likelihood": -2.591987582125127,
+        "p_alive": 0.04974997870817394,
+        "expected_purchases": 0.034048841456344715,
+        "dert": 0.055572695217640876
+      }
+    },
+    {
+      "name": "moderate_complaints_regime__repeat_buyer_no_complaints",
+      "params": {
+        "r": 1.2,
+        "alpha": 4.0,
+        "u_p": 1.5,
+        "v_p": 6.0,
+        "a": 1.2,
+        "b": 8.0,
+        "s": 1.4,
+        "beta": 10.0,
+        "u_c": 3.0,
+        "v_c": 2.5
+      },
+      "history": {
+        "repeat_purchases": 4,
+        "same_day_complaints": 0,
+        "lagged_complaints": 0,
+        "last_event_had_complaint": false,
+        "last_event_age": 10.5,
+        "observed_age": 12.0
+      },
+      "horizon": 8.0,
+      "discount_rate": 0.02,
+      "expected": {
+        "log_likelihood": -11.504957405463962,
+        "p_alive": 0.7835316335302319,
+        "expected_purchases": 1.462568902671103,
+        "dert": 2.7770635731007594
+      }
+    },
+    {
+      "name": "moderate_complaints_regime__repeat_buyer_same_day_and_lagged_last_complaint",
+      "params": {
+        "r": 1.2,
+        "alpha": 4.0,
+        "u_p": 1.5,
+        "v_p": 6.0,
+        "a": 1.2,
+        "b": 8.0,
+        "s": 1.4,
+        "beta": 10.0,
+        "u_c": 3.0,
+        "v_c": 2.5
+      },
+      "history": {
+        "repeat_purchases": 3,
+        "same_day_complaints": 1,
+        "lagged_complaints": 2,
+        "last_event_had_complaint": true,
+        "last_event_age": 9.0,
+        "observed_age": 12.0
+      },
+      "horizon": 13.0,
+      "discount_rate": 0.02,
+      "expected": {
+        "log_likelihood": -17.83836621857557,
+        "p_alive": 0.2758638388282052,
+        "expected_purchases": 0.5256904157648457,
+        "dert": 0.6716323095344959
+      }
+    },
+    {
+      "name": "moderate_complaints_regime__repeat_buyer_early_complaint_recent_clean_purchase",
+      "params": {
+        "r": 1.2,
+        "alpha": 4.0,
+        "u_p": 1.5,
+        "v_p": 6.0,
+        "a": 1.2,
+        "b": 8.0,
+        "s": 1.4,
+        "beta": 10.0,
+        "u_c": 3.0,
+        "v_c": 2.5
+      },
+      "history": {
+        "repeat_purchases": 5,
+        "same_day_complaints": 1,
+        "lagged_complaints": 1,
+        "last_event_had_complaint": false,
+        "last_event_age": 11.2,
+        "observed_age": 12.0
+      },
+      "horizon": 8.0,
+      "discount_rate": 0.02,
+      "expected": {
+        "log_likelihood": -19.302610774939666,
+        "p_alive": 0.8161086659246591,
+        "expected_purchases": 1.6991508656170193,
+        "dert": 2.8698868951640812
+      }
+    },
+    {
+      "name": "high_complaint_hazard_regime__zero_repeat_no_complaint",
+      "params": {
+        "r": 2.0,
+        "alpha": 5.5,
+        "u_p": 1.2,
+        "v_p": 9.0,
+        "a": 1.8,
+        "b": 6.0,
+        "s": 1.6,
+        "beta": 8.0,
+        "u_c": 4.5,
+        "v_c": 1.5
+      },
+      "history": {
+        "repeat_purchases": 0,
+        "same_day_complaints": 0,
+        "lagged_complaints": 0,
+        "last_event_had_complaint": false,
+        "last_event_age": 0.0,
+        "observed_age": 12.0
+      },
+      "horizon": 8.0,
+      "discount_rate": 0.05,
+      "expected": {
+        "log_likelihood": -2.244568839398009,
+        "p_alive": 0.1460320272792757,
+        "expected_purchases": 0.09425483749525493,
+        "dert": 0.12754514671638983
+      }
+    },
+    {
+      "name": "high_complaint_hazard_regime__zero_repeat_initial_complaint",
+      "params": {
+        "r": 2.0,
+        "alpha": 5.5,
+        "u_p": 1.2,
+        "v_p": 9.0,
+        "a": 1.8,
+        "b": 6.0,
+        "s": 1.6,
+        "beta": 8.0,
+        "u_c": 4.5,
+        "v_c": 1.5
+      },
+      "history": {
+        "repeat_purchases": 0,
+        "same_day_complaints": 1,
+        "lagged_complaints": 0,
+        "last_event_had_complaint": true,
+        "last_event_age": 0.0,
+        "observed_age": 12.0
+      },
+      "horizon": 13.0,
+      "discount_rate": 0.05,
+      "expected": {
+        "log_likelihood": -1.7464476947629415,
+        "p_alive": 0.007542855285761612,
+        "expected_purchases": 0.006640989038576696,
+        "dert": 0.006574227842098604
+      }
+    },
+    {
+      "name": "high_complaint_hazard_regime__repeat_buyer_no_complaints",
+      "params": {
+        "r": 2.0,
+        "alpha": 5.5,
+        "u_p": 1.2,
+        "v_p": 9.0,
+        "a": 1.8,
+        "b": 6.0,
+        "s": 1.6,
+        "beta": 8.0,
+        "u_c": 4.5,
+        "v_c": 1.5
+      },
+      "history": {
+        "repeat_purchases": 4,
+        "same_day_complaints": 0,
+        "lagged_complaints": 0,
+        "last_event_had_complaint": false,
+        "last_event_age": 10.5,
+        "observed_age": 12.0
+      },
+      "horizon": 8.0,
+      "discount_rate": 0.05,
+      "expected": {
+        "log_likelihood": -11.845210633750634,
+        "p_alive": 0.8481567056344715,
+        "expected_purchases": 1.5011887263915014,
+        "dert": 1.863295653892061
+      }
+    },
+    {
+      "name": "high_complaint_hazard_regime__repeat_buyer_same_day_and_lagged_last_complaint",
+      "params": {
+        "r": 2.0,
+        "alpha": 5.5,
+        "u_p": 1.2,
+        "v_p": 9.0,
+        "a": 1.8,
+        "b": 6.0,
+        "s": 1.6,
+        "beta": 8.0,
+        "u_c": 4.5,
+        "v_c": 1.5
+      },
+      "history": {
+        "repeat_purchases": 3,
+        "same_day_complaints": 1,
+        "lagged_complaints": 2,
+        "last_event_had_complaint": true,
+        "last_event_age": 9.0,
+        "observed_age": 12.0
+      },
+      "horizon": 13.0,
+      "discount_rate": 0.05,
+      "expected": {
+        "log_likelihood": -17.893032200290058,
+        "p_alive": 0.14471806014570218,
+        "expected_purchases": 0.25059451709312086,
+        "dert": 0.22988005273786347
+      }
+    },
+    {
+      "name": "high_complaint_hazard_regime__repeat_buyer_early_complaint_recent_clean_purchase",
+      "params": {
+        "r": 2.0,
+        "alpha": 5.5,
+        "u_p": 1.2,
+        "v_p": 9.0,
+        "a": 1.8,
+        "b": 6.0,
+        "s": 1.6,
+        "beta": 8.0,
+        "u_c": 4.5,
+        "v_c": 1.5
+      },
+      "history": {
+        "repeat_purchases": 5,
+        "same_day_complaints": 1,
+        "lagged_complaints": 1,
+        "last_event_had_complaint": false,
+        "last_event_age": 11.2,
+        "observed_age": 12.0
+      },
+      "horizon": 8.0,
+      "discount_rate": 0.05,
+      "expected": {
+        "log_likelihood": -19.850490360788683,
+        "p_alive": 0.8753316120874739,
+        "expected_purchases": 1.6742099520054612,
+        "dert": 1.953070565651243
+      }
+    },
+    {
+      "name": "low_discount_high_retention_regime__frequent_clean_buyer_short_obs",
+      "params": {
+        "r": 8.0,
+        "alpha": 1.0,
+        "u_p": 1.0,
+        "v_p": 80.0,
+        "a": 1.2,
+        "b": 12.0,
+        "s": 1.0,
+        "beta": 20.0,
+        "u_c": 1.0,
+        "v_c": 80.0
+      },
+      "history": {
+        "repeat_purchases": 2,
+        "same_day_complaints": 0,
+        "lagged_complaints": 0,
+        "last_event_had_complaint": false,
+        "last_event_age": 0.4,
+        "observed_age": 0.5
+      },
+      "horizon": 10.0,
+      "discount_rate": 0.0001,
+      "expected": {
+        "log_likelihood": -0.0811950508139202,
+        "p_alive": 0.9761515947390491,
+        "expected_purchases": 46.52905108226096,
+        "dert": 245.1069344178019
+      }
+    }
+  ],
+  "mbgnbd_cases": [
+    {
+      "name": "standard_mbgnbd__zero_repeat",
+      "params": {
+        "r": 1.25,
+        "alpha": 4.5,
+        "u_p": 1.4,
+        "v_p": 5.5
+      },
+      "history": {
+        "repeat_purchases": 0,
+        "last_repeat_age": 0.0,
+        "observed_age": 10.0
+      },
+      "horizon": 6.0,
+      "discount_rate": 0.03,
+      "expected": {
+        "log_likelihood": -0.9479471386604498,
+        "p_alive": 0.47643915929962555,
+        "p_alive_at_horizon": 0.4375309504730104,
+        "expected_purchases": 0.22824509336840962,
+        "dert": 0.8467908389792768
+      }
+    },
+    {
+      "name": "standard_mbgnbd__active_recent",
+      "params": {
+        "r": 1.25,
+        "alpha": 4.5,
+        "u_p": 1.4,
+        "v_p": 5.5
+      },
+      "history": {
+        "repeat_purchases": 4,
+        "last_repeat_age": 9.2,
+        "observed_age": 10.0
+      },
+      "horizon": 12.0,
+      "discount_rate": 0.02,
+      "expected": {
+        "log_likelihood": -9.201370502704346,
+        "p_alive": 0.8343626354739436,
+        "p_alive_at_horizon": 0.5460988307585234,
+        "expected_purchases": 2.813851348020737,
+        "dert": 5.9191837946066785
+      }
+    },
+    {
+      "name": "standard_mbgnbd__lapsed_buyer",
+      "params": {
+        "r": 1.25,
+        "alpha": 4.5,
+        "u_p": 1.4,
+        "v_p": 5.5
+      },
+      "history": {
+        "repeat_purchases": 3,
+        "last_repeat_age": 2.5,
+        "observed_age": 10.0
+      },
+      "horizon": 12.0,
+      "discount_rate": 0.04,
+      "expected": {
+        "log_likelihood": -6.4834850429798445,
+        "p_alive": 0.21561260885733183,
+        "p_alive_at_horizon": 0.1476770863318109,
+        "expected_purchases": 0.5998959148132892,
+        "dert": 0.8726781493948523
+      }
+    },
+    {
+      "name": "standard_mbgnbd__frequent_buyer",
+      "params": {
+        "r": 1.25,
+        "alpha": 4.5,
+        "u_p": 1.4,
+        "v_p": 5.5
+      },
+      "history": {
+        "repeat_purchases": 8,
+        "last_repeat_age": 9.8,
+        "observed_age": 10.0
+      },
+      "horizon": 8.0,
+      "discount_rate": 0.05,
+      "expected": {
+        "log_likelihood": -12.830432773614316,
+        "p_alive": 0.8945178544907082,
+        "p_alive_at_horizon": 0.6084132016711177,
+        "expected_purchases": 3.68229538184385,
+        "dert": 6.069824680889663
+      }
+    },
+    {
+      "name": "high_retention_mbgnbd__zero_repeat",
+      "params": {
+        "r": 2.2,
+        "alpha": 6.0,
+        "u_p": 1.1,
+        "v_p": 12.0
+      },
+      "history": {
+        "repeat_purchases": 0,
+        "last_repeat_age": 0.0,
+        "observed_age": 10.0
+      },
+      "horizon": 6.0,
+      "discount_rate": 0.03,
+      "expected": {
+        "log_likelihood": -1.661568999956323,
+        "p_alive": 0.5576850306952585,
+        "p_alive_at_horizon": 0.5245151295271894,
+        "expected_purchases": 0.439993464596093,
+        "dert": 1.8547191091819806
+      }
+    },
+    {
+      "name": "high_retention_mbgnbd__active_recent",
+      "params": {
+        "r": 2.2,
+        "alpha": 6.0,
+        "u_p": 1.1,
+        "v_p": 12.0
+      },
+      "history": {
+        "repeat_purchases": 4,
+        "last_repeat_age": 9.2,
+        "observed_age": 10.0
+      },
+      "horizon": 12.0,
+      "discount_rate": 0.02,
+      "expected": {
+        "log_likelihood": -8.504366570358163,
+        "p_alive": 0.9136674619800368,
+        "p_alive_at_horizon": 0.7139054840692944,
+        "expected_purchases": 3.676173680847122,
+        "dert": 9.482170188288885
+      }
+    },
+    {
+      "name": "high_retention_mbgnbd__lapsed_buyer",
+      "params": {
+        "r": 2.2,
+        "alpha": 6.0,
+        "u_p": 1.1,
+        "v_p": 12.0
+      },
+      "history": {
+        "repeat_purchases": 3,
+        "last_repeat_age": 2.5,
+        "observed_age": 10.0
+      },
+      "horizon": 12.0,
+      "discount_rate": 0.04,
+      "expected": {
+        "log_likelihood": -6.316771669888029,
+        "p_alive": 0.33707033424979466,
+        "p_alive_at_horizon": 0.2702266238867315,
+        "expected_purchases": 1.150992432873697,
+        "dert": 1.8803836350211178
+      }
+    },
+    {
+      "name": "high_retention_mbgnbd__frequent_buyer",
+      "params": {
+        "r": 2.2,
+        "alpha": 6.0,
+        "u_p": 1.1,
+        "v_p": 12.0
+      },
+      "history": {
+        "repeat_purchases": 8,
+        "last_repeat_age": 9.8,
+        "observed_age": 10.0
+      },
+      "horizon": 8.0,
+      "discount_rate": 0.05,
+      "expected": {
+        "log_likelihood": -11.734226590829248,
+        "p_alive": 0.9411504329659018,
+        "p_alive_at_horizon": 0.7505104164843515,
+        "expected_purchases": 4.233224823457173,
+        "dert": 7.947325503767663
+      }
+    },
+    {
+      "name": "small_up_high_retention__long_horizon",
+      "params": {
+        "r": 1.0,
+        "alpha": 2.0,
+        "u_p": 0.1,
+        "v_p": 1.5
+      },
+      "history": {
+        "repeat_purchases": 0,
+        "last_repeat_age": 0.0,
+        "observed_age": 3.0
+      },
+      "horizon": 50.0,
+      "discount_rate": 0.02,
+      "expected": {
+        "log_likelihood": -0.8266785731844669,
+        "p_alive": 0.8571428571428573,
+        "p_alive_at_horizon": 0.7455948775726862,
+        "expected_purchases": 7.455948775726858,
+        "dert": 7.20768890580136
+      }
+    }
+  ]
+}

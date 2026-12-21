@@ -2,20 +2,19 @@
 
 `generate.py` draws small BG/NBD customer bases with unequal weights and builds the answer key in
 `tests/fixtures/bgnbd_two_starts`; its docstring describes the draw and the key. `compare.py` compares two outputs
-of `tools/reference/weighted_fits/study/study.rs` on those bases, one from the library before a change of the
-BG/NBD fit and one after.
+of `tools/reference/weighted_fits/study/study.rs` on those bases, one from each of two BG/NBD fits.
 
 ## Recorded run, 2026-11-24
 
-macOS arm64, rustc 1.100.0, release builds, other work running. "Before" is the library whose BG/NBD fit searched
-from the weighted median observation age only; "after" also searches from the plain median and keeps the search
-that ends higher.
+macOS arm64, rustc 1.100.0, release builds, other work running. "Before" is a BG/NBD fit that searches from the
+weighted median observation age only; "after" also searches from the plain median and keeps the search that ends
+higher.
 
 On the 20,000 bases of seed 20261124 (2 to 30 customers each, 320,572 rows):
 
 - 22 fits end more than 1e-3 higher after, by up to 3.41 in the total log likelihood; none ends lower. 91 end higher
   by more than 1e-10 relative.
-- Before, 4 fits reported `converged = true` at a total more than 1e-3 below the fit after; after, none is below the
+- Before, 4 fits report `converged = true` at a total more than 1e-3 below the fit after; after, none is below the
   fit before.
 - `converged` changes in 124 fits, 61 to true and 63 to false; 44 fits gain a covariance and 41 lose one, and the
   covariance's values change in every fit whose kept search moved.

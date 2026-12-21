@@ -77,8 +77,8 @@
 //!    with the total of the search's point:
 //!    - `BoxLimited` when a limit model whose shape lies at an end of that range has a total strictly above the
 //!      search's total: the likelihood rises beyond the box, toward a point or a limit that the fit does not hold.
-//!    - Otherwise the leader is no spend variation when its total exceeds the common rate's total `t` by more than
-//!      `1e-10 (W + |t|)` for the total weight `W`, and the common rate otherwise (or the only one inside its range).
+//!    - Otherwise the leader is no spend variation when its total exceeds the rounded threshold
+//!      `t + 1e-10 (W + |t|)` for common-rate total `t` and total weight `W`, and the common rate otherwise (or the only one inside its range).
 //!      When the leader's total is strictly above the search's total: `AtModelLimit(CommonSpendRate)` or
 //!      `AtModelLimit(NoSpendVariation)` when the leader is a local maximum of the full model by the test of its
 //!      first-order term `T` (`T < 0`), and `BoxLimited` when it is not (`T >= 0`, or `T` not a number). In the
@@ -113,16 +113,10 @@
 //! refuse at `BoxLimited`, `NotIdentified` and `Stalled` with a message that names the status.
 //!
 //! The limit models are fitted on the caller's amounts because the search's total is formed there too: the fit
-//! evaluates it with the returned parameters on the amounts as given. Dividing each amount by the monetary scale
-//! would round it once and move a limit model's total by up to about `2^-53 sqrt(2 s S sum f x)` per unit of weight
-//! at the shape `s` (about `2e-12` at `s = e^19`, up to about `5e-8` at `e^40`), an error that the comparison with the
-//! search's total need not carry. A change of the amount unit by a power of two leaves each limit model's shape and
-//! center significand, and its test term `T`, unchanged bit for bit, and moves its total by `-W ln k` for the factor
-//! `k`, up to rounding, as the search's total moves. Another change of unit, such as from dollars to cents, rounds
-//! the amounts differently, and the status can then differ only where two of the compared totals, or `T` and zero,
-//! lie within rounding or within the search's stopping tolerance of each other. Multiplying every weight by a power
-//! of two changes no bit of the status, the parameters or the limit model, and multiplies the totals by that power
-//! exactly.
+//! evaluates it with the returned parameters on the amounts as given. In the model,
+//! multiplying amounts by `k > 0` shifts the total log likelihood by `-W ln k`.
+//! Changing amount or weight units can affect rounding, overflow, the search and
+//! the choice of model. Even power-of-two scaling can round subnormal inputs or totals.
 //!
 //! # What the status does not show
 //!
@@ -579,6 +573,269 @@ fn deviance_series(y: f64) -> f64 {
     let r2 = r * r;
     let tail = ODD_RECIPROCALS.iter().rev().fold(0., |acc, c| c + r2 * acc);
     2. * r2 / (1. - r) - 2. * r * r2 * tail
+}
+/// Two independent evaluations of [`deviance_series`] interleaved for instruction-level parallelism;
+/// bit-identical to `(deviance_series(y1), deviance_series(y2))`.
+#[inline(always)]
+fn deviance_series_pair(y1: f64, y2: f64) -> (f64, f64) {
+    debug_assert!(y1.abs() <= 0.5 && y2.abs() <= 0.5);
+    let r1 = y1 / (2. + y1);
+    let r2 = y2 / (2. + y2);
+    let r1_2 = r1 * r1;
+    let r2_2 = r2 * r2;
+    let mut t1 = 0.;
+    let mut t2 = 0.;
+    for &c in ODD_RECIPROCALS.iter().rev() {
+        t1 = c + r1_2 * t1;
+        t2 = c + r2_2 * t2;
+    }
+    (
+        2. * r1_2 / (1. - r1) - 2. * r1 * r1_2 * t1,
+        2. * r2_2 / (1. - r2) - 2. * r2 * r2_2 * t2,
+    )
+}
+/// Exact Veltkamp split of a significand `1 <= a < 2` into two 26-bit halves.
+#[inline(always)]
+fn veltkamp_split(a: f64) -> (f64, f64) {
+    const SPLIT: f64 = 134_217_729.0; // 2^27 + 1
+    let c = SPLIT * a;
+    let hi = c - (c - a);
+    let lo = a - hi;
+    (hi, lo)
+}
+/// Exact rounding error `a * b - fl(a * b)` for significands `1 <= a, b < 2`, matching
+/// `a.mul_add(b, -high)` bit for bit without calling libm `fma` when hardware FMA is absent.
+#[inline(always)]
+fn two_prod_err(a: f64, a_hi: f64, a_lo: f64, b: f64, b_hi: f64, b_lo: f64, high: f64) -> f64 {
+    #[cfg(target_feature = "fma")]
+    {
+        let _ = (a_hi, a_lo, b_hi, b_lo);
+        a.mul_add(b, -high)
+    }
+    #[cfg(not(target_feature = "fma"))]
+    {
+        let _ = (a, b);
+        (((a_hi * b_hi - high) + a_hi * b_lo) + a_lo * b_hi) + a_lo * b_lo
+    }
+}
+/// Shift a finite value down by `by >= 0` bits, flushing shifts above 1100 to zero.
+#[inline(always)]
+fn shift_right(value: f64, by: i32) -> f64 {
+    debug_assert!(by >= 0);
+    if by <= 1022 {
+        value * power_of_two(-by)
+    } else if by > 1100 {
+        0.
+    } else {
+        scale(value, -by)
+    }
+}
+/// Parameter-only parts hoisted once per likelihood or score evaluation.
+#[derive(Clone, Copy)]
+struct ParamPrep {
+    p: Parameters,
+    ps: f64,
+    pe: i32,
+    qs: f64,
+    qe: i32,
+    qs_hi: f64,
+    qs_lo: f64,
+    vs: f64,
+    ve: i32,
+    ep: i32,
+    high_p: f64,
+    low_p: f64,
+}
+impl ParamPrep {
+    fn new(p: Parameters) -> Option<Self> {
+        if !(p.p.is_finite()
+            && p.p > 0.
+            && p.q.is_finite()
+            && p.q > 0.
+            && p.v.is_finite()
+            && p.v > 0.)
+        {
+            return None;
+        }
+        let (ps, pe) = split(p.p);
+        let (qs, qe) = split(p.q);
+        let (vs, ve) = split(p.v);
+        let (qs_hi, qs_lo) = veltkamp_split(qs);
+        let ep = pe + ve;
+        let high_p = ps * vs;
+        let low_p = ps.mul_add(vs, -high_p);
+        Some(Self {
+            p,
+            ps,
+            pe,
+            qs,
+            qe,
+            qs_hi,
+            qs_lo,
+            vs,
+            ve,
+            ep,
+            high_p,
+            low_p,
+        })
+    }
+}
+/// Per-repeat-count parts shared by every row with the same `x` during one evaluation.
+#[derive(Clone, Copy)]
+struct XTerms {
+    a: f64,
+    xs: f64,
+    xe: i32,
+    ss: f64,
+    ss_vs: f64,
+    se_minus_pe: i32,
+    se_ve_minus_qe: i32,
+}
+impl XTerms {
+    #[inline(always)]
+    fn new(pp: &ParamPrep, x: f64, xs: f64, xe: i32) -> Option<(Self, f64)> {
+        let a = pp.p.p * x;
+        let s = a + pp.p.q;
+        if !s.is_finite() || a <= 0. {
+            return None;
+        }
+        let (ss, se) = split(s);
+        Some((
+            Self {
+                a,
+                xs,
+                xe,
+                ss,
+                ss_vs: ss * pp.vs,
+                se_minus_pe: se - pp.pe,
+                se_ve_minus_qe: se + pp.ve - pp.qe,
+            },
+            s,
+        ))
+    }
+}
+/// Per-repeat-count cached terms for log-density evaluations.
+#[derive(Clone, Copy)]
+struct XDensity {
+    terms: XTerms,
+    normalising: f64,
+    corrections: f64,
+}
+impl XDensity {
+    #[inline(always)]
+    fn new(pp: &ParamPrep, x: f64, xs: f64, xe: i32, ln_q: f64, omega_q: f64) -> Option<Self> {
+        let (terms, s) = XTerms::new(pp, x, xs, xe)?;
+        let normalising = 0.5 * (terms.a.ln() + ln_q - s.ln()) - LN_SQRT_2PI;
+        let corrections = omega(s) - omega(terms.a) - omega_q;
+        Some(Self {
+            terms,
+            normalising,
+            corrections,
+        })
+    }
+}
+/// Per-repeat-count cached terms for score evaluations.
+#[derive(Clone, Copy)]
+struct XScore {
+    terms: XTerms,
+    a_chi_diff: f64,
+    q_chi_diff: f64,
+}
+impl XScore {
+    #[inline(always)]
+    fn new(pp: &ParamPrep, x: f64, xs: f64, xe: i32, chi_q: f64) -> Option<Self> {
+        let (terms, s) = XTerms::new(pp, x, xs, xe)?;
+        let chi_s = chi(s);
+        Some(Self {
+            a_chi_diff: terms.a * (chi_s - chi(terms.a)),
+            q_chi_diff: pp.p.q * (chi_s - chi_q),
+            terms,
+        })
+    }
+}
+/// Bit-identical row terms evaluation using hoisted parameter and repeat-count parts.
+#[inline(always)]
+fn terms_from_parts(
+    pp: &ParamPrep,
+    xt: &XTerms,
+    ms: f64,
+    me: i32,
+    ms_hi: f64,
+    ms_lo: f64,
+) -> Option<(f64, f64, f64)> {
+    let eq = pp.qe + me;
+    let high_q = pp.qs * ms;
+    let low_q = two_prod_err(pp.qs, pp.qs_hi, pp.qs_lo, ms, ms_hi, ms_lo, high_q);
+    let (base, high_q, low_q, high_p, low_p) = if eq < pp.ep {
+        let by = pp.ep - eq;
+        if by <= 1022 {
+            let f = power_of_two(-by);
+            (pp.ep, high_q * f, low_q * f, pp.high_p, pp.low_p)
+        } else if by > 1100 {
+            (pp.ep, 0., 0., pp.high_p, pp.low_p)
+        } else {
+            (
+                pp.ep,
+                scale(high_q, -by),
+                scale(low_q, -by),
+                pp.high_p,
+                pp.low_p,
+            )
+        }
+    } else {
+        let by = eq - pp.ep;
+        if by <= 1022 {
+            let f = power_of_two(-by);
+            (eq, high_q, low_q, pp.high_p * f, pp.low_p * f)
+        } else if by > 1100 {
+            (eq, high_q, low_q, 0., 0.)
+        } else {
+            (
+                eq,
+                high_q,
+                low_q,
+                scale(pp.high_p, -by),
+                scale(pp.low_p, -by),
+            )
+        }
+    };
+    let difference = high_q - high_p;
+    let back = difference - high_q;
+    let error = (high_q - (difference - back)) + (-high_p - back);
+    let numerator = difference + (error + (low_q - low_p));
+    let product = xt.xs * ms;
+    let ex = xt.xe + me;
+    let (denominator, ed) = if ex >= pp.ve {
+        (product + shift_right(pp.vs, ex - pp.ve), ex)
+    } else {
+        (pp.vs + shift_right(product, pp.ve - ex), pp.ve)
+    };
+    let deviation = scale(xt.xs * numerator / denominator, xt.xe + base - ed);
+    let ya = deviation / xt.a;
+    let yq = -deviation / pp.p.q;
+    let (shape_deviance, rate_deviance) = if ya.abs() <= 0.5 && yq.abs() <= 0.5 {
+        let (pa, pq) = deviance_series_pair(ya, yq);
+        (xt.a * pa, pp.p.q * pq)
+    } else {
+        let shape_deviance = if ya.abs() <= 0.5 {
+            xt.a * deviance_series(ya)
+        } else {
+            deviation
+                - xt.a * log_scaled(xt.ss * ms / (pp.ps * denominator), xt.se_minus_pe + me - ed)
+        };
+        let rate_deviance = if yq.abs() <= 0.5 {
+            pp.p.q * deviance_series(yq)
+        } else {
+            -deviation
+                - pp.p.q * log_scaled(xt.ss_vs / (pp.qs * denominator), xt.se_ve_minus_qe - ed)
+        };
+        (shape_deviance, rate_deviance)
+    };
+    (deviation.is_finite() && shape_deviance.is_finite() && rate_deviance.is_finite()).then_some((
+        deviation,
+        shape_deviance,
+        rate_deviance,
+    ))
 }
 /// The terms of the stable form of equation 1b for one history.
 struct Terms {
@@ -1159,15 +1416,231 @@ pub fn total_log_likelihood(p: Parameters, histories: &[History]) -> Result<f64,
     }
 }
 
+/// One slot of the stack direct-mapped cache for [`weighted_total`]. `x == 0` marks an empty slot.
+#[derive(Clone, Copy)]
+struct XCacheSlot {
+    x: u32,
+    density: XDensity,
+}
+impl XCacheSlot {
+    const EMPTY: Self = Self {
+        x: 0,
+        density: XDensity {
+            terms: XTerms {
+                a: 0.,
+                xs: 0.,
+                xe: 0,
+                ss: 0.,
+                ss_vs: 0.,
+                se_minus_pe: 0,
+                se_ve_minus_qe: 0,
+            },
+            normalising: 0.,
+            corrections: 0.,
+        },
+    };
+}
+
+/// Evaluate one history's log density using precomputed parameter and repeat-count terms.
+#[inline(always)]
+fn log_density_prepared(
+    pp: &ParamPrep,
+    xd: &XDensity,
+    m: Wide,
+    ms_hi: f64,
+    ms_lo: f64,
+    ln_m: f64,
+) -> f64 {
+    let Some((_, shape_deviance, rate_deviance)) =
+        terms_from_parts(pp, &xd.terms, m.significand, m.exponent, ms_hi, ms_lo)
+    else {
+        return f64::NAN;
+    };
+    (xd.normalising - ln_m) + xd.corrections - (shape_deviance + rate_deviance)
+}
+
 /// The weighted mean log likelihood over the positive weights, times the total weight.
 fn weighted_total(p: Parameters, histories: &[History], weight: f64) -> Result<f64, Error> {
-    histories
-        .iter()
-        .filter(|h| h.weight > 0.)
-        .try_fold(0., |sum, &h| {
-            log_likelihood(p, h).map(|ll| sum + (h.weight / weight) * ll)
-        })
-        .map(|mean| mean * weight)
+    p.validate()?;
+    let Some(pp) = ParamPrep::new(p) else {
+        return Err(crate::Error::out_of_range("nonfinite log likelihood"));
+    };
+    let ln_q = p.q.ln();
+    let omega_q = omega(p.q);
+    let mut sum = 0.;
+    if histories.len() <= 8 {
+        for &h in histories.iter().filter(|h| h.weight > 0.) {
+            h.validate()?;
+            let x = f64::from(h.x);
+            let (xs, xe) = split(x);
+            let Some(xd) = XDensity::new(&pp, x, xs, xe, ln_q, omega_q) else {
+                return Err(crate::Error::out_of_range("nonfinite log likelihood"));
+            };
+            let m = Wide::new(h.m);
+            let (ms_hi, ms_lo) = veltkamp_split(m.significand);
+            let ll = log_density_prepared(&pp, &xd, m, ms_hi, ms_lo, m.ln());
+            if !ll.is_finite() {
+                return Err(crate::Error::out_of_range("nonfinite log likelihood"));
+            }
+            sum += (h.weight / weight) * ll;
+        }
+    } else {
+        let mut cache = [XCacheSlot::EMPTY; 256];
+        for &h in histories.iter().filter(|h| h.weight > 0.) {
+            h.validate()?;
+            let slot = &mut cache[(h.x & 255) as usize];
+            if slot.x != h.x {
+                let x = f64::from(h.x);
+                let (xs, xe) = split(x);
+                let Some(xd) = XDensity::new(&pp, x, xs, xe, ln_q, omega_q) else {
+                    return Err(crate::Error::out_of_range("nonfinite log likelihood"));
+                };
+                slot.x = h.x;
+                slot.density = xd;
+            }
+            let m = Wide::new(h.m);
+            let (ms_hi, ms_lo) = veltkamp_split(m.significand);
+            let ll = log_density_prepared(&pp, &slot.density, m, ms_hi, ms_lo, m.ln());
+            if !ll.is_finite() {
+                return Err(crate::Error::out_of_range("nonfinite log likelihood"));
+            }
+            sum += (h.weight / weight) * ll;
+        }
+    }
+    Ok(sum * weight)
+}
+
+/// One normalized positive-weight row prepared once per [`fit`] with invariants hoisted.
+#[derive(Clone, Copy)]
+struct PreparedRow {
+    ms: f64,
+    ms_hi: f64,
+    ms_lo: f64,
+    ln_m: f64,
+    fraction: f64,
+    me: i32,
+    x_idx: u32,
+}
+
+/// One distinct repeat count present in the fit's rows, with `split(x)` precomputed.
+#[derive(Clone, Copy)]
+struct UniqueX {
+    x: f64,
+    xs: f64,
+    xe: i32,
+}
+
+/// Precomputed row layout and reusable per-repeat-count scratch tables for [`fit`].
+struct PreparedRows {
+    rows: Vec<PreparedRow>,
+    unique_x: Vec<UniqueX>,
+    density_scratch: std::cell::RefCell<Vec<XDensity>>,
+    score_scratch: std::cell::RefCell<Vec<XScore>>,
+}
+
+impl PreparedRows {
+    fn from_normalized(rows: &[(f64, Wide, f64)]) -> Self {
+        let mut small_idx = [u32::MAX; 513];
+        let mut large_idx: std::collections::HashMap<u64, u32> = std::collections::HashMap::new();
+        let mut unique_x: Vec<UniqueX> = Vec::new();
+        let mut prepared = Vec::with_capacity(rows.len());
+        for &(x, m, fraction) in rows {
+            let xu = x as u32;
+            let x_idx = if f64::from(xu) == x && xu <= 512 {
+                let slot = &mut small_idx[xu as usize];
+                if *slot == u32::MAX {
+                    let idx = unique_x.len() as u32;
+                    let (xs, xe) = split(x);
+                    unique_x.push(UniqueX { x, xs, xe });
+                    *slot = idx;
+                }
+                *slot
+            } else {
+                *large_idx.entry(x.to_bits()).or_insert_with(|| {
+                    let idx = unique_x.len() as u32;
+                    let (xs, xe) = split(x);
+                    unique_x.push(UniqueX { x, xs, xe });
+                    idx
+                })
+            };
+            let (ms_hi, ms_lo) = veltkamp_split(m.significand);
+            prepared.push(PreparedRow {
+                ms: m.significand,
+                ms_hi,
+                ms_lo,
+                ln_m: m.ln(),
+                fraction,
+                me: m.exponent,
+                x_idx,
+            });
+        }
+        let n_unique = unique_x.len();
+        Self {
+            rows: prepared,
+            unique_x,
+            density_scratch: std::cell::RefCell::new(Vec::with_capacity(n_unique)),
+            score_scratch: std::cell::RefCell::new(Vec::with_capacity(n_unique)),
+        }
+    }
+
+    fn mean_cost(&self, p: Parameters) -> f64 {
+        let Some(pp) = ParamPrep::new(p) else {
+            return f64::NAN;
+        };
+        let ln_q = p.q.ln();
+        let omega_q = omega(p.q);
+        let mut xs = self.density_scratch.borrow_mut();
+        xs.clear();
+        for ux in &self.unique_x {
+            let Some(xd) = XDensity::new(&pp, ux.x, ux.xs, ux.xe, ln_q, omega_q) else {
+                return f64::NAN;
+            };
+            xs.push(xd);
+        }
+        let mut sum = 0.;
+        for row in &self.rows {
+            let xd = &xs[row.x_idx as usize];
+            let Some((_, shape_deviance, rate_deviance)) =
+                terms_from_parts(&pp, &xd.terms, row.ms, row.me, row.ms_hi, row.ms_lo)
+            else {
+                return f64::NAN;
+            };
+            let ll =
+                (xd.normalising - row.ln_m) + xd.corrections - (shape_deviance + rate_deviance);
+            sum += row.fraction * ll;
+        }
+        -sum
+    }
+
+    fn score(&self, p: Parameters) -> [f64; 3] {
+        let Some(pp) = ParamPrep::new(p) else {
+            return [f64::NAN; 3];
+        };
+        let chi_q = chi(p.q);
+        let mut xs = self.score_scratch.borrow_mut();
+        xs.clear();
+        for ux in &self.unique_x {
+            let Some(xsc) = XScore::new(&pp, ux.x, ux.xs, ux.xe, chi_q) else {
+                return [f64::NAN; 3];
+            };
+            xs.push(xsc);
+        }
+        let mut gradient = [0.; 3];
+        for row in &self.rows {
+            let xsc = &xs[row.x_idx as usize];
+            let Some((deviation, shape_deviance, rate_deviance)) =
+                terms_from_parts(&pp, &xsc.terms, row.ms, row.me, row.ms_hi, row.ms_lo)
+            else {
+                return [f64::NAN; 3];
+            };
+            let g0 = xsc.a_chi_diff + deviation - shape_deviance;
+            let g1 = xsc.q_chi_diff - deviation - rate_deviance;
+            gradient[0] -= row.fraction * g0;
+            gradient[1] -= row.fraction * g1;
+            gradient[2] -= row.fraction * deviation;
+        }
+        gradient
+    }
 }
 
 /// Unpenalized multistart ML in log parameters with bounds `[-12, 12]`.
@@ -1213,16 +1686,13 @@ pub fn fit(histories: &[History]) -> Result<Fit, Error> {
     }
     let scale = finite_positive(log_scale.exp())?;
     let rows = normalized_rows(histories, scale, weight);
-    let objective = |z: [f64; 3]| {
-        let p = Parameters::from_log(z);
-        -rows
-            .iter()
-            .map(|&(x, m, fraction)| fraction * log_density(p, x, m))
-            .sum::<f64>()
-    };
+    let prepared = PreparedRows::from_normalized(&rows);
+    let objective = |z: [f64; 3]| prepared.mean_cost(Parameters::from_log(z));
     let (solution, penalised) =
         optimizer::minimize_counted(&STARTS.map(|p| p.map(f64::ln)), BOUNDS, objective);
-    let solution = polish(solution, &rows, &objective);
+    let solution = polish_with_score(solution, &objective, |z| {
+        prepared.score(Parameters::from_log(z))
+    });
     finish_counted(
         solution, penalised, scale, weight, histories, &rows, objective,
     )
@@ -1233,10 +1703,12 @@ pub fn fit(histories: &[History]) -> Result<Fit, Error> {
 //   d/d ln q = q (chi(s) - chi(q)) - A - q phi(-A / q),
 //   d/d ln v = A.
 // Rows are (frequency, normalized average, normalized customer weight).
+#[cfg(all(test, repository_tests))]
 fn score(z: [f64; 3], rows: &[(f64, Wide, f64)]) -> [f64; 3] {
     score_at(Parameters::from_log(z), rows)
 }
 /// [`score`] at the parameters `p`.
+#[cfg(all(test, repository_tests))]
 fn score_at(p: Parameters, rows: &[(f64, Wide, f64)]) -> [f64; 3] {
     let mut gradient = [0.; 3];
     let chi_q = chi(p.q);
@@ -1268,10 +1740,19 @@ fn largest_magnitude(v: &[f64]) -> f64 {
 // condition number is above its accuracy limit; a refusal ends the polishing.
 // Backtrack at most 32 halvings. Accept only a finite lower score norm and an objective
 // no larger than the old one plus 1e-12*(1+abs(cost)), to allow for rounding.
+#[cfg(all(test, repository_tests))]
 fn polish(
-    mut solution: optimizer::Solution<3>,
+    solution: optimizer::Solution<3>,
     rows: &[(f64, Wide, f64)],
     objective: &impl Fn([f64; 3]) -> f64,
+) -> optimizer::Solution<3> {
+    polish_with_score(solution, objective, |z| score(z, rows))
+}
+
+fn polish_with_score(
+    mut solution: optimizer::Solution<3>,
+    objective: &impl Fn([f64; 3]) -> f64,
+    score_fn: impl Fn([f64; 3]) -> [f64; 3],
 ) -> optimizer::Solution<3> {
     if !solution.converged
         || solution
@@ -1285,8 +1766,8 @@ fn polish(
     if !cost.is_finite() {
         return solution;
     }
+    let mut gradient = score_fn(solution.x);
     for _ in 0..10 {
-        let gradient = score(solution.x, rows);
         let norm = largest_magnitude(&gradient);
         if !gradient.iter().all(|v| v.is_finite()) || norm <= 1e-9 {
             break;
@@ -1297,7 +1778,7 @@ fn polish(
             let (mut plus, mut minus) = (solution.x, solution.x);
             plus[axis] += GRADIENT_STEP;
             minus[axis] -= GRADIENT_STEP;
-            let (up, down) = (score(plus, rows), score(minus, rows));
+            let (up, down) = (score_fn(plus), score_fn(minus));
             for row in 0..3 {
                 hessian[row * 3 + axis] = (up[row] - down[row]) / (2. * GRADIENT_STEP);
             }
@@ -1319,7 +1800,7 @@ fn polish(
                 .all(|v| v.is_finite() && *v > BOUNDS.0 && *v < BOUNDS.1)
             {
                 let next_cost = objective(next);
-                let next_score = score(next, rows);
+                let next_score = score_fn(next);
                 if next_cost.is_finite()
                     && next_score.iter().all(|v| v.is_finite())
                     && next_cost <= cost + 1e-12 * (1. + cost.abs())
@@ -1328,6 +1809,7 @@ fn polish(
                     solution.x = next;
                     cost = next_cost;
                     solution.cost = cost;
+                    gradient = next_score;
                     accepted = true;
                     break;
                 }

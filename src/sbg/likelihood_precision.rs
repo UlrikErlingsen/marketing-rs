@@ -29,10 +29,7 @@ const RELATIVE_RESOLUTION: f64 = 2e-14;
 
 fn loss(own: f64, other: f64) -> Option<(f64, f64)> {
     let ratio = other / own;
-    let value = if ratio.is_infinite() {
-        // The omitted log1p(own / other) is below one binary64 ulp here.
-        other.ln() - own.ln()
-    } else {
+    let value = if ratio < f64::MIN_POSITIVE {
         if ratio == 0. {
             // Bound a positive loss lost by division underflow. The total must
             // resolve this bound before the likelihood is returned.
@@ -50,6 +47,11 @@ fn loss(own: f64, other: f64) -> Option<(f64, f64)> {
             // omitted bound, as for a zero ratio; the total must resolve it.
             return Some((ratio, f64::from_bits(1)));
         }
+        ratio.ln_1p()
+    } else if ratio.is_infinite() {
+        // The omitted log1p(own / other) is below one binary64 ulp here.
+        other.ln() - own.ln()
+    } else {
         ratio.ln_1p()
     };
     (value.is_finite() && value > 0.).then_some((value, 0.))

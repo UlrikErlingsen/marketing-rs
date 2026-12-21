@@ -47,6 +47,8 @@
 /// ([`exponential_gamma::FitForecast`](crate::exponential_gamma::FitForecast)),
 /// a BG/BB fit does the same
 /// ([`bgbb::FitForecast`](crate::bgbb::FitForecast)),
+/// a Pareto/NBD fit does the same
+/// ([`pareto_nbd::FitForecast`](crate::pareto_nbd::FitForecast)),
 /// and a gamma-gamma fit answers from its limit model as a
 /// [`gamma_gamma::FitMean`](crate::gamma_gamma::FitMean)
 /// ([`gamma_gamma::Fit::population_mean`](crate::gamma_gamma::Fit::population_mean),
@@ -85,6 +87,14 @@
 /// return [`bgbb::FitForecast`](crate::bgbb::FitForecast), answering at
 /// [`InteriorMaximum`](Self::InteriorMaximum) and, with a warning that names
 /// the limit, at [`AtModelLimit`](Self::AtModelLimit).
+/// [`pareto_nbd::Fit::status`](crate::pareto_nbd::Fit::status) reports it for
+/// a Pareto/NBD fit; "Status of the fit" in the module documentation of
+/// [`pareto_nbd`](crate::pareto_nbd) gives its rules, and its checked
+/// forecasts ([`pareto_nbd::Fit::predict`](crate::pareto_nbd::Fit::predict),
+/// [`pareto_nbd::Fit::discounted_expected_purchases`](crate::pareto_nbd::Fit::discounted_expected_purchases))
+/// return [`pareto_nbd::FitForecast`](crate::pareto_nbd::FitForecast),
+/// answering at [`InteriorMaximum`](Self::InteriorMaximum) and, with a warning
+/// that names the limit, at [`AtModelLimit`](Self::AtModelLimit).
 /// Every fitted lifetime and spending model and the ETS fit report this status:
 /// [`bgnbd::Fit::status`](crate::bgnbd::Fit::status),
 /// [`bgbb::Fit::status`](crate::bgbb::Fit::status),
@@ -121,10 +131,10 @@ pub enum FitStatus {
     /// it reports them. A parameter that runs toward the limit is not an
     /// estimate: it reads only as "at least this large" or "at most this
     /// small". The checked forecasts answer unless the fit's documentation says
-    /// otherwise; BG/NBD, BG/BB, sBG, exponential-gamma and gamma-gamma fits answer
-    /// from the limit model, not from the returned point, with a warning that
-    /// names the limit. No covariance: the maximum lies at the edge of the
-    /// parameter range, where the score is not zero.
+    /// otherwise; BG/NBD, BG/BB, Pareto/NBD, sBG, exponential-gamma and
+    /// gamma-gamma fits answer from the limit model, not from the returned
+    /// point, with a warning that names the limit. No covariance: the maximum
+    /// lies at the edge of the parameter range, where the score is not zero.
     AtModelLimit(ModelLimit),
     /// The search ended on a wall of its search box, at a point that the fit
     /// does not report as a model limit.
@@ -216,8 +226,13 @@ impl std::fmt::Display for FitStatus {
 /// ([`bgbb::Fit::status()`](crate::bgbb::Fit::status)); both
 /// [`ImmediateDropout`](Self::ImmediateDropout) and zero purchase probability
 /// require every counted history to have zero purchases, which the fit reports
-/// as [`FitStatus::NotIdentified`]. The other
-/// fitted models of this crate report none.
+/// as [`FitStatus::NotIdentified`]. A Pareto/NBD fit reports
+/// [`NoDropout`](Self::NoDropout), [`CommonDropout`](Self::CommonDropout) and
+/// [`CommonPurchaseRate`](Self::CommonPurchaseRate)
+/// ([`pareto_nbd::Fit::status`](crate::pareto_nbd::Fit::status), with the
+/// exact fitted limit carried in
+/// [`pareto_nbd::Fit::limit_model`](crate::pareto_nbd::Fit::limit_model)).
+/// The other fitted models of this crate report none.
 ///
 /// The enum is `#[non_exhaustive]`: a `match` on it needs a wildcard arm.
 #[non_exhaustive]

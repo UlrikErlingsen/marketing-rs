@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Two designs where a logistic fit that stopped on a halved line-search step landed short of the optimum: a Unix
+//! Two designs where a logistic fit that stops on a halved line-search step lands short of the optimum: a Unix
 //! timestamp in seconds over one year with 100 positive outcomes in 5,000 rows, and a 0/1 flag that equals the
 //! outcome except in 32 rows on each side of 20,000 rows. In both the gain of the last full Newton step is
-//! rounding, so a line search that rejects it and then stops on the halved step stops about 1e-6 standard errors
-//! short. The keys in `tests/fixtures/logistic_stopping` are the maximum-likelihood fits of the same binary64
-//! data by two high-precision routes (`tools/reference/logistic_stopping/generate.py`), which agree within
-//! 1e-40 of a standard error.
+//! rounding, so a line search that rejects it and then stops on the halved step stops short of the optimum. The
+//! fit must stop only on a full step. The keys in `tests/fixtures/logistic_stopping` are the maximum-likelihood
+//! fits of the same binary64 data by two high-precision routes (`tools/reference/logistic_stopping/generate.py`),
+//! which agree within 1e-40 of a standard error.
 
 use marketing::logistic::{self, Column, Data};
 use serde_json::Value;
@@ -67,9 +67,8 @@ fn errors(name: &str) -> (Vec<f64>, Vec<f64>) {
     (coefficient, std_error)
 }
 
-// Every coefficient within 5e-12 of its standard error and every standard error within 1e-8 relative. The fit
-// that stopped on the halved step was 1.6e-6 standard errors off on the timestamp design and 1.1e-6 on the flag
-// design; the fit that stops only on a full step is within 3e-15 and 1.3e-13 on Linux x86_64.
+// Each test requires every coefficient within 5e-12 standard errors of the key's coefficient and every standard
+// error within 1e-8 relative of the key's.
 #[test]
 fn a_timestamp_in_seconds_fits_to_the_optimum() {
     let (coefficient, std_error) = errors("unix_year_100_of_5000");

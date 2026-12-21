@@ -353,8 +353,8 @@ fn a_local_maximum_that_the_box_beats_is_not_converged() {
 }
 
 /// Where the local maximum lies above the wall, the fit keeps it: the 3,000 simulated customers of
-/// `tests/fixtures/exponential_gamma_limits/pooled_weights` (101 cancel at `t = 0`) keep its pinned parameters and
-/// forecasts.
+/// record `pooled_weights` in `tests/fixtures/exponential_gamma/inputs.json` (101 cancel at `t = 0`) keep
+/// its pinned parameters and forecasts.
 #[test]
 fn a_local_maximum_above_the_wall_stays_an_interior_maximum() {
     let inputs = fixture("exponential_gamma", "inputs.json");

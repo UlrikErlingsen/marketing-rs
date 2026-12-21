@@ -18,7 +18,7 @@ rows whose SHA-256 differs from the recorded one. It takes about 15 seconds.
 ## The status measurement
 
 The programs that measure how often `exponential_gamma::fit` reports a status that a high-precision oracle
-contradicts, and what changed against an earlier version of the library. Python 3 with numpy and mpmath
+contradicts, and how its fit compares with a fit of the same search that reports no status. Python 3 with numpy and mpmath
 (`requirements.txt` names mpmath; numpy 2.5.3 was used); `status_measure.rs` is the only part that calls the crate.
 
 - `status_sample.py OUT`: 2,400 synthetic bases, 300 in each of eight families, each base from its own generator
@@ -58,12 +58,14 @@ python3 -B tools/reference/exponential_gamma_fit_status/status_oracle.py OUT --w
 ```
 
 Recorded run (Linux x86-64, rustc 1.100.1, Python 3.13.18, numpy 2.5.3, mpmath 1.3.0; 47 minutes for the oracle with
-three workers), the library with the fit status against the one without it: none of the 2,400 bases was refused. The
-oracle's classes and the fit's statuses: `interior` 891, all `InteriorMaximum`; `limit` 818, all
-`AtModelLimit(CommonDropout)`; `no_cancellation` 289, all `AtModelLimit(NoDropout)`; with `D0 > 0`, 218 interior
-maxima, 70 common-dropout limits and 113 `BoxLimited`, each with the expected status, and 1 tie reported as
-`InteriorMaximum`. 0 wrong and 0 lost (a sample is a lower bound on the rate). Both routes of the oracle found the same
-maxima on every base. Against the library without the status: `parameters` and the search's total kept their bits on
-all 2,400; 1,183 fits keep a limit model (894 common dropout, whose mean log likelihood per unit weight rose by 4.9e-11
-to 1.09e-6, median 5.4e-8; 289 no dropout, from about -3.8e-11 to 0); 50 fits that were `converged` are `BoxLimited`
-(family F, with cancellations at `t = 0`); none became `converged`.
+three workers), a fit with the status against a fit of the same search without one: none of the 2,400 bases was refused.
+The oracle's classes and the fit's statuses: `interior` 891, all `InteriorMaximum`; `limit` 818, all
+`AtModelLimit(CommonDropout)`; `no_cancellation` 289, all `AtModelLimit(NoDropout)`; with `D0 > 0`, 218 interior maxima,
+70 common-dropout limits and 113 `BoxLimited`, each with the expected status, and 1 tie reported as `InteriorMaximum`. 0
+wrong and 0 lost (a sample is a lower bound on the rate). On the 2,111 bases with a cancellation
+both routes of the oracle found the same maxima; the 289 bases without a cancellation are classified before either route
+runs. Against the fit without the status: `parameters` and the search's total have the same bits on all 2,400; 1,183 fits
+keep a limit model (894 common dropout, whose mean log likelihood per unit weight is higher by 4.9e-11 to 1.09e-6, median
+5.4e-8; 289 no dropout, whose mean is 0 and higher than the search's by 3.775e-11 to 3.776e-11); 50 fits that the fit
+without the status reports as `converged` are `BoxLimited` (family F, with cancellations at `t = 0`); no fit that it
+reports as not converged is `converged` here.

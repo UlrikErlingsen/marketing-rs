@@ -24,9 +24,10 @@
 //! Renewal indices are added to the shapes in a form that keeps a tiny `beta`
 //! or `alpha + beta`. A survival or retention value is refused when it is zero
 //! or a subnormal number that cannot be resolved within a relative error of
-//! 2e-12; normal positive results are never refused for precision. That rule
-//! is about the resolution of the result. It is not a bound on the rounding
-//! error of [`survival`], which grows with the period; see its documentation. The likelihood is also computed as a compensated sum of
+//! 2e-12. This tests the resolution of the result, without bounding every
+//! rounding error in the calculation. The beta-function formula takes constant
+//! time from period 129 for [`survival`] and 130 for [`duration_probability`],
+//! which evaluates survival one period earlier. The likelihood uses a compensated sum of
 //! `log1p` losses, and it refuses when that sum cannot be resolved within 2e-14.
 //! Likelihood and fit refuse a cohort with more than 10,000 observed periods,
 //! the fit before any optimization.
@@ -35,21 +36,16 @@
 //! Retention, *Journal of Interactive Marketing* 21(1), 76–90.
 //! <https://doi.org/10.1002/dir.20074>. Cited for the sBG model applied to
 //! customer retention; it was read in the authors' working paper of May 2006. The formulas are checked
-//! against Fader and Hardie (2010), named below, equations (1) and (2) on page 87,
-//! and Fader, Hardie, Liu, Davin and Steenburgh (2018), "'How to Project Customer
-//! Retention' Revisited: The Role of Duration Dependence", *Journal of
+//! against Fader and Hardie (2010), named below, equations (1) and (2) on page 87.
+//! Fader, Hardie, Liu, Davin and Steenburgh (2018, not opened), "'How to Project
+//! Customer Retention' Revisited: The Role of Duration Dependence", *Journal of
 //! Interactive Marketing* 43, 1–16, <https://doi.org/10.1016/j.intmar.2018.01.002>,
-//! which states the survivor function and the retention rate in equations (3)
-//! and (4).
+//! is cited as further reading only.
 //!
 //! The shapes `alpha = 0.704, beta = 1.182` in the measurements of this module
 //! are the estimates for the Regular segment, first reported in Fader and Hardie
 //! (2007), the source above (p. 9 of the May 2006 working paper, page 11 of the
-//! PDF file), and restated in Table 2 (eight-year calibration period) of Fader,
-//! Hardie, Liu, Davin and Steenburgh (2018), "'How to Project Customer Retention'
-//! Revisited: The Role of Duration Dependence", *Journal of Interactive Marketing*
-//! 43, 1–16, <https://doi.org/10.1016/j.intmar.2018.01.002> (which writes the
-//! two shapes gamma and delta).
+//! PDF file).
 //!
 //! Symbols: Fader and Hardie (2010), "Customer-Base Valuation in a Contractual
 //! Setting: The Perils of Ignoring Heterogeneity", *Marketing Science* 29(1),
@@ -159,9 +155,11 @@
 //! [`FitStatus::NotIdentified`] needs a cohort with one period at risk, two
 //! counts, which the fit refuses; an sBG fit never reports it.
 //!
-//! What the fit returns under each status. [`Fit::parameters`] are always the
-//! point where the search stopped, and [`Fit::search_log_likelihood`] is their
-//! total. They are estimates under `InteriorMaximum` only. Under
+//! What the fit returns under each status. [`Fit::parameters`] are the final
+//! search point and [`Fit::search_log_likelihood`] is their total. They are
+//! estimates under `InteriorMaximum` only. For an interior fit with two
+//! renewals, the last step solves for both shapes directly from the survivor
+//! counts. This keeps an exact `alpha = 1` at the lifetime threshold. Under
 //! `AtModelLimit` the estimate is [`Fit::limit_model`], with its own fitted
 //! parameter, and [`Fit::log_likelihood`] is its total; [`Fit::parameters`]
 //! are where the search stopped, often on the way to that limit. Under the
@@ -176,11 +174,10 @@
 //!
 //! What the rules do not test. The fit runs no further search. Under the
 //! exact rules of two periods with anyone at risk, the status follows from the
-//! counts and the search's total; the parameters are still the search's point,
-//! which can lie away from the exact shapes along a ridge where the likelihood
-//! is nearly flat: for `[1000000, 500000, 250001]` the maximum is at
-//! `alpha = beta = 124999.5`, and on Linux x86-64 the search stopped with
-//! `alpha` near 124977.8, its total within its tolerance of the maximum's. With three or more periods at risk, nothing here
+//! counts and the search's total. For a qualified interior fit, the last step
+//! takes the analytic shapes from the counts. This keeps a lifetime at the
+//! divergence threshold (`alpha = 1`) there when the cohort is replicated.
+//! With three or more periods at risk, nothing here
 //! proves that the likelihood has a single maximum at finite shapes, so an
 //! `InteriorMaximum` is a maximum to the search's tolerance that the screen
 //! accepts, and a higher point elsewhere is not looked for. On the cohorts
@@ -383,14 +380,22 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+mod closed_survival;
 mod likelihood_precision;
 mod limit_forecast;
 mod limits;
+mod mean_polarization;
 mod precision;
 use crate::optimizer;
 use crate::{FitStatus, ModelLimit, StallReason};
 pub use limits::LimitModel;
-#[derive(Debug, Clone, Copy)]
+pub use mean_polarization::{
+    HeterogeneityTest, MeanPolarization, MeanPolarizationFit, boundary_lrt_p_value,
+    fit_mean_polarization, mean_polarization_duration_probability,
+    mean_polarization_expected_lifetime, mean_polarization_log_likelihood,
+    mean_polarization_retention, mean_polarization_survival,
+};
+#[derive(Debug, Clone, Copy, PartialEq)]
 /// Positive model parameters; functions validate them before calculation.
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Parameters {
@@ -509,27 +514,14 @@ fn lifetime_numerator(p: Parameters) -> f64 {
 /// This function takes supplied parameters and does not check a fit. For fitted parameters use
 /// [`Fit::survival`], which refuses a fit that did not qualify.
 ///
-/// The calculation sums one logarithm per period, so the work and the rounding
-/// error grow in step with `period`. Measured on 2026-11-12 on an Apple M1 Pro
-/// in release mode, against mpmath at 60 digits, on six parameter sets
-/// (`alpha, beta` = `2, 7`; `0.704, 1.182`; `0.5, 2`; `5.5, 0.75`; `40, 160`;
-/// `1.5, 40`). The table gives the largest relative error over the six sets and
-/// the processor time of one call:
+/// From Fader and Hardie (2007, equation (6) on page 80) and Fader and Hardie (2010, equations (1) and (2) on page 87),
+/// `S(t) = prod_{k=1..t} (beta + k - 1) / (alpha + beta + k - 1) = B(alpha, beta + t) / B(alpha, beta)`.
 ///
-/// | `period` | largest relative error | time per call |
-/// |---|---|---|
-/// | 1,000 | 1.3e-13 | below 1 ms |
-/// | 100,000 | 3.5e-12 | below 1 ms |
-/// | 1,000,000 | 3.1e-11 | 10 ms |
-/// | 100,000,000 | 7.0e-9 | 0.7 s |
-/// | 1,000,000,000 | 5.0e-8 | 7 s |
-/// | `u32::MAX` | 2.3e-7 | 30 s |
-///
-/// At `alpha = 2, beta = 7` the error is 2.0e-14 at 1,000 periods and 7.3e-12
-/// at 100,000,000; at `alpha = 0.704, beta = 1.182` it passes 2e-12 by 100,000
-/// periods. [`duration_probability`] at period `t` uses this function at
-/// `t - 1`; in the same measurement it took the same time, and its errors had
-/// the same size, never more than 13% above these.
+/// For `period <= 128` the calculation sums one logarithm per period directly. For `period > 128`
+/// it evaluates the exact Beta-function closed form in constant time (`O(1)`) using a
+/// cancellation-free Euler-Maclaurin and Stirling expansion (derived here), so horizons up to
+/// `u32::MAX` run in constant time without per-period rounding accumulation; verified against
+/// 80-digit reference keys in `tests/fixtures/sbg_04_keys.json` in the crate's repository.
 ///
 /// Error kinds: [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) for invalid parameters,
 /// including shapes whose sum is not finite;
@@ -539,13 +531,28 @@ fn lifetime_numerator(p: Parameters) -> f64 {
 /// [`retention`] has the same kinds.
 pub fn survival(p: Parameters, period: u32) -> Result<f64, crate::Error> {
     p.validate()?;
-    let value = (1..=period)
-        .map(|t| {
-            (shifted_shape(p.beta, f64::from(t)) / shifted_shape(p.alpha + p.beta, f64::from(t)))
-                .ln()
-        })
-        .sum::<f64>()
-        .exp();
+    let value = if period == 0 {
+        1.0
+    } else if period <= closed_survival::LOOP_LIMIT {
+        let ab = p.alpha + p.beta;
+        if ab + f64::from(period) <= 1e150 {
+            let mut sum = (shifted_shape(p.beta, 1.) / shifted_shape(ab, 1.)).ln();
+            for t in 2..=period {
+                let tf = f64::from(t);
+                sum += ((p.beta + tf - 1.) / (ab + tf - 1.)).ln();
+            }
+            sum.exp()
+        } else {
+            (1..=period)
+                .map(|t| {
+                    (shifted_shape(p.beta, f64::from(t)) / shifted_shape(ab, f64::from(t))).ln()
+                })
+                .sum::<f64>()
+                .exp()
+        }
+    } else {
+        closed_survival::ln_survival_closed(p.alpha, p.beta, period).exp()
+    };
     let value = finite(value)?;
     if !precision::supports_positive(value, precision::PROBABILITY_TOLERANCE) {
         return Err(crate::Error::below_normal(
@@ -560,8 +567,10 @@ pub fn survival(p: Parameters, period: u32) -> Result<f64, crate::Error> {
 /// [`Fit::retention`], which refuses a fit that did not qualify.
 ///
 /// One division at every period, so the cost does not depend on `period`. On
-/// the six parameter sets of [`survival`] at periods 1 to `u32::MAX` the largest
-/// relative error was 1.2e-16 (2026-11-12, against mpmath at 50 digits).
+/// six parameter sets (`alpha, beta` = `2, 7`; `0.704, 1.182` (the Regular
+/// segment estimates of Fader and Hardie 2007); `0.5, 2`; `5.5, 0.75`;
+/// `40, 160`; `1.5, 40`) at periods 1 to `u32::MAX`, the largest relative
+/// error was 1.2e-16 (2026-11-12, against mpmath at 50 digits).
 pub fn retention(p: Parameters, period: u32) -> Result<f64, crate::Error> {
     p.validate()?;
     if period == 0 {
@@ -627,17 +636,105 @@ pub fn log_likelihood(p: Parameters, s: &[u64]) -> Result<f64, crate::Error> {
             "sBG likelihood exceeds 10000 observed periods.",
         ));
     }
+    let n = s.len() - 1;
+    let ab = p.alpha + p.beta;
+    if ab + (n as f64) <= 1e150 && p.alpha >= 1e-50 * (ab + n as f64) && p.beta >= 1e-50 * ab {
+        let (mut total, mut correction) = (0., 0.);
+        let d1 = shifted_shape(ab, 1.);
+        let b1 = shifted_shape(p.beta, 1.);
+        let ch1 = s[0] - s[1];
+        let mut log_survival = 0.;
+        let mut ll = 0.;
+        if ch1 != 0 {
+            ll += ch1 as f64 * (p.alpha / d1).ln();
+            let term = ch1 as f64 * (p.beta / p.alpha).ln_1p();
+            if !term.is_finite() || term < 0. {
+                return Err(crate::Error::precision(
+                    "Insufficient precision for the sBG likelihood.",
+                ));
+            }
+            let adjusted = term - correction;
+            let updated = total + adjusted;
+            correction = (updated - total) - adjusted;
+            total = updated;
+        }
+        log_survival += (b1 / d1).ln();
+        if s[1] != 0 {
+            let term = s[1] as f64 * (p.alpha / p.beta).ln_1p();
+            if !term.is_finite() || term < 0. {
+                return Err(crate::Error::precision(
+                    "Insufficient precision for the sBG likelihood.",
+                ));
+            }
+            let adjusted = term - correction;
+            let updated = total + adjusted;
+            correction = (updated - total) - adjusted;
+            total = updated;
+        }
+        for t in 2..s.len() {
+            let churned = s[t - 1] - s[t];
+            if churned == 0 && s[t] == 0 {
+                break;
+            }
+            let tf = t as f64;
+            let other = p.beta + (t - 1) as f64;
+            let denominator = ab + tf - 1.;
+            if churned != 0 {
+                let failure = log_survival + (p.alpha / denominator).ln();
+                ll += churned as f64 * failure;
+                let term = churned as f64 * (other / p.alpha).ln_1p();
+                if !term.is_finite() || term < 0. {
+                    return Err(crate::Error::precision(
+                        "Insufficient precision for the sBG likelihood.",
+                    ));
+                }
+                let adjusted = term - correction;
+                let updated = total + adjusted;
+                correction = (updated - total) - adjusted;
+                total = updated;
+            }
+            log_survival += ((p.beta + tf - 1.) / denominator).ln();
+            if s[t] != 0 {
+                let term = s[t] as f64 * (p.alpha / other).ln_1p();
+                if !term.is_finite() || term < 0. {
+                    return Err(crate::Error::precision(
+                        "Insufficient precision for the sBG likelihood.",
+                    ));
+                }
+                let adjusted = term - correction;
+                let updated = total + adjusted;
+                correction = (updated - total) - adjusted;
+                total = updated;
+            }
+        }
+        if !total.is_finite() || total <= 0. {
+            return Err(crate::Error::precision(
+                "Insufficient precision for the sBG likelihood.",
+            ));
+        }
+        let stable = -total;
+        let value = ll + s[n] as f64 * log_survival;
+        // Retain established bits only when both calculations agree at this scale.
+        if value.is_finite()
+            && value < 0.
+            && (value - stable).abs() <= 8. * f64::EPSILON * stable.abs()
+        {
+            return Ok(value);
+        }
+        return Ok(stable);
+    }
+
     let stable = likelihood_precision::stable(p.alpha, p.beta, s).ok_or(
         crate::Error::precision("Insufficient precision for the sBG likelihood."),
     )?;
     let (mut log_survival, mut ll) = (0., 0.);
     for t in 1..s.len() {
-        let denominator = shifted_shape(p.alpha + p.beta, t as f64);
+        let denominator = shifted_shape(ab, t as f64);
         let failure = log_survival + log_ratio(p.alpha, denominator);
         ll += (s[t - 1] - s[t]) as f64 * failure;
         log_survival += log_ratio(shifted_shape(p.beta, t as f64), denominator);
     }
-    let value = ll + s[s.len() - 1] as f64 * log_survival;
+    let value = ll + s[n] as f64 * log_survival;
     // Retain established bits only when both calculations agree at this scale.
     if value.is_finite() && value < 0. && (value - stable).abs() <= 8. * f64::EPSILON * stable.abs()
     {
@@ -679,7 +776,6 @@ pub fn fit(s: &[u64]) -> Result<Fit, crate::Error> {
         evaluations += 1;
         objective(z)
     });
-    let bounds = crate::Bound::of(solution.x, limits::SEARCH_BOX, 1e-4, true);
     let search_log_likelihood = -solution.cost * n;
     if !search_log_likelihood.is_finite()
         || optimizer::at_overflow_edge(penalised, search_log_likelihood)
@@ -692,13 +788,29 @@ pub fn fit(s: &[u64]) -> Result<Fit, crate::Error> {
         screen::screen(solution.x, s, solution.cost)
     });
     let converged = status == FitStatus::InteriorMaximum;
+    // For two observed hazards the exact interior maximum is known from integer
+    // counts. A nearly flat likelihood can hide a search point on the wrong side
+    // of alpha = 1. Keep the exact ratio itself, avoiding a log/exp round trip.
+    let (parameters, point, search_log_likelihood) =
+        if converged && let Some(exact) = limits::two_period_interior(s).filter(|p| p.inside_box) {
+            let p = exact.parameters;
+            evaluations += 1;
+            (p, [p.alpha.ln(), p.beta.ln()], log_likelihood(p, s)?)
+        } else {
+            (
+                Parameters::from_log(solution.x),
+                solution.x,
+                search_log_likelihood,
+            )
+        };
+    let bounds = crate::Bound::of(point, limits::SEARCH_BOX, 1e-4, true);
     let log_covariance = if converged {
-        optimizer::covariance(solution.x, |z| objective(z) * n, 1.)
+        optimizer::covariance(point, |z| objective(z) * n, 1.)
     } else {
         None
     };
     Ok(Fit {
-        parameters: Parameters::from_log(solution.x),
+        parameters,
         log_likelihood: kept.map_or(search_log_likelihood, |l| l.log_likelihood),
         status,
         log_covariance,
@@ -868,8 +980,9 @@ enum Source {
 }
 
 impl Fit {
-    /// The point where the search stopped, under every status; [`Fit::status`] says what it is, so read it before
-    /// using it. It is an estimate under [`FitStatus::InteriorMaximum`] only; under [`FitStatus::AtModelLimit`] the
+    /// The final search point. Read [`Fit::status`] before using it. It is an estimate under
+    /// [`FitStatus::InteriorMaximum`] only. With two renewals an interior fit returns the exact solution
+    /// from the counts, rounded to floating point. Under [`FitStatus::AtModelLimit`] the
     /// estimate is [`Fit::limit_model`], and the parameters are where the search stopped, often on the way to that
     /// limit.
     pub fn parameters(&self) -> Parameters {
@@ -946,8 +1059,8 @@ impl Fit {
     pub fn limit_model(&self) -> Option<LimitModel> {
         self.limit_model
     }
-    /// The total log likelihood at [`Fit::parameters`], the point where the search stopped, as the search itself
-    /// evaluates it ([`log_likelihood`]). It equals [`Fit::log_likelihood`] when [`Fit::limit_model`] is `None`.
+    /// The total log likelihood at [`Fit::parameters`], including the final two-renewal refinement when applicable.
+    /// It equals [`Fit::log_likelihood`] when [`Fit::limit_model`] is `None`.
     /// With a kept limit model it is at most that model's total up to rounding: the two come from different
     /// arithmetic, and where the search ran toward the limit they can differ only in their last bits, in either
     /// direction.
@@ -1008,10 +1121,13 @@ impl Fit {
     /// at once. "Forecasts at a model limit" in the module documentation derives the forecasts at a limit, their
     /// accuracy and their refusals.
     ///
-    /// Errors: "The model fit failed or reached a parameter bound; no forecast is available." when the status is
-    /// neither or when [`Fit::log_likelihood`] is not finite; at a limit, "The sBG limit model has a parameter
-    /// outside its range; ..." and "Insufficient precision for the sBG probability." when `(1 - p)^t` is zero or a
-    /// subnormal number that cannot be resolved within `2e-12`, the rule of [`survival`].
+    /// # Errors
+    ///
+    /// All checked forecasts give `FitNotQualified` for another status, a nonfinite
+    /// likelihood or a missing or inconsistent limit model. An interior maximum
+    /// propagates the corresponding fixed-parameter errors. At a limit, invalid
+    /// parameters give `InvalidInput`. As in [`survival`], `BelowNormal` means
+    /// the common-churn probability is too small to resolve within `2e-12`.
     pub fn survival(&self, period: u32) -> Result<FitForecast<f64>, crate::Error> {
         self.forecast(
             |p| survival(p, period),
@@ -1050,6 +1166,7 @@ pub use baseline::{
 
 mod duration;
 mod extended_series_precision;
+mod fast_series;
 mod screen;
 mod series_precision;
 pub use duration::{
@@ -1066,6 +1183,10 @@ impl Fit {
     /// `share` at period 1 and `0` after under polarized churn; `1` at period 1 and `0` after under churn at once.
     /// Period 0 refuses with "Duration period starts at one.", and a parameter outside its range as in
     /// [`Fit::survival`].
+    ///
+    /// For the fit check see [`Fit::survival`]. An interior fit propagates the errors of
+    /// [`duration_probability`]. At a limit, period zero gives `InvalidInput` and an
+    /// unresolved common-churn probability gives `BelowNormal`.
     pub fn duration_probability(&self, period: u32) -> Result<FitForecast<f64>, crate::Error> {
         self.forecast(
             |p| duration_probability(p, period),
@@ -1126,6 +1247,12 @@ impl Fit {
     /// before a renewal `n >= 2`, a discount below about `5.6e-309`; under polarized churn with share `m` in case (i)
     /// and before renewal 1, a discount below about `(1 - m)` times that); and the
     /// parameter refusal of [`Fit::survival`].
+    ///
+    /// For the fit check see [`Fit::survival`]. An interior fit propagates the errors of
+    /// [`discounted_series`]. At a limit, invalid arguments give `InvalidInput` and too
+    /// tight a tolerance gives `InsufficientPrecision`. Immediate churn can leave the
+    /// quantity undefined (`NotIdentified`). Other divergent sums give `NotConvergent`.
+    /// A nonfinite result gives `OutOfRange`.
     pub fn discounted_series(
         &self,
         rate_per_period: f64,

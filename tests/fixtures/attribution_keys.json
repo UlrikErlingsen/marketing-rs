@@ -1,0 +1,1503 @@
+{
+  "schema_version": 1,
+  "module": "attribution",
+  "rule_cases": [
+    {
+      "name": "multi_channel_mixed_lengths_step_indices",
+      "n_channels": 4,
+      "journeys": [
+        {
+          "channels": [
+            0
+          ],
+          "converted": true,
+          "value": 50.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            0,
+            1
+          ],
+          "converted": true,
+          "value": 100.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            0,
+            1,
+            2
+          ],
+          "converted": true,
+          "value": 120.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            2,
+            1,
+            0,
+            2
+          ],
+          "converted": true,
+          "value": 80.5,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            1,
+            2,
+            3,
+            1,
+            0
+          ],
+          "converted": true,
+          "value": 200.25,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            3,
+            2
+          ],
+          "converted": false,
+          "value": 999.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            1
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": null
+        }
+      ],
+      "first_touch": {
+        "channel_credits": [
+          270.0,
+          200.25,
+          80.5,
+          0.0
+        ],
+        "channel_shares": [
+          0.4902405810258738,
+          0.36359509759418973,
+          0.14616432137993646,
+          0.0
+        ],
+        "total_value": 550.75
+      },
+      "last_touch": {
+        "channel_credits": [
+          250.25,
+          100.0,
+          200.5,
+          0.0
+        ],
+        "channel_shares": [
+          0.454380390376759,
+          0.18157058556513844,
+          0.3640490240581026,
+          0.0
+        ],
+        "total_value": 550.75
+      },
+      "linear": {
+        "channel_credits": [
+          200.175,
+          190.225,
+          120.3,
+          40.05
+        ],
+        "channel_shares": [
+          0.36345891965501587,
+          0.3453926463912846,
+          0.21842941443486155,
+          0.07271901951883795
+        ],
+        "total_value": 550.75
+      },
+      "position_based": [
+        {
+          "first_weight": 0.4,
+          "last_weight": 0.4,
+          "channel_credits": [
+            236.15,
+            175.5,
+            125.75,
+            13.35
+          ],
+          "channel_shares": [
+            0.42877893781207443,
+            0.318656377666818,
+            0.2283250113481616,
+            0.024239673172945984
+          ],
+          "total_value": 550.75
+        },
+        {
+          "first_weight": 0.5,
+          "last_weight": 0.25,
+          "channel_credits": [
+            236.79166666666666,
+            190.20833333333334,
+            107.0625,
+            16.6875
+          ],
+          "channel_shares": [
+            0.4299440157361174,
+            0.34536238462702373,
+            0.19439400817067634,
+            0.03029959146618248
+          ],
+          "total_value": 550.75
+        },
+        {
+          "first_weight": 1.0,
+          "last_weight": 0.0,
+          "channel_credits": [
+            270.0,
+            200.25,
+            80.5,
+            0.0
+          ],
+          "channel_shares": [
+            0.4902405810258738,
+            0.36359509759418973,
+            0.14616432137993646,
+            0.0
+          ],
+          "total_value": 550.75
+        },
+        {
+          "first_weight": 0.0,
+          "last_weight": 1.0,
+          "channel_credits": [
+            250.25,
+            100.0,
+            200.5,
+            0.0
+          ],
+          "channel_shares": [
+            0.454380390376759,
+            0.18157058556513844,
+            0.3640490240581026,
+            0.0
+          ],
+          "total_value": 550.75
+        }
+      ],
+      "time_decay": [
+        {
+          "half_life": 1.0,
+          "channel_credits": [
+            225.29769585253456,
+            169.82281105990782,
+            129.79078341013826,
+            25.838709677419356
+          ],
+          "channel_shares": [
+            0.40907434562421163,
+            0.30834827246465335,
+            0.23566188544736857,
+            0.046915496463766415
+          ],
+          "total_value": 550.75
+        },
+        {
+          "half_life": 2.0,
+          "channel_credits": [
+            212.08233453917063,
+            180.93312589602513,
+            122.1112361838776,
+            35.62330338092666
+          ],
+          "channel_shares": [
+            0.38507913670298793,
+            0.328521336170722,
+            0.22171808657989578,
+            0.06468144054639428
+          ],
+          "total_value": 550.75
+        },
+        {
+          "half_life": 3.5,
+          "channel_credits": [
+            206.38219265781586,
+            185.08849314974637,
+            120.75705606691821,
+            38.52225812551957
+          ],
+          "channel_shares": [
+            0.3747293557109684,
+            0.33606626082568564,
+            0.21925929381192594,
+            0.06994508965142
+          ],
+          "total_value": 550.75
+        }
+      ]
+    },
+    {
+      "name": "explicit_timestamps_with_ties_and_gaps",
+      "n_channels": 3,
+      "journeys": [
+        {
+          "channels": [
+            0,
+            1,
+            2
+          ],
+          "converted": true,
+          "value": 90.0,
+          "timestamps": [
+            0.0,
+            2.0,
+            6.0
+          ]
+        },
+        {
+          "channels": [
+            1,
+            0,
+            2,
+            1
+          ],
+          "converted": true,
+          "value": 60.0,
+          "timestamps": [
+            1.0,
+            3.0,
+            3.0,
+            7.0
+          ]
+        },
+        {
+          "channels": [
+            2,
+            2
+          ],
+          "converted": true,
+          "value": 45.5,
+          "timestamps": [
+            10.0,
+            14.0
+          ]
+        },
+        {
+          "channels": [
+            0,
+            2
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": [
+            0.0,
+            5.0
+          ]
+        }
+      ],
+      "first_touch": {
+        "channel_credits": [
+          90.0,
+          60.0,
+          45.5
+        ],
+        "channel_shares": [
+          0.46035805626598464,
+          0.3069053708439898,
+          0.23273657289002558
+        ],
+        "total_value": 195.5
+      },
+      "last_touch": {
+        "channel_credits": [
+          0.0,
+          60.0,
+          135.5
+        ],
+        "channel_shares": [
+          0.0,
+          0.3069053708439898,
+          0.6930946291560103
+        ],
+        "total_value": 195.5
+      },
+      "linear": {
+        "channel_credits": [
+          45.0,
+          60.0,
+          90.5
+        ],
+        "channel_shares": [
+          0.23017902813299232,
+          0.3069053708439898,
+          0.4629156010230179
+        ],
+        "total_value": 195.5
+      },
+      "position_based": [
+        {
+          "first_weight": 0.4,
+          "last_weight": 0.4,
+          "channel_credits": [
+            42.0,
+            66.0,
+            87.5
+          ],
+          "channel_shares": [
+            0.21483375959079284,
+            0.3375959079283887,
+            0.4475703324808184
+          ],
+          "total_value": 195.5
+        },
+        {
+          "first_weight": 0.3,
+          "last_weight": 0.5,
+          "channel_credits": [
+            33.0,
+            66.0,
+            96.5
+          ],
+          "channel_shares": [
+            0.16879795396419436,
+            0.3375959079283887,
+            0.4936061381074169
+          ],
+          "total_value": 195.5
+        }
+      ],
+      "time_decay": [
+        {
+          "half_life": 2.0,
+          "channel_credits": [
+            17.412587412587413,
+            57.9020979020979,
+            120.18531468531468
+          ],
+          "channel_shares": [
+            0.08906694328689213,
+            0.29617441382147264,
+            0.6147586428916352
+          ],
+          "total_value": 195.5
+        },
+        {
+          "half_life": 4.0,
+          "channel_credits": [
+            29.913604712414134,
+            58.78432604975366,
+            106.8020692378322
+          ],
+          "channel_shares": [
+            0.15301076579239967,
+            0.3006870897685609,
+            0.5463021444390395
+          ],
+          "total_value": 195.5
+        },
+        {
+          "half_life": 2.75,
+          "channel_credits": [
+            23.73856428467346,
+            58.26271867621802,
+            113.49871703910853
+          ],
+          "channel_shares": [
+            0.12142488125152665,
+            0.29801902136172903,
+            0.5805560973867443
+          ],
+          "total_value": 195.5
+        }
+      ]
+    },
+    {
+      "name": "unused_channel_and_repeated_touches",
+      "n_channels": 4,
+      "journeys": [
+        {
+          "channels": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "converted": true,
+          "value": 150.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            1,
+            1
+          ],
+          "converted": true,
+          "value": 75.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            2
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": null
+        }
+      ],
+      "first_touch": {
+        "channel_credits": [
+          150.0,
+          75.0,
+          0.0,
+          0.0
+        ],
+        "channel_shares": [
+          0.6666666666666666,
+          0.3333333333333333,
+          0.0,
+          0.0
+        ],
+        "total_value": 225.0
+      },
+      "last_touch": {
+        "channel_credits": [
+          150.0,
+          75.0,
+          0.0,
+          0.0
+        ],
+        "channel_shares": [
+          0.6666666666666666,
+          0.3333333333333333,
+          0.0,
+          0.0
+        ],
+        "total_value": 225.0
+      },
+      "linear": {
+        "channel_credits": [
+          112.5,
+          112.5,
+          0.0,
+          0.0
+        ],
+        "channel_shares": [
+          0.5,
+          0.5,
+          0.0,
+          0.0
+        ],
+        "total_value": 225.0
+      },
+      "position_based": [
+        {
+          "first_weight": 0.4,
+          "last_weight": 0.4,
+          "channel_credits": [
+            135.0,
+            90.0,
+            0.0,
+            0.0
+          ],
+          "channel_shares": [
+            0.6,
+            0.4,
+            0.0,
+            0.0
+          ],
+          "total_value": 225.0
+        }
+      ],
+      "time_decay": [
+        {
+          "half_life": 1.0,
+          "channel_credits": [
+            110.0,
+            115.0,
+            0.0,
+            0.0
+          ],
+          "channel_shares": [
+            0.4888888888888889,
+            0.5111111111111111,
+            0.0,
+            0.0
+          ],
+          "total_value": 225.0
+        },
+        {
+          "half_life": 0.5,
+          "channel_credits": [
+            121.76470588235294,
+            103.23529411764706,
+            0.0,
+            0.0
+          ],
+          "channel_shares": [
+            0.5411764705882353,
+            0.4588235294117647,
+            0.0,
+            0.0
+          ],
+          "total_value": 225.0
+        }
+      ]
+    },
+    {
+      "name": "zero_conversions",
+      "n_channels": 3,
+      "journeys": [
+        {
+          "channels": [
+            0,
+            1
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            2
+          ],
+          "converted": false,
+          "value": 100.0,
+          "timestamps": null
+        }
+      ],
+      "first_touch": {
+        "channel_credits": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "channel_shares": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "total_value": 0.0
+      },
+      "last_touch": {
+        "channel_credits": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "channel_shares": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "total_value": 0.0
+      },
+      "linear": {
+        "channel_credits": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "channel_shares": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "total_value": 0.0
+      },
+      "position_based": [
+        {
+          "first_weight": 0.4,
+          "last_weight": 0.4,
+          "channel_credits": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "channel_shares": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "total_value": 0.0
+        }
+      ],
+      "time_decay": [
+        {
+          "half_life": 2.0,
+          "channel_credits": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "channel_shares": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "total_value": 0.0
+        }
+      ]
+    },
+    {
+      "name": "converting_zero_value",
+      "n_channels": 2,
+      "journeys": [
+        {
+          "channels": [
+            0,
+            1
+          ],
+          "converted": true,
+          "value": 0.0,
+          "timestamps": null
+        }
+      ],
+      "first_touch": {
+        "channel_credits": [
+          0.0,
+          0.0
+        ],
+        "channel_shares": [
+          0.0,
+          0.0
+        ],
+        "total_value": 0.0
+      },
+      "last_touch": {
+        "channel_credits": [
+          0.0,
+          0.0
+        ],
+        "channel_shares": [
+          0.0,
+          0.0
+        ],
+        "total_value": 0.0
+      },
+      "linear": {
+        "channel_credits": [
+          0.0,
+          0.0
+        ],
+        "channel_shares": [
+          0.0,
+          0.0
+        ],
+        "total_value": 0.0
+      },
+      "position_based": [
+        {
+          "first_weight": 0.4,
+          "last_weight": 0.4,
+          "channel_credits": [
+            0.0,
+            0.0
+          ],
+          "channel_shares": [
+            0.0,
+            0.0
+          ],
+          "total_value": 0.0
+        }
+      ],
+      "time_decay": [
+        {
+          "half_life": 1.0,
+          "channel_credits": [
+            0.0,
+            0.0
+          ],
+          "channel_shares": [
+            0.0,
+            0.0
+          ],
+          "total_value": 0.0
+        }
+      ]
+    }
+  ],
+  "markov_cases": [
+    {
+      "name": "classic_three_channel_order1",
+      "n_channels": 3,
+      "order": 1,
+      "journeys": [
+        {
+          "channels": [
+            0,
+            1
+          ],
+          "converted": true,
+          "value": 100.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            0,
+            2
+          ],
+          "converted": true,
+          "value": 150.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            0,
+            1,
+            2
+          ],
+          "converted": true,
+          "value": 200.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            1
+          ],
+          "converted": true,
+          "value": 50.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            1,
+            2
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            2
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            0,
+            2
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": null
+        }
+      ],
+      "expected": {
+        "baseline_conversion_rate": 0.5714285714285714,
+        "removal_effects": [
+          0.55,
+          0.7,
+          0.5
+        ],
+        "channel_shares": [
+          0.3142857142857143,
+          0.4,
+          0.2857142857142857
+        ],
+        "channel_credits": [
+          157.14285714285714,
+          200.0,
+          142.85714285714286
+        ],
+        "total_value": 500.0
+      }
+    },
+    {
+      "name": "self_loops_and_two_cycle_order1",
+      "n_channels": 2,
+      "order": 1,
+      "journeys": [
+        {
+          "channels": [
+            0,
+            0,
+            1,
+            0
+          ],
+          "converted": true,
+          "value": 120.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            1,
+            0
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            0,
+            1
+          ],
+          "converted": true,
+          "value": 80.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            0,
+            0
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": null
+        }
+      ],
+      "expected": {
+        "baseline_conversion_rate": 0.5,
+        "removal_effects": [
+          0.8333333333333334,
+          0.7
+        ],
+        "channel_shares": [
+          0.5434782608695652,
+          0.45652173913043476
+        ],
+        "channel_credits": [
+          108.69565217391305,
+          91.30434782608695
+        ],
+        "total_value": 200.0
+      }
+    },
+    {
+      "name": "unobserved_and_dead_end_channels_order1",
+      "n_channels": 5,
+      "order": 1,
+      "journeys": [
+        {
+          "channels": [
+            0,
+            1
+          ],
+          "converted": true,
+          "value": 100.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            2
+          ],
+          "converted": true,
+          "value": 60.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            3
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            3,
+            3
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            0,
+            3
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": null
+        }
+      ],
+      "expected": {
+        "baseline_conversion_rate": 0.4,
+        "removal_effects": [
+          0.5,
+          0.5,
+          0.5,
+          0.0,
+          0.0
+        ],
+        "channel_shares": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333,
+          0.0,
+          0.0
+        ],
+        "channel_credits": [
+          53.333333333333336,
+          53.333333333333336,
+          53.333333333333336,
+          0.0,
+          0.0
+        ],
+        "total_value": 160.0
+      }
+    },
+    {
+      "name": "single_channel_with_self_loop_order1",
+      "n_channels": 1,
+      "order": 1,
+      "journeys": [
+        {
+          "channels": [
+            0
+          ],
+          "converted": true,
+          "value": 75.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            0,
+            0
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": null
+        }
+      ],
+      "expected": {
+        "baseline_conversion_rate": 0.5,
+        "removal_effects": [
+          1.0
+        ],
+        "channel_shares": [
+          1.0
+        ],
+        "channel_credits": [
+          75.0
+        ],
+        "total_value": 75.0
+      }
+    },
+    {
+      "name": "four_channel_order2",
+      "n_channels": 4,
+      "order": 2,
+      "journeys": [
+        {
+          "channels": [
+            0,
+            1
+          ],
+          "converted": true,
+          "value": 100.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            0,
+            1,
+            2
+          ],
+          "converted": true,
+          "value": 140.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            2,
+            1
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            2,
+            1,
+            3
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            0,
+            3,
+            1
+          ],
+          "converted": true,
+          "value": 90.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            3
+          ],
+          "converted": true,
+          "value": 30.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            1,
+            2,
+            0
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": null
+        }
+      ],
+      "expected": {
+        "baseline_conversion_rate": 0.5714285714285714,
+        "removal_effects": [
+          0.625,
+          0.75,
+          0.25,
+          0.5
+        ],
+        "channel_shares": [
+          0.29411764705882354,
+          0.35294117647058826,
+          0.11764705882352941,
+          0.23529411764705882
+        ],
+        "channel_credits": [
+          105.88235294117646,
+          127.05882352941177,
+          42.35294117647059,
+          84.70588235294117
+        ],
+        "total_value": 360.0
+      }
+    },
+    {
+      "name": "three_channel_order3",
+      "n_channels": 3,
+      "order": 3,
+      "journeys": [
+        {
+          "channels": [
+            0,
+            1,
+            2
+          ],
+          "converted": true,
+          "value": 200.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            0,
+            1,
+            2,
+            0
+          ],
+          "converted": true,
+          "value": 100.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            1,
+            2,
+            0
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            0,
+            2
+          ],
+          "converted": true,
+          "value": 50.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            2,
+            1,
+            0
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": null
+        }
+      ],
+      "expected": {
+        "baseline_conversion_rate": 0.6,
+        "removal_effects": [
+          1.0,
+          0.6666666666666666,
+          1.0
+        ],
+        "channel_shares": [
+          0.375,
+          0.25,
+          0.375
+        ],
+        "channel_credits": [
+          131.25,
+          87.5,
+          131.25
+        ],
+        "total_value": 350.0
+      }
+    }
+  ],
+  "shapley_cases": [
+    {
+      "name": "two_channel_synergy",
+      "n_channels": 2,
+      "coalition_values": [
+        0.0,
+        10.0,
+        20.0,
+        50.0
+      ],
+      "expected_phi": [
+        20.0,
+        30.0
+      ]
+    },
+    {
+      "name": "three_channel_asymmetric_synergy",
+      "n_channels": 3,
+      "coalition_values": [
+        0.0,
+        12.0,
+        18.0,
+        40.0,
+        9.0,
+        30.0,
+        35.0,
+        85.0
+      ],
+      "expected_phi": [
+        27.833333333333332,
+        33.333333333333336,
+        23.833333333333332
+      ]
+    },
+    {
+      "name": "four_channel_symmetric_and_dummy",
+      "n_channels": 4,
+      "coalition_values": [
+        0.0,
+        10.0,
+        10.0,
+        32.0,
+        15.0,
+        35.0,
+        35.0,
+        70.0,
+        0.0,
+        10.0,
+        10.0,
+        32.0,
+        15.0,
+        35.0,
+        35.0,
+        70.0
+      ],
+      "expected_phi": [
+        22.0,
+        22.0,
+        26.0,
+        0.0
+      ]
+    },
+    {
+      "name": "three_channel_nonzero_empty_coalition",
+      "n_channels": 3,
+      "coalition_values": [
+        15.0,
+        25.0,
+        30.0,
+        55.0,
+        20.0,
+        45.0,
+        50.0,
+        105.0
+      ],
+      "expected_phi": [
+        30.0,
+        35.0,
+        25.0
+      ]
+    },
+    {
+      "name": "five_channel_general_non_monotone",
+      "n_channels": 5,
+      "coalition_values": [
+        0.0,
+        5.0,
+        8.0,
+        18.0,
+        3.0,
+        11.0,
+        10.0,
+        28.0,
+        6.0,
+        14.0,
+        17.0,
+        30.0,
+        7.0,
+        19.0,
+        20.0,
+        42.0,
+        4.0,
+        9.0,
+        13.0,
+        25.0,
+        5.0,
+        16.0,
+        14.0,
+        34.0,
+        12.0,
+        22.0,
+        26.0,
+        45.0,
+        15.0,
+        29.0,
+        31.0,
+        60.0
+      ],
+      "expected_phi": [
+        14.633333333333333,
+        16.633333333333333,
+        6.716666666666667,
+        13.3,
+        8.716666666666667
+      ]
+    },
+    {
+      "name": "six_channel_weighted_voting",
+      "n_channels": 6,
+      "coalition_values": [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "expected_phi": [
+        0.36666666666666664,
+        0.25,
+        0.2,
+        0.08333333333333333,
+        0.05,
+        0.05
+      ]
+    }
+  ],
+  "shapley_journey_cases": [
+    {
+      "name": "four_channel_journeys_with_duplicates_and_unused",
+      "n_channels": 4,
+      "journeys": [
+        {
+          "channels": [
+            0,
+            0,
+            1
+          ],
+          "converted": true,
+          "value": 100.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            0,
+            1,
+            2
+          ],
+          "converted": true,
+          "value": 90.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            2
+          ],
+          "converted": true,
+          "value": 30.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            1,
+            2,
+            1
+          ],
+          "converted": true,
+          "value": 50.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            0,
+            3
+          ],
+          "converted": false,
+          "value": 500.0,
+          "timestamps": null
+        }
+      ],
+      "expected": {
+        "channel_credits": [
+          80.0,
+          105.0,
+          85.0,
+          0.0
+        ],
+        "channel_shares": [
+          0.2962962962962963,
+          0.3888888888888889,
+          0.3148148148148148,
+          0.0
+        ],
+        "total_value": 270.0
+      }
+    },
+    {
+      "name": "five_channel_diverse_journeys",
+      "n_channels": 5,
+      "journeys": [
+        {
+          "channels": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "converted": true,
+          "value": 120.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            1,
+            4
+          ],
+          "converted": true,
+          "value": 80.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            0,
+            4,
+            0
+          ],
+          "converted": true,
+          "value": 60.5,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            2,
+            3,
+            4
+          ],
+          "converted": true,
+          "value": 45.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            3
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": null
+        }
+      ],
+      "expected": {
+        "channel_credits": [
+          60.25,
+          70.0,
+          45.0,
+          45.0,
+          85.25
+        ],
+        "channel_shares": [
+          0.1972176759410802,
+          0.22913256955810146,
+          0.14729950900163666,
+          0.14729950900163666,
+          0.279050736497545
+        ],
+        "total_value": 305.5
+      }
+    }
+  ]
+}

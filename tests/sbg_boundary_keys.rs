@@ -215,8 +215,7 @@ fn timing_discounted_series_at_a_small_discount() {
     if cfg!(debug_assertions) {
         panic!("use --release")
     };
-    // The Regular segment's estimates in Fader, Hardie, Liu, Davin and Steenburgh (2018), "'How to Project Customer
-    // Retention' Revisited: The Role of Duration Dependence", Table 2, p. 3 (gamma and delta there), first reported
+    // The Regular segment's estimates first reported
     // in Fader and Hardie (2007), "How to Project Customer Retention", Journal of Interactive Marketing 21(1),
     // 76-90, DOI 10.1002/dir.20074 (p. 9 printed, eleventh PDF page, of the May 2006 working paper).
     let p = Parameters {

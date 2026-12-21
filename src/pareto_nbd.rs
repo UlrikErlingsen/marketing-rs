@@ -43,32 +43,66 @@
 //! forecasts, computed with mpmath at 70 digits and checked by a separate
 //! 95-digit calculation, and 406 cases of the discounted expected transactions,
 //! computed by two routes at 60 and 90 digits. The key of the likelihood also
-//! holds one fit of 1,000 customers simulated from the model. Each call of the discounted
-//! expected transactions also computes a bound on its own error and refuses
-//! above `1e-9` relative (see below).
+//! holds one fit of 1,000 customers simulated from the model. A separate
+//! fit-status key (`tests/fixtures/pareto_nbd_fit_status_keys.json` in the
+//! crate's repository) holds the five limit-model likelihoods and forecasts,
+//! computed by two routes, and one fit for each limit model, with no second
+//! route: four from a pattern search, and the rate of the limit model with a
+//! common purchase rate and no dropout from its closed form. Its tests also
+//! check that the fit of a base with purchases minutes apart has a qualified
+//! status, and that one customer's forecast and discounted forecast from it
+//! are finite. The fixed-parameter
+//! discounted forecast also computes a bound on its own error and refuses
+//! above `1e-9` relative (see below). This bound does not apply to a limit forecast.
 //!
-//! [`fit`] is experimental in this version. Its statuses mean:
+//! [`fit`] competes five limiting submodels ([`LimitModel`]) against a
+//! multi-start analytic-derivative trust-region Newton search (with a bounded
+//! Nelder-Mead fallback) inside the scaled log-parameter box `[-16, 8.5]`, and
+//! qualifies the full-model point with the crate's shared Newton screen
+//! (`g' (-H)^-1 g / 2 <= 1e-10`) and wall test. Its statuses mean:
 //!
-//! - [`FitStatus::InteriorMaximum`](crate::FitStatus::InteriorMaximum): the solver converged at an interior point, its two
-//!   central-difference steps agree and the largest score is at most `2e-5`.
-//!   This is a local result; it does not prove a global maximum.
-//! - [`FitStatus::BoxLimited`](crate::FitStatus::BoxLimited): the best point the search found lies within `1e-3` of the edge
-//!   of the search region in at least one log parameter. It is not a
-//!   maximum-likelihood estimate, and [`Fit::predict`] and
-//!   [`Fit::discounted_expected_purchases`] refuse it.
-//! - [`FitStatus::Stalled`](crate::FitStatus::Stalled)`(`[`StallReason::SolverExhausted`](crate::StallReason::SolverExhausted)`)` and `Stalled(Nonstationary)`: the solver's checks failed, and the
-//!   checked methods refuse as well.
+//! - [`FitStatus::InteriorMaximum`](crate::FitStatus::InteriorMaximum): no
+//!   limit model beats the full-model likelihood, and the full-model point
+//!   passes the Newton screen strictly inside `[-16, 8.5]` (negative-definite
+//!   analytic Hessian and predicted quadratic gain at most `1e-10`). Checked
+//!   forecasts ([`Fit::predict`] and [`Fit::discounted_expected_purchases`])
+//!   answer from [`Fit::parameters`] with [`FitForecast::warning`] equal to
+//!   `None`. This is a local result; it does not prove a global maximum.
+//! - [`FitStatus::AtModelLimit`](crate::FitStatus::AtModelLimit)`(limit)`: a
+//!   simpler limiting model ([`LimitModel::NoDropout`],
+//!   [`LimitModel::CommonPurchaseRate`], [`LimitModel::CommonDropout`],
+//!   [`LimitModel::CommonPurchaseAndNoDropout`], or
+//!   [`LimitModel::CommonPurchaseAndCommonDropout`]) has strictly higher
+//!   log-likelihood than the full-model search point (with simpler nested limits
+//!   preferred within `1e-10 * (1 + |ll|)`). [`Fit::limit_model`] returns the
+//!   kept limit model in caller units, and [`Fit::predict`] and
+//!   [`Fit::discounted_expected_purchases`] answer from that limit model with
+//!   [`FitForecast::warning`] equal to `Some(limit)`.
+//! - [`FitStatus::BoxLimited`](crate::FitStatus::BoxLimited): the full-model
+//!   search stopped within `1e-3` of a `[-16, 8.5]` box wall where the exact
+//!   Newton step still wants to move out of the box, and no limit model beat it.
+//!   It is not a maximum-likelihood estimate, and checked forecasts refuse.
+//! - [`FitStatus::Stalled`](crate::FitStatus::Stalled): the Newton screen
+//!   failed at an interior point (`Nonstationary`, `UnstableScore`, or
+//!   `NonfiniteObjective`), and checked forecasts refuse.
 //!
-//! A caller can rely on this: the reported log likelihood is this module's
-//! likelihood at the returned parameters, evaluated again in the caller's
-//! units, and only an `InteriorMaximum` fit gives checked forecasts. A caller cannot
-//! rely on a returned point maximizing the likelihood, on a `BoxLimited` point
-//! describing the customers, or on ordinary customer data giving an `InteriorMaximum`
-//! fit. On poorly identified cohorts or tight purchase clusters, the bounded search can
-//! stop at a box bound (such as `alpha` reaching its lower limit `exp(-9)` times the largest
-//! positive-weight observed age on rapid-repeat histories) or fail qualification. The fit
-//! measures times in units of that largest age, so a uniform change of time unit does not
-//! move the `alpha` limit.
+//! Observations on synthetic data, measured on Linux x86-64 with this version
+//! (reproducible via `cargo test --locked --release --test pareto_nbd_fit_status measure_rewritten_pareto_nbd_fit_status_rates -- --ignored --nocapture`
+//! in the crate's repository):
+//!
+//! - On 180 synthetic ordinary customer bases (15 replications each across
+//!   sizes 100, 500, and 2,000 and four purchase mechanisms: mixed propensity
+//!   with attrition, calendar promotions, trial-to-loyalty, and personal-interval
+//!   replenishment), the fit returned 0 refusals, 0 stalled fits, 8 `BoxLimited`
+//!   (4.4%), 36 `InteriorMaximum` (20.0%), and 136 `AtModelLimit` (75.6%: 63
+//!   `CommonDropout`, 59 `NoDropout`, 14 `CommonPurchaseRate`), for 172/180
+//!   (95.6%) qualified fits. Running the same 180 bases in days and in weeks
+//!   gave identical statuses on all 180 bases (0 differences).
+//! - On 60 synthetic short-session (minutes-apart) customer bases of 250
+//!   customers each (`alpha` in minutes expressed in days, observation ages 10
+//!   to 365 days), the widened `[-16, 8.5]` search box and gap-scaled Newton
+//!   starts returned 60/60 (100.0%) `InteriorMaximum` fits (0 `BoxLimited`, 0
+//!   refusals).
 //!
 //! # Sources
 //!
@@ -104,14 +138,16 @@
 //! Poisson assumption does not hold and forecasts can overestimate future
 //! purchases, especially for slower buyers; use a longer history and check
 //! held-out predictions. When purchase rates hardly differ between customers,
-//! [`r`](Parameters::r) runs to its
-//! upper bound and the fit is not qualified (status
-//! [`FitStatus::BoxLimited`](crate::FitStatus::BoxLimited)); the
-//! data then do not determine how much purchase rates differ.
+//! dropout rates hardly differ, or dropout disappears altogether, the
+//! corresponding limiting model ([`LimitModel::CommonPurchaseRate`],
+//! [`LimitModel::CommonDropout`], [`LimitModel::NoDropout`], or their
+//! combinations) wins against the full model and [`Fit::status`] reports
+//! [`FitStatus::AtModelLimit`](crate::FitStatus::AtModelLimit); checked
+//! forecasts then answer from that limit model with a warning naming the limit.
 //!
-//! On a small customer base the fit can end at a parameter bound, and even a
-//! qualified fit can be unreliable before sample size and history length
-//! stabilize; check a held-out period before relying on a forecast.
+//! On a small customer base the fit can end at a parameter bound or limit
+//! model, and even a qualified fit can be unreliable before sample size and
+//! history length stabilize; check a held-out period before relying on a forecast.
 //!
 //! # Discounted expected transactions
 //!
@@ -154,8 +190,8 @@
 //! logarithms. Because `Psi` itself is never formed, an error in `z` is not
 //! amplified by `|1 - s| + 1`.
 //!
-//! Error bound (derived here for this crate's implementation): the relative error
-//! is at most `1e-9`. Each call computes a bound on it from
+//! For the full model, the estimated relative error must be at most `1e-9`.
+//! Limit forecasts have no such check. The full-model calculation estimates it from
 //! four parts: the rounding of the scaled inputs of the likelihood, `alpha`,
 //! `beta`, `t_x` and `T` divided by the largest of `alpha`, `beta` and `T`, which
 //! moves the logarithm of total over active likelihood by at most about
@@ -200,17 +236,18 @@
 //!   purchases and that r and s are the intended values."
 //!
 //! [`log_likelihood`], [`predict`] and [`discounted_expected_purchases`] can
-//! return these texts. [`fit`] refuses the total limit with texts of its own
-//! (see Fitting). [`Fit::predict`] and [`Fit::discounted_expected_purchases`]
-//! refuse the total limit with a text of their own, since the fit chose the
-//! shapes: "Pareto/NBD fitted shapes r and s plus this customer's repeat
-//! purchase count x exceed 10,000, the largest total for which this crate
-//! evaluates the model. Check that x counts one customer's repeat purchases." A
-//! fit's shapes are at least `exp(-9)`, so these two methods never meet the
-//! shape limits. After scaling times by `max(alpha, beta, T)`, each of
-//! `alpha`, `beta`, and `T` must be at least `1e-150`. A positive last-purchase
-//! age must survive scaling. Unsupported arithmetic and positive-output
-//! underflow return [`crate::Error`].
+//! return these texts. [`fit`] refuses rows with `x >= 10,000` with a text of
+//! its own (see Fitting). [`Fit::predict`] and
+//! [`Fit::discounted_expected_purchases`] at `InteriorMaximum` refuse the total
+//! limit with a text of their own, since the fit chose the shapes: "Pareto/NBD
+//! fitted shapes r and s plus this customer's repeat purchase count x exceed
+//! 10,000, the largest total for which this crate evaluates the model. Check
+//! that x counts one customer's repeat purchases." A fit's log shapes stay
+//! inside `[-16, 8.5]` (`r, s >= exp(-16) ≈ 1.125e-7 > 1e-8`), so these methods
+//! never meet the lower shape limits. After scaling times by `max(alpha, beta, T)`,
+//! each of `alpha`, `beta`, and `T` must be at least `1e-150`. A positive
+//! last-purchase age must survive scaling. Unsupported arithmetic and
+//! positive-output underflow return [`crate::Error`].
 //!
 //! The dropout integral uses a logarithmic change of variable with positive
 //! Gauss-Legendre panels. Independent 8- and 16-point rules must agree to relative
@@ -220,17 +257,22 @@
 //!
 //! # Fitting
 //!
-//! [`fit`] scales the largest positive-weight observation age to one. Four fixed
-//! starts and one final restart minimize mean negative weighted log likelihood.
-//! Log parameters stay within `[-9, 9]`; each solver start allows 3000 iterations.
-//! Resource limits are 20000 rows, 40000 objective evaluations and 100 million
-//! row evaluations. The row limit counts rows, rows of weight zero included, not
-//! customers. Customers with the same history can share one row whose
-//! [`weight`](History::weight) is their number: that row adds its weight times its
-//! log likelihood to the objective, where separate rows add the log likelihood
-//! once per customer, the same total in exact arithmetic (derived here),
-//! so grouping changes the fit only by rounding and lowers its cost. Invalid
-//! zero-weight rows still refuse the fit.
+//! [`fit`] scales the largest positive-weight observation age to one and
+//! deterministically pools identical positive-weight `(x, t_x, T)` histories
+//! so the search does not depend on the order of the rows. A change of time unit
+//! can still move the result through the rounding of the scaled ages: dividing
+//! every age by 7 can change `r` in its tenth significant digit. It fits all five
+//! limiting submodels ([`LimitModel`]) via analytic-derivative damped Newton, then
+//! maximizes the full-model weighted mean log-likelihood over the scaled log
+//! box `[-16, 8.5]` using multi-start analytic-derivative damped Newton (seeded
+//! from four fixed starts, two inter-purchase-gap-scaled starts, and near-limit
+//! warm starts from the fitted limit models) with a bounded Nelder-Mead fallback
+//! if Newton does not immediately locate a stationary interior point or a
+//! winning limit model. Resource limits are 20,000 rows, 40,000 objective
+//! evaluations, and 100 million row evaluations; a fit with many distinct
+//! histories near the row limit can take several minutes before finishing or
+//! hitting that evaluation ceiling. The row limit counts rows, rows of weight
+//! zero included, not customers. Invalid zero-weight rows still refuse the fit.
 //!
 //! A fit in which no customer with a positive weight has a repeat purchase
 //! refuses at once, before the search, with an error that says to wait until
@@ -239,68 +281,35 @@
 //! with no repeat purchase contributes the probability of no purchase before
 //! `T`, which rises toward one as the purchase rate falls toward zero, whatever
 //! the dropout parameters. Such data have no maximum of the likelihood inside
-//! the parameter space and carry no information about dropout. One customer
-//! with a repeat purchase and a positive weight is enough to start the search.
+//! the parameter space and carry no information about dropout. A fit in which
+//! every positive-weight repeat purchaser has `last_repeat_age == 0.0` also
+//! refuses immediately with
+//! [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified), because the
+//! ordered-history density grows without bound as `alpha -> 0+`.
 //!
-//! A candidate the solver tries that breaks the evaluation limit
-//! `r + x + s <= 10000` for a row of positive weight gets an infinite cost, and
-//! the search goes on; rows of weight zero are not evaluated. The point the fit
-//! qualifies, and the points of its central differences, must meet the limit
-//! for every row of positive weight; otherwise the fit refuses with one of two
-//! texts of its own.
+//! Any positive-weight row with `x >= 10,000` refuses immediately before the
+//! search with: "Pareto/NBD fit cannot evaluate the model on these data: a
+//! customer with a positive weight has 10,000 or more repeat purchases, so shape
+//! r plus that count plus shape s is above 10,000, the largest total for which
+//! this crate evaluates the model, at every point the search can try. Check that
+//! x counts one customer's repeat purchases." Because the full-model search box
+//! caps both log shapes at `8.5` (`exp(8.5) ≈ 4,915`, so `r + s < 9,830`) and
+//! analytic derivatives are differentiated under the positive integral
+//! sign without finite-difference steps, ordinary bases no longer hit the
+//! `r + x + s <= 10,000` refusal during qualification.
 //!
-//! - A point of the central differences goes past the limit while the search's
-//!   best point meets it: "Pareto/NBD fit cannot check its result: at the best
-//!   point the search found, shape r plus shape s plus the largest repeat
-//!   purchase count x is so close to 10,000, the largest total for which this
-//!   crate evaluates the model, that the fit's numerical check of that point
-//!   goes past it. Either a customer has nearly 10,000 repeat purchases, or
-//!   r + s is so large that the fitted purchase rates or dropout rates barely
-//!   vary between customers. The Pareto/NBD fit is experimental in this
-//!   version; another model of this crate, such as BG/NBD, can be tried."
-//! - No point the search tries meets the limit: "Pareto/NBD fit cannot evaluate
-//!   the model on these data: a customer with a positive weight has 10,000 or
-//!   more repeat purchases, so shape r plus that count plus shape s is above
-//!   10,000, the largest total for which this crate evaluates the model, at
-//!   every point the search can try. Check that x counts one customer's repeat
-//!   purchases." Derived here from the code: the search then finds no point it
-//!   can evaluate and returns its first start, `r = s = 0.5`, where
-//!   `0.5 + x + 0.5 > 10000` holds exactly when `x >= 10000`; and such a row
-//!   breaks the limit at every point, since the shapes are at least `exp(-9)`.
-//!
-//! A fit that includes a customer with `x` near 10000 can therefore refuse even
-//! where a nearby boundary result exists, because central differences multiply a
-//! shape by up to `exp(1e-4)` and can cross `r + x + s > 10000` (even for smaller
-//! `x` when the solver moves toward large `r` or `s`). On ordinary customer bases the
-//! first text appears with small counts, when the search moves toward large `r`
-//! and `s` (see Status of the fit).
-//!
-//! The meaning of large shapes in the first text is derived here from the
-//! model's gamma distributions: a gamma distribution with shape `k` has a
-//! standard deviation of `1 / sqrt(k)` times its mean, so a shape above 2,500
-//! gives purchase rates (shape `r`) or dropout rates (shape `s`) whose standard
-//! deviation is below 2% of their mean. The first text means that a point of
-//! the central differences, which multiplies one shape by at most `exp(1e-4)`,
-//! has `r + x + s` above 10,000 for a count `x` of the data; at the best point
-//! `r + s` is then above `(10000 - x) exp(-1e-4)`. When the largest count is
-//! below 5,000, `r + s` is therefore above 5,000 at the best point, and at least
-//! one of the two shapes is above 2,500.
-//!
-//! The fit's shapes stay within `exp(-9)` and `exp(9)`, and its central
-//! differences move them by a factor of at most `exp(1e-4)`, so a fit never
-//! returns the two texts for a shape below `1e-8`. Its final evaluation in the
-//! caller's units uses the shapes and counts of the qualified point, so it
-//! never meets the total limit either.
-//!
-//! A fit near the row limit is slow. The work limit allows up to 100 million row
-//! evaluations, so a fit can take several minutes.
-//!
-//! A candidate needs an interior solution and a stationary objective to qualify.
-//! Two central-difference steps, `1e-4` and `5e-5`, must agree within `2e-6`.
-//! The maximum absolute mean-objective score must not exceed `2e-5`; a candidate
-//! within `1e-3` of a log bound fails qualification. Only a qualified [`Fit`]
-//! permits its checked [`Fit::predict`] method. Its read-only evaluation count
-//! counts solver objective calls; diagnostic and caller-unit checks are separate.
+//! A full-model candidate qualifies as
+//! [`FitStatus::InteriorMaximum`](crate::FitStatus::InteriorMaximum) when no
+//! limit model achieves a strictly higher log-likelihood and the analytic
+//! score and Hessian pass the crate's shared Newton screen (`g' (-H)^-1 g / 2 <= 1e-10`
+//! with a negative-definite Hessian) strictly inside `[-16, 8.5]`. When a limit
+//! model has strictly higher log-likelihood, [`Fit::status`] reports
+//! [`FitStatus::AtModelLimit`](crate::FitStatus::AtModelLimit) with that limit
+//! (preferring a simpler nested limit within `1e-10 * (1 + |ll|)`). Only a
+//! qualified [`Fit`] (`InteriorMaximum` or `AtModelLimit`) permits its checked
+//! [`Fit::predict`] and [`Fit::discounted_expected_purchases`] methods, which
+//! return [`FitForecast`]. Its read-only evaluation count counts solver
+//! objective/jet calls; limit-model and caller-unit checks are separate.
 //! Local multistart optimization does not establish a global maximum or identify
 //! the population parameters. This module does not estimate covariance or intervals.
 //!
@@ -322,10 +331,15 @@
 //! assert!((prediction.probability_active - 0.4).abs() < 1e-10);
 //! # Ok::<(), marketing::Error>(())
 //! ```
+mod derivatives;
 mod fitting;
 mod integral;
+mod limit_forecast;
+mod limits;
+mod screen;
 use crate::{Error, exponential_integral};
-pub use fitting::{Diagnostics, Fit, fit, total_log_likelihood, validate_histories};
+pub use fitting::{Diagnostics, Fit, FitForecast, fit, total_log_likelihood, validate_histories};
+pub use limits::LimitModel;
 use statrs::function::gamma::ln_gamma;
 
 /// Independent Gamma purchase and dropout rates, with positive finite parameters.
@@ -342,7 +356,8 @@ pub struct Parameters {
     pub beta: f64,
 }
 impl Parameters {
-    /// Check finite positive parameters; evaluation also enforces numerical support.
+    /// Returns `InvalidInput` unless every parameter is finite and positive.
+    /// Evaluation also enforces numerical support.
     pub fn validate(self) -> Result<(), Error> {
         if [self.r, self.alpha, self.s, self.beta]
             .iter()
@@ -383,9 +398,8 @@ impl History {
     /// `last_repeat_age` (zero when there is none), observed up to age `observed_age`. Both ages are
     /// measured from acquisition, in the time unit of the forecast horizon.
     ///
-    /// `last_repeat_age` is not the time since the last purchase. A history built with that time
-    /// in its place, `observed_age - last_repeat_age` where the age belongs, is still valid input
-    /// and returns a different, wrong answer without an error.
+    /// Measure `last_repeat_age` from acquisition. Substituting time since the last purchase
+    /// can pass validation and silently change the forecast.
     pub fn new(repeat_purchases: u32, last_repeat_age: f64, observed_age: f64) -> Self {
         Self {
             repeat_purchases,
@@ -398,7 +412,9 @@ impl History {
     pub fn with_weight(self, weight: f64) -> Self {
         Self { weight, ..self }
     }
-    /// Check time ordering, the zero-repeat convention and finite nonnegative weight.
+    /// Returns `InvalidInput` for invalid ages, a nonzero last-repeat age without
+    /// repeats, or a negative or nonfinite weight. All ages must be finite and
+    /// satisfy `0 <= last_repeat_age <= observed_age` with `observed_age > 0`.
     pub fn validate(self) -> Result<(), Error> {
         if !self.last_repeat_age.is_finite()
             || !self.observed_age.is_finite()
@@ -580,8 +596,108 @@ fn components_detail(p: Parameters, h: History) -> Result<Components, Error> {
 /// each with its own text, quoted in the [module documentation](self#numerical-support)),
 /// unsupported time ratios, nonfinite arithmetic, or quadrature work or
 /// accuracy exhaustion.
+///
+/// # Errors
+///
+/// Invalid parameters or history give `InvalidInput`. Unsupported shapes, counts or
+/// time ratios, nonfinite arithmetic and failure to meet the integration tolerance
+/// give `InsufficientPrecision`. Exhausting the panel budget gives `WorkLimit`.
 pub fn log_likelihood(p: Parameters, h: History) -> Result<f64, Error> {
     let (active, ratio) = components(p, h)?;
+    finite(active + ratio)
+}
+
+/// Reusable per-parameter cache for [`row_ll_cached`].
+///
+/// Stores the invariant `ln(s)`, `ln Gamma(r)` (when any row exceeds 128 repeats), and left-to-right
+/// prefix sums of `sum_{i=0}^{x-1} ln(r + i)` up to `min(max_x, 128)` so repeated evaluations over
+/// a cohort match [`log_likelihood`] bit for bit.
+pub(crate) struct LikelihoodCache {
+    p: Parameters,
+    ln_s: f64,
+    ln_gamma_r: f64,
+    small_len: usize,
+    rising_small: [f64; 129],
+}
+
+impl LikelihoodCache {
+    pub(crate) fn new(p: Parameters, max_x: u32) -> Self {
+        let small_len = (max_x as usize).min(128);
+        let mut rising_small = [0.0; 129];
+        let mut acc = 0.0;
+        for i in 0..small_len {
+            acc += (p.r + f64::from(i as u32)).ln();
+            rising_small[i + 1] = acc;
+        }
+        let ln_gamma_r = if max_x > 128 { ln_gamma(p.r) } else { 0.0 };
+        Self {
+            p,
+            ln_s: p.s.ln(),
+            ln_gamma_r,
+            small_len,
+            rising_small,
+        }
+    }
+}
+
+/// Bit-identical row log-likelihood using precomputed parameter invariants from [`LikelihoodCache`].
+/// Caller must validate `cache.p` and `h` beforehand when validating externally.
+pub(crate) fn row_ll_cached(cache: &LikelihoodCache, h: History) -> Result<f64, Error> {
+    let p = cache.p;
+    let k = p.r + f64::from(h.repeat_purchases);
+    if p.r < 1e-8 {
+        return Err(crate::Error::precision(SHAPE_R_BELOW_LIMIT));
+    }
+    if p.s < 1e-8 {
+        return Err(crate::Error::precision(SHAPE_S_BELOW_LIMIT));
+    }
+    if k + p.s > 1e4 {
+        return Err(crate::Error::precision(TOTAL_ABOVE_LIMIT));
+    }
+    let scale = p.alpha.max(p.beta).max(h.observed_age);
+    let (alpha, beta, t, tx) = (
+        p.alpha / scale,
+        p.beta / scale,
+        h.observed_age / scale,
+        h.last_repeat_age / scale,
+    );
+    if alpha.min(beta).min(t) < 1e-150 || (h.last_repeat_age > 0. && tx == 0.) {
+        return Err(crate::Error::precision(
+            "time ratios exceed supported numerical accuracy",
+        ));
+    }
+    let rising = if (h.repeat_purchases as usize) <= cache.small_len {
+        cache.rising_small[h.repeat_purchases as usize]
+    } else if h.repeat_purchases <= 128 {
+        (0..h.repeat_purchases)
+            .map(|i| (p.r + f64::from(i)).ln())
+            .sum::<f64>()
+    } else {
+        ln_gamma(k) - cache.ln_gamma_r
+    };
+    let active = finite(
+        rising
+            - f64::from(h.repeat_purchases) * (scale.ln() + (alpha + t).ln())
+            - p.r * (t / alpha).ln_1p()
+            - p.s * (t / beta).ln_1p(),
+    )?;
+    if tx == t {
+        return finite(active + 0.);
+    }
+    let a = alpha + tx;
+    let b = beta + tx;
+    let width = t - tx;
+    let c = a.min(b).min(a / k).min(b / (p.s + 1.));
+    let end = (width / c).ln_1p();
+    let integral = integral::integrate(end, |v| {
+        let displacement = c * v.exp_m1();
+        (v - k * (displacement / a).ln_1p() - (p.s + 1.) * (displacement / b).ln_1p()).exp()
+    })?;
+    let log_da = cache.ln_s + c.ln() - b.ln()
+        + integral.ln()
+        + k * (width / a).ln_1p()
+        + p.s * (width / b).ln_1p();
+    let ratio = finite(logadd(0., log_da))?;
     finite(active + ratio)
 }
 
@@ -597,6 +713,13 @@ pub fn log_likelihood(p: Parameters, h: History) -> Result<f64, Error> {
 /// `s` below `1e-8` and `r + x + s` above 10,000, each with its own text, quoted
 /// in the [module documentation](self#numerical-support); they refuse at every
 /// horizon, zero included. History weight is ignored.
+///
+/// # Errors
+///
+/// Propagates `InvalidInput`, `InsufficientPrecision` and `WorkLimit` from [`log_likelihood`].
+/// A negative or nonfinite horizon gives `InvalidInput`. Nonfinite forecast arithmetic
+/// gives `InsufficientPrecision`. An active probability or a positive-horizon mean
+/// that rounds to zero gives `BelowNormal`.
 pub fn predict(p: Parameters, h: History, horizon: f64) -> Result<Prediction, Error> {
     if !horizon.is_finite() || horizon < 0. {
         return Err(error("horizon must be finite and nonnegative"));
@@ -654,6 +777,14 @@ const DET_TOLERANCE: f64 = 1e-9;
 /// the normal binary64 range. The unsupported likelihood calculations include the three limits of numerical
 /// support, `r` below `1e-8`, `s` below `1e-8` and `r + x + s` above 10,000, each with its own text, quoted in the
 /// [module documentation](self#numerical-support). History weight is ignored.
+///
+/// # Errors
+///
+/// Propagates `InvalidInput`, `InsufficientPrecision` and `WorkLimit` from [`log_likelihood`].
+/// A nonpositive or nonfinite discount rate gives `InvalidInput`. Nonfinite intermediate
+/// sums and failure to certify the integral or the final error bound give
+/// `InsufficientPrecision`. An unsupported scaled discount or a result outside the
+/// positive normal range gives `OutOfRange`.
 pub fn discounted_expected_purchases(
     p: Parameters,
     h: History,

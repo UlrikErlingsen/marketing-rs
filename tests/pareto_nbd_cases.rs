@@ -132,8 +132,23 @@ fn rejects_invalid_inputs_and_failed_fits() {
     );
     // No repeat purchase: the fit refuses before the search (tests/stricter_refusals.rs).
     assert!(fit(&[h(0, 0., 1.)]).is_err());
-    let candidate = fit(&[h(1, 0.5, 1.)]).unwrap();
-    assert!(!candidate.is_qualified());
+    // Single-customer history qualifies cleanly at a limit model (pure Poisson, no dropout).
+    let single = fit(&[h(1, 0.5, 1.)]).unwrap();
+    assert!(single.is_qualified() && !single.converged());
+    assert!(single.limit_model().is_some());
+    assert!(single.predict(h(0, 0., 1.), 1.).is_ok());
+
+    // Extreme-burst dataset drives alpha below exp(-16) while keeping both heterogeneities finite:
+    // ends BoxLimited (unqualified) and checked predict refuses.
+    let candidate = fit(&[
+        h(6, 1e-10, 1.).with_weight(10.),
+        h(4, 1e-9, 1.).with_weight(10.),
+        h(1, 0.2, 1.).with_weight(10.),
+        h(2, 0.8, 1.).with_weight(10.),
+        h(0, 0.0, 1.).with_weight(30.),
+    ])
+    .unwrap();
+    assert!(!candidate.is_qualified(), "{:?}", candidate.status());
     assert!(candidate.predict(h(0, 0., 1.), 1.).is_err());
 }
 
@@ -266,8 +281,16 @@ fn weighted_repeated_rows_and_actual_fit_objective() {
     assert!(weighted.is_qualified() && expanded.is_qualified());
     assert!((weighted.log_likelihood() - expanded.log_likelihood()).abs() < 1e-7);
     close(
-        weighted.predict(rows[0], 3.).unwrap().expected_purchases,
-        expanded.predict(rows[0], 3.).unwrap().expected_purchases,
+        weighted
+            .predict(rows[0], 3.)
+            .unwrap()
+            .value
+            .expected_purchases,
+        expanded
+            .predict(rows[0], 3.)
+            .unwrap()
+            .value
+            .expected_purchases,
     );
 }
 

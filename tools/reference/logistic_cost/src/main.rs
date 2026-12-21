@@ -3,7 +3,7 @@
 //! fit at the crate's limits. Usage, from this folder:
 //! `cargo run --release -- ROWS TERMS KIND REPEATS`, with KIND `ordinary` (outcomes from a weak effect of four
 //! predictors), `separated` (a dummy on every 997th row, all with outcome 0, as the last predictor) or `missed`
-//! (the same dummy coded 0.1 and 1.1, which the separation test does not find, so the fit refuses later). The
+//! (the same dummy coded 0.1 and 1.1, which the separation test also detects). The
 //! predictors are integer draws divided by 100, so the designs have the same bits on every platform. Prints one
 //! JSON line: the median wall time of `prepare` and of `fit`, and the decision.
 use marketing::logistic;

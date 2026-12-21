@@ -1,0 +1,2546 @@
+{
+  "schema_version": 1,
+  "civil_dates": [
+    {
+      "iso": "0001-01-01",
+      "year": 1,
+      "month": 1,
+      "day": 1,
+      "epoch_day": -719162,
+      "is_leap_year": false
+    },
+    {
+      "iso": "1600-02-29",
+      "year": 1600,
+      "month": 2,
+      "day": 29,
+      "epoch_day": -135081,
+      "is_leap_year": true
+    },
+    {
+      "iso": "1900-02-28",
+      "year": 1900,
+      "month": 2,
+      "day": 28,
+      "epoch_day": -25509,
+      "is_leap_year": false
+    },
+    {
+      "iso": "1900-03-01",
+      "year": 1900,
+      "month": 3,
+      "day": 1,
+      "epoch_day": -25508,
+      "is_leap_year": false
+    },
+    {
+      "iso": "1969-12-31",
+      "year": 1969,
+      "month": 12,
+      "day": 31,
+      "epoch_day": -1,
+      "is_leap_year": false
+    },
+    {
+      "iso": "1970-01-01",
+      "year": 1970,
+      "month": 1,
+      "day": 1,
+      "epoch_day": 0,
+      "is_leap_year": false
+    },
+    {
+      "iso": "1970-01-02",
+      "year": 1970,
+      "month": 1,
+      "day": 2,
+      "epoch_day": 1,
+      "is_leap_year": false
+    },
+    {
+      "iso": "1999-12-31",
+      "year": 1999,
+      "month": 12,
+      "day": 31,
+      "epoch_day": 10956,
+      "is_leap_year": false
+    },
+    {
+      "iso": "2000-02-28",
+      "year": 2000,
+      "month": 2,
+      "day": 28,
+      "epoch_day": 11015,
+      "is_leap_year": true
+    },
+    {
+      "iso": "2000-02-29",
+      "year": 2000,
+      "month": 2,
+      "day": 29,
+      "epoch_day": 11016,
+      "is_leap_year": true
+    },
+    {
+      "iso": "2000-03-01",
+      "year": 2000,
+      "month": 3,
+      "day": 1,
+      "epoch_day": 11017,
+      "is_leap_year": true
+    },
+    {
+      "iso": "2023-02-28",
+      "year": 2023,
+      "month": 2,
+      "day": 28,
+      "epoch_day": 19416,
+      "is_leap_year": false
+    },
+    {
+      "iso": "2023-03-01",
+      "year": 2023,
+      "month": 3,
+      "day": 1,
+      "epoch_day": 19417,
+      "is_leap_year": false
+    },
+    {
+      "iso": "2024-02-28",
+      "year": 2024,
+      "month": 2,
+      "day": 28,
+      "epoch_day": 19781,
+      "is_leap_year": true
+    },
+    {
+      "iso": "2024-02-29",
+      "year": 2024,
+      "month": 2,
+      "day": 29,
+      "epoch_day": 19782,
+      "is_leap_year": true
+    },
+    {
+      "iso": "2024-03-01",
+      "year": 2024,
+      "month": 3,
+      "day": 1,
+      "epoch_day": 19783,
+      "is_leap_year": true
+    },
+    {
+      "iso": "2100-02-28",
+      "year": 2100,
+      "month": 2,
+      "day": 28,
+      "epoch_day": 47540,
+      "is_leap_year": false
+    },
+    {
+      "iso": "2100-03-01",
+      "year": 2100,
+      "month": 3,
+      "day": 1,
+      "epoch_day": 47541,
+      "is_leap_year": false
+    },
+    {
+      "iso": "2400-02-29",
+      "year": 2400,
+      "month": 2,
+      "day": 29,
+      "epoch_day": 157113,
+      "is_leap_year": true
+    },
+    {
+      "iso": "9999-12-31",
+      "year": 9999,
+      "month": 12,
+      "day": 31,
+      "epoch_day": 2932896,
+      "is_leap_year": false
+    }
+  ],
+  "day_spans": [
+    {
+      "start": "1900-02-28",
+      "end": "1900-03-01",
+      "days": 1
+    },
+    {
+      "start": "2000-02-28",
+      "end": "2000-03-01",
+      "days": 2
+    },
+    {
+      "start": "2024-01-01",
+      "end": "2025-01-01",
+      "days": 366
+    },
+    {
+      "start": "2023-01-01",
+      "end": "2024-01-01",
+      "days": 365
+    },
+    {
+      "start": "2024-03-01",
+      "end": "2024-02-28",
+      "days": -2
+    },
+    {
+      "start": "1970-01-01",
+      "end": "2024-02-29",
+      "days": 19782
+    },
+    {
+      "start": "1969-12-31",
+      "end": "1970-01-01",
+      "days": 1
+    }
+  ],
+  "unix_timestamps": [
+    {
+      "unix_seconds": -172801,
+      "epoch_day": -3
+    },
+    {
+      "unix_seconds": -86401,
+      "epoch_day": -2
+    },
+    {
+      "unix_seconds": -86400,
+      "epoch_day": -1
+    },
+    {
+      "unix_seconds": -1,
+      "epoch_day": -1
+    },
+    {
+      "unix_seconds": 0,
+      "epoch_day": 0
+    },
+    {
+      "unix_seconds": 86399,
+      "epoch_day": 0
+    },
+    {
+      "unix_seconds": 86400,
+      "epoch_day": 1
+    },
+    {
+      "unix_seconds": 1709164799,
+      "epoch_day": 19781
+    },
+    {
+      "unix_seconds": 1709164800,
+      "epoch_day": 19782
+    }
+  ],
+  "time_units": [
+    {
+      "unit": "Days",
+      "period_days": 1.0,
+      "days": 0.0,
+      "periods": 0.0
+    },
+    {
+      "unit": "Days",
+      "period_days": 1.0,
+      "days": 7.0,
+      "periods": 7.0
+    },
+    {
+      "unit": "Days",
+      "period_days": 1.0,
+      "days": 30.0,
+      "periods": 30.0
+    },
+    {
+      "unit": "Days",
+      "period_days": 1.0,
+      "days": 90.0,
+      "periods": 90.0
+    },
+    {
+      "unit": "Days",
+      "period_days": 1.0,
+      "days": 365.0,
+      "periods": 365.0
+    },
+    {
+      "unit": "Days",
+      "period_days": 1.0,
+      "days": 1461.0,
+      "periods": 1461.0
+    },
+    {
+      "unit": "Days",
+      "period_days": 1.0,
+      "days": -14.5,
+      "periods": -14.5
+    },
+    {
+      "unit": "Weeks",
+      "period_days": 7.0,
+      "days": 0.0,
+      "periods": 0.0
+    },
+    {
+      "unit": "Weeks",
+      "period_days": 7.0,
+      "days": 7.0,
+      "periods": 1.0
+    },
+    {
+      "unit": "Weeks",
+      "period_days": 7.0,
+      "days": 30.0,
+      "periods": 4.285714285714286
+    },
+    {
+      "unit": "Weeks",
+      "period_days": 7.0,
+      "days": 90.0,
+      "periods": 12.857142857142858
+    },
+    {
+      "unit": "Weeks",
+      "period_days": 7.0,
+      "days": 365.0,
+      "periods": 52.142857142857146
+    },
+    {
+      "unit": "Weeks",
+      "period_days": 7.0,
+      "days": 1461.0,
+      "periods": 208.71428571428572
+    },
+    {
+      "unit": "Weeks",
+      "period_days": 7.0,
+      "days": -14.5,
+      "periods": -2.0714285714285716
+    },
+    {
+      "unit": "Months30",
+      "period_days": 30.0,
+      "days": 0.0,
+      "periods": 0.0
+    },
+    {
+      "unit": "Months30",
+      "period_days": 30.0,
+      "days": 7.0,
+      "periods": 0.23333333333333334
+    },
+    {
+      "unit": "Months30",
+      "period_days": 30.0,
+      "days": 30.0,
+      "periods": 1.0
+    },
+    {
+      "unit": "Months30",
+      "period_days": 30.0,
+      "days": 90.0,
+      "periods": 3.0
+    },
+    {
+      "unit": "Months30",
+      "period_days": 30.0,
+      "days": 365.0,
+      "periods": 12.166666666666666
+    },
+    {
+      "unit": "Months30",
+      "period_days": 30.0,
+      "days": 1461.0,
+      "periods": 48.7
+    },
+    {
+      "unit": "Months30",
+      "period_days": 30.0,
+      "days": -14.5,
+      "periods": -0.48333333333333334
+    },
+    {
+      "unit": "Years365",
+      "period_days": 365.0,
+      "days": 0.0,
+      "periods": 0.0
+    },
+    {
+      "unit": "Years365",
+      "period_days": 365.0,
+      "days": 7.0,
+      "periods": 0.019178082191780823
+    },
+    {
+      "unit": "Years365",
+      "period_days": 365.0,
+      "days": 30.0,
+      "periods": 0.0821917808219178
+    },
+    {
+      "unit": "Years365",
+      "period_days": 365.0,
+      "days": 90.0,
+      "periods": 0.2465753424657534
+    },
+    {
+      "unit": "Years365",
+      "period_days": 365.0,
+      "days": 365.0,
+      "periods": 1.0
+    },
+    {
+      "unit": "Years365",
+      "period_days": 365.0,
+      "days": 1461.0,
+      "periods": 4.002739726027397
+    },
+    {
+      "unit": "Years365",
+      "period_days": 365.0,
+      "days": -14.5,
+      "periods": -0.03972602739726028
+    },
+    {
+      "unit": "Years36525",
+      "period_days": 365.25,
+      "days": 0.0,
+      "periods": 0.0
+    },
+    {
+      "unit": "Years36525",
+      "period_days": 365.25,
+      "days": 7.0,
+      "periods": 0.019164955509924708
+    },
+    {
+      "unit": "Years36525",
+      "period_days": 365.25,
+      "days": 30.0,
+      "periods": 0.08213552361396304
+    },
+    {
+      "unit": "Years36525",
+      "period_days": 365.25,
+      "days": 90.0,
+      "periods": 0.2464065708418891
+    },
+    {
+      "unit": "Years36525",
+      "period_days": 365.25,
+      "days": 365.0,
+      "periods": 0.999315537303217
+    },
+    {
+      "unit": "Years36525",
+      "period_days": 365.25,
+      "days": 1461.0,
+      "periods": 4.0
+    },
+    {
+      "unit": "Years36525",
+      "period_days": 365.25,
+      "days": -14.5,
+      "periods": -0.03969883641341547
+    },
+    {
+      "unit": "CustomDays",
+      "period_days": 14.0,
+      "days": 0.0,
+      "periods": 0.0
+    },
+    {
+      "unit": "CustomDays",
+      "period_days": 14.0,
+      "days": 7.0,
+      "periods": 0.5
+    },
+    {
+      "unit": "CustomDays",
+      "period_days": 14.0,
+      "days": 30.0,
+      "periods": 2.142857142857143
+    },
+    {
+      "unit": "CustomDays",
+      "period_days": 14.0,
+      "days": 90.0,
+      "periods": 6.428571428571429
+    },
+    {
+      "unit": "CustomDays",
+      "period_days": 14.0,
+      "days": 365.0,
+      "periods": 26.071428571428573
+    },
+    {
+      "unit": "CustomDays",
+      "period_days": 14.0,
+      "days": 1461.0,
+      "periods": 104.35714285714286
+    },
+    {
+      "unit": "CustomDays",
+      "period_days": 14.0,
+      "days": -14.5,
+      "periods": -1.0357142857142858
+    },
+    {
+      "unit": "CustomDays",
+      "period_days": 30.4375,
+      "days": 0.0,
+      "periods": 0.0
+    },
+    {
+      "unit": "CustomDays",
+      "period_days": 30.4375,
+      "days": 7.0,
+      "periods": 0.2299794661190965
+    },
+    {
+      "unit": "CustomDays",
+      "period_days": 30.4375,
+      "days": 30.0,
+      "periods": 0.9856262833675564
+    },
+    {
+      "unit": "CustomDays",
+      "period_days": 30.4375,
+      "days": 90.0,
+      "periods": 2.9568788501026693
+    },
+    {
+      "unit": "CustomDays",
+      "period_days": 30.4375,
+      "days": 365.0,
+      "periods": 11.991786447638603
+    },
+    {
+      "unit": "CustomDays",
+      "period_days": 30.4375,
+      "days": 1461.0,
+      "periods": 48.0
+    },
+    {
+      "unit": "CustomDays",
+      "period_days": 30.4375,
+      "days": -14.5,
+      "periods": -0.47638603696098564
+    }
+  ],
+  "cbs_cases": [
+    {
+      "name": "same_day_dedup_weeks_exclude_zero_tenure",
+      "config": {
+        "calibration_end": 19813,
+        "holdout_end": null,
+        "period_days": 7.0,
+        "aggregation_window_days": 1,
+        "negative_amount_policy": "Refuse",
+        "zero_tenure_policy": "Exclude"
+      },
+      "transactions": [
+        {
+          "customer_id": 30,
+          "day": 19813,
+          "amount": 55.0
+        },
+        {
+          "customer_id": 10,
+          "day": 19782,
+          "amount": 35.5
+        },
+        {
+          "customer_id": 10,
+          "day": 19723,
+          "amount": 20.25
+        },
+        {
+          "customer_id": 10,
+          "day": 19723,
+          "amount": 29.75
+        },
+        {
+          "customer_id": 10,
+          "day": 19737,
+          "amount": 40.0
+        },
+        {
+          "customer_id": 10,
+          "day": 19737,
+          "amount": 10.0
+        },
+        {
+          "customer_id": 10,
+          "day": 19828,
+          "amount": 99.0
+        },
+        {
+          "customer_id": 20,
+          "day": 19754,
+          "amount": 80.0
+        },
+        {
+          "customer_id": 20,
+          "day": 19754,
+          "amount": 20.0
+        },
+        {
+          "customer_id": 40,
+          "day": 19828,
+          "amount": 15.0
+        }
+      ],
+      "expected": {
+        "customers": [
+          {
+            "customer_id": 10,
+            "first_day": 19723,
+            "last_day": 19782,
+            "total_orders": 3,
+            "x": 2,
+            "t_x": 8.428571428571429,
+            "t_cal": 12.857142857142858,
+            "monetary_mean": 42.75,
+            "total_spend": 135.5,
+            "initial_spend": 50.0
+          },
+          {
+            "customer_id": 20,
+            "first_day": 19754,
+            "last_day": 19754,
+            "total_orders": 1,
+            "x": 0,
+            "t_x": 0.0,
+            "t_cal": 8.428571428571429,
+            "monetary_mean": null,
+            "total_spend": 100.0,
+            "initial_spend": 100.0
+          }
+        ],
+        "post_calibration_excluded": 2,
+        "zero_tenure_excluded": 1,
+        "cancelled_customers_excluded": 0,
+        "cancelled_buckets_excluded": 0
+      }
+    },
+    {
+      "name": "same_day_dedup_days_keep_zero_tenure",
+      "config": {
+        "calibration_end": 19813,
+        "holdout_end": null,
+        "period_days": 1.0,
+        "aggregation_window_days": 1,
+        "negative_amount_policy": "Refuse",
+        "zero_tenure_policy": "Keep"
+      },
+      "transactions": [
+        {
+          "customer_id": 30,
+          "day": 19813,
+          "amount": 55.0
+        },
+        {
+          "customer_id": 10,
+          "day": 19782,
+          "amount": 35.5
+        },
+        {
+          "customer_id": 10,
+          "day": 19723,
+          "amount": 20.25
+        },
+        {
+          "customer_id": 10,
+          "day": 19723,
+          "amount": 29.75
+        },
+        {
+          "customer_id": 10,
+          "day": 19737,
+          "amount": 40.0
+        },
+        {
+          "customer_id": 10,
+          "day": 19737,
+          "amount": 10.0
+        },
+        {
+          "customer_id": 10,
+          "day": 19828,
+          "amount": 99.0
+        },
+        {
+          "customer_id": 20,
+          "day": 19754,
+          "amount": 80.0
+        },
+        {
+          "customer_id": 20,
+          "day": 19754,
+          "amount": 20.0
+        },
+        {
+          "customer_id": 40,
+          "day": 19828,
+          "amount": 15.0
+        }
+      ],
+      "expected": {
+        "customers": [
+          {
+            "customer_id": 10,
+            "first_day": 19723,
+            "last_day": 19782,
+            "total_orders": 3,
+            "x": 2,
+            "t_x": 59.0,
+            "t_cal": 90.0,
+            "monetary_mean": 42.75,
+            "total_spend": 135.5,
+            "initial_spend": 50.0
+          },
+          {
+            "customer_id": 20,
+            "first_day": 19754,
+            "last_day": 19754,
+            "total_orders": 1,
+            "x": 0,
+            "t_x": 0.0,
+            "t_cal": 59.0,
+            "monetary_mean": null,
+            "total_spend": 100.0,
+            "initial_spend": 100.0
+          },
+          {
+            "customer_id": 30,
+            "first_day": 19813,
+            "last_day": 19813,
+            "total_orders": 1,
+            "x": 0,
+            "t_x": 0.0,
+            "t_cal": 0.0,
+            "monetary_mean": null,
+            "total_spend": 55.0,
+            "initial_spend": 55.0
+          }
+        ],
+        "post_calibration_excluded": 2,
+        "zero_tenure_excluded": 0,
+        "cancelled_customers_excluded": 0,
+        "cancelled_buckets_excluded": 0
+      }
+    },
+    {
+      "name": "raw_events_window_zero",
+      "config": {
+        "calibration_end": 19744,
+        "holdout_end": null,
+        "period_days": 7.0,
+        "aggregation_window_days": 0,
+        "negative_amount_policy": "Refuse",
+        "zero_tenure_policy": "Exclude"
+      },
+      "transactions": [
+        {
+          "customer_id": 1,
+          "day": 19723,
+          "amount": 12.5
+        },
+        {
+          "customer_id": 1,
+          "day": 19723,
+          "amount": 17.5
+        },
+        {
+          "customer_id": 2,
+          "day": 19723,
+          "amount": 10.0
+        },
+        {
+          "customer_id": 2,
+          "day": 19730,
+          "amount": 20.0
+        },
+        {
+          "customer_id": 2,
+          "day": 19730,
+          "amount": 30.0
+        }
+      ],
+      "expected": {
+        "customers": [
+          {
+            "customer_id": 1,
+            "first_day": 19723,
+            "last_day": 19723,
+            "total_orders": 2,
+            "x": 1,
+            "t_x": 0.0,
+            "t_cal": 3.0,
+            "monetary_mean": 17.5,
+            "total_spend": 30.0,
+            "initial_spend": 12.5
+          },
+          {
+            "customer_id": 2,
+            "first_day": 19723,
+            "last_day": 19730,
+            "total_orders": 3,
+            "x": 2,
+            "t_x": 1.0,
+            "t_cal": 3.0,
+            "monetary_mean": 25.0,
+            "total_spend": 60.0,
+            "initial_spend": 10.0
+          }
+        ],
+        "post_calibration_excluded": 0,
+        "zero_tenure_excluded": 0,
+        "cancelled_customers_excluded": 0,
+        "cancelled_buckets_excluded": 0
+      }
+    },
+    {
+      "name": "weekly_buckets_negative_epoch_days",
+      "config": {
+        "calibration_end": 14,
+        "holdout_end": null,
+        "period_days": 7.0,
+        "aggregation_window_days": 7,
+        "negative_amount_policy": "Refuse",
+        "zero_tenure_policy": "Exclude"
+      },
+      "transactions": [
+        {
+          "customer_id": 7,
+          "day": -14,
+          "amount": 10.0
+        },
+        {
+          "customer_id": 7,
+          "day": -10,
+          "amount": 15.0
+        },
+        {
+          "customer_id": 7,
+          "day": -7,
+          "amount": 30.0
+        },
+        {
+          "customer_id": 7,
+          "day": -2,
+          "amount": 20.0
+        },
+        {
+          "customer_id": 7,
+          "day": 0,
+          "amount": 40.0
+        },
+        {
+          "customer_id": 8,
+          "day": -5,
+          "amount": 12.5
+        },
+        {
+          "customer_id": 8,
+          "day": -1,
+          "amount": 7.5
+        }
+      ],
+      "expected": {
+        "customers": [
+          {
+            "customer_id": 7,
+            "first_day": -14,
+            "last_day": 0,
+            "total_orders": 3,
+            "x": 2,
+            "t_x": 2.0,
+            "t_cal": 4.0,
+            "monetary_mean": 45.0,
+            "total_spend": 115.0,
+            "initial_spend": 25.0
+          },
+          {
+            "customer_id": 8,
+            "first_day": -5,
+            "last_day": -5,
+            "total_orders": 1,
+            "x": 0,
+            "t_x": 0.0,
+            "t_cal": 2.7142857142857144,
+            "monetary_mean": null,
+            "total_spend": 20.0,
+            "initial_spend": 20.0
+          }
+        ],
+        "post_calibration_excluded": 0,
+        "zero_tenure_excluded": 0,
+        "cancelled_customers_excluded": 0,
+        "cancelled_buckets_excluded": 0
+      }
+    },
+    {
+      "name": "net_within_bucket_credit_notes",
+      "config": {
+        "calibration_end": 142,
+        "holdout_end": null,
+        "period_days": 7.0,
+        "aggregation_window_days": 1,
+        "negative_amount_policy": "NetWithinBucket",
+        "zero_tenure_policy": "Exclude"
+      },
+      "transactions": [
+        {
+          "customer_id": 1,
+          "day": 100,
+          "amount": 100.0
+        },
+        {
+          "customer_id": 1,
+          "day": 114,
+          "amount": 80.0
+        },
+        {
+          "customer_id": 1,
+          "day": 114,
+          "amount": -30.0
+        },
+        {
+          "customer_id": 2,
+          "day": 100,
+          "amount": 120.0
+        },
+        {
+          "customer_id": 2,
+          "day": 121,
+          "amount": 60.0
+        },
+        {
+          "customer_id": 2,
+          "day": 121,
+          "amount": -60.0
+        },
+        {
+          "customer_id": 3,
+          "day": 100,
+          "amount": 100.0
+        },
+        {
+          "customer_id": 3,
+          "day": 114,
+          "amount": 75.0
+        },
+        {
+          "customer_id": 3,
+          "day": 128,
+          "amount": -25.0
+        },
+        {
+          "customer_id": 4,
+          "day": 107,
+          "amount": 50.0
+        },
+        {
+          "customer_id": 4,
+          "day": 107,
+          "amount": -50.0
+        },
+        {
+          "customer_id": 5,
+          "day": 107,
+          "amount": 0.0
+        },
+        {
+          "customer_id": 5,
+          "day": 121,
+          "amount": 42.5
+        }
+      ],
+      "expected": {
+        "customers": [
+          {
+            "customer_id": 1,
+            "first_day": 100,
+            "last_day": 114,
+            "total_orders": 2,
+            "x": 1,
+            "t_x": 2.0,
+            "t_cal": 6.0,
+            "monetary_mean": 50.0,
+            "total_spend": 150.0,
+            "initial_spend": 100.0
+          },
+          {
+            "customer_id": 2,
+            "first_day": 100,
+            "last_day": 100,
+            "total_orders": 1,
+            "x": 0,
+            "t_x": 0.0,
+            "t_cal": 6.0,
+            "monetary_mean": null,
+            "total_spend": 120.0,
+            "initial_spend": 120.0
+          },
+          {
+            "customer_id": 3,
+            "first_day": 100,
+            "last_day": 114,
+            "total_orders": 2,
+            "x": 1,
+            "t_x": 2.0,
+            "t_cal": 6.0,
+            "monetary_mean": 75.0,
+            "total_spend": 150.0,
+            "initial_spend": 100.0
+          },
+          {
+            "customer_id": 5,
+            "first_day": 107,
+            "last_day": 121,
+            "total_orders": 2,
+            "x": 1,
+            "t_x": 2.0,
+            "t_cal": 5.0,
+            "monetary_mean": 42.5,
+            "total_spend": 42.5,
+            "initial_spend": 0.0
+          }
+        ],
+        "post_calibration_excluded": 0,
+        "zero_tenure_excluded": 0,
+        "cancelled_customers_excluded": 1,
+        "cancelled_buckets_excluded": 3
+      }
+    },
+    {
+      "name": "keep_signed_credit_notes",
+      "config": {
+        "calibration_end": 142,
+        "holdout_end": null,
+        "period_days": 7.0,
+        "aggregation_window_days": 1,
+        "negative_amount_policy": "KeepSigned",
+        "zero_tenure_policy": "Exclude"
+      },
+      "transactions": [
+        {
+          "customer_id": 1,
+          "day": 100,
+          "amount": 100.0
+        },
+        {
+          "customer_id": 1,
+          "day": 114,
+          "amount": 80.0
+        },
+        {
+          "customer_id": 1,
+          "day": 114,
+          "amount": -30.0
+        },
+        {
+          "customer_id": 2,
+          "day": 100,
+          "amount": 120.0
+        },
+        {
+          "customer_id": 2,
+          "day": 121,
+          "amount": 60.0
+        },
+        {
+          "customer_id": 2,
+          "day": 121,
+          "amount": -60.0
+        },
+        {
+          "customer_id": 3,
+          "day": 100,
+          "amount": 100.0
+        },
+        {
+          "customer_id": 3,
+          "day": 114,
+          "amount": 75.0
+        },
+        {
+          "customer_id": 3,
+          "day": 128,
+          "amount": -25.0
+        },
+        {
+          "customer_id": 4,
+          "day": 107,
+          "amount": 50.0
+        },
+        {
+          "customer_id": 4,
+          "day": 107,
+          "amount": -50.0
+        },
+        {
+          "customer_id": 5,
+          "day": 107,
+          "amount": 0.0
+        },
+        {
+          "customer_id": 5,
+          "day": 121,
+          "amount": 42.5
+        }
+      ],
+      "expected": {
+        "customers": [
+          {
+            "customer_id": 1,
+            "first_day": 100,
+            "last_day": 114,
+            "total_orders": 2,
+            "x": 1,
+            "t_x": 2.0,
+            "t_cal": 6.0,
+            "monetary_mean": 50.0,
+            "total_spend": 150.0,
+            "initial_spend": 100.0
+          },
+          {
+            "customer_id": 2,
+            "first_day": 100,
+            "last_day": 121,
+            "total_orders": 2,
+            "x": 1,
+            "t_x": 3.0,
+            "t_cal": 6.0,
+            "monetary_mean": 0.0,
+            "total_spend": 120.0,
+            "initial_spend": 120.0
+          },
+          {
+            "customer_id": 3,
+            "first_day": 100,
+            "last_day": 128,
+            "total_orders": 3,
+            "x": 2,
+            "t_x": 4.0,
+            "t_cal": 6.0,
+            "monetary_mean": 25.0,
+            "total_spend": 150.0,
+            "initial_spend": 100.0
+          },
+          {
+            "customer_id": 4,
+            "first_day": 107,
+            "last_day": 107,
+            "total_orders": 1,
+            "x": 0,
+            "t_x": 0.0,
+            "t_cal": 5.0,
+            "monetary_mean": null,
+            "total_spend": 0.0,
+            "initial_spend": 0.0
+          },
+          {
+            "customer_id": 5,
+            "first_day": 107,
+            "last_day": 121,
+            "total_orders": 2,
+            "x": 1,
+            "t_x": 2.0,
+            "t_cal": 5.0,
+            "monetary_mean": 42.5,
+            "total_spend": 42.5,
+            "initial_spend": 0.0
+          }
+        ],
+        "post_calibration_excluded": 0,
+        "zero_tenure_excluded": 0,
+        "cancelled_customers_excluded": 0,
+        "cancelled_buckets_excluded": 0
+      }
+    }
+  ],
+  "cbs_split_cases": [
+    {
+      "name": "calibration_holdout_net_credit_notes",
+      "config": {
+        "calibration_end": 19813,
+        "holdout_end": 19904,
+        "period_days": 7.0,
+        "aggregation_window_days": 1,
+        "negative_amount_policy": "NetWithinBucket",
+        "zero_tenure_policy": "Exclude"
+      },
+      "transactions": [
+        {
+          "customer_id": 101,
+          "day": 19723,
+          "amount": 50.0
+        },
+        {
+          "customer_id": 101,
+          "day": 19723,
+          "amount": 25.0
+        },
+        {
+          "customer_id": 101,
+          "day": 19754,
+          "amount": 60.0
+        },
+        {
+          "customer_id": 101,
+          "day": 19828,
+          "amount": 80.0
+        },
+        {
+          "customer_id": 101,
+          "day": 19828,
+          "amount": -20.0
+        },
+        {
+          "customer_id": 101,
+          "day": 19853,
+          "amount": 45.0
+        },
+        {
+          "customer_id": 101,
+          "day": 19909,
+          "amount": 999.0
+        },
+        {
+          "customer_id": 102,
+          "day": 19737,
+          "amount": 30.0
+        },
+        {
+          "customer_id": 103,
+          "day": 19730,
+          "amount": 40.0
+        },
+        {
+          "customer_id": 103,
+          "day": 19797,
+          "amount": 55.0
+        },
+        {
+          "customer_id": 103,
+          "day": 19828,
+          "amount": -15.0
+        },
+        {
+          "customer_id": 104,
+          "day": 19813,
+          "amount": 20.0
+        },
+        {
+          "customer_id": 104,
+          "day": 19828,
+          "amount": 30.0
+        },
+        {
+          "customer_id": 105,
+          "day": 19828,
+          "amount": 70.0
+        },
+        {
+          "customer_id": 106,
+          "day": 19754,
+          "amount": 50.0
+        },
+        {
+          "customer_id": 106,
+          "day": 19754,
+          "amount": -50.0
+        },
+        {
+          "customer_id": 106,
+          "day": 19828,
+          "amount": 90.0
+        }
+      ],
+      "expected": {
+        "customers": [
+          {
+            "calibration": {
+              "customer_id": 101,
+              "first_day": 19723,
+              "last_day": 19754,
+              "total_orders": 2,
+              "x": 1,
+              "t_x": 4.428571428571429,
+              "t_cal": 12.857142857142858,
+              "monetary_mean": 60.0,
+              "total_spend": 135.0,
+              "initial_spend": 75.0
+            },
+            "holdout_transactions": 2,
+            "holdout_spend": 105.0,
+            "holdout_duration": 13.0
+          },
+          {
+            "calibration": {
+              "customer_id": 102,
+              "first_day": 19737,
+              "last_day": 19737,
+              "total_orders": 1,
+              "x": 0,
+              "t_x": 0.0,
+              "t_cal": 10.857142857142858,
+              "monetary_mean": null,
+              "total_spend": 30.0,
+              "initial_spend": 30.0
+            },
+            "holdout_transactions": 0,
+            "holdout_spend": 0.0,
+            "holdout_duration": 13.0
+          },
+          {
+            "calibration": {
+              "customer_id": 103,
+              "first_day": 19730,
+              "last_day": 19797,
+              "total_orders": 2,
+              "x": 1,
+              "t_x": 9.571428571428571,
+              "t_cal": 11.857142857142858,
+              "monetary_mean": 55.0,
+              "total_spend": 95.0,
+              "initial_spend": 40.0
+            },
+            "holdout_transactions": 0,
+            "holdout_spend": -15.0,
+            "holdout_duration": 13.0
+          }
+        ],
+        "post_holdout_excluded": 1,
+        "zero_tenure_excluded": 1,
+        "holdout_only_customers_excluded": 1,
+        "cancelled_customers_excluded": 1,
+        "cancelled_buckets_excluded": 2
+      }
+    },
+    {
+      "name": "calibration_holdout_keep_signed_keep_zero_tenure",
+      "config": {
+        "calibration_end": 19813,
+        "holdout_end": 19904,
+        "period_days": 30.0,
+        "aggregation_window_days": 7,
+        "negative_amount_policy": "KeepSigned",
+        "zero_tenure_policy": "Keep"
+      },
+      "transactions": [
+        {
+          "customer_id": 101,
+          "day": 19723,
+          "amount": 50.0
+        },
+        {
+          "customer_id": 101,
+          "day": 19723,
+          "amount": 25.0
+        },
+        {
+          "customer_id": 101,
+          "day": 19754,
+          "amount": 60.0
+        },
+        {
+          "customer_id": 101,
+          "day": 19828,
+          "amount": 80.0
+        },
+        {
+          "customer_id": 101,
+          "day": 19828,
+          "amount": -20.0
+        },
+        {
+          "customer_id": 101,
+          "day": 19853,
+          "amount": 45.0
+        },
+        {
+          "customer_id": 101,
+          "day": 19909,
+          "amount": 999.0
+        },
+        {
+          "customer_id": 102,
+          "day": 19737,
+          "amount": 30.0
+        },
+        {
+          "customer_id": 103,
+          "day": 19730,
+          "amount": 40.0
+        },
+        {
+          "customer_id": 103,
+          "day": 19797,
+          "amount": 55.0
+        },
+        {
+          "customer_id": 103,
+          "day": 19828,
+          "amount": -15.0
+        },
+        {
+          "customer_id": 104,
+          "day": 19813,
+          "amount": 20.0
+        },
+        {
+          "customer_id": 104,
+          "day": 19828,
+          "amount": 30.0
+        },
+        {
+          "customer_id": 105,
+          "day": 19828,
+          "amount": 70.0
+        },
+        {
+          "customer_id": 106,
+          "day": 19754,
+          "amount": 50.0
+        },
+        {
+          "customer_id": 106,
+          "day": 19754,
+          "amount": -50.0
+        },
+        {
+          "customer_id": 106,
+          "day": 19828,
+          "amount": 90.0
+        }
+      ],
+      "expected": {
+        "customers": [
+          {
+            "calibration": {
+              "customer_id": 101,
+              "first_day": 19723,
+              "last_day": 19754,
+              "total_orders": 2,
+              "x": 1,
+              "t_x": 1.0333333333333334,
+              "t_cal": 3.0,
+              "monetary_mean": 60.0,
+              "total_spend": 135.0,
+              "initial_spend": 75.0
+            },
+            "holdout_transactions": 2,
+            "holdout_spend": 105.0,
+            "holdout_duration": 3.033333333333333
+          },
+          {
+            "calibration": {
+              "customer_id": 102,
+              "first_day": 19737,
+              "last_day": 19737,
+              "total_orders": 1,
+              "x": 0,
+              "t_x": 0.0,
+              "t_cal": 2.533333333333333,
+              "monetary_mean": null,
+              "total_spend": 30.0,
+              "initial_spend": 30.0
+            },
+            "holdout_transactions": 0,
+            "holdout_spend": 0.0,
+            "holdout_duration": 3.033333333333333
+          },
+          {
+            "calibration": {
+              "customer_id": 103,
+              "first_day": 19730,
+              "last_day": 19797,
+              "total_orders": 2,
+              "x": 1,
+              "t_x": 2.2333333333333334,
+              "t_cal": 2.7666666666666666,
+              "monetary_mean": 55.0,
+              "total_spend": 95.0,
+              "initial_spend": 40.0
+            },
+            "holdout_transactions": 1,
+            "holdout_spend": -15.0,
+            "holdout_duration": 3.033333333333333
+          },
+          {
+            "calibration": {
+              "customer_id": 104,
+              "first_day": 19813,
+              "last_day": 19813,
+              "total_orders": 1,
+              "x": 0,
+              "t_x": 0.0,
+              "t_cal": 0.0,
+              "monetary_mean": null,
+              "total_spend": 20.0,
+              "initial_spend": 20.0
+            },
+            "holdout_transactions": 1,
+            "holdout_spend": 30.0,
+            "holdout_duration": 3.033333333333333
+          },
+          {
+            "calibration": {
+              "customer_id": 106,
+              "first_day": 19754,
+              "last_day": 19754,
+              "total_orders": 1,
+              "x": 0,
+              "t_x": 0.0,
+              "t_cal": 1.9666666666666666,
+              "monetary_mean": null,
+              "total_spend": 0.0,
+              "initial_spend": 0.0
+            },
+            "holdout_transactions": 1,
+            "holdout_spend": 90.0,
+            "holdout_duration": 3.033333333333333
+          }
+        ],
+        "post_holdout_excluded": 1,
+        "zero_tenure_excluded": 0,
+        "holdout_only_customers_excluded": 1,
+        "cancelled_customers_excluded": 0,
+        "cancelled_buckets_excluded": 0
+      }
+    }
+  ],
+  "bgbb_cases": [
+    {
+      "name": "annual_calendar_full_window",
+      "config": {
+        "opportunity_boundaries": [
+          18262,
+          18628,
+          18993,
+          19358,
+          19723,
+          20089,
+          20454
+        ],
+        "first_opportunity": 0,
+        "last_opportunity": 5,
+        "negative_amount_policy": "Refuse",
+        "zero_opportunity_policy": "Exclude"
+      },
+      "transactions": [
+        {
+          "customer_id": 1,
+          "day": 18261,
+          "amount": 10.0
+        },
+        {
+          "customer_id": 1,
+          "day": 20454,
+          "amount": 10.0
+        },
+        {
+          "customer_id": 1,
+          "day": 18321,
+          "amount": 50.0
+        },
+        {
+          "customer_id": 1,
+          "day": 18696,
+          "amount": 30.0
+        },
+        {
+          "customer_id": 1,
+          "day": 18951,
+          "amount": 45.0
+        },
+        {
+          "customer_id": 1,
+          "day": 19782,
+          "amount": 65.0
+        },
+        {
+          "customer_id": 2,
+          "day": 18447,
+          "amount": 25.0
+        },
+        {
+          "customer_id": 3,
+          "day": 19144,
+          "amount": 40.0
+        },
+        {
+          "customer_id": 3,
+          "day": 19358,
+          "amount": 50.0
+        },
+        {
+          "customer_id": 3,
+          "day": 20453,
+          "amount": 70.0
+        },
+        {
+          "customer_id": 4,
+          "day": 20213,
+          "amount": 35.0
+        }
+      ],
+      "expected": {
+        "customers": [
+          {
+            "customer_id": 1,
+            "x": 2,
+            "t_x": 4,
+            "n": 5,
+            "monetary_mean": 70.0
+          },
+          {
+            "customer_id": 2,
+            "x": 0,
+            "t_x": 0,
+            "n": 5,
+            "monetary_mean": null
+          },
+          {
+            "customer_id": 3,
+            "x": 2,
+            "t_x": 3,
+            "n": 3,
+            "monetary_mean": 60.0
+          }
+        ],
+        "out_of_window_excluded": 2,
+        "zero_opportunity_excluded": 1,
+        "cancelled_customers_excluded": 0,
+        "cancelled_opportunities_excluded": 0
+      }
+    },
+    {
+      "name": "annual_calendar_sub_window",
+      "config": {
+        "opportunity_boundaries": [
+          18262,
+          18628,
+          18993,
+          19358,
+          19723,
+          20089,
+          20454
+        ],
+        "first_opportunity": 1,
+        "last_opportunity": 4,
+        "negative_amount_policy": "Refuse",
+        "zero_opportunity_policy": "Exclude"
+      },
+      "transactions": [
+        {
+          "customer_id": 1,
+          "day": 18261,
+          "amount": 10.0
+        },
+        {
+          "customer_id": 1,
+          "day": 20454,
+          "amount": 10.0
+        },
+        {
+          "customer_id": 1,
+          "day": 18321,
+          "amount": 50.0
+        },
+        {
+          "customer_id": 1,
+          "day": 18696,
+          "amount": 30.0
+        },
+        {
+          "customer_id": 1,
+          "day": 18951,
+          "amount": 45.0
+        },
+        {
+          "customer_id": 1,
+          "day": 19782,
+          "amount": 65.0
+        },
+        {
+          "customer_id": 2,
+          "day": 18447,
+          "amount": 25.0
+        },
+        {
+          "customer_id": 3,
+          "day": 19144,
+          "amount": 40.0
+        },
+        {
+          "customer_id": 3,
+          "day": 19358,
+          "amount": 50.0
+        },
+        {
+          "customer_id": 3,
+          "day": 20453,
+          "amount": 70.0
+        },
+        {
+          "customer_id": 4,
+          "day": 20213,
+          "amount": 35.0
+        }
+      ],
+      "expected": {
+        "customers": [
+          {
+            "customer_id": 1,
+            "x": 1,
+            "t_x": 3,
+            "n": 3,
+            "monetary_mean": 65.0
+          },
+          {
+            "customer_id": 3,
+            "x": 1,
+            "t_x": 1,
+            "n": 2,
+            "monetary_mean": 50.0
+          }
+        ],
+        "out_of_window_excluded": 6,
+        "zero_opportunity_excluded": 0,
+        "cancelled_customers_excluded": 0,
+        "cancelled_opportunities_excluded": 0
+      }
+    },
+    {
+      "name": "uniform_opportunities_net_returns",
+      "config": {
+        "opportunity_boundaries": [
+          0,
+          30,
+          60,
+          90,
+          120
+        ],
+        "first_opportunity": 0,
+        "last_opportunity": 3,
+        "negative_amount_policy": "NetWithinBucket",
+        "zero_opportunity_policy": "Exclude"
+      },
+      "transactions": [
+        {
+          "customer_id": 11,
+          "day": 5,
+          "amount": 100.0
+        },
+        {
+          "customer_id": 11,
+          "day": 35,
+          "amount": 80.0
+        },
+        {
+          "customer_id": 11,
+          "day": 40,
+          "amount": -20.0
+        },
+        {
+          "customer_id": 11,
+          "day": 95,
+          "amount": 50.0
+        },
+        {
+          "customer_id": 11,
+          "day": 100,
+          "amount": -50.0
+        },
+        {
+          "customer_id": 12,
+          "day": 10,
+          "amount": 40.0
+        },
+        {
+          "customer_id": 12,
+          "day": 20,
+          "amount": -40.0
+        }
+      ],
+      "expected": {
+        "customers": [
+          {
+            "customer_id": 11,
+            "x": 1,
+            "t_x": 1,
+            "n": 3,
+            "monetary_mean": 60.0
+          }
+        ],
+        "out_of_window_excluded": 0,
+        "zero_opportunity_excluded": 0,
+        "cancelled_customers_excluded": 1,
+        "cancelled_opportunities_excluded": 2
+      }
+    }
+  ],
+  "sbg_cohort_cases": [
+    {
+      "name": "single_cohort_30d_right_censored",
+      "observation_end": 150,
+      "period_days": 30.0,
+      "subscriptions": [
+        {
+          "start_day": 0,
+          "end_day": 0
+        },
+        {
+          "start_day": 0,
+          "end_day": 29
+        },
+        {
+          "start_day": 0,
+          "end_day": 30
+        },
+        {
+          "start_day": 0,
+          "end_day": 59
+        },
+        {
+          "start_day": 0,
+          "end_day": 60
+        },
+        {
+          "start_day": 0,
+          "end_day": 89
+        },
+        {
+          "start_day": 0,
+          "end_day": 90
+        },
+        {
+          "start_day": 0,
+          "end_day": 120
+        },
+        {
+          "start_day": 0,
+          "end_day": 160
+        },
+        {
+          "start_day": 0,
+          "end_day": null
+        },
+        {
+          "start_day": 151,
+          "end_day": null
+        }
+      ],
+      "expected": {
+        "cohort_start_day": 0,
+        "earliest_start_day": 0,
+        "latest_start_day": 0,
+        "survivors": [
+          10,
+          8,
+          6,
+          4,
+          3,
+          2
+        ],
+        "post_observation_excluded": 1,
+        "survival_rates": [
+          1.0,
+          0.8,
+          0.6,
+          0.4,
+          0.3,
+          0.2
+        ],
+        "retention_rates": [
+          0.8,
+          0.75,
+          0.6666666666666666,
+          0.75,
+          0.6666666666666666
+        ]
+      }
+    },
+    {
+      "name": "staggered_start_common_horizon",
+      "observation_end": 90,
+      "period_days": 30.0,
+      "subscriptions": [
+        {
+          "start_day": 0,
+          "end_day": null
+        },
+        {
+          "start_day": 5,
+          "end_day": 20
+        },
+        {
+          "start_day": 10,
+          "end_day": 45
+        },
+        {
+          "start_day": 14,
+          "end_day": null
+        },
+        {
+          "start_day": 14,
+          "end_day": 74
+        }
+      ],
+      "expected": {
+        "cohort_start_day": 0,
+        "earliest_start_day": 0,
+        "latest_start_day": 14,
+        "survivors": [
+          5,
+          4,
+          3
+        ],
+        "post_observation_excluded": 0,
+        "survival_rates": [
+          1.0,
+          0.8,
+          0.6
+        ],
+        "retention_rates": [
+          0.8,
+          0.75
+        ]
+      }
+    },
+    {
+      "name": "fractional_year_36525_period",
+      "observation_end": 1461,
+      "period_days": 365.25,
+      "subscriptions": [
+        {
+          "start_day": 0,
+          "end_day": 365
+        },
+        {
+          "start_day": 0,
+          "end_day": 366
+        },
+        {
+          "start_day": 0,
+          "end_day": 731
+        },
+        {
+          "start_day": 0,
+          "end_day": 1096
+        },
+        {
+          "start_day": 0,
+          "end_day": null
+        }
+      ],
+      "expected": {
+        "cohort_start_day": 0,
+        "earliest_start_day": 0,
+        "latest_start_day": 0,
+        "survivors": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "post_observation_excluded": 0,
+        "survival_rates": [
+          1.0,
+          0.8,
+          0.6,
+          0.4,
+          0.2
+        ],
+        "retention_rates": [
+          0.8,
+          0.75,
+          0.6666666666666666,
+          0.5
+        ]
+      }
+    }
+  ],
+  "sbg_matrix_cases": [
+    {
+      "name": "calendar_month_triangle",
+      "observation_end": 19904,
+      "period_days": 30.0,
+      "grouping": {
+        "kind": "CalendarMonth"
+      },
+      "subscriptions": [
+        {
+          "start_day": 19727,
+          "end_day": 19742
+        },
+        {
+          "start_day": 19732,
+          "end_day": 19778
+        },
+        {
+          "start_day": 19737,
+          "end_day": null
+        },
+        {
+          "start_day": 19763,
+          "end_day": 19802
+        },
+        {
+          "start_day": 19782,
+          "end_day": null
+        },
+        {
+          "start_day": 19797,
+          "end_day": 19833
+        },
+        {
+          "start_day": 19807,
+          "end_day": null
+        },
+        {
+          "start_day": 19909,
+          "end_day": null
+        }
+      ],
+      "expected": {
+        "cohorts": [
+          {
+            "cohort_start_day": 19723,
+            "earliest_start_day": 19727,
+            "latest_start_day": 19737,
+            "survivors": [
+              3,
+              2,
+              1,
+              1,
+              1,
+              1
+            ],
+            "post_observation_excluded": 0,
+            "survival_rates": [
+              1.0,
+              0.6666666666666666,
+              0.3333333333333333,
+              0.3333333333333333,
+              0.3333333333333333,
+              0.3333333333333333
+            ],
+            "retention_rates": [
+              0.6666666666666666,
+              0.5,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "cohort_start_day": 19754,
+            "earliest_start_day": 19763,
+            "latest_start_day": 19782,
+            "survivors": [
+              2,
+              2,
+              1,
+              1,
+              1
+            ],
+            "post_observation_excluded": 0,
+            "survival_rates": [
+              1.0,
+              1.0,
+              0.5,
+              0.5,
+              0.5
+            ],
+            "retention_rates": [
+              1.0,
+              0.5,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "cohort_start_day": 19783,
+            "earliest_start_day": 19797,
+            "latest_start_day": 19807,
+            "survivors": [
+              2,
+              2,
+              1,
+              1
+            ],
+            "post_observation_excluded": 0,
+            "survival_rates": [
+              1.0,
+              1.0,
+              0.5,
+              0.5
+            ],
+            "retention_rates": [
+              1.0,
+              0.5,
+              1.0
+            ]
+          }
+        ],
+        "post_observation_excluded": 1
+      }
+    },
+    {
+      "name": "calendar_quarter_grouping",
+      "observation_end": 19996,
+      "period_days": 30.0,
+      "grouping": {
+        "kind": "CalendarQuarter"
+      },
+      "subscriptions": [
+        {
+          "start_day": 19727,
+          "end_day": 19742
+        },
+        {
+          "start_day": 19732,
+          "end_day": 19778
+        },
+        {
+          "start_day": 19737,
+          "end_day": null
+        },
+        {
+          "start_day": 19763,
+          "end_day": 19802
+        },
+        {
+          "start_day": 19782,
+          "end_day": null
+        },
+        {
+          "start_day": 19797,
+          "end_day": 19833
+        },
+        {
+          "start_day": 19807,
+          "end_day": null
+        },
+        {
+          "start_day": 19909,
+          "end_day": null
+        },
+        {
+          "start_day": 19818,
+          "end_day": null
+        },
+        {
+          "start_day": 19844,
+          "end_day": 19879
+        }
+      ],
+      "expected": {
+        "cohorts": [
+          {
+            "cohort_start_day": 19723,
+            "earliest_start_day": 19727,
+            "latest_start_day": 19807,
+            "survivors": [
+              7,
+              6,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "post_observation_excluded": 0,
+            "survival_rates": [
+              1.0,
+              0.8571428571428571,
+              0.42857142857142855,
+              0.42857142857142855,
+              0.42857142857142855,
+              0.42857142857142855,
+              0.42857142857142855
+            ],
+            "retention_rates": [
+              0.8571428571428571,
+              0.5,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "cohort_start_day": 19814,
+            "earliest_start_day": 19818,
+            "latest_start_day": 19844,
+            "survivors": [
+              2,
+              2,
+              1,
+              1,
+              1,
+              1
+            ],
+            "post_observation_excluded": 0,
+            "survival_rates": [
+              1.0,
+              1.0,
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ],
+            "retention_rates": [
+              1.0,
+              0.5,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "cohort_start_day": 19905,
+            "earliest_start_day": 19909,
+            "latest_start_day": 19909,
+            "survivors": [
+              1,
+              1,
+              1
+            ],
+            "post_observation_excluded": 0,
+            "survival_rates": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "retention_rates": [
+              1.0,
+              1.0
+            ]
+          }
+        ],
+        "post_observation_excluded": 0
+      }
+    },
+    {
+      "name": "fixed_days_negative_epoch",
+      "observation_end": 30,
+      "period_days": 7.0,
+      "grouping": {
+        "kind": "FixedDays",
+        "window_days": 7
+      },
+      "subscriptions": [
+        {
+          "start_day": -14,
+          "end_day": -5
+        },
+        {
+          "start_day": -10,
+          "end_day": null
+        },
+        {
+          "start_day": -7,
+          "end_day": 5
+        },
+        {
+          "start_day": -1,
+          "end_day": null
+        }
+      ],
+      "expected": {
+        "cohorts": [
+          {
+            "cohort_start_day": -14,
+            "earliest_start_day": -14,
+            "latest_start_day": -10,
+            "survivors": [
+              2,
+              2,
+              1,
+              1,
+              1,
+              1
+            ],
+            "post_observation_excluded": 0,
+            "survival_rates": [
+              1.0,
+              1.0,
+              0.5,
+              0.5,
+              0.5,
+              0.5
+            ],
+            "retention_rates": [
+              1.0,
+              0.5,
+              1.0,
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "cohort_start_day": -7,
+            "earliest_start_day": -7,
+            "latest_start_day": -1,
+            "survivors": [
+              2,
+              2,
+              1,
+              1,
+              1
+            ],
+            "post_observation_excluded": 0,
+            "survival_rates": [
+              1.0,
+              1.0,
+              0.5,
+              0.5,
+              0.5
+            ],
+            "retention_rates": [
+              1.0,
+              0.5,
+              1.0,
+              1.0
+            ]
+          }
+        ],
+        "post_observation_excluded": 0
+      }
+    }
+  ],
+  "rfm_cases": [
+    {
+      "name": "rfm_sum_windowed_net_returns",
+      "config": {
+        "as_of_day": 130,
+        "window_start": 100,
+        "aggregation_window_days": 1,
+        "negative_amount_policy": "NetWithinBucket",
+        "monetary_aggregation": "Sum"
+      },
+      "transactions": [
+        {
+          "customer_id": 1,
+          "day": 90,
+          "amount": 50.0
+        },
+        {
+          "customer_id": 1,
+          "day": 100,
+          "amount": 25.0
+        },
+        {
+          "customer_id": 1,
+          "day": 100,
+          "amount": 75.0
+        },
+        {
+          "customer_id": 1,
+          "day": 120,
+          "amount": 50.0
+        },
+        {
+          "customer_id": 1,
+          "day": 135,
+          "amount": 200.0
+        },
+        {
+          "customer_id": 2,
+          "day": 110,
+          "amount": 80.0
+        },
+        {
+          "customer_id": 2,
+          "day": 125,
+          "amount": -20.0
+        },
+        {
+          "customer_id": 3,
+          "day": 128,
+          "amount": 40.0
+        },
+        {
+          "customer_id": 3,
+          "day": 128,
+          "amount": -40.0
+        },
+        {
+          "customer_id": 4,
+          "day": 130,
+          "amount": 15.0
+        }
+      ],
+      "expected": {
+        "customers": [
+          {
+            "customer_id": 1,
+            "recency_days": 10.0,
+            "frequency": 2,
+            "monetary": 150.0
+          },
+          {
+            "customer_id": 2,
+            "recency_days": 20.0,
+            "frequency": 1,
+            "monetary": 60.0
+          },
+          {
+            "customer_id": 4,
+            "recency_days": 0.0,
+            "frequency": 1,
+            "monetary": 15.0
+          }
+        ],
+        "out_of_window_excluded": 2,
+        "cancelled_customers_excluded": 1,
+        "cancelled_buckets_excluded": 2
+      }
+    },
+    {
+      "name": "rfm_mean_windowed_net_returns",
+      "config": {
+        "as_of_day": 130,
+        "window_start": 100,
+        "aggregation_window_days": 1,
+        "negative_amount_policy": "NetWithinBucket",
+        "monetary_aggregation": "Mean"
+      },
+      "transactions": [
+        {
+          "customer_id": 1,
+          "day": 90,
+          "amount": 50.0
+        },
+        {
+          "customer_id": 1,
+          "day": 100,
+          "amount": 25.0
+        },
+        {
+          "customer_id": 1,
+          "day": 100,
+          "amount": 75.0
+        },
+        {
+          "customer_id": 1,
+          "day": 120,
+          "amount": 50.0
+        },
+        {
+          "customer_id": 1,
+          "day": 135,
+          "amount": 200.0
+        },
+        {
+          "customer_id": 2,
+          "day": 110,
+          "amount": 80.0
+        },
+        {
+          "customer_id": 2,
+          "day": 125,
+          "amount": -20.0
+        },
+        {
+          "customer_id": 3,
+          "day": 128,
+          "amount": 40.0
+        },
+        {
+          "customer_id": 3,
+          "day": 128,
+          "amount": -40.0
+        },
+        {
+          "customer_id": 4,
+          "day": 130,
+          "amount": 15.0
+        }
+      ],
+      "expected": {
+        "customers": [
+          {
+            "customer_id": 1,
+            "recency_days": 10.0,
+            "frequency": 2,
+            "monetary": 75.0
+          },
+          {
+            "customer_id": 2,
+            "recency_days": 20.0,
+            "frequency": 1,
+            "monetary": 60.0
+          },
+          {
+            "customer_id": 4,
+            "recency_days": 0.0,
+            "frequency": 1,
+            "monetary": 15.0
+          }
+        ],
+        "out_of_window_excluded": 2,
+        "cancelled_customers_excluded": 1,
+        "cancelled_buckets_excluded": 2
+      }
+    },
+    {
+      "name": "rfm_weekly_bucket_max_day_recency",
+      "config": {
+        "as_of_day": 25,
+        "window_start": null,
+        "aggregation_window_days": 7,
+        "negative_amount_policy": "Refuse",
+        "monetary_aggregation": "Sum"
+      },
+      "transactions": [
+        {
+          "customer_id": 10,
+          "day": 0,
+          "amount": 20.0
+        },
+        {
+          "customer_id": 10,
+          "day": 5,
+          "amount": 30.0
+        },
+        {
+          "customer_id": 10,
+          "day": 14,
+          "amount": 40.0
+        },
+        {
+          "customer_id": 10,
+          "day": 19,
+          "amount": 60.0
+        }
+      ],
+      "expected": {
+        "customers": [
+          {
+            "customer_id": 10,
+            "recency_days": 6.0,
+            "frequency": 2,
+            "monetary": 150.0
+          }
+        ],
+        "out_of_window_excluded": 0,
+        "cancelled_customers_excluded": 0,
+        "cancelled_buckets_excluded": 0
+      }
+    }
+  ]
+}

@@ -129,8 +129,7 @@ pub(crate) struct LimitFit {
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Interior {
     /// The maximum, `alpha = d_1 d_2 / Delta` and `beta = s_1 d_2 / Delta` with `Delta = d_1 s_1 - d_2 s_0`. The fit
-    /// keeps the search's point; the tests read these shapes.
-    #[cfg_attr(not(all(test, repository_tests)), allow(dead_code))]
+    /// takes these shapes as its final step after the interior maximum qualifies.
     pub(crate) parameters: Parameters,
     /// The total log likelihood at the maximum.
     pub(crate) log_likelihood: f64,

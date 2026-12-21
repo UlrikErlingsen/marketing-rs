@@ -68,10 +68,10 @@ fn many_distinct_levels_are_refused_before_dummy_columns_are_built() {
         name: "group",
         data: Data::Categorical(&levels),
     }];
-    // Allow 1 MB more than the inputs. The old code collected all 200,000
-    // distinct levels into its sorted level set before counting design terms,
-    // and that set alone exceeds this budget, so it aborted there. The new code
-    // stops counting levels once the 64-term limit is passed.
+    // Allow 1 MB more than the inputs. A sorted set of all 200,000 distinct
+    // levels, collected before the design terms are counted, exceeds this
+    // budget by itself. `prepare` must stop counting levels once the 64-term
+    // limit is passed.
     LIMIT.store(LIVE.load(Ordering::SeqCst) + (1 << 20), Ordering::SeqCst);
     let start = Instant::now();
     let refused = logistic::prepare(&columns, &outcomes).unwrap_err();

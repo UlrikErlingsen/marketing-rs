@@ -11,9 +11,9 @@ The folder also holds the measurement scripts for gamma-gamma fit status and lim
 - `unseen_bases.py`: generates 1,200 synthetic customer bases (200 each across six families: ordinary interior draws,
   small weighted interior draws, common spend rate, subscription plans, heavy-tail fixed prices, and near-boundary
   draws; seed `20261206`) and four timing bases of 100, 1,000, 10,000 and 100,000 rows.
-- `study.rs` and `build.py`: compile against a checkout before or after gamma-gamma fit status, fit every base (`fit`
-  mode) and time `gamma_gamma::fit` in release mode (`time` mode, median of five runs after one warmup).
-- `distance.py`: compares checked means before and after fit status and measures the relative distance between
+- `study.rs` and `build.py`: compile against a checkout whose gamma-gamma fit reports a status or one whose fit
+  reports none, fit every base (`fit` mode) and time `gamma_gamma::fit` in release mode (`time` mode, median of five runs after one warmup).
+- `distance.py`: compares the checked means of a fit without a status and of a fit with one, and measures the relative distance between
   limit-model means and search-point means (`population_mean(fit.parameters())` and
   `conditional_mean(fit.parameters(), x, m)`) on every `AtModelLimit` base.
 - `oracle.py`: an independent 24-start bounded Nelder-Mead search with 40-digit mpmath Newton polish, Hessian
@@ -21,8 +21,9 @@ The folder also holds the measurement scripts for gamma-gamma fit status and lim
 
 ## Recorded run, 2026-12-06
 
-Linux x86_64, rustc 1.100.0, release builds, Python 3.14.4, mpmath 1.4.1 (Python backend). These are observations on
-the sample generated with seed `20261206`.
+Linux x86_64, rustc 1.100.0, release builds, Python 3.14.4, mpmath 1.4.1 (Python backend). "Before" is a gamma-gamma
+fit that reports no status; "after" reports the status. These are observations on the sample generated with seed
+`20261206`.
 
 - **Unseen sample (1,200 bases, 63,732 histories):**
   - Statuses: 567 `InteriorMaximum`, 212 `AtModelLimit(CommonSpendRate)`, 421 `AtModelLimit(NoSpendVariation)`.

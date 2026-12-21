@@ -23,9 +23,9 @@ x86_64.
 
 ## Recorded run, 2026-11-19
 
-Linux x86_64, rustc 1.100.0, release builds. "Before" is the library before the change; "after" divides every
-weight by the largest, starts the BG/NBD search from the weighted median observation age and leaves out histories
-of weight zero. 88 fits in each run.
+Linux x86_64, rustc 1.100.0, release builds. "After" divides every weight by the largest, starts the BG/NBD search
+from the weighted median observation age and leaves out histories of weight zero; "before" does none of the three.
+88 fits in each run.
 
 | Comparison | Largest change of a log parameter, converged fits | Largest relative change of the total log likelihood | Largest covariance change relative to sqrt(c_ii c_jj) | Flags changed |
 |---|---|---|---|---|
@@ -33,16 +33,15 @@ of weight zero. 88 fits in each run.
 | After, weights times 0.1, 7.3, 1/sqrt(2), 1e-150, 3.3e200 or 1e-300, against after at the weights as drawn | 5.28e-6 | 1.5e-13 | 6.2e-5 | 0 |
 | After, weights times 3 | 0 (identical) | 1.8e-16 | 2.2e-16 | 0 |
 
-These are observations on this sample. At the factors 1e-150 and 1e-300 every BG/NBD fit has no covariance:
-the pivot threshold of `1e-8` applies to the total information over the weights as given, which those factors make
-tiny. The sum of the fit times was 16.2 s before and 17.3 s after, with other work running, so these times are not a
+These are observations on this sample. In this study the BG/NBD covariance is the inverse of central differences
+of the likelihood, with a pivot threshold of `1e-8` on the total information over the weights as given. The factors
+1e-150 and 1e-300 make that information tiny, so at those factors every BG/NBD fit has no covariance. The sum of the fit times was 16.2 s before and 17.3 s after, with other work running, so these times are not a
 timing measurement. A rerun on 2026-11-20 with the same `inputs.tsv` gave the same table.
 
 ## Equal weights, 2026-11-20
 
-Linux x86_64, rustc 1.100.0. Every distinct history of the 88 bases once, all with the same weight, before and after
-the change. After the change, equal weights of any size give the fit of unit weights; before, a weight other than 1
-gave another fit. 44 bases of each model; 27 of the BG/NBD fits have a covariance.
+Linux x86_64, rustc 1.100.0. Every distinct history of the 88 bases once, all with the same weight, with both fits.
+After, equal weights of any size give the fit of unit weights; before, a weight other than 1 gives another fit. 44 bases of each model; 27 of the BG/NBD fits have a covariance.
 
 | Weight | BG/NBD parameters equal by bits | Largest change of a BG/NBD log parameter | BG/NBD covariances equal by bits | Largest covariance change relative to sqrt(c_ii c_jj) | BG/BB parameters equal by bits | Largest relative change of the BG/BB total log likelihood |
 |---|---|---|---|---|---|---|
@@ -55,7 +54,7 @@ No flag changed. With a weight of 2 the total log likelihood keeps its bits in b
 
 ## Row order and copies, 2026-11-20
 
-Linux x86_64, rustc 1.100.0, the library after the change. The `order-inputs.tsv` of this run has SHA-256
+Linux x86_64, rustc 1.100.0, the "after" fit. The `order-inputs.tsv` of this run has SHA-256
 `68996a935298fc4473f81614e645515940f6912ff16088eeea33126bbff36c96` (65,617 rows), made with Python 3.14.4. 16 BG/NBD
 and 12 BG/BB bases; the forecasts compared are, for each distinct history, the probability of being active and the
 expected purchases over 52 periods (BG/NBD), and the probability of being alive and the expected purchases over the
@@ -76,14 +75,13 @@ false. There the forecasts move by 2.62e-8 reversed, 1.44e-8 shuffled and 4.77e-
 BG/NBD bases the logarithms of the parameters move by at most 1.42e-5 in another order and 4.34e-5 for the copies.
 These are observations on this sample.
 
-## After the second BG/NBD search, 2026-11-24
+## With a second BG/NBD search, 2026-11-24
 
-macOS arm64, rustc 1.100.0, release builds. With unequal weights the BG/NBD fit now also searches from the plain
-median observation age and keeps the search that ends higher; the sections above measured the library that searched
-from the weighted median only. "Before" is the library before the weight repair, as above. The `inputs.tsv` made on
-this machine with Python 3.13.5 has the SHA-256 recorded above, so the 88 bases are the same. On those inputs the
-library with the weighted median only gives every number of the first table above, apart from the largest
-covariance change of the first row, 3.69e-5.
+macOS arm64, rustc 1.100.0, release builds. Here "after" also searches, with unequal weights, from the plain median
+observation age and keeps the search that ends higher; the "after" of the sections above searches from the weighted
+median only. "Before" is as above. The `inputs.tsv` made on this machine with Python 3.13.5 has the SHA-256
+recorded above, so the 88 bases are the same. On those inputs the fit from the weighted median only gives every
+number of the first table above, apart from the largest covariance change of the first row, 3.69e-5.
 
 | Comparison | Largest change of a log parameter, converged fits | Largest relative change of the total log likelihood | Largest covariance change relative to sqrt(c_ii c_jj) | Flags changed |
 |---|---|---|---|---|
@@ -95,7 +93,7 @@ The equal-weight table above is unchanged: with equal weights the fit runs one s
 
 The row-order run used an `order-inputs.tsv` made on this machine with Python 3.13.5, SHA-256
 `f6504636b2de9f77879a72f1d3d0252c34aac3ab0aeacc972c6d136248e31224` (65,617 rows), which differs from the one
-recorded above in some bases; the base `bgnbd-low_dropout-20261180` is the same, and the library with the weighted
+recorded above in some bases; the base `bgnbd-low_dropout-20261180` is the same, and the fit from the weighted
 median only gives the numbers recorded above for it.
 
 | Model | Variant | Equal by bits | `converged` or `at_bound` changed | Largest change of a log parameter | Largest relative forecast difference |
@@ -107,7 +105,7 @@ median only gives the numbers recorded above for it.
 | BG/BB | shuffled | 12 of 12 | 0 | 0 | 0 |
 | BG/BB | copies | 2 of 12 | 0 | 1.31e-6 | 1.53e-6 |
 
-The rows of `bgnbd-low_dropout-20261180` as drawn now give a fit with `converged = false`; shuffled and as copies it
+With the second search, the rows of `bgnbd-low_dropout-20261180` as drawn give a fit with `converged = false`; shuffled and as copies it
 is true, reversed false. Its forecasts move by 6.21e-8 reversed, 2.69e-8 shuffled and 8.36e-8 for the copies. On the
 other 15 BG/NBD bases the logarithms of the parameters move by at most 1.15e-5 in another order and 4.09e-5 for the
 copies, and the forecasts by at most 1.23e-6 and 3.79e-6. These are observations on this sample.

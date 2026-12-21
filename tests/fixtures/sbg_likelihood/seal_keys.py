@@ -43,8 +43,7 @@ if __name__ == '__main__':
     case('tiny-both','1e-20','1e-20',[41,28,15]),
     # (.7, 1.2) here and in weighted-count below was chosen near the Regular segment's estimates (0.704, 1.182),
     # first reported in Fader and Hardie (2007), Journal of Interactive Marketing 21(1), 76-90 (p. 9 of the May 2006
-    # working paper, page 11 of the PDF file), and restated in
-    # Fader, Hardie, Liu, Davin and Steenburgh (2018), Journal of Interactive Marketing 43, 1-16, Table 2, p. 3.
+    # working paper, page 11 of the PDF file).
     case('normal',2,3,[40,31,27,23]),case('normal-censored',.7,1.2,[100,85,75,64,53,48]),
     case('all-censored',2,3,[37,37,37]),case('all-churn',2,3,[37,0,0]),
     case('no-risk-zero-tail',2,3,[41,28,0,0,0,0]),

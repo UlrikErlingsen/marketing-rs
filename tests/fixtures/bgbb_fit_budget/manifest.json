@@ -27,8 +27,8 @@
       "sha256": "01cb9dc26c9afd5804c2ebf72f9ef03b5fd48972875ed59a483a45f441971f1e"
     },
     "README.md": {
-      "bytes": 2975,
-      "sha256": "8a83f1c939e5b0171799918d230dacd51a24620bbc0ff3afd138505e94114ac3"
+      "bytes": 3201,
+      "sha256": "605d515126e8124c6643d38404f7bc1dcc821a9684ba3b1c7c940d5b56018b2c"
     },
     "expected.json": {
       "bytes": 7963,

@@ -143,8 +143,7 @@ fn main() {
         cases.push(record(format!("base-{base}-next-below"), &x));
     }
     // Refusals at small term caps and tolerances the arithmetic cannot reach. The shapes 0.704, 1.182 are the
-    // Regular segment's estimates in Fader, Hardie, Liu, Davin and Steenburgh (2018), Table 2, p. 3, first reported
-    // in Fader and Hardie (2007), "How to Project Customer Retention", Journal of Interactive Marketing 21(1),
+    // Regular segment's estimates first reported in Fader and Hardie (2007), "How to Project Customer Retention", Journal of Interactive Marketing 21(1),
     // 76-90, DOI 10.1002/dir.20074 (p. 9 of the May 2006 working paper, page 11 of the PDF file).
     for (i, (a, b, d, cap, tol)) in [
         (0.704, 1.182, 0.1, 50, 2e-14),

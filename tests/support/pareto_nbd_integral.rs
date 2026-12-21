@@ -4,7 +4,10 @@
 use super::*;
 #[test]
 fn exhaustion_refuses() {
-    assert!(integrate_with_budget(1., |_| 1., 0).is_err());
+    assert_eq!(
+        integrate_with_budget(1., |_| 1., 0).unwrap_err().kind(),
+        crate::ErrorKind::WorkLimit
+    );
 }
 #[test]
 fn exponential_integrals() {

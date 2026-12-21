@@ -12,11 +12,18 @@ with a high-precision maximum search (Route 1) and an independent re-evaluation 
    - `sim_100000_365`: 100,000 customers, 365 daily opportunities (`distinct = 9,338`, `sum(n - tx) = 1,872,401`)
    - `sim_10000_1095`: 10,000 customers, 1,095 daily opportunities (`n > 1024`, `distinct = 2,102`, `sum(n - tx) = 1,804,758`)
 
-   With the default `4,000,000,000`-step budget (`bgbb::FitOptions::default()`), fits stay admitted while `sum(n - tx)`
-   over distinct counted histories stays below about `2.7 million`. On Linux x86-64, a `100,000`-customer,
-   `730`-opportunity base (`sum(n - tx) = 5,065,752`, which version `0.2.2` fitted) spends the default budget in
-   about two minutes before returning `ErrorKind::WorkLimit`, and fits with
-   `bgbb::fit_with_options(..., FitOptions::new(16_000_000_000))` (`7.58e9` steps).
+   The default fit budget is 4,000,000,000 steps. The sum of `n - tx` bounds one
+   full evaluation. The number of evaluations depends on the search.
+
+   | Linux x86-64 | 0.3.0 steps | 0.4.0 steps | 0.4.0 evaluations |
+   |---|---:|---:|---:|
+   | `sim_100000_365` | 2,780,515,485 | 3,022,055,214 | 1,614 |
+   | `sim_10000_1095` | 2,651,189,502 | 2,810,008,206 | 1,557 |
+
+   Run `cargo test --locked --release --test bgbb_fit_budget large_daily_bases -- --ignored --nocapture`
+   to print the counts. To reproduce the 0.3.0 column, run the same test with that
+   version and print `work_steps` from the fit diagnostics. The counts can vary
+   by platform and are separate from the independent likelihood and parameter checks.
 
 2. Verification routes:
    - **Route 1** (locates the maximum from the gradient and Hessian): 65-digit backward suffix-sum factorization of equation (5) with exact first-order forward dual

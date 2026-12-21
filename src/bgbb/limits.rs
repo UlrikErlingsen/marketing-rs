@@ -362,7 +362,7 @@ pub(crate) fn log_complement(l: f64) -> f64 {
     -(l.max(0.) + (-l.abs()).exp().ln_1p())
 }
 
-/// `psi(x) - ln(x)` for `x >= 16` via Euler-Maclaurin Bernoulli expansion, accurate to `< 1e-18`.
+/// `psi(x) - ln(x)` for `x >= 16` via a truncated Euler-Maclaurin Bernoulli expansion.
 fn digamma_tail(x: f64) -> f64 {
     let inv = 1. / x;
     let inv2 = inv * inv;
@@ -378,7 +378,7 @@ fn digamma_tail(x: f64) -> f64 {
     -0.5 * inv + series
 }
 
-/// `psi_1(x)` for `x >= 16` via Euler-Maclaurin Bernoulli expansion, accurate to `< 1e-18`.
+/// `psi_1(x)` for `x >= 16` via a truncated Euler-Maclaurin Bernoulli expansion.
 fn trigamma_tail(x: f64) -> f64 {
     let inv = 1. / x;
     let inv2 = inv * inv;
@@ -556,6 +556,38 @@ impl BetaTables {
         }
     }
 
+    fn fill_val_only(&mut self, a: f64, b: f64, max_idx: usize) {
+        let s = a + b;
+        let top = max_idx.min(CACHED);
+        self.a = a;
+        self.b = b;
+        self.s = s;
+        self.top = top;
+        self.rows.resize(top + 1, [0.; 11]);
+        self.rows[0] = [0.; 11];
+        let ln_a_over_s = (a / s).ln();
+        let ln_b_over_s = (b / s).ln();
+        for r in 0..top {
+            let rf = r as f64;
+            let ar = a + rf;
+            let br = b + rf;
+            let la = if rf < a {
+                ln_a_over_s + (rf / a).ln_1p()
+            } else {
+                (ar / s).ln()
+            };
+            let lb = if rf < b {
+                ln_b_over_s + (rf / b).ln_1p()
+            } else {
+                (br / s).ln()
+            };
+            let prev = self.rows[r];
+            self.rows[r + 1][0] = prev[0] + la;
+            self.rows[r + 1][1] = prev[1] + lb;
+            self.rows[r + 1][2] = prev[2] + (rf / s).ln_1p();
+        }
+    }
+
     /// Log moment `ln E[u^i (1 - u)^k]` and its score `[ga, gb]` and Hessian `[haa, hab, hbb]` in `(ln a, ln b)`.
     fn moment(&self, i: u32, k: u32) -> (f64, [f64; 2], [f64; 3]) {
         if i == 0 && k == 0 {
@@ -619,57 +651,343 @@ impl BetaTables {
     }
 }
 
-/// Evaluates `ln M(i, k)`, its score `[g0, g1]` and Hessian `[h00, h01, h11]` for one side's law.
-fn side_moment(
-    law: SideLaw,
-    coords: [f64; 2],
-    beta: Option<&BetaTables>,
-    i: u32,
-    k: u32,
-) -> (f64, [f64; 2], [f64; 3]) {
-    match law {
-        SideLaw::Beta => beta.unwrap().moment(i, k),
-        SideLaw::Common => {
-            let l = coords[0];
-            let m = logistic(l);
-            let q = logistic(-l);
-            let (fi, fk) = (f64::from(i), f64::from(k));
-            let val = (if i == 0 { 0. } else { fi * log_complement(-l) })
-                + (if k == 0 { 0. } else { fk * log_complement(l) });
-            let g = fi * q - fk * m;
-            let h = -(fi + fk) * m * q;
-            (val, [g, 0.], [h, 0., 0.])
+/// Precomputed per-evaluation scalars for one side's law, hoisting `logistic` and `log_complement`
+/// out of every history and dropout loop.
+#[derive(Clone, Copy)]
+enum SidePrep {
+    Beta,
+    Common {
+        m: f64,
+        q: f64,
+        lc_neg: f64,
+        lc_pos: f64,
+    },
+    Polarized {
+        m: f64,
+        q: f64,
+        lc_neg: f64,
+        lc_pos: f64,
+        neg_mq: f64,
+    },
+    Zero,
+    One,
+}
+
+impl SidePrep {
+    fn new(law: SideLaw, coords: [f64; 2]) -> Self {
+        match law {
+            SideLaw::Beta => Self::Beta,
+            SideLaw::Common => {
+                let l = coords[0];
+                Self::Common {
+                    m: logistic(l),
+                    q: logistic(-l),
+                    lc_neg: log_complement(-l),
+                    lc_pos: log_complement(l),
+                }
+            }
+            SideLaw::Polarized => {
+                let l = coords[0];
+                let m = logistic(l);
+                let q = logistic(-l);
+                Self::Polarized {
+                    m,
+                    q,
+                    lc_neg: log_complement(-l),
+                    lc_pos: log_complement(l),
+                    neg_mq: -m * q,
+                }
+            }
+            SideLaw::Zero => Self::Zero,
+            SideLaw::One => Self::One,
         }
-        SideLaw::Polarized => {
-            if i > 0 && k > 0 {
-                return (f64::NEG_INFINITY, [0.; 2], [0.; 3]);
+    }
+
+    #[inline(always)]
+    fn moment(self, beta: Option<&BetaTables>, i: u32, k: u32) -> (f64, [f64; 2], [f64; 3]) {
+        match self {
+            Self::Beta => beta.unwrap().moment(i, k),
+            Self::Common {
+                m,
+                q,
+                lc_neg,
+                lc_pos,
+            } => {
+                let (fi, fk) = (f64::from(i), f64::from(k));
+                let val = (if i == 0 { 0. } else { fi * lc_neg })
+                    + (if k == 0 { 0. } else { fk * lc_pos });
+                let g = fi * q - fk * m;
+                let h = -(fi + fk) * m * q;
+                (val, [g, 0.], [h, 0., 0.])
             }
-            if i == 0 && k == 0 {
-                return (0., [0.; 2], [0.; 3]);
+            Self::Polarized {
+                m,
+                q,
+                lc_neg,
+                lc_pos,
+                neg_mq,
+            } => {
+                if i > 0 && k > 0 {
+                    return (f64::NEG_INFINITY, [0.; 2], [0.; 3]);
+                }
+                if i == 0 && k == 0 {
+                    return (0., [0.; 2], [0.; 3]);
+                }
+                if i > 0 {
+                    (lc_neg, [q, 0.], [neg_mq, 0., 0.])
+                } else {
+                    (lc_pos, [-m, 0.], [neg_mq, 0., 0.])
+                }
             }
-            let l = coords[0];
-            let m = logistic(l);
-            let q = logistic(-l);
-            if i > 0 {
-                (log_complement(-l), [q, 0.], [-m * q, 0., 0.])
-            } else {
-                (log_complement(l), [-m, 0.], [-m * q, 0., 0.])
+            Self::Zero => {
+                if i == 0 {
+                    (0., [0.; 2], [0.; 3])
+                } else {
+                    (f64::NEG_INFINITY, [0.; 2], [0.; 3])
+                }
+            }
+            Self::One => {
+                if k == 0 {
+                    (0., [0.; 2], [0.; 3])
+                } else {
+                    (f64::NEG_INFINITY, [0.; 2], [0.; 3])
+                }
             }
         }
-        SideLaw::Zero => {
-            if i == 0 {
-                (0., [0.; 2], [0.; 3])
-            } else {
-                (f64::NEG_INFINITY, [0.; 2], [0.; 3])
+    }
+}
+
+/// Weighted online Welford + log-sum-exp accumulator specialized on the number of active purchase
+/// and dropout coordinates (`P_DIM` in `0..=2`, `D_DIM` in `0..=2`), storing only the 10 upper-triangle
+/// covariance entries in scalar fields.
+struct Welford<const P_DIM: usize, const D_DIM: usize> {
+    max_l: f64,
+    sum_w: f64,
+    mg0: f64,
+    mg1: f64,
+    mg2: f64,
+    mg3: f64,
+    mh00: f64,
+    mh01: f64,
+    mh11: f64,
+    mh22: f64,
+    mh23: f64,
+    mh33: f64,
+    c00: f64,
+    c01: f64,
+    c02: f64,
+    c03: f64,
+    c11: f64,
+    c12: f64,
+    c13: f64,
+    c22: f64,
+    c23: f64,
+    c33: f64,
+}
+
+impl<const P_DIM: usize, const D_DIM: usize> Welford<P_DIM, D_DIM> {
+    #[inline(always)]
+    fn new() -> Self {
+        Self {
+            max_l: f64::NEG_INFINITY,
+            sum_w: 0.,
+            mg0: 0.,
+            mg1: 0.,
+            mg2: 0.,
+            mg3: 0.,
+            mh00: 0.,
+            mh01: 0.,
+            mh11: 0.,
+            mh22: 0.,
+            mh23: 0.,
+            mh33: 0.,
+            c00: 0.,
+            c01: 0.,
+            c02: 0.,
+            c03: 0.,
+            c11: 0.,
+            c12: 0.,
+            c13: 0.,
+            c22: 0.,
+            c23: 0.,
+            c33: 0.,
+        }
+    }
+
+    /// Advance the online log-sum-exp weight for `log_t`, returning `Some(w)` if `w > 0.` or `None` if
+    /// `w == 0.` (before computing derivatives when they can be deferred).
+    #[inline(always)]
+    fn weight_for(&mut self, log_t: f64) -> Option<f64> {
+        if log_t > self.max_l {
+            if self.max_l.is_finite() {
+                let scale = (self.max_l - log_t).exp();
+                self.sum_w *= scale;
+                if P_DIM >= 1 {
+                    self.c00 *= scale;
+                }
+                if P_DIM >= 2 {
+                    self.c01 *= scale;
+                    self.c11 *= scale;
+                }
+                if D_DIM >= 1 {
+                    if P_DIM >= 1 {
+                        self.c02 *= scale;
+                    }
+                    if P_DIM >= 2 {
+                        self.c12 *= scale;
+                    }
+                    self.c22 *= scale;
+                }
+                if D_DIM >= 2 {
+                    if P_DIM >= 1 {
+                        self.c03 *= scale;
+                    }
+                    if P_DIM >= 2 {
+                        self.c13 *= scale;
+                    }
+                    self.c23 *= scale;
+                    self.c33 *= scale;
+                }
+            }
+            self.max_l = log_t;
+            Some(1.)
+        } else {
+            let diff = log_t - self.max_l;
+            if diff < -746. {
+                return None;
+            }
+            let w = diff.exp();
+            (w != 0.).then_some(w)
+        }
+    }
+
+    #[inline(always)]
+    fn update(&mut self, w: f64, gp: [f64; 2], hp: [f64; 3], gq: [f64; 2], hq: [f64; 3]) {
+        let new_w = self.sum_w + w;
+        let alpha = w / new_w;
+        let (mut d1_0, mut d1_1, mut d1_2, mut d1_3) = (0., 0., 0., 0.);
+        let (mut d2_0, mut d2_1, mut d2_2, mut d2_3) = (0., 0., 0., 0.);
+        if P_DIM >= 1 {
+            d1_0 = gp[0] - self.mg0;
+            self.mg0 += alpha * d1_0;
+            d2_0 = gp[0] - self.mg0;
+            self.mh00 += alpha * (hp[0] - self.mh00);
+        }
+        if P_DIM >= 2 {
+            d1_1 = gp[1] - self.mg1;
+            self.mg1 += alpha * d1_1;
+            d2_1 = gp[1] - self.mg1;
+            self.mh01 += alpha * (hp[1] - self.mh01);
+            self.mh11 += alpha * (hp[2] - self.mh11);
+        }
+        if D_DIM >= 1 {
+            d1_2 = gq[0] - self.mg2;
+            self.mg2 += alpha * d1_2;
+            d2_2 = gq[0] - self.mg2;
+            self.mh22 += alpha * (hq[0] - self.mh22);
+        }
+        if D_DIM >= 2 {
+            d1_3 = gq[1] - self.mg3;
+            self.mg3 += alpha * d1_3;
+            d2_3 = gq[1] - self.mg3;
+            self.mh23 += alpha * (hq[1] - self.mh23);
+            self.mh33 += alpha * (hq[2] - self.mh33);
+        }
+        if P_DIM >= 1 {
+            let w0 = w * d1_0;
+            self.c00 += w0 * d2_0;
+            if P_DIM >= 2 {
+                self.c01 += w0 * d2_1;
+            }
+            if D_DIM >= 1 {
+                self.c02 += w0 * d2_2;
+            }
+            if D_DIM >= 2 {
+                self.c03 += w0 * d2_3;
             }
         }
-        SideLaw::One => {
-            if k == 0 {
-                (0., [0.; 2], [0.; 3])
-            } else {
-                (f64::NEG_INFINITY, [0.; 2], [0.; 3])
+        if P_DIM >= 2 {
+            let w1 = w * d1_1;
+            self.c11 += w1 * d2_1;
+            if D_DIM >= 1 {
+                self.c12 += w1 * d2_2;
+            }
+            if D_DIM >= 2 {
+                self.c13 += w1 * d2_3;
             }
         }
+        if D_DIM >= 1 {
+            let w2 = w * d1_2;
+            self.c22 += w2 * d2_2;
+            if D_DIM >= 2 {
+                self.c23 += w2 * d2_3;
+            }
+        }
+        if D_DIM >= 2 {
+            let w3 = w * d1_3;
+            self.c33 += w3 * d2_3;
+        }
+        self.sum_w = new_w;
+    }
+
+    #[inline(always)]
+    fn finish(
+        self,
+        weight: f64,
+        mean_ll: &mut f64,
+        grad: &mut [f64; 4],
+        hess: &mut [[f64; 4]; 4],
+    ) -> bool {
+        if !self.sum_w.is_finite() || self.sum_w <= 0. || !self.max_l.is_finite() {
+            return false;
+        }
+        let row_ll = self.max_l + self.sum_w.ln();
+        if !row_ll.is_finite() {
+            return false;
+        }
+        *mean_ll += weight * row_ll;
+        let inv_w = 1. / self.sum_w;
+        if P_DIM >= 1 {
+            grad[0] += weight * self.mg0;
+            hess[0][0] += weight * (self.c00 * inv_w);
+            if P_DIM >= 2 {
+                hess[0][1] += weight * (self.c01 * inv_w);
+            }
+            if D_DIM >= 1 {
+                hess[0][2] += weight * (self.c02 * inv_w);
+            }
+            if D_DIM >= 2 {
+                hess[0][3] += weight * (self.c03 * inv_w);
+            }
+            hess[0][0] += weight * self.mh00;
+        }
+        if P_DIM >= 2 {
+            grad[1] += weight * self.mg1;
+            hess[1][1] += weight * (self.c11 * inv_w);
+            if D_DIM >= 1 {
+                hess[1][2] += weight * (self.c12 * inv_w);
+            }
+            if D_DIM >= 2 {
+                hess[1][3] += weight * (self.c13 * inv_w);
+            }
+            hess[0][1] += weight * self.mh01;
+            hess[1][1] += weight * self.mh11;
+        }
+        if D_DIM >= 1 {
+            grad[2] += weight * self.mg2;
+            hess[2][2] += weight * (self.c22 * inv_w);
+            if D_DIM >= 2 {
+                hess[2][3] += weight * (self.c23 * inv_w);
+            }
+            hess[2][2] += weight * self.mh22;
+        }
+        if D_DIM >= 2 {
+            grad[3] += weight * self.mg3;
+            hess[3][3] += weight * (self.c33 * inv_w);
+            hess[2][3] += weight * self.mh23;
+            hess[3][3] += weight * self.mh33;
+        }
+        true
     }
 }
 
@@ -681,6 +999,7 @@ pub(crate) struct Kernel<'a> {
     counted: &'a [(u32, u32, u32, f64)],
     total: f64,
     max_n: usize,
+    all_cached: bool,
     buy_tables: BetaTables,
     drop_tables: BetaTables,
     budget: WorkBudget,
@@ -697,16 +1016,16 @@ impl<'a> Kernel<'a> {
         total: f64,
         budget: WorkBudget,
     ) -> Self {
-        let max_n = counted
+        let raw_max_n = counted
             .iter()
             .map(|&(n, _, _, _)| n as usize)
             .max()
-            .unwrap_or(0)
-            .min(CACHED);
+            .unwrap_or(0);
         Self {
             counted,
             total,
-            max_n,
+            max_n: raw_max_n.min(CACHED),
+            all_cached: raw_max_n <= CACHED,
             buy_tables: BetaTables::default(),
             drop_tables: BetaTables::default(),
             budget,
@@ -721,32 +1040,19 @@ impl<'a> Kernel<'a> {
         self.budget
     }
 
-    /// Weighted mean log likelihood, gradient and Hessian at `coords = [p0, p1, q0, q1]` for `family`.
-    /// Returns `Ok(None)` if any counted history has zero probability or any result is not finite,
-    /// and `Err(WorkLimit)` if executing the next history's recurrence steps would exceed the work budget.
-    // Upper-triangle indices drive paired `(k, l)` and symmetric `(l, k)` Hessian writes.
-    #[allow(clippy::needless_range_loop)]
-    pub(crate) fn eval(
-        &mut self,
-        family: Family,
-        coords: [f64; 4],
-    ) -> Result<Option<EvalOutcome>, crate::Error> {
-        if let Some(&(n, tx, _, _)) = self.counted.first() {
-            self.budget.check_steps(u64::from(n - tx))?;
-        }
-        self.budget.record_evaluation();
-        if family.purchase == SideLaw::Beta {
-            self.buy_tables
-                .fill(coords[0].exp(), coords[1].exp(), self.max_n);
-        }
-        if family.dropout == SideLaw::Beta {
-            self.drop_tables
-                .fill(coords[2].exp(), coords[3].exp(), self.max_n + 1);
-        }
-        let buy_beta = (family.purchase == SideLaw::Beta).then_some(&self.buy_tables);
-        let drop_beta = (family.dropout == SideLaw::Beta).then_some(&self.drop_tables);
-        let p_coords = [coords[0], coords[1]];
-        let d_coords = [coords[2], coords[3]];
+    /// Specialized bit-identical evaluator for `Family::FULL` when every history has `n <= CACHED`.
+    fn eval_full_cached(&mut self, coords: [f64; 4]) -> Result<Option<EvalOutcome>, crate::Error> {
+        let ba = coords[0].exp();
+        let bb = coords[1].exp();
+        let dg = coords[2].exp();
+        let dd = coords[3].exp();
+        self.buy_tables.fill(ba, bb, self.max_n);
+        self.drop_tables.fill(dg, dd, self.max_n + 1);
+        let bab = ba * bb;
+        let dgd = dg * dd;
+        let buy_rows = &self.buy_tables.rows;
+        let drop_rows = &self.drop_tables.rows;
+        let d1_row = drop_rows[1];
 
         let mut mean_ll = 0.;
         let mut grad = [0.; 4];
@@ -754,20 +1060,185 @@ impl<'a> Kernel<'a> {
 
         for &(n, tx, x, weight) in self.counted {
             self.budget.charge_steps(u64::from(n - tx))?;
-            // West's weighted online Welford + online log-sum-exp over j = tx..=n, O(1) memory, zero underflow.
-            let mut max_l = f64::NEG_INFINITY;
-            let mut sum_w = 0.;
-            let mut mean_g = [0.; 4];
-            let mut mh00 = 0.;
-            let mut mh01 = 0.;
-            let mut mh11 = 0.;
-            let mut mh22 = 0.;
-            let mut mh23 = 0.;
-            let mut mh33 = 0.;
-            let mut cov = [[0.; 4]; 4];
+            let mut acc = Welford::<2, 2>::new();
+            let ri = buy_rows[x as usize];
+            for j in tx..n {
+                let rk = buy_rows[(j - x) as usize];
+                let rn = buy_rows[j as usize];
+                let lp = ri[0] + rk[1] - rn[2];
+                let dk = drop_rows[j as usize];
+                let dn = drop_rows[(j + 1) as usize];
+                let lq = d1_row[0] + dk[1] - dn[2];
+                let log_t = lp + lq;
+                if !log_t.is_finite() {
+                    return Ok(None);
+                }
+                let Some(w) = acc.weight_for(log_t) else {
+                    continue;
+                };
+                let gp = [
+                    bab * ri[3] - ba * (rn[7] - ri[7]),
+                    bab * rk[5] - bb * (rn[7] - rk[7]),
+                ];
+                let hp = [
+                    bab * ri[4] - ba * (rn[9] - ri[9]),
+                    bab * rn[8],
+                    bab * rk[6] - bb * (rn[10] - rk[10]),
+                ];
+                let gq = [
+                    dgd * d1_row[3] - dg * (dn[7] - d1_row[7]),
+                    dgd * dk[5] - dd * (dn[7] - dk[7]),
+                ];
+                let hq = [
+                    dgd * d1_row[4] - dg * (dn[9] - d1_row[9]),
+                    dgd * dn[8],
+                    dgd * dk[6] - dd * (dn[10] - dk[10]),
+                ];
+                acc.update(w, gp, hp, gq, hq);
+            }
+            // Final term j == n (`died == 0`).
+            {
+                let rk = buy_rows[(n - x) as usize];
+                let rn = buy_rows[n as usize];
+                let lp = ri[0] + rk[1] - rn[2];
+                let dn = drop_rows[n as usize];
+                let lq = dn[1] - dn[2];
+                let log_t = lp + lq;
+                if !log_t.is_finite() {
+                    return Ok(None);
+                }
+                if let Some(w) = acc.weight_for(log_t) {
+                    let gp = [
+                        bab * ri[3] - ba * (rn[7] - ri[7]),
+                        bab * rk[5] - bb * (rn[7] - rk[7]),
+                    ];
+                    let hp = [
+                        bab * ri[4] - ba * (rn[9] - ri[9]),
+                        bab * rn[8],
+                        bab * rk[6] - bb * (rn[10] - rk[10]),
+                    ];
+                    let (gq, hq) = if n == 0 {
+                        ([0., 0.], [0., 0., 0.])
+                    } else {
+                        (
+                            [0. - dg * dn[7], dgd * dn[5]],
+                            [0. - dg * dn[9], dgd * dn[8], dgd * dn[6]],
+                        )
+                    };
+                    acc.update(w, gp, hp, gq, hq);
+                }
+            }
+            if !acc.finish(weight, &mut mean_ll, &mut grad, &mut hess) {
+                return Ok(None);
+            }
+        }
+        self.finalize_eval(mean_ll, grad, hess)
+    }
 
-            // For histories past CACHED with a Beta side, initialize once at j = tx and advance O(1) per step.
+    fn finalize_eval(
+        &self,
+        mut mean_ll: f64,
+        mut grad: [f64; 4],
+        mut hess: [[f64; 4]; 4],
+    ) -> Result<Option<EvalOutcome>, crate::Error> {
+        mean_ll /= self.total;
+        for i in 0..4 {
+            grad[i] /= self.total;
+            for l in i..4 {
+                hess[i][l] /= self.total;
+                hess[l][i] = hess[i][l];
+            }
+        }
+        let finite = mean_ll.is_finite()
+            && grad.iter().all(|v| v.is_finite())
+            && hess.iter().flatten().all(|v| v.is_finite());
+        Ok(finite.then_some((mean_ll, grad, hess)))
+    }
+
+    /// General evaluator specialized on the active purchase/dropout dimension pair `(P_DIM, D_DIM)`.
+    fn eval_general<const P_DIM: usize, const D_DIM: usize>(
+        &mut self,
+        family: Family,
+        p_prep: SidePrep,
+        d_prep: SidePrep,
+    ) -> Result<Option<EvalOutcome>, crate::Error> {
+        let buy_beta = (family.purchase == SideLaw::Beta).then_some(&self.buy_tables);
+        let drop_beta = (family.dropout == SideLaw::Beta).then_some(&self.drop_tables);
+        let mut mean_ll = 0.;
+        let mut grad = [0.; 4];
+        let mut hess = [[0.; 4]; 4];
+
+        for &(n, tx, x, weight) in self.counted {
+            self.budget.charge_steps(u64::from(n - tx))?;
+            let mut acc = Welford::<P_DIM, D_DIM>::new();
             let large_n = n > CACHED as u32;
+
+            // Fast exact pruning of `-inf` dropout/purchase terms when no sequential `step_k`
+            // accumulation on `buy_beta` is active (i.e. `!large_n` or purchase is not Beta).
+            if !large_n || buy_beta.is_none() {
+                if family.purchase == SideLaw::Zero && x > 0 {
+                    return Ok(None);
+                }
+                let single_p = family.purchase == SideLaw::One
+                    || (family.purchase == SideLaw::Polarized && x > 0);
+                if single_p
+                    || matches!(
+                        family.dropout,
+                        SideLaw::Zero | SideLaw::One | SideLaw::Polarized
+                    )
+                {
+                    let mut visit_j = |j: u32| -> Result<bool, crate::Error> {
+                        let y = j - x;
+                        let died = u32::from(j < n);
+                        let (lp, gp, hp) = p_prep.moment(buy_beta, x, y);
+                        let (lq, gq, hq) = d_prep.moment(drop_beta, died, j);
+                        if lp == f64::NEG_INFINITY || lq == f64::NEG_INFINITY {
+                            return Ok(true);
+                        }
+                        let log_t = lp + lq;
+                        if !log_t.is_finite() {
+                            return Ok(false);
+                        }
+                        if let Some(w) = acc.weight_for(log_t) {
+                            acc.update(w, gp, hp, gq, hq);
+                        }
+                        Ok(true)
+                    };
+                    if single_p {
+                        if tx <= x && x <= n && !visit_j(x)? {
+                            return Ok(None);
+                        }
+                    } else {
+                        match family.dropout {
+                            SideLaw::Zero => {
+                                if !visit_j(n)? {
+                                    return Ok(None);
+                                }
+                            }
+                            SideLaw::One => {
+                                if tx == 0 && !visit_j(0)? {
+                                    return Ok(None);
+                                }
+                            }
+                            SideLaw::Polarized => {
+                                if tx == 0 && n > 0 && !visit_j(0)? {
+                                    return Ok(None);
+                                }
+                                if !visit_j(n)? {
+                                    return Ok(None);
+                                }
+                            }
+                            _ => unreachable!(),
+                        }
+                    }
+                    if !acc.finish(weight, &mut mean_ll, &mut grad, &mut hess) {
+                        return Ok(None);
+                    }
+                    continue;
+                }
+            }
+
+            // General `j = tx..=n` loop (including `large_n` `step_k` recurrence).
             let mut buy_state = if large_n {
                 buy_beta.map(|t| t.moment(x, tx - x))
             } else {
@@ -789,7 +1260,7 @@ impl<'a> Kernel<'a> {
                     }
                     cur
                 } else {
-                    side_moment(family.purchase, p_coords, buy_beta, x, y)
+                    p_prep.moment(buy_beta, x, y)
                 };
                 let (lq, gq, hq) = if large_n && let Some(t) = drop_beta {
                     if j < n {
@@ -803,7 +1274,7 @@ impl<'a> Kernel<'a> {
                         t.moment(0, n)
                     }
                 } else {
-                    side_moment(family.dropout, d_coords, drop_beta, died, j)
+                    d_prep.moment(drop_beta, died, j)
                 };
                 if lp == f64::NEG_INFINITY || lq == f64::NEG_INFINITY {
                     continue;
@@ -812,94 +1283,147 @@ impl<'a> Kernel<'a> {
                 if !log_t.is_finite() {
                     return Ok(None);
                 }
-                let g = [gp[0], gp[1], gq[0], gq[1]];
-                let w = if log_t > max_l {
-                    if max_l.is_finite() {
-                        let scale = (max_l - log_t).exp();
-                        sum_w *= scale;
-                        for row in &mut cov {
-                            for v in row {
-                                *v *= scale;
-                            }
-                        }
-                    }
-                    max_l = log_t;
-                    1.
-                } else {
-                    (log_t - max_l).exp()
-                };
-                if w == 0. {
-                    continue;
+                if let Some(w) = acc.weight_for(log_t) {
+                    acc.update(w, gp, hp, gq, hq);
                 }
-                let new_w = sum_w + w;
-                let alpha = w / new_w;
-                let d1 = [
-                    g[0] - mean_g[0],
-                    g[1] - mean_g[1],
-                    g[2] - mean_g[2],
-                    g[3] - mean_g[3],
-                ];
-                for i in 0..4 {
-                    mean_g[i] += alpha * d1[i];
-                }
-                let d2 = [
-                    g[0] - mean_g[0],
-                    g[1] - mean_g[1],
-                    g[2] - mean_g[2],
-                    g[3] - mean_g[3],
-                ];
-                for i in 0..4 {
-                    let wi = w * d1[i];
-                    for (c, &d2l) in cov[i][i..].iter_mut().zip(&d2[i..]) {
-                        *c += wi * d2l;
-                    }
-                }
-                mh00 += alpha * (hp[0] - mh00);
-                mh01 += alpha * (hp[1] - mh01);
-                mh11 += alpha * (hp[2] - mh11);
-                mh22 += alpha * (hq[0] - mh22);
-                mh23 += alpha * (hq[1] - mh23);
-                mh33 += alpha * (hq[2] - mh33);
-                sum_w = new_w;
             }
-            if !sum_w.is_finite() || sum_w <= 0. || !max_l.is_finite() {
+            if !acc.finish(weight, &mut mean_ll, &mut grad, &mut hess) {
                 return Ok(None);
             }
-            let row_ll = max_l + sum_w.ln();
-            if !row_ll.is_finite() {
-                return Ok(None);
-            }
-            mean_ll += weight * row_ll;
-            let inv_w = 1. / sum_w;
-            for i in 0..4 {
-                grad[i] += weight * mean_g[i];
-                for l in i..4 {
-                    hess[i][l] += weight * (cov[i][l] * inv_w);
-                }
-            }
-            hess[0][0] += weight * mh00;
-            hess[0][1] += weight * mh01;
-            hess[1][1] += weight * mh11;
-            hess[2][2] += weight * mh22;
-            hess[2][3] += weight * mh23;
-            hess[3][3] += weight * mh33;
         }
-        mean_ll /= self.total;
-        for i in 0..4 {
-            grad[i] /= self.total;
-            for l in i..4 {
-                hess[i][l] /= self.total;
-                hess[l][i] = hess[i][l];
-            }
+        self.finalize_eval(mean_ll, grad, hess)
+    }
+
+    /// Weighted mean log likelihood, gradient and Hessian at `coords = [p0, p1, q0, q1]` for `family`.
+    /// Returns `Ok(None)` if any counted history has zero probability or any result is not finite,
+    /// and `Err(WorkLimit)` if executing the next history's recurrence steps would exceed the work budget.
+    pub(crate) fn eval(
+        &mut self,
+        family: Family,
+        coords: [f64; 4],
+    ) -> Result<Option<EvalOutcome>, crate::Error> {
+        if let Some(&(n, tx, _, _)) = self.counted.first() {
+            self.budget.check_steps(u64::from(n - tx))?;
         }
-        let finite = mean_ll.is_finite()
-            && grad.iter().all(|v| v.is_finite())
-            && hess.iter().flatten().all(|v| v.is_finite());
-        Ok(finite.then_some((mean_ll, grad, hess)))
+        self.budget.record_evaluation();
+        if family == Family::FULL
+            && self.all_cached
+            && coords
+                .iter()
+                .all(|&c| c.is_finite() && (SEARCH_BOX.0..=SEARCH_BOX.1).contains(&c))
+        {
+            return self.eval_full_cached(coords);
+        }
+        if family.purchase == SideLaw::Beta {
+            self.buy_tables
+                .fill(coords[0].exp(), coords[1].exp(), self.max_n);
+        }
+        if family.dropout == SideLaw::Beta {
+            self.drop_tables
+                .fill(coords[2].exp(), coords[3].exp(), self.max_n + 1);
+        }
+        let p_prep = SidePrep::new(family.purchase, [coords[0], coords[1]]);
+        let d_prep = SidePrep::new(family.dropout, [coords[2], coords[3]]);
+        match (family.purchase.dimension(), family.dropout.dimension()) {
+            (2, 2) => self.eval_general::<2, 2>(family, p_prep, d_prep),
+            (2, 1) => self.eval_general::<2, 1>(family, p_prep, d_prep),
+            (1, 2) => self.eval_general::<1, 2>(family, p_prep, d_prep),
+            (1, 1) => self.eval_general::<1, 1>(family, p_prep, d_prep),
+            (2, 0) => self.eval_general::<2, 0>(family, p_prep, d_prep),
+            (0, 2) => self.eval_general::<0, 2>(family, p_prep, d_prep),
+            (1, 0) => self.eval_general::<1, 0>(family, p_prep, d_prep),
+            (0, 1) => self.eval_general::<0, 1>(family, p_prep, d_prep),
+            _ => self.eval_general::<0, 0>(family, p_prep, d_prep),
+        }
     }
 
     /// Weighted mean log likelihood alone at `coords` for `family`.
     pub(crate) fn mean(&mut self, family: Family, coords: [f64; 4]) -> Result<f64, crate::Error> {
+        if family == Family::FULL
+            && self.all_cached
+            && coords
+                .iter()
+                .all(|&c| c.is_finite() && (SEARCH_BOX.0..=SEARCH_BOX.1).contains(&c))
+        {
+            if let Some(&(n, tx, _, _)) = self.counted.first() {
+                self.budget.check_steps(u64::from(n - tx))?;
+            }
+            self.budget.record_evaluation();
+            self.buy_tables
+                .fill_val_only(coords[0].exp(), coords[1].exp(), self.max_n);
+            self.drop_tables
+                .fill_val_only(coords[2].exp(), coords[3].exp(), self.max_n + 1);
+            let buy_rows = &self.buy_tables.rows;
+            let drop_rows = &self.drop_tables.rows;
+            let d1_0 = drop_rows[1][0];
+            let mut mean_ll = 0.;
+            for &(n, tx, x, weight) in self.counted {
+                self.budget.charge_steps(u64::from(n - tx))?;
+                let ri0 = buy_rows[x as usize][0];
+                let mut max_l = f64::NEG_INFINITY;
+                let mut sum_w = 0.;
+                for j in tx..n {
+                    let lp = ri0 + buy_rows[(j - x) as usize][1] - buy_rows[j as usize][2];
+                    let lq = d1_0 + drop_rows[j as usize][1] - drop_rows[(j + 1) as usize][2];
+                    let log_t = lp + lq;
+                    if !log_t.is_finite() {
+                        return Ok(f64::NEG_INFINITY);
+                    }
+                    if log_t > max_l {
+                        if max_l.is_finite() {
+                            sum_w *= (max_l - log_t).exp();
+                        }
+                        max_l = log_t;
+                        sum_w += 1.;
+                    } else {
+                        let diff = log_t - max_l;
+                        if diff >= -746. {
+                            let w = diff.exp();
+                            if w != 0. {
+                                sum_w += w;
+                            }
+                        }
+                    }
+                }
+                {
+                    let lp = ri0 + buy_rows[(n - x) as usize][1] - buy_rows[n as usize][2];
+                    let lq = drop_rows[n as usize][1] - drop_rows[n as usize][2];
+                    let log_t = lp + lq;
+                    if !log_t.is_finite() {
+                        return Ok(f64::NEG_INFINITY);
+                    }
+                    if log_t > max_l {
+                        if max_l.is_finite() {
+                            sum_w *= (max_l - log_t).exp();
+                        }
+                        max_l = log_t;
+                        sum_w += 1.;
+                    } else {
+                        let diff = log_t - max_l;
+                        if diff >= -746. {
+                            let w = diff.exp();
+                            if w != 0. {
+                                sum_w += w;
+                            }
+                        }
+                    }
+                }
+                if !sum_w.is_finite() || sum_w <= 0. || !max_l.is_finite() {
+                    return Ok(f64::NEG_INFINITY);
+                }
+                let row_ll = max_l + sum_w.ln();
+                if !row_ll.is_finite() {
+                    return Ok(f64::NEG_INFINITY);
+                }
+                mean_ll += weight * row_ll;
+            }
+            mean_ll /= self.total;
+            return Ok(if mean_ll.is_finite() {
+                mean_ll
+            } else {
+                f64::NEG_INFINITY
+            });
+        }
         Ok(self
             .eval(family, coords)?
             .map_or(f64::NEG_INFINITY, |r| r.0))
@@ -1262,10 +1786,12 @@ fn halton(mut index: u32, radix: u32) -> f64 {
     r
 }
 
-/// Primary multi-start bounded trust-region Newton search (`limits+newton16`) in `SEARCH_BOX`, from:
+/// Primary multi-start bounded trust-region Newton search in `SEARCH_BOX`, from:
 /// - `z0` (the Nelder-Mead end),
 /// - starts mapped from the fitted limit models (highest limit first),
-/// - the 4 fixed starts and 12 Halton starts over `[ln(0.02), ln(50)]^4`.
+/// - 8 fixed interior and corner-regime starts,
+/// - 12 Halton starts over `[ln(0.02), ln(50)]^4`, and
+/// - 8 wide-box Halton starts over `[ln(0.001), ln(1000)]^4`.
 ///
 /// Returns the best candidate `(z, mean_ll, settled)` after rounding through `Parameters::from_log`.
 pub(crate) fn primary_search(
@@ -1281,7 +1807,7 @@ pub(crate) fn primary_search(
         steps: 80,
     };
     let mut best: Option<TrustFound> = None;
-    let mut seen: Vec<[f64; 4]> = Vec::with_capacity(28);
+    let mut seen: Vec<[f64; 4]> = Vec::with_capacity(44);
     let mut consider = |start: [f64; 4]| -> Result<(), crate::Error> {
         if seen
             .iter()
@@ -1315,13 +1841,18 @@ pub(crate) fn primary_search(
     for limit in &ordered {
         consider(limit_to_full_start(limit))?;
     }
-    // Four fixed starts; the first lies near the BG/BB estimates in Fader, Hardie and Shang (2010), Table 4,
-    // p. 1093 (alpha = 1.204, beta = 0.750, gamma = 0.657, delta = 2.783).
-    const FIXED: [[f64; 4]; 4] = [
+    // Eight fixed starts: the first lies near the BG/BB estimates in Fader, Hardie and Shang (2010), Table 4,
+    // p. 1093 (alpha = 1.204, beta = 0.750, gamma = 0.657, delta = 2.783); the last four span corner regimes
+    // (low/high purchase and dropout, polarized, and concentrated).
+    const FIXED: [[f64; 4]; 8] = [
         [1.2, 0.8, 0.7, 2.8],
         [1., 1., 1., 3.],
         [2., 2., 0.5, 2.],
         [0.5, 2., 2., 5.],
+        [0.1, 3., 0.1, 3.],
+        [3., 0.1, 3., 0.1],
+        [0.05, 0.05, 0.05, 0.05],
+        [30., 30., 30., 30.],
     ];
     for p in FIXED {
         consider(p.map(f64::ln))?;
@@ -1329,6 +1860,11 @@ pub(crate) fn primary_search(
     let (hlo, hhi) = (0.02f64.ln(), 50f64.ln());
     for i in 1..=12u32 {
         let z = [2, 3, 5, 7].map(|radix| hlo + (hhi - hlo) * halton(i, radix));
+        consider(z)?;
+    }
+    let (wlo, whi) = (0.001f64.ln(), 1000f64.ln());
+    for i in 13..=20u32 {
+        let z = [2, 3, 5, 7].map(|radix| wlo + (whi - wlo) * halton(i, radix));
         consider(z)?;
     }
     Ok(best)

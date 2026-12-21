@@ -18,27 +18,36 @@
 //! `Predictive::log_pmf` and `Predictive::pmf` sum log-scale terms and also sum
 //! their absolute values (the scale). They refuse when the worst-case rounding
 //! bound `32 * f64::EPSILON * (1 + scale)` exceeds `1e-8`, which happens at a
-//! scale of about 1.4 million. This guard is a bound, not a measured error. A
-//! refusal does not mean that binary64 cannot hold the probability. Up to 128
-//! future trials the sum has at most 192 terms, each below 1,455 in magnitude,
-//! so the guard cannot trip there. Above 128 future trials the terms grow with
-//! the posterior shapes, so a large observed sample can trip the guard.
+//! scale of about 1.4 million. This guard is a proof bound, not a measured
+//! error. Up to 128 future trials, the rising-factorial sum has at most 192
+//! terms, each below 1,455 in magnitude, so the guard cannot trip there. Above
+//! 128 future trials, `log_pmf` evaluates two exact algebraic decompositions
+//! and keeps the one with the smaller scale:
+//!
+//! - a count-paired Stirling form (`ln(Gamma(a+k)/k!) + ln(Gamma(b+m)/m!) -
+//!   ln(Gamma(a+b+n)/n!) - ln B(a, b)`), whose scale stays small when the prior
+//!   or posterior shapes are moderate and the future trial count `n` is huge
+//!   (up to `MAX_EXACT_COUNT`);
+//! - a shape-paired binomial-plus-overdispersion form (`ln C(n, k) +
+//!   k ln(a/(a+b)) + m ln(b/(a+b)) + delta_Gamma(a, k) + delta_Gamma(b, m) -
+//!   delta_Gamma(a + b, n)`, where `delta_Gamma(x, t) = ln(Gamma(x + t) /
+//!   Gamma(x)) - t ln(x)` uses cancellation-free `ln(1 + u) - u` series), whose
+//!   scale stays small when a large observed history makes `a + b` large while
+//!   `n` is moderate.
+//!
+//! Example: the prior (1, 1) updated with 500 successes in 100,000 trials gives
+//! the posterior (501, 99501). The shape-paired decomposition answers `pmf` and
+//! `log_pmf` accurately across 129, 250, 500, 1,000, 10,000 and 100,000 future
+//! trials under the same `1e-8` rounding proof. Extreme inputs where both
+//! decompositions exceed the `1e-8` rounding bound (for example prior
+//! `(1e16, 1e16)` at 1,000,000 future trials, or `(501, 99501)` at 1,000,000
+//! future trials where the scale exceeds 1.4 million) still refuse.
 //! `Posterior::credible_interval` applies the same guard to the front factor of
 //! its tail evaluation.
 //!
-//! Example: the prior (1, 1) updated with 500 successes in 100,000 trials gives
-//! the posterior (501, 99501). With 128 future trials, `pmf(0)` answers
-//! 0.5259916169573743, which agrees with a 50-digit evaluation. With 129 future
-//! trials, `pmf(0)` and `log_pmf(0)` refuse, although zero successes is the most
-//! likely count and its probability is about 0.523360. The same posterior also
-//! refuses at 1,000, 10,000 and 1,000,000 future trials. With 150 successes in
-//! 30,000 trials all four of these trial counts answer.
-//!
-//! When the guard refuses, `Predictive::moments` still answers. A caller that
-//! needs masses can keep each call at 128 future trials or fewer. Two calls of
-//! 128 trials do not combine into one of 256 trials, because they share the same
-//! uncertain rate. Other outputs refuse when a result is not finite or falls
-//! outside its valid range, for example a variance that rounds to zero.
+//! When the guard refuses, `Predictive::moments` still answers. Other outputs
+//! refuse when a result is not finite or falls outside its valid range, for
+//! example a variance that rounds to zero.
 //!
 //! For [`Posterior::credible_interval`], sample sizes with a uniform `Beta(1, 1)`
 //! prior meet this tail guard early at large counts: at 1,500,000 trials it answers
@@ -415,15 +424,20 @@ impl Predictive {
             }
             log
         } else {
-            // Pair gamma terms with the same count before subtracting. For a
-            // fixed prior these terms grow like log(n), rather than n*log(n).
-            let x = gamma_over_factorial(a, k);
-            let y = gamma_over_factorial(b, m);
-            let z = gamma_over_factorial(a + b, n);
-            let prior = log_beta(a, b);
-            LogValue {
-                value: (x.value + y.value) - z.value - prior.value,
-                scale: x.scale + y.scale + z.scale + prior.scale,
+            // Evaluate both exact algebraic decompositions and keep whichever
+            // has the smaller provable rounding scale:
+            // 1. Count-paired form: scales like O((a + b) ln(a + b + n)), best
+            //    when n dwarfs a + b (small/moderate shapes, huge future n).
+            // 2. Shape-paired form: scales like O(n + n^2 / (a + b)), best when
+            //    a large observed history makes a + b large relative to n.
+            let count_paired = log_pmf_count_paired(a, b, n, k, m);
+            let shape_paired = log_pmf_shape_paired(a, b, n, k, m);
+            let count_ok = count_paired.value.is_finite() && count_paired.scale.is_finite();
+            let shape_ok = shape_paired.value.is_finite() && shape_paired.scale.is_finite();
+            if count_ok && (!shape_ok || count_paired.scale <= shape_paired.scale) {
+                count_paired
+            } else {
+                shape_paired
             }
         };
         let value = log.checked()?;
@@ -609,6 +623,108 @@ fn gamma_over_factorial(shape: f64, count: u64) -> LogValue {
         log.value = -log.value;
         log
     }
+}
+
+// `ln(1 + x) - x` without cancellation near `x = 0` for `x > -1`.
+// With `v = x / (2 + x)`, `ln((1 + v) / (1 - v)) - 2v / (1 - v)` expands to
+// `-2 * sum_{m >= 1} (v^(2m) + (2m / (2m + 1)) * v^(2m + 1))`, where every
+// term has the same sign for `x > 0`.
+fn ln1pm(x: f64) -> f64 {
+    if x.abs() <= 0.5 {
+        let v = x / (2.0 + x);
+        let v2 = v * v;
+        let mut sum = 0.0;
+        let mut p = v2;
+        for m in 1..=32u32 {
+            let mf = f64::from(m);
+            let term = p * (1.0 + (2.0 * mf / (2.0 * mf + 1.0)) * v);
+            sum += term;
+            if term.abs() <= 1e-17 * sum.abs() {
+                break;
+            }
+            p *= v2;
+        }
+        -2.0 * sum
+    } else {
+        x.ln_1p() - x
+    }
+}
+
+// Count-paired decomposition:
+// `ln(Gamma(a + k) / k!) + ln(Gamma(b + m) / m!) - ln(Gamma(a + b + n) / n!) - ln B(a, b)`.
+fn log_pmf_count_paired(a: f64, b: f64, n: u64, k: u64, m: u64) -> LogValue {
+    let x = gamma_over_factorial(a, k);
+    let y = gamma_over_factorial(b, m);
+    let z = gamma_over_factorial(a + b, n);
+    let prior = log_beta(a, b);
+    LogValue {
+        value: (x.value + y.value) - z.value - prior.value,
+        scale: x.scale + y.scale + z.scale + prior.scale,
+    }
+}
+
+// `delta_Gamma(x, t) = ln(Gamma(x + t) / Gamma(x)) - t * ln(x)` for `x > 0, t >= 0`.
+// Shifting `x` up to 8 and writing `(x + t - 0.5) * ln(1 + t/x) - t = x * ln1pm(t/x) + (t - 0.5) * ln(1 + t/x)`
+// avoids O(x) cancellation when `x` dwarfs `t`.
+fn delta_gamma(mut x: f64, count: u64) -> LogValue {
+    let mut result = LogValue::zero();
+    if count == 0 {
+        return result;
+    }
+    let t = count as f64;
+    let x0 = x;
+    while x < 8.0 {
+        let term = if t / x < f64::MAX {
+            -(t / x).ln_1p()
+        } else {
+            x.ln() - (x + t).ln()
+        };
+        result.add(term);
+        x += 1.0;
+    }
+    if x > x0 {
+        let shift = (x - x0) / x0;
+        let term = if shift < f64::MAX {
+            t * shift.ln_1p()
+        } else {
+            t * (x.ln() - x0.ln())
+        };
+        result.add(term);
+    }
+    let u = t / x;
+    result.add(x * ln1pm(u));
+    result.add((t - 0.5) * u.ln_1p());
+    result.add(correction(x + t) - correction(x));
+    result
+}
+
+// Shape-paired decomposition:
+// `ln C(n, k) + k * ln(a / (a + b)) + m * ln(b / (a + b)) + delta_Gamma(a, k) + delta_Gamma(b, m) - delta_Gamma(a + b, n)`.
+// Exact algebraic identity with zero O(a + b) cancellation when `a + b` is large relative to `n`.
+fn log_pmf_shape_paired(a: f64, b: f64, n: u64, k: u64, m: u64) -> LogValue {
+    let mut result = LogValue::zero();
+    if k > 0 && m > 0 {
+        let lb = log_beta(k as f64 + 1.0, m as f64 + 1.0);
+        let ln_np1 = (n as f64 + 1.0).ln();
+        result.value -= lb.value + ln_np1;
+        result.scale += lb.scale + ln_np1.abs();
+    }
+    let total = a + b;
+    if k > 0 {
+        result.add(k as f64 * log_ratio(a, total));
+    }
+    if m > 0 {
+        result.add(m as f64 * log_ratio(b, total));
+    }
+    // Account for rounding of `total = a + b` inside `k * ln(a / total) + m * ln(b / total)`:
+    // a relative error <= 0.5 * eps in `total` shifts the sum by at most 0.5 * n * eps.
+    result.scale += n as f64;
+    let da = delta_gamma(a, k);
+    let db = delta_gamma(b, m);
+    let dab = delta_gamma(total, n);
+    result.value += (da.value + db.value) - dab.value;
+    result.scale += da.scale + db.scale + dab.scale;
+    result
 }
 
 // Direct lower tail at x. Reflection selects the convergent side of the

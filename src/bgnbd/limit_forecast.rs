@@ -122,7 +122,14 @@ fn left_odds(model: &LimitModel, h: History) -> Option<f64> {
     };
     let purchase = match model.purchase {
         PurchaseRates::Gamma { r, alpha } => {
-            (r + x) * ((h.observed_age - h.last_repeat_age) / (alpha + h.last_repeat_age)).ln_1p()
+            let denom = alpha + h.last_repeat_age;
+            let ratio = if denom.is_finite() {
+                (h.observed_age - h.last_repeat_age) / denom
+            } else {
+                (0.5 * (h.observed_age - h.last_repeat_age))
+                    / (0.5 * alpha + 0.5 * h.last_repeat_age)
+            };
+            (r + x) * ratio.ln_1p()
         }
         PurchaseRates::Common { rate } => rate * (h.observed_age - h.last_repeat_age),
     };
@@ -137,13 +144,23 @@ fn if_active(model: &LimitModel, h: History, horizon: f64) -> Result<f64, crate:
         || (matches!(model.dropout, Dropout::Polarized { .. }) && h.repeat_purchases >= 1);
     Ok(match model.purchase {
         PurchaseRates::Gamma { r, alpha } => {
-            let u = horizon / (alpha + h.observed_age);
+            let denom = alpha + h.observed_age;
+            let u = if denom.is_finite() {
+                horizon / denom
+            } else {
+                (0.5 * horizon) / (0.5 * alpha + 0.5 * h.observed_age)
+            };
             let n = r + x;
             // Below the normal range `u` keeps only an absolute accuracy. Every cell is then `(r + x) u` to first
             // order (polarized and immediate dropout reach it with `x = 0` only), with `u` formed from the scaled
             // horizon.
             if u < f64::MIN_POSITIVE && !matches!(model.dropout, Dropout::Beta { .. }) {
-                return Ok(n * (horizon * UP / (alpha + h.observed_age)) * DOWN);
+                return if denom.is_finite() {
+                    Ok(n * (horizon * UP / denom) * DOWN)
+                } else {
+                    let half_denom = 0.5 * alpha + 0.5 * h.observed_age;
+                    Ok(n * ((0.5 * (horizon * UP)) / half_denom) * DOWN)
+                };
             }
             match model.dropout {
                 _ if stays => n * u,

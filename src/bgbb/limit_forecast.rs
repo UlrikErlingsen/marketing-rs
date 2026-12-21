@@ -26,6 +26,7 @@
 //! "Forecasts at a model limit" in the module documentation of [`crate::bgbb`] states each limit formula,
 //! accuracy note and refusal rule.
 
+use super::discounted;
 use super::limits::{Dropout, LimitModel, Purchase, log_complement, logistic};
 use super::{
     DiscountedTransactions, History, Prediction, check_discount, check_forecast_work, ln_beta,
@@ -474,8 +475,8 @@ pub(crate) fn discounted_expected_purchases(
             let z = 1. / (1. + rate_per_period);
             let nf = f64::from(h.opportunities);
             let (mut term, mut sum) = (1., 1.);
-            for j in 1..=1_000_000 {
-                let jf = j as f64;
+            for j in 1..=discounted::SERIES_SWITCH_CAP {
+                let jf = f64::from(j);
                 term *= (delta + nf + jf) / (gamma + delta + nf + jf) * z;
                 sum += term;
                 let remaining = term / rate_per_period;
@@ -487,17 +488,28 @@ pub(crate) fn discounted_expected_purchases(
                     }
                     return Ok(DiscountedTransactions {
                         value,
-                        series_terms: j as u32 + 1,
+                        series_terms: j + 1,
                         remaining_upper_bound: bound,
                     });
                 }
             }
-            Err(crate::Error::work_limit(
-                "BG/BB discounted-series precision was not reached within 1000000 terms because the \
-                 per-period discount is small; no estimate is shown. Use coarser opportunities (for \
-                 example weeks in place of days), whose discount per opportunity is larger, or a \
-                 larger discount.",
-            ))
+            let (ln_integral, ln_err) =
+                discounted::beta_integral(gamma, delta + nf + 1., rate_per_period)?;
+            let log_base = log_alive + p_post.ln();
+            let value = (log_base + ln_integral).exp();
+            let bound = if ln_err == f64::NEG_INFINITY {
+                0.
+            } else {
+                (log_base + ln_err).exp()
+            };
+            if !value.is_finite() || !bound.is_finite() {
+                return Err(crate::Error::out_of_range(RANGE));
+            }
+            Ok(DiscountedTransactions {
+                value,
+                series_terms: 0,
+                remaining_upper_bound: bound,
+            })
         }
     }
 }

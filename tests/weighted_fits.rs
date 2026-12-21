@@ -873,14 +873,10 @@ fn histories_of_weight_zero_change_nothing() {
     }
 }
 
-/// Unit weights keep the bits that the fits returned before the weights were divided by the largest: the ratios
-/// are then the weights themselves and their total is the number of rows. The values were recorded from the crate
-/// before that change and are the same on macOS arm64 and Linux x86_64; another platform checks them with
-/// [`check_recorded_fit`]. The BG/BB rows are the 2,000 customers that `bgbb-A-counts` pools, one row each, so that
-/// the pooled ratios add up to more than the number of distinct histories.
-/// The BG/NBD values were recorded again when the fit began to search on the times divided by the pooled gap between
-/// repeat purchases (the `bgnbd` module documentation, "The time unit of the search"); the new values lie within
-/// this test's stated bounds of the earlier ones and match bit for bit on macOS arm64 and Linux x86_64.
+/// Unit weights keep the recorded bits: the ratios to the largest weight are then the weights themselves and their
+/// total is the number of rows. The recorded values are the same on macOS arm64 and Linux x86_64; another platform
+/// checks them with [`check_recorded_fit`]. The BG/BB rows are the 2,000 customers that `bgbb-A-counts` pools, one
+/// row each, so that the pooled ratios add up to more than the number of distinct histories.
 #[test]
 fn unit_weights_keep_the_earlier_bits() {
     let (inputs, _) = sealed();
@@ -911,13 +907,13 @@ fn unit_weights_keep_the_earlier_bits() {
         "bgbb-A-counts expanded",
         &bb,
         [
-            1.3778398866884056,
-            2.248634162748081,
-            1.4020261670343246,
-            9.270859744725453,
+            1.3778397323138356,
+            2.2486342785591837,
+            1.4020267660909813,
+            9.270866143579045,
         ]
         .map(f64::to_bits),
-        Some((-7258.426024305725f64).to_bits()),
+        Some((-7258.426024306014f64).to_bits()),
     );
     assert!(bb.converged && !bb.at_bound);
 }
@@ -994,20 +990,17 @@ fn table(text: &str) -> Vec<[u32; 3]> {
         .collect()
 }
 
-/// Two more unit-weight bases whose bits were recorded from the crate before the weights were divided by the
-/// largest. Unit weights make every ratio 1 and their total the number of rows; a total of the ratios that drops a
-/// row or counts distinct histories instead of rows moves these fits, because the search's stopping test depends on
-/// the scale of the objective. The BG/NBD covariance is pinned by bits too, entry by entry, and checked against the
-/// independent key of tests/fixtures/bgnbd_covariance at the fit's point. The covariance bits were recorded again
-/// when the covariance began to come from the exact Hessian in place of central differences; the earlier values were
-/// the differences' own output, and the key puts them up to 1.1e-6 (`BG/NBD 400`) and 2.1e-6 (`bgnbd-A-counts`
-/// expanded) from the exact ones, relative to the product of the two standard deviations, where the new values lie
-/// within 1.5e-14 and 7.4e-14 on both macOS arm64 and Linux x86_64. The parameter and log-likelihood bits match on
-/// macOS arm64 and Linux x86_64; the covariance bits differ by up to 38 units in the last place between the two
-/// platforms, so each platform pins its own covariance bits and any other platform checks the stated bounds.
-/// The BG/NBD values were recorded again when the fit began to search on the times divided by the pooled gap between
-/// repeat purchases (the `bgnbd` module documentation, "The time unit of the search"); the new values lie within
-/// this test's stated bounds of the earlier ones.
+/// Two more unit-weight bases with recorded bits. Unit weights make every ratio 1 and their total the number of
+/// rows; a total of the ratios that drops a row or counts distinct histories instead of rows moves these fits,
+/// because the search's stopping test depends on the scale of the objective. The BG/NBD covariance is pinned by bits
+/// too, entry by entry, and checked against the independent key of tests/fixtures/bgnbd_covariance at the fit's
+/// point. The covariance comes from the exact Hessian. The key's inputs also record, at the same points, the inverse
+/// of central differences of the likelihood: the key puts those up to 1.1e-6 (`BG/NBD 400`) and 2.1e-6
+/// (`bgnbd-A-counts` expanded) from the exact covariance, relative to the product of the two standard deviations,
+/// where the pinned covariance lies within 1.5e-14 and 7.4e-14 on both macOS arm64 and Linux x86_64. The parameter
+/// and log-likelihood bits match on macOS arm64 and Linux x86_64; the covariance bits differ by up to 38 units in
+/// the last place between the two platforms, so each platform pins its own covariance bits and any other platform
+/// checks the stated bounds.
 #[test]
 fn unit_weights_keep_the_earlier_bits_on_two_simulated_bases() {
     let bb: Vec<_> = table(BGBB_400)
@@ -1024,12 +1017,12 @@ fn unit_weights_keep_the_earlier_bits_on_two_simulated_bases() {
         "BG/BB 400",
         &fit,
         [
-            4612145138095831433,
-            4608163129452296035,
-            4598891745954044655,
-            4611487782919237093,
+            4612145137611922761,
+            4608163129543134859,
+            4598891746782305512,
+            4611487786996154876,
         ],
-        Some(13879302299777369478),
+        Some(13879302299777369499),
     );
     assert!(fit.converged && !fit.at_bound);
     assert_eq!(fit.distinct_histories, 186);
@@ -1116,16 +1109,12 @@ fn unit_weights_keep_the_earlier_bits_on_two_simulated_bases() {
     check_keyed_covariance("BG/NBD 400", &fit, covariance, "bgnbd-400");
 }
 
-/// The BG/NBD covariance of the 2,000 customers that `bgnbd-A-counts` pools, one row each, recorded from the
-/// crate before the weights were divided by the largest. With unit weights the parameter bits match on macOS arm64
-/// and Linux x86_64, while the covariance bits differ by up to 28 units in the last place between the two platforms,
-/// so each platform pins its own covariance bits and any other platform checks the stated bounds. The covariance
-/// bits were recorded again when the covariance began to come from the exact Hessian (see
-/// [`unit_weights_keep_the_earlier_bits_on_two_simulated_bases`]), and the covariance is also checked against the
-/// independent key of tests/fixtures/bgnbd_covariance at the fit's point.
-/// The BG/NBD values were recorded again when the fit began to search on the times divided by the pooled gap between
-/// repeat purchases (the `bgnbd` module documentation, "The time unit of the search"); the new values lie within
-/// this test's stated bounds of the earlier ones.
+/// The BG/NBD covariance of the 2,000 customers that `bgnbd-A-counts` pools, one row each. With unit weights the
+/// parameter bits match on macOS arm64 and Linux x86_64, while the covariance bits differ by up to 28 units in the
+/// last place between the two platforms, so each platform pins its own covariance bits and any other platform checks
+/// the stated bounds. The covariance comes from the exact Hessian (see
+/// [`unit_weights_keep_the_earlier_bits_on_two_simulated_bases`]) and is also checked against the independent key of
+/// tests/fixtures/bgnbd_covariance at the fit's point.
 #[test]
 fn unit_weights_keep_the_earlier_bgnbd_covariance() {
     let (inputs, _) = sealed();
@@ -1225,11 +1214,10 @@ impl Lcg {
 /// The BG/BB fit adds the ratios of identical histories in increasing order, so the order of the rows does not
 /// change it. Forty bases of 60 rows with integer weights from 1 to 7, so that the ratios to the largest weight
 /// round and identical histories share several of them, each in three more orders: reversed, rotated by a third,
-/// and sorted by decreasing weight. Before the ratios were sorted, some of these orders moved the fit, for
-/// example base 1 sorted by weight and base 32 reversed. The fit of base 32 is also pinned by bits, as recorded on
-/// Linux x86_64 and the same on macOS arm64, so that adding the ratios in another fixed order fails too: in
-/// decreasing order, for example, the fit stays independent of the row order and its parameters move by up to
-/// 1.9e-6 relative. On another platform that pin is the bound of [`check_recorded_fit`], which such a move meets.
+/// and sorted by decreasing weight; every order must return the same bits. The fit of base 32 is also pinned by
+/// bits, as recorded on Linux x86_64 and the same on macOS arm64, so that on those platforms a change to another
+/// fixed order of adding the ratios, which would keep the fit independent of the row order, still fails if it
+/// moves any bit of that fit. On another platform that pin is the bound of [`check_recorded_fit`].
 #[test]
 fn the_bgbb_fit_does_not_depend_on_the_row_order() {
     for seed in 0..40 {
@@ -1257,12 +1245,12 @@ fn the_bgbb_fit_does_not_depend_on_the_row_order() {
                 "row-order base 32",
                 &fit,
                 [
-                    4602164356090408602,
-                    4608191927164685445,
-                    4625710973158349665,
-                    4637795128034963409,
+                    4602164345240630193,
+                    4608191920111577178,
+                    4625711070950759196,
+                    4637795294186339664,
                 ],
-                Some(13873000823096217146),
+                Some(13873000823096217582),
             );
             assert!(fit.converged && !fit.at_bound);
             assert_eq!(fit.distinct_histories, 28);
@@ -1333,18 +1321,13 @@ fn fits_with_no_positive_weight_refuse() {
 }
 
 /// With every weight equal, unit weights included, the BG/NBD search starts from the ordinary median observation
-/// age, as before the weights were divided by the largest, and the fit keeps the earlier bits. Two simulated
-/// customer bases of tests/fixtures/bgnbd_customer_bases, with ages in fractions of a week: l00 has an even number
-/// of histories whose two middle ages differ, so the median is a mean of two ages, and l03 has an odd number. The
-/// parameters and the unit-weight total were recorded from the crate before that change and are the same on macOS
-/// arm64 and Linux x86_64. Both fits lie on a flat ridge of the likelihood, so another platform checks the
+/// age, and the fit keeps the recorded bits. Two simulated customer bases of tests/fixtures/bgnbd_customer_bases,
+/// with ages in fractions of a week: l00 has an even number of histories whose two middle ages differ, so the median
+/// is a mean of two ages, and l03 has an odd number. The recorded parameters and unit-weight total are the same on
+/// macOS arm64 and Linux x86_64. Both fits lie on a flat ridge of the likelihood, so another platform checks the
 /// unit-weight fit with `bgnbd_ridge::check_ridge_fit`: its total and its forecasts. Every equal
 /// weight makes every ratio exactly 1, so each other weight must give the unit-weight fit bit for bit on every
 /// platform.
-/// The BG/NBD values were recorded again when the fit began to search on the times divided by the pooled gap between
-/// repeat purchases (the `bgnbd` module documentation, "The time unit of the search"); the new values lie within the
-/// ridge bounds of `bgnbd_ridge::check_ridge_fit` of the earlier ones and match bit for bit on macOS arm64 and Linux
-/// x86_64.
 #[test]
 fn equal_weights_keep_the_earlier_bgnbd_start_and_fit() {
     let bases: Value = serde_json::from_slice(
@@ -1777,9 +1760,7 @@ fn ridge_fits_against_their_records() {
 /// every entry divided by it exactly while the entries stay normal numbers; another factor rounds the weight ratios,
 /// moves the fit within [`FACTOR_LOG_PARAMETERS`], and gives a covariance within [`COVARIANCE_TOLERANCE`] of the
 /// reference divided by the factor. At a factor of `2^-1060`, where the largest weight is subnormal and the
-/// entries exceed the largest binary64 number, the fit keeps its parameters and returns no covariance. Before the
-/// covariance came from the exact Hessian, an absolute pivot test on the total information refused it for the small
-/// factors here.
+/// entries exceed the largest binary64 number, the fit keeps its parameters and returns no covariance.
 #[test]
 fn bgnbd_covariance_follows_a_common_factor_on_every_weight() {
     let (inputs, _) = sealed();

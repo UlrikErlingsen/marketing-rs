@@ -5,8 +5,8 @@
 //! the quantity, the limit and what the caller can check: the purchase-rate shape `r` below `1e-8`, the dropout
 //! shape `s` below `1e-8`, and `r + x + s` above 10,000. The tests pin each whole text through every public
 //! function that can return it, the limit of each comparison to one unit in the last place, and which text wins
-//! when an input breaks more than one limit. A fit refuses the total limit with texts of its own: one when the
-//! check of the search's best point goes past the limit, one when no point the search can try is within it. The
+//! when an input breaks more than one limit. A fit has its own refusal when no point in the search
+//! can meet the count limit. The
 //! checked forecasts of a fit refuse a history above the total limit with a text of their own, since the fit chose
 //! the shapes. The total is formed as `(r + x) + s`.
 use marketing::pareto_nbd::{
@@ -23,12 +23,6 @@ const TOTAL: &str = "Pareto/NBD shape r plus the customer's repeat purchase coun
      the largest total for which this crate evaluates the model. Check that x counts one customer's repeat \
      purchases and that r and s are the intended values.";
 
-const FIT_CHECK: &str = "Pareto/NBD fit cannot check its result: at the best point the search found, shape r \
-     plus shape s plus the largest repeat purchase count x is so close to 10,000, the largest total for which this \
-     crate evaluates the model, that the fit's numerical check of that point goes past it. Either a customer has \
-     nearly 10,000 repeat purchases, or r + s is so large that the fitted purchase rates or dropout rates barely \
-     vary between customers. The Pareto/NBD fit is experimental in this version; another model of this crate, \
-     such as BG/NBD, can be tried.";
 const FIT_FITTED_TOTAL: &str = "Pareto/NBD fitted shapes r and s plus this customer's repeat purchase count x \
      exceed 10,000, the largest total for which this crate evaluates the model. Check that x counts one customer's \
      repeat purchases.";
@@ -199,19 +193,20 @@ fn regular_base_with_one_large_count(count: u32) -> Vec<History> {
 }
 
 #[test]
-fn a_fit_whose_check_crosses_the_total_limit_refuses_with_its_own_text() {
-    // The search keeps every candidate within the limit for the customer with 9997 repeat purchases, so it ends
-    // near r + 9997 + s = 10000, and a point of the fit's central differences lies above it.
-    let error = fit(&regular_base_with_one_large_count(9997)).unwrap_err();
-    assert_eq!(error.to_string(), FIT_CHECK);
+fn a_fit_whose_shapes_diverge_qualifies_at_a_limit_model_instead_of_refusing() {
+    let res = fit(&regular_base_with_one_large_count(9997)).unwrap();
+    assert!(res.is_qualified(), "{res:?}");
 }
 
 #[test]
-fn one_customer_with_one_repeat_purchase_refuses_with_the_fit_check_text() {
-    // The best point the search finds has r and s near 5000, with r + s + 1 just below 10000; the likelihood of
-    // one customer rises as both shapes grow, toward rates that do not vary between customers.
-    let error = fit(&[h(1, 1., 10.)]).unwrap_err();
-    assert_eq!(error.to_string(), FIT_CHECK);
+fn one_customer_with_one_repeat_purchase_qualifies_at_a_limit_model() {
+    let res = fit(&[h(1, 1., 10.)]).unwrap();
+    assert!(
+        matches!(res.status(), marketing::FitStatus::AtModelLimit(_)),
+        "{res:?}"
+    );
+    assert!(res.limit_model().is_some());
+    assert!(res.predict(h(1, 1., 10.), 5.).unwrap().warning.is_some());
 }
 
 #[test]
@@ -318,7 +313,7 @@ fn the_checked_methods_of_a_fit_refuse_a_large_count_with_the_fitted_total_text(
     let row = h(edge, 2., 2.);
     let (a, b) = (fitted.predict(row, 3.), predict(q, row, 3.));
     assert_eq!(
-        a.map(|v| v.expected_purchases.to_bits())
+        a.map(|v| v.value.expected_purchases.to_bits())
             .map_err(|e| e.to_string()),
         b.map(|v| v.expected_purchases.to_bits())
             .map_err(|e| e.to_string())
@@ -334,14 +329,15 @@ fn the_checked_methods_of_a_fit_refuse_a_large_count_with_the_fitted_total_text(
             .map(|e| e.to_string()),
         Some(FIT_FITTED_TOTAL.to_string())
     );
-    // A fit's shapes lie within exp(-9) and exp(9), so its own parameters never meet the two shape limits.
-    assert!(q.r >= (-9f64).exp() && q.s >= (-9f64).exp());
+    // A fit's shapes lie within exp(-16) and exp(8.5).
+    assert!(q.r >= (-16f64).exp() && q.s >= (-16f64).exp());
     // Other answers and errors of the two methods are those of the functions they call, bit for bit.
     let row = h(3, 1., 2.);
     assert_eq!(
         fitted
             .predict(row, 3.)
             .unwrap()
+            .value
             .expected_purchases
             .to_bits(),
         predict(q, row, 3.).unwrap().expected_purchases.to_bits()
@@ -350,6 +346,7 @@ fn the_checked_methods_of_a_fit_refuse_a_large_count_with_the_fitted_total_text(
         fitted
             .discounted_expected_purchases(row, 0.01)
             .unwrap()
+            .value
             .to_bits(),
         discounted_expected_purchases(q, row, 0.01)
             .unwrap()
@@ -455,4 +452,75 @@ fn the_total_is_formed_as_r_plus_x_then_plus_s() {
             .to_string(),
         "discounted expected transactions exceed the supported range"
     );
+}
+
+#[test]
+fn checked_interior_errors_keep_their_kind_when_the_message_changes() {
+    use marketing::ErrorKind::*;
+    let fitted = converged();
+    let row = h(1, 1., 2.);
+    assert_eq!(fitted.predict(row, -1.).unwrap_err().kind(), InvalidInput);
+    assert_eq!(
+        fitted
+            .discounted_expected_purchases(row, 0.)
+            .unwrap_err()
+            .kind(),
+        InvalidInput
+    );
+    for count in [10_000, u32::MAX] {
+        let large = h(count, 1., 2.);
+        assert_eq!(
+            fitted.predict(large, 5.).unwrap_err().kind(),
+            InsufficientPrecision
+        );
+        assert_eq!(
+            fitted
+                .discounted_expected_purchases(large, 0.1)
+                .unwrap_err()
+                .kind(),
+            InsufficientPrecision
+        );
+    }
+    let distant = h(1, 1e30, 1e30);
+    assert_eq!(
+        fitted
+            .predict(distant, f64::from_bits(1))
+            .unwrap_err()
+            .kind(),
+        BelowNormal
+    );
+    assert_eq!(
+        fitted
+            .discounted_expected_purchases(row, f64::from_bits(1))
+            .unwrap_err()
+            .kind(),
+        OutOfRange
+    );
+}
+
+#[test]
+fn fitting_distinguishes_invalid_unsupported_and_unidentified_inputs() {
+    use marketing::ErrorKind::*;
+    use marketing::pareto_nbd::{total_log_likelihood, validate_histories};
+    for (rows, kind) in [
+        (vec![h(0, 0., 1.)], InvalidInput),
+        (vec![h(1, 0., 1.)], NotIdentified),
+        (vec![h(10_000, 1., 1.)], InsufficientPrecision),
+        (vec![h(1, 1., 1.); 20_001], WorkLimit),
+    ] {
+        assert_eq!(validate_histories(&rows).unwrap_err().kind(), kind);
+        assert_eq!(fit(&rows).unwrap_err().kind(), kind);
+    }
+    assert_eq!(
+        total_log_likelihood(p(), &[]).unwrap_err().kind(),
+        InvalidInput
+    );
+    assert_eq!(
+        total_log_likelihood(p(), &[h(10_000, 1., 1.)])
+            .unwrap_err()
+            .kind(),
+        InsufficientPrecision
+    );
+    // One event at the observation end gives a common rate of 1/T.
+    assert_eq!(fit(&[h(1, 1e-310, 1e-310)]).unwrap_err().kind(), OutOfRange);
 }

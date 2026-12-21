@@ -7,7 +7,7 @@
 //! linear quantile scoring. Constant columns get band 1.
 //! Bands follow sorted position, so equal values can land in different bands.
 //! Value-quantile binning that keeps equal values together, such as pandas
-//! `qcut`, gives different bands on tied data.
+//! `qcut`, can give different bands on tied data.
 //!
 //! Independent mode ranks each column over all rows. Nested mode ranks F within
 //! each R band and M within each R/F cell. In nested mode, a row missing R has
@@ -21,8 +21,7 @@
 //!
 //! Academic context: Jan Roelf Bult and Tom Wansbeek (1995), Optimal Selection
 //! for Direct Mail, *Marketing Science* 14(4), 378–394.
-//! <https://doi.org/10.1287/mksc.14.4.378>. Not opened (abstract only). Its abstract describes profit-based
-//! selection for direct mail; this module's RFM bands are descriptive.
+//! <https://doi.org/10.1287/mksc.14.4.378> (not opened).
 //! This module provides descriptive RFM bands with explicit quantile, tie and
 //! missing-value conventions documented above and checked against an independent
 //! answer key on synthetic inputs.

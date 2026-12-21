@@ -60,10 +60,7 @@ fn check(got: f64, (want, tail): (f64, f64), label: &str) {
 
 // alpha = 0.704, beta = 1.182 are the Regular segment's estimates, first reported in Fader and Hardie (2007),
 // "How to Project Customer Retention", Journal of Interactive Marketing 21(1), 76-90, DOI 10.1002/dir.20074
-// (p. 9 printed, eleventh PDF page, of the May 2006 working paper), and restated in Table 2, p. 3, of Fader, Hardie,
-// Liu, Davin and Steenburgh (2018), "'How to Project Customer Retention' Revisited: The Role of Duration Dependence",
-// Journal of Interactive Marketing 43, 1-16, DOI 10.1016/j.intmar.2018.01.002, where the article writes the two
-// shapes gamma and delta.
+// (p. 9 printed, eleventh PDF page, of the May 2006 working paper).
 const SETS: [(f64, f64, f64); 6] = [
     (0.704, 1.182, 0.25),
     (1., 1., 0.5),

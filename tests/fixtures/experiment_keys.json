@@ -1,0 +1,1556 @@
+{
+  "schema_version": 1,
+  "precision_digits": 60,
+  "wilson": [
+    {
+      "name": "ordinary_10pct",
+      "successes": 50,
+      "trials": 500,
+      "confidence": 0.95,
+      "rate": 0.1,
+      "lower": 0.0766775627373017,
+      "upper": 0.12942190963194009,
+      "center": 0.10304973618462089,
+      "half_width": 0.026372173447319194
+    },
+    {
+      "name": "small_sample_90",
+      "successes": 3,
+      "trials": 10,
+      "confidence": 0.9,
+      "rate": 0.3,
+      "lower": 0.12687658390319784,
+      "upper": 0.558300204130165,
+      "center": 0.3425883940166814,
+      "half_width": 0.2157118101134836
+    },
+    {
+      "name": "zero_conversions",
+      "successes": 0,
+      "trials": 100,
+      "confidence": 0.95,
+      "rate": 0.0,
+      "lower": 0.0,
+      "upper": 0.03699349820698567,
+      "center": 0.018496749103492836,
+      "half_width": 0.018496749103492836
+    },
+    {
+      "name": "full_conversions",
+      "successes": 100,
+      "trials": 100,
+      "confidence": 0.95,
+      "rate": 1.0,
+      "lower": 0.9630065017930143,
+      "upper": 1.0,
+      "center": 0.9815032508965071,
+      "half_width": 0.018496749103492836
+    },
+    {
+      "name": "single_trial_zero",
+      "successes": 0,
+      "trials": 1,
+      "confidence": 0.95,
+      "rate": 0.0,
+      "lower": 0.0,
+      "upper": 0.7934506856227626,
+      "center": 0.3967253428113813,
+      "half_width": 0.3967253428113813
+    },
+    {
+      "name": "single_trial_one",
+      "successes": 1,
+      "trials": 1,
+      "confidence": 0.99,
+      "rate": 1.0,
+      "lower": 0.13097754328018588,
+      "upper": 1.0,
+      "center": 0.5654887716400929,
+      "half_width": 0.4345112283599071
+    },
+    {
+      "name": "rare_event_99",
+      "successes": 1,
+      "trials": 10000,
+      "confidence": 0.99,
+      "rate": 0.0001,
+      "lower": 1.1740655287972226e-05,
+      "upper": 0.0008511764682251731,
+      "center": 0.00043145856175657264,
+      "half_width": 0.00041971790646860044
+    },
+    {
+      "name": "near_one_99",
+      "successes": 9999,
+      "trials": 10000,
+      "confidence": 0.99,
+      "rate": 0.9999,
+      "lower": 0.9991488235317748,
+      "upper": 0.999988259344712,
+      "center": 0.9995685414382435,
+      "half_width": 0.00041971790646860044
+    },
+    {
+      "name": "huge_u64_counts",
+      "successes": 500000000000000,
+      "trials": 1000000000000000,
+      "confidence": 0.95,
+      "rate": 0.5,
+      "lower": 0.4999999690102484,
+      "upper": 0.5000000309897517,
+      "center": 0.5,
+      "half_width": 3.098975161522801e-08
+    },
+    {
+      "name": "huge_u64_rare",
+      "successes": 1,
+      "trials": 1000000000000000,
+      "confidence": 0.95,
+      "rate": 1e-15,
+      "lower": 1.76524554935153e-16,
+      "upper": 5.664934265758949e-15,
+      "center": 2.9207294103470512e-15,
+      "half_width": 2.744204855411898e-15
+    },
+    {
+      "name": "huge_u64_near_one",
+      "successes": 999999999999999,
+      "trials": 1000000000000000,
+      "confidence": 0.95,
+      "rate": 0.999999999999999,
+      "lower": 0.9999999999999943,
+      "upper": 0.9999999999999998,
+      "center": 0.9999999999999971,
+      "half_width": 2.744204855411898e-15
+    }
+  ],
+  "two_proportion": [
+    {
+      "name": "positive_lift_95",
+      "control_successes": 120,
+      "control_trials": 1000,
+      "treatment_successes": 155,
+      "treatment_trials": 1000,
+      "confidence": 0.95,
+      "control_rate": 0.12,
+      "treatment_rate": 0.155,
+      "difference": 0.035,
+      "relative_lift": 0.2916666666666667,
+      "pooled_rate": 0.1375,
+      "pooled_se": 0.01540089283126144,
+      "z_statistic": 2.2725955166024785,
+      "p_value": 0.02305056606996218,
+      "chi_square_statistic": 5.1646903820816865,
+      "chi_square_p_value": 0.02305056606996218,
+      "g_statistic": 5.17684376477466,
+      "g_p_value": 0.022889867152942833,
+      "ci_lower": 0.004793523196562162,
+      "ci_upper": 0.06522631310950378
+    },
+    {
+      "name": "negative_lift_99",
+      "control_successes": 240,
+      "control_trials": 800,
+      "treatment_successes": 190,
+      "treatment_trials": 900,
+      "confidence": 0.99,
+      "control_rate": 0.3,
+      "treatment_rate": 0.2111111111111111,
+      "difference": -0.08888888888888889,
+      "relative_lift": -0.2962962962962963,
+      "pooled_rate": 0.2529411764705882,
+      "pooled_se": 0.02112250294635923,
+      "z_statistic": -4.2082554853760925,
+      "p_value": 2.5734980238678708e-05,
+      "chi_square_statistic": 17.709414230197968,
+      "chi_square_p_value": 2.5734980238678708e-05,
+      "g_statistic": 17.699334469213092,
+      "g_p_value": 2.5871710448756777e-05,
+      "ci_lower": -0.14319765013045502,
+      "ci_upper": -0.034377334028236055
+    },
+    {
+      "name": "unequal_arms_90",
+      "control_successes": 45,
+      "control_trials": 500,
+      "treatment_successes": 180,
+      "treatment_trials": 1500,
+      "confidence": 0.9,
+      "control_rate": 0.09,
+      "treatment_rate": 0.12,
+      "difference": 0.03,
+      "relative_lift": 0.3333333333333333,
+      "pooled_rate": 0.1125,
+      "pooled_se": 0.01631716887208072,
+      "z_statistic": 1.8385542391076868,
+      "p_value": 0.06598077721603715,
+      "chi_square_statistic": 3.380281690140845,
+      "chi_square_p_value": 0.06598077721603715,
+      "g_statistic": 3.5291184819309893,
+      "g_p_value": 0.06029983956616514,
+      "ci_lower": 0.0032444625260421873,
+      "ci_upper": 0.0538182800146619
+    },
+    {
+      "name": "equal_rates",
+      "control_successes": 50,
+      "control_trials": 200,
+      "treatment_successes": 100,
+      "treatment_trials": 400,
+      "confidence": 0.95,
+      "control_rate": 0.25,
+      "treatment_rate": 0.25,
+      "difference": 0.0,
+      "relative_lift": 0.0,
+      "pooled_rate": 0.25,
+      "pooled_se": 0.0375,
+      "z_statistic": 0.0,
+      "p_value": 1.0,
+      "chi_square_statistic": 0.0,
+      "chi_square_p_value": 1.0,
+      "g_statistic": 0.0,
+      "g_p_value": 1.0,
+      "ci_lower": -0.07571952993276394,
+      "ci_upper": 0.0707959608384505
+    },
+    {
+      "name": "both_zero",
+      "control_successes": 0,
+      "control_trials": 50,
+      "treatment_successes": 0,
+      "treatment_trials": 80,
+      "confidence": 0.95,
+      "control_rate": 0.0,
+      "treatment_rate": 0.0,
+      "difference": 0.0,
+      "relative_lift": null,
+      "pooled_rate": 0.0,
+      "pooled_se": 0.0,
+      "z_statistic": 0.0,
+      "p_value": 1.0,
+      "chi_square_statistic": 0.0,
+      "chi_square_p_value": 1.0,
+      "g_statistic": 0.0,
+      "g_p_value": 1.0,
+      "ci_lower": -0.07134759913335871,
+      "ci_upper": 0.0458181295355271
+    },
+    {
+      "name": "both_full",
+      "control_successes": 50,
+      "control_trials": 50,
+      "treatment_successes": 80,
+      "treatment_trials": 80,
+      "confidence": 0.95,
+      "control_rate": 1.0,
+      "treatment_rate": 1.0,
+      "difference": 0.0,
+      "relative_lift": 0.0,
+      "pooled_rate": 1.0,
+      "pooled_se": 0.0,
+      "z_statistic": 0.0,
+      "p_value": 1.0,
+      "chi_square_statistic": 0.0,
+      "chi_square_p_value": 1.0,
+      "g_statistic": 0.0,
+      "g_p_value": 1.0,
+      "ci_lower": -0.0458181295355271,
+      "ci_upper": 0.07134759913335871
+    },
+    {
+      "name": "zero_vs_full",
+      "control_successes": 0,
+      "control_trials": 20,
+      "treatment_successes": 25,
+      "treatment_trials": 25,
+      "confidence": 0.95,
+      "control_rate": 0.0,
+      "treatment_rate": 1.0,
+      "difference": 1.0,
+      "relative_lift": null,
+      "pooled_rate": 0.5555555555555556,
+      "pooled_se": 0.14907119849998599,
+      "z_statistic": 6.708203932499369,
+      "p_value": 1.9703444711799165e-11,
+      "chi_square_statistic": 45.0,
+      "chi_square_p_value": 1.9703444711799165e-11,
+      "g_statistic": 61.8265418937591,
+      "g_p_value": 3.75084272211835e-15,
+      "ci_lower": 0.7909509811844206,
+      "ci_upper": 1.0
+    },
+    {
+      "name": "zero_vs_positive",
+      "control_successes": 0,
+      "control_trials": 200,
+      "treatment_successes": 6,
+      "treatment_trials": 200,
+      "confidence": 0.95,
+      "control_rate": 0.0,
+      "treatment_rate": 0.03,
+      "difference": 0.03,
+      "relative_lift": null,
+      "pooled_rate": 0.015,
+      "pooled_se": 0.012155245781143218,
+      "z_statistic": 2.4680702093691815,
+      "p_value": 0.013584367262711387,
+      "chi_square_statistic": 6.091370558375634,
+      "chi_square_p_value": 0.013584367262711387,
+      "g_statistic": 8.409140256970387,
+      "g_p_value": 0.003733391731532367,
+      "ci_lower": 0.005161953492303267,
+      "ci_upper": 0.06389429245451923
+    },
+    {
+      "name": "positive_vs_full",
+      "control_successes": 95,
+      "control_trials": 100,
+      "treatment_successes": 100,
+      "treatment_trials": 100,
+      "confidence": 0.95,
+      "control_rate": 0.95,
+      "treatment_rate": 1.0,
+      "difference": 0.05,
+      "relative_lift": 0.05263157894736842,
+      "pooled_rate": 0.975,
+      "pooled_se": 0.022079402165819616,
+      "z_statistic": 2.2645540682891916,
+      "p_value": 0.02354005826117795,
+      "chi_square_statistic": 5.128205128205129,
+      "chi_square_p_value": 0.02354005826117795,
+      "g_statistic": 7.0596909858379036,
+      "g_p_value": 0.007883759532188651,
+      "ci_lower": 0.0033279408461571753,
+      "ci_upper": 0.11175046923191913
+    },
+    {
+      "name": "small_rare_events",
+      "control_successes": 2,
+      "control_trials": 1000,
+      "treatment_successes": 7,
+      "treatment_trials": 1000,
+      "confidence": 0.95,
+      "control_rate": 0.002,
+      "treatment_rate": 0.007,
+      "difference": 0.005,
+      "relative_lift": 2.5,
+      "pooled_rate": 0.0045,
+      "pooled_se": 0.0029932423891158564,
+      "z_statistic": 1.6704293705652415,
+      "p_value": 0.0948344426877924,
+      "chi_square_statistic": 2.7903342820469894,
+      "chi_square_p_value": 0.0948344426877924,
+      "g_statistic": 2.9544941845086874,
+      "g_p_value": 0.08563909973585919,
+      "ci_lower": -0.0013791943420944587,
+      "ci_upper": 0.012519705748676172
+    },
+    {
+      "name": "huge_u64_tiny_diff",
+      "control_successes": 500000000000000,
+      "control_trials": 1000000000000000,
+      "treatment_successes": 500000050000000,
+      "treatment_trials": 1000000000000000,
+      "confidence": 0.95,
+      "control_rate": 0.5,
+      "treatment_rate": 0.50000005,
+      "difference": 5e-08,
+      "relative_lift": 1e-07,
+      "pooled_rate": 0.500000025,
+      "pooled_se": 2.236067977499787e-08,
+      "z_statistic": 2.2360679774997925,
+      "p_value": 0.025347318677468082,
+      "chi_square_statistic": 5.000000000000012,
+      "chi_square_p_value": 0.025347318677468082,
+      "g_statistic": 5.000000000000014,
+      "g_p_value": 0.02534731867746805,
+      "ci_lower": 6.173872971170985e-09,
+      "ci_upper": 9.382612702882875e-08
+    }
+  ],
+  "srm": [
+    {
+      "name": "two_arm_exact",
+      "observed": [
+        5000,
+        5000
+      ],
+      "expected_shares": [
+        0.5,
+        0.5
+      ],
+      "statistic": 0.0,
+      "df": 1,
+      "p_value": 1.0,
+      "observed_shares": [
+        0.5,
+        0.5
+      ],
+      "expected_counts": [
+        5000.0,
+        5000.0
+      ]
+    },
+    {
+      "name": "two_arm_mild",
+      "observed": [
+        5040,
+        4960
+      ],
+      "expected_shares": [
+        0.5,
+        0.5
+      ],
+      "statistic": 0.64,
+      "df": 1,
+      "p_value": 0.4237107971667934,
+      "observed_shares": [
+        0.504,
+        0.496
+      ],
+      "expected_counts": [
+        5000.0,
+        5000.0
+      ]
+    },
+    {
+      "name": "two_arm_severe",
+      "observed": [
+        4800,
+        5200
+      ],
+      "expected_shares": [
+        0.5,
+        0.5
+      ],
+      "statistic": 16.0,
+      "df": 1,
+      "p_value": 6.334248366623985e-05,
+      "observed_shares": [
+        0.48,
+        0.52
+      ],
+      "expected_counts": [
+        5000.0,
+        5000.0
+      ]
+    },
+    {
+      "name": "three_arm_thirds_exact",
+      "observed": [
+        3000,
+        3000,
+        3000
+      ],
+      "expected_shares": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "statistic": 0.0,
+      "df": 2,
+      "p_value": 1.0,
+      "observed_shares": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "expected_counts": [
+        3000.0,
+        3000.0,
+        3000.0
+      ]
+    },
+    {
+      "name": "three_arm_thirds_skew",
+      "observed": [
+        2950,
+        3100,
+        2950
+      ],
+      "expected_shares": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "statistic": 5.0,
+      "df": 2,
+      "p_value": 0.0820849986238988,
+      "observed_shares": [
+        0.3277777777777778,
+        0.34444444444444444,
+        0.3277777777777778
+      ],
+      "expected_counts": [
+        3000.0,
+        3000.0,
+        3000.0
+      ]
+    },
+    {
+      "name": "four_arm_uneven",
+      "observed": [
+        4050,
+        2940,
+        2030,
+        980
+      ],
+      "expected_shares": [
+        0.4,
+        0.3,
+        0.2,
+        0.1
+      ],
+      "statistic": 2.6749999999999887,
+      "df": 3,
+      "p_value": 0.4444925143182903,
+      "observed_shares": [
+        0.405,
+        0.294,
+        0.203,
+        0.098
+      ],
+      "expected_counts": [
+        4000.0,
+        3000.0,
+        2000.0,
+        1000.0
+      ]
+    },
+    {
+      "name": "five_arm_zero_arm",
+      "observed": [
+        0,
+        250,
+        250,
+        250,
+        250
+      ],
+      "expected_shares": [
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+        0.2
+      ],
+      "statistic": 250.0,
+      "df": 4,
+      "p_value": 6.509689997375705e-53,
+      "observed_shares": [
+        0.0,
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "expected_counts": [
+        200.0,
+        200.0,
+        200.0,
+        200.0,
+        200.0
+      ]
+    },
+    {
+      "name": "huge_u64_balanced",
+      "observed": [
+        5000000000000000,
+        5000000100000000
+      ],
+      "expected_shares": [
+        0.5,
+        0.5
+      ],
+      "statistic": 0.9999999900000001,
+      "df": 1,
+      "p_value": 0.31731051028262136,
+      "observed_shares": [
+        0.49999999500000003,
+        0.500000005
+      ],
+      "expected_counts": [
+        5000000050000000.0,
+        5000000050000000.0
+      ]
+    }
+  ],
+  "welch": [
+    {
+      "name": "balanced_moderate",
+      "control": [
+        10.2,
+        11.8,
+        9.5,
+        12.1,
+        10.9,
+        11.4,
+        9.8,
+        10.6
+      ],
+      "treatment": [
+        12.4,
+        13.9,
+        11.7,
+        14.2,
+        12.8,
+        13.5,
+        12.1,
+        13.0
+      ],
+      "confidence": 0.95,
+      "control_mean": 10.7875,
+      "treatment_mean": 12.95,
+      "control_variance": 0.8783928571428572,
+      "treatment_variance": 0.7685714285714287,
+      "difference": 2.1624999999999996,
+      "standard_error": 0.4537295843498479,
+      "t_statistic": 4.766054660285509,
+      "df": 13.938026347103438,
+      "p_value": 0.0003048480975110698,
+      "ci_lower": 1.1889407274423698,
+      "ci_upper": 3.13605927255763
+    },
+    {
+      "name": "unequal_var_and_n_99",
+      "control": [
+        2.1,
+        2.3,
+        1.9,
+        2.0,
+        2.2,
+        2.15,
+        2.05
+      ],
+      "treatment": [
+        5.0,
+        1.2,
+        8.4,
+        3.7,
+        6.1,
+        2.5,
+        9.2,
+        4.3,
+        7.8,
+        3.1,
+        5.5
+      ],
+      "confidence": 0.99,
+      "control_mean": 2.1,
+      "treatment_mean": 5.163636363636363,
+      "control_variance": 0.0175,
+      "treatment_variance": 6.468545454545454,
+      "difference": 3.0636363636363635,
+      "standard_error": 0.768472242034063,
+      "t_statistic": 3.986658458251204,
+      "df": 10.084903792878295,
+      "p_value": 0.0025305244130874203,
+      "ci_lower": 0.6327249746196051,
+      "ci_upper": 5.494547752653122
+    },
+    {
+      "name": "negative_diff_90",
+      "control": [
+        50.4,
+        52.1,
+        48.9,
+        51.3,
+        49.7
+      ],
+      "treatment": [
+        46.2,
+        47.8,
+        45.1,
+        48.0,
+        46.9,
+        47.2
+      ],
+      "confidence": 0.9,
+      "control_mean": 50.48,
+      "treatment_mean": 46.86666666666667,
+      "control_variance": 1.602,
+      "treatment_variance": 1.1666666666666643,
+      "difference": -3.6133333333333324,
+      "standard_error": 0.717526615843931,
+      "t_statistic": -5.035817840824553,
+      "df": 7.977687643627362,
+      "p_value": 0.001015390556385662,
+      "ci_lower": -4.948092487231969,
+      "ci_upper": -2.278574179434696
+    },
+    {
+      "name": "minimal_n2_small_df",
+      "control": [
+        1.0,
+        2.0
+      ],
+      "treatment": [
+        3.5,
+        9.5
+      ],
+      "confidence": 0.95,
+      "control_mean": 1.5,
+      "treatment_mean": 6.5,
+      "control_variance": 0.5,
+      "treatment_variance": 18.0,
+      "difference": 5.0,
+      "standard_error": 3.0413812651491097,
+      "t_statistic": 1.643989873053573,
+      "df": 1.0555127216653817,
+      "p_value": 0.3382081033757974,
+      "ci_lower": -29.15745695720935,
+      "ci_upper": 39.15745695720935
+    },
+    {
+      "name": "one_arm_zero_variance",
+      "control": [
+        5.0,
+        5.0,
+        5.0,
+        5.0
+      ],
+      "treatment": [
+        6.0,
+        7.2,
+        5.8,
+        6.5,
+        7.0
+      ],
+      "confidence": 0.95,
+      "control_mean": 5.0,
+      "treatment_mean": 6.5,
+      "control_variance": 0.0,
+      "treatment_variance": 0.3700000000000001,
+      "difference": 1.5,
+      "standard_error": 0.2720294101747089,
+      "t_statistic": 5.5141096657035575,
+      "df": 4.0,
+      "p_value": 0.005279080525543347,
+      "ci_lower": 0.7447252756505865,
+      "ci_upper": 2.2552747243494133
+    },
+    {
+      "name": "large_offset_stability",
+      "control": [
+        1000000001.0,
+        1000000002.0,
+        1000000003.0,
+        1000000004.0,
+        1000000005.0
+      ],
+      "treatment": [
+        1000000003.5,
+        1000000004.5,
+        1000000005.5,
+        1000000006.5,
+        1000000007.5
+      ],
+      "confidence": 0.95,
+      "control_mean": 1000000003.0,
+      "treatment_mean": 1000000005.5,
+      "control_variance": 2.5,
+      "treatment_variance": 2.5,
+      "difference": 2.5,
+      "standard_error": 1.0,
+      "t_statistic": 2.5,
+      "df": 8.0,
+      "p_value": 0.03694203771362411,
+      "ci_lower": 0.1939958647958339,
+      "ci_upper": 4.806004135204166
+    }
+  ],
+  "cuped": [
+    {
+      "name": "strong_positive_corr",
+      "control_y": [
+        10.2,
+        12.1,
+        14.3,
+        15.9,
+        18.0,
+        20.4,
+        21.8,
+        24.1
+      ],
+      "control_x": [
+        10.0,
+        12.0,
+        14.0,
+        16.0,
+        18.0,
+        20.0,
+        22.0,
+        24.0
+      ],
+      "treatment_y": [
+        11.4,
+        13.0,
+        15.2,
+        17.1,
+        19.3,
+        21.0,
+        23.4,
+        25.1
+      ],
+      "treatment_x": [
+        10.1,
+        11.9,
+        14.1,
+        16.0,
+        18.2,
+        19.8,
+        22.1,
+        23.9
+      ],
+      "confidence": 0.95,
+      "unadjusted_difference": 1.0875000000000001,
+      "difference": 1.0750428140680948,
+      "theta": 0.996574874552441,
+      "correlation": 0.9926144503716967,
+      "unadjusted_variance": 22.439958333333337,
+      "cuped_variance": 0.3302388341846236,
+      "variance_reduction_ratio": 0.014716552913294488,
+      "variance_reduction_fraction": 0.9852834470867056,
+      "standard_error": 0.0768479835746663,
+      "t_statistic": 13.98921304192155,
+      "df": 10.01627282687503,
+      "p_value": 6.703452626589331e-08,
+      "ci_lower": 0.9038525360504774,
+      "ci_upper": 1.2462330920857119
+    },
+    {
+      "name": "negative_corr_unbalanced",
+      "control_y": [
+        29.5,
+        25.2,
+        22.8,
+        19.4,
+        15.9,
+        12.1
+      ],
+      "control_x": [
+        1.0,
+        3.0,
+        5.0,
+        7.0,
+        9.0,
+        11.0
+      ],
+      "treatment_y": [
+        31.8,
+        28.4,
+        24.1,
+        20.5,
+        18.0,
+        14.7,
+        11.9,
+        9.8
+      ],
+      "treatment_x": [
+        1.2,
+        2.8,
+        4.9,
+        6.8,
+        8.5,
+        10.2,
+        11.5,
+        12.8
+      ],
+      "confidence": 0.99,
+      "unadjusted_difference": -0.9166666666666663,
+      "difference": 1.457185839079628,
+      "theta": -1.7748429949505005,
+      "correlation": -0.9916599451829927,
+      "unadjusted_variance": 48.62379120879121,
+      "cuped_variance": 0.8076680667530759,
+      "variance_reduction_ratio": 0.01661055311966396,
+      "variance_reduction_fraction": 0.983389446880336,
+      "standard_error": 0.27817463365769846,
+      "t_statistic": 5.238385038632729,
+      "df": 11.140195984316197,
+      "p_value": 0.00026617360795722403,
+      "ci_lower": 0.5954088415974373,
+      "ci_upper": 2.3189628365618185
+    },
+    {
+      "name": "constant_covariate_fallback",
+      "control_y": [
+        10.0,
+        12.0,
+        11.0,
+        13.0,
+        9.0
+      ],
+      "control_x": [
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0
+      ],
+      "treatment_y": [
+        14.0,
+        16.0,
+        15.0,
+        13.0,
+        17.0
+      ],
+      "treatment_x": [
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0
+      ],
+      "confidence": 0.95,
+      "unadjusted_difference": 4.0,
+      "difference": 4.0,
+      "theta": 0.0,
+      "correlation": 0.0,
+      "unadjusted_variance": 6.666666666666667,
+      "cuped_variance": 6.666666666666667,
+      "variance_reduction_ratio": 1.0,
+      "variance_reduction_fraction": 0.0,
+      "standard_error": 1.0,
+      "t_statistic": 4.0,
+      "df": 8.0,
+      "p_value": 0.003949772803445326,
+      "ci_lower": 1.693995864795834,
+      "ci_upper": 6.306004135204166
+    },
+    {
+      "name": "weak_corr_90",
+      "control_y": [
+        5.1,
+        8.3,
+        4.2,
+        9.7,
+        6.4,
+        7.8
+      ],
+      "control_x": [
+        2.0,
+        1.5,
+        3.1,
+        2.8,
+        1.9,
+        2.5
+      ],
+      "treatment_y": [
+        7.4,
+        6.2,
+        10.1,
+        8.9,
+        5.8,
+        9.2,
+        7.5
+      ],
+      "treatment_x": [
+        2.2,
+        3.0,
+        1.7,
+        2.4,
+        2.9,
+        1.8,
+        2.1
+      ],
+      "confidence": 0.9,
+      "unadjusted_difference": 0.9547619047619047,
+      "difference": 0.9547619047619048,
+      "theta": -1.541916167664671,
+      "correlation": -0.44798516719847015,
+      "unadjusted_variance": 3.297307692307692,
+      "cuped_variance": 2.6355686703516037,
+      "variance_reduction_ratio": 0.7993092899701587,
+      "variance_reduction_fraction": 0.20069071002984126,
+      "standard_error": 0.9484789387110416,
+      "t_statistic": 1.006624254682346,
+      "df": 6.836333951919382,
+      "p_value": 0.34840745279269064,
+      "ci_lower": -0.8486995379090121,
+      "ci_upper": 2.7582233474328217
+    }
+  ],
+  "lin_ancova": [
+    {
+      "name": "heterogeneous_slopes_hc2",
+      "control_y": [
+        10.4,
+        12.1,
+        13.7,
+        16.5,
+        17.8,
+        20.6,
+        22.1,
+        24.9
+      ],
+      "control_x": [
+        10.0,
+        12.0,
+        14.0,
+        16.0,
+        18.0,
+        20.0,
+        22.0,
+        24.0
+      ],
+      "treatment_y": [
+        11.2,
+        14.5,
+        17.9,
+        21.6,
+        25.0,
+        28.8,
+        32.1,
+        35.4,
+        38.9,
+        41.2
+      ],
+      "treatment_x": [
+        9.5,
+        11.5,
+        13.5,
+        15.5,
+        17.5,
+        19.5,
+        21.5,
+        23.5,
+        25.5,
+        27.0
+      ],
+      "confidence": 0.95,
+      "robust_se": "Hc2",
+      "estimate": 7.449457908990508,
+      "control_slope": 1.0327380952380953,
+      "treatment_slope": 1.7319013152774536,
+      "standard_error": 0.16075468195979867,
+      "t_statistic": 46.34053464678223,
+      "df": 14.0,
+      "p_value": 1.0047275743338467e-16,
+      "ci_lower": 7.1046734071026725,
+      "ci_upper": 7.794242410878345,
+      "r_squared": 0.9991838095422324
+    },
+    {
+      "name": "heterogeneous_slopes_hc3",
+      "control_y": [
+        10.4,
+        12.1,
+        13.7,
+        16.5,
+        17.8,
+        20.6,
+        22.1,
+        24.9
+      ],
+      "control_x": [
+        10.0,
+        12.0,
+        14.0,
+        16.0,
+        18.0,
+        20.0,
+        22.0,
+        24.0
+      ],
+      "treatment_y": [
+        11.2,
+        14.5,
+        17.9,
+        21.6,
+        25.0,
+        28.8,
+        32.1,
+        35.4,
+        38.9,
+        41.2
+      ],
+      "treatment_x": [
+        9.5,
+        11.5,
+        13.5,
+        15.5,
+        17.5,
+        19.5,
+        21.5,
+        23.5,
+        25.5,
+        27.0
+      ],
+      "confidence": 0.95,
+      "robust_se": "Hc3",
+      "estimate": 7.449457908990508,
+      "control_slope": 1.0327380952380953,
+      "treatment_slope": 1.7319013152774536,
+      "standard_error": 0.19030353005670822,
+      "t_statistic": 39.14513780574988,
+      "df": 14.0,
+      "p_value": 1.0486059816921923e-15,
+      "ci_lower": 7.041297431061115,
+      "ci_upper": 7.857618386919902,
+      "r_squared": 0.9991838095422324
+    },
+    {
+      "name": "small_sample_heteroskedastic_hc2",
+      "control_y": [
+        2.1,
+        4.5,
+        5.8,
+        9.2
+      ],
+      "control_x": [
+        1.0,
+        2.0,
+        3.0,
+        4.0
+      ],
+      "treatment_y": [
+        3.9,
+        7.1,
+        10.8,
+        11.2,
+        18.4
+      ],
+      "treatment_x": [
+        1.2,
+        2.3,
+        3.1,
+        3.8,
+        5.2
+      ],
+      "confidence": 0.9,
+      "robust_se": "Hc2",
+      "estimate": 3.126749161929748,
+      "control_slope": 2.26,
+      "treatment_slope": 3.5376038478355922,
+      "standard_error": 0.561631916327789,
+      "t_statistic": 5.5672569008789425,
+      "df": 5.0,
+      "p_value": 0.002573840299283112,
+      "ci_lower": 1.9950336825215276,
+      "ci_upper": 4.2584646413379685,
+      "r_squared": 0.9789634803883747
+    },
+    {
+      "name": "small_sample_heteroskedastic_hc3",
+      "control_y": [
+        2.1,
+        4.5,
+        5.8,
+        9.2
+      ],
+      "control_x": [
+        1.0,
+        2.0,
+        3.0,
+        4.0
+      ],
+      "treatment_y": [
+        3.9,
+        7.1,
+        10.8,
+        11.2,
+        18.4
+      ],
+      "treatment_x": [
+        1.2,
+        2.3,
+        3.1,
+        3.8,
+        5.2
+      ],
+      "confidence": 0.99,
+      "robust_se": "Hc3",
+      "estimate": 3.126749161929748,
+      "control_slope": 2.26,
+      "treatment_slope": 3.5376038478355922,
+      "standard_error": 0.8112590936516461,
+      "t_statistic": 3.854193051760565,
+      "df": 5.0,
+      "p_value": 0.01195016786186281,
+      "ci_lower": -0.1443635003831098,
+      "ci_upper": 6.3978618242426055,
+      "r_squared": 0.9789634803883747
+    }
+  ],
+  "multiplicity": [
+    {
+      "name": "unsorted_four",
+      "p_values": [
+        0.04,
+        0.01,
+        0.03,
+        0.2
+      ],
+      "bonferroni": [
+        0.16,
+        0.04,
+        0.12,
+        0.8
+      ],
+      "holm": [
+        0.09,
+        0.04,
+        0.09,
+        0.2
+      ],
+      "benjamini_hochberg": [
+        0.05333333333333334,
+        0.04,
+        0.05333333333333334,
+        0.2
+      ]
+    },
+    {
+      "name": "single_value",
+      "p_values": [
+        0.037
+      ],
+      "bonferroni": [
+        0.037
+      ],
+      "holm": [
+        0.037
+      ],
+      "benjamini_hochberg": [
+        0.037
+      ]
+    },
+    {
+      "name": "ties_and_boundaries",
+      "p_values": [
+        0.02,
+        0.0,
+        0.02,
+        1.0,
+        0.05,
+        0.02
+      ],
+      "bonferroni": [
+        0.12,
+        0.0,
+        0.12,
+        1.0,
+        0.30000000000000004,
+        0.12
+      ],
+      "holm": [
+        0.1,
+        0.0,
+        0.1,
+        1.0,
+        0.1,
+        0.1
+      ],
+      "benjamini_hochberg": [
+        0.03,
+        0.0,
+        0.03,
+        1.0,
+        0.060000000000000005,
+        0.03
+      ]
+    },
+    {
+      "name": "all_equal",
+      "p_values": [
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "bonferroni": [
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "holm": [
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "benjamini_hochberg": [
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ]
+    },
+    {
+      "name": "non_monotone_raw",
+      "p_values": [
+        0.001,
+        0.008,
+        0.039,
+        0.041,
+        0.042,
+        0.06,
+        0.074,
+        0.205,
+        0.212,
+        0.216
+      ],
+      "bonferroni": [
+        0.01,
+        0.08,
+        0.39,
+        0.41000000000000003,
+        0.42000000000000004,
+        0.6,
+        0.74,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "holm": [
+        0.01,
+        0.072,
+        0.312,
+        0.312,
+        0.312,
+        0.312,
+        0.312,
+        0.615,
+        0.615,
+        0.615
+      ],
+      "benjamini_hochberg": [
+        0.01,
+        0.04,
+        0.084,
+        0.084,
+        0.084,
+        0.09999999999999999,
+        0.1057142857142857,
+        0.216,
+        0.216,
+        0.216
+      ]
+    },
+    {
+      "name": "clamped_to_one",
+      "p_values": [
+        0.3,
+        0.5,
+        0.8,
+        0.95
+      ],
+      "bonferroni": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "holm": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "benjamini_hochberg": [
+        0.95,
+        0.95,
+        0.95,
+        0.95
+      ]
+    }
+  ],
+  "sample_size_proportions": [
+    {
+      "name": "baseline_10pct_lift_2pp_50_50",
+      "baseline_rate": 0.1,
+      "mde": 0.02,
+      "alpha": 0.05,
+      "power": 0.8,
+      "allocation_ratio": 1.0,
+      "n_control": 3841,
+      "n_treatment": 3841,
+      "total": 7682,
+      "n_control_exact": 3840.847482436273,
+      "n_treatment_exact": 3840.847482436273
+    },
+    {
+      "name": "baseline_25pct_drop_4pp_unbal",
+      "baseline_rate": 0.25,
+      "mde": -0.04,
+      "alpha": 0.01,
+      "power": 0.9,
+      "allocation_ratio": 2.0,
+      "n_control": 2452,
+      "n_treatment": 4903,
+      "total": 7355,
+      "n_control_exact": 2451.120772000881,
+      "n_treatment_exact": 4902.241544001762
+    },
+    {
+      "name": "baseline_1pct_lift_0p2pp_ratio_0p5",
+      "baseline_rate": 0.01,
+      "mde": 0.002,
+      "alpha": 0.05,
+      "power": 0.8,
+      "allocation_ratio": 0.5,
+      "n_control": 63261,
+      "n_treatment": 31631,
+      "total": 94892,
+      "n_control_exact": 63260.63898531778,
+      "n_treatment_exact": 31630.31949265889
+    },
+    {
+      "name": "baseline_85pct_lift_5pp_95pow",
+      "baseline_rate": 0.85,
+      "mde": 0.05,
+      "alpha": 0.1,
+      "power": 0.95,
+      "allocation_ratio": 1.5,
+      "n_control": 787,
+      "n_treatment": 1180,
+      "total": 1967,
+      "n_control_exact": 786.5751188727435,
+      "n_treatment_exact": 1179.8626783091152
+    },
+    {
+      "name": "power_50pct_boundary",
+      "baseline_rate": 0.2,
+      "mde": 0.05,
+      "alpha": 0.05,
+      "power": 0.5,
+      "allocation_ratio": 1.0,
+      "n_control": 536,
+      "n_treatment": 536,
+      "total": 1072,
+      "n_control_exact": 535.8835054868305,
+      "n_treatment_exact": 535.8835054868305
+    }
+  ],
+  "mde_proportions": [
+    {
+      "name": "balanced_3842",
+      "baseline_rate": 0.1,
+      "n_control": 3842,
+      "n_treatment": 3842,
+      "alpha": 0.05,
+      "power": 0.8,
+      "mde": 0.01999687649869907
+    },
+    {
+      "name": "unbalanced_1000_2000",
+      "baseline_rate": 0.15,
+      "n_control": 1000,
+      "n_treatment": 2000,
+      "alpha": 0.01,
+      "power": 0.9,
+      "mde": 0.05756818105286533
+    },
+    {
+      "name": "small_baseline_50000",
+      "baseline_rate": 0.01,
+      "n_control": 50000,
+      "n_treatment": 25000,
+      "alpha": 0.05,
+      "power": 0.8,
+      "mde": 0.00226112612421245
+    },
+    {
+      "name": "high_baseline_500",
+      "baseline_rate": 0.8,
+      "n_control": 500,
+      "n_treatment": 750,
+      "alpha": 0.1,
+      "power": 0.95,
+      "mde": 0.07030048040430062
+    },
+    {
+      "name": "power_50pct",
+      "baseline_rate": 0.2,
+      "n_control": 400,
+      "n_treatment": 400,
+      "alpha": 0.05,
+      "power": 0.5,
+      "mde": 0.05824514012986956
+    }
+  ],
+  "sample_size_means": [
+    {
+      "name": "balanced_sd10_mde2",
+      "std_dev": 10.0,
+      "mde": 2.0,
+      "alpha": 0.05,
+      "power": 0.8,
+      "allocation_ratio": 1.0,
+      "n_control": 393,
+      "n_treatment": 393,
+      "total": 786,
+      "n_control_exact": 392.4439867174545,
+      "n_treatment_exact": 392.4439867174545
+    },
+    {
+      "name": "unbalanced_ratio_2",
+      "std_dev": 25.0,
+      "mde": 3.5,
+      "alpha": 0.01,
+      "power": 0.9,
+      "allocation_ratio": 2.0,
+      "n_control": 1139,
+      "n_treatment": 2278,
+      "total": 3417,
+      "n_control_exact": 1138.7286098914697,
+      "n_treatment_exact": 2277.4572197829393
+    },
+    {
+      "name": "unbalanced_ratio_0p25",
+      "std_dev": 1.5,
+      "mde": 0.2,
+      "alpha": 0.1,
+      "power": 0.95,
+      "allocation_ratio": 0.25,
+      "n_control": 3044,
+      "n_treatment": 761,
+      "total": 3805,
+      "n_control_exact": 3043.7363858573403,
+      "n_treatment_exact": 760.9340964643351
+    },
+    {
+      "name": "power_50pct",
+      "std_dev": 5.0,
+      "mde": 1.0,
+      "alpha": 0.05,
+      "power": 0.5,
+      "allocation_ratio": 1.0,
+      "n_control": 193,
+      "n_treatment": 193,
+      "total": 386,
+      "n_control_exact": 192.0729410347063,
+      "n_treatment_exact": 192.0729410347063
+    }
+  ],
+  "mde_means": [
+    {
+      "name": "balanced_393",
+      "std_dev": 10.0,
+      "n_control": 393,
+      "n_treatment": 393,
+      "alpha": 0.05,
+      "power": 0.8,
+      "mde": 1.9985847071690048
+    },
+    {
+      "name": "unbalanced_1000_2000",
+      "std_dev": 25.0,
+      "n_control": 1000,
+      "n_treatment": 2000,
+      "alpha": 0.01,
+      "power": 0.9,
+      "mde": 3.734892966494556
+    },
+    {
+      "name": "asymmetric_500_2000",
+      "std_dev": 4.2,
+      "n_control": 500,
+      "n_treatment": 2000,
+      "alpha": 0.1,
+      "power": 0.95,
+      "mde": 0.6908385233196185
+    }
+  ]
+}

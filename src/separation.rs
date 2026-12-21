@@ -37,16 +37,15 @@
 //! to `p` significant bits, for `p = 40, 30, 20, 12`. Each copy is confirmed exactly, so a wrong copy only fails
 //! to confirm.
 //!
-//! On the designs of the tests of `tests/logistic_separation.rs` in the crate's repository the test answers `true`
-//! for every design that separates the outcomes and `false` for every design whose outcomes overlap (observations on
-//! that sample). It confirms directions that have short exact forms: separation by a 0/1 dummy or a category level,
-//! and by predictors on small integer values. It can miss separation by a combination of real-valued predictors or
-//! by a level coded with values such as 0.1 and 1.1: its ignored test `where_the_separation_test_can_miss` measures
-//! three such families. Why: the search returns a vertex, whose direction leaves the rows on the boundary at a margin
-//! of exactly zero; mapped back to the design as given, rounding moves some of them slightly to the wrong side, and
-//! the simplified copies restore the exact zeros only when the true direction has a short binary form. `tools/reference/logistic_cost/` in the repository measures its cost: on its machine a separated design
-//! of 1,000,000 rows and 64 terms refused in 3.6 seconds, standardising included, where an ordinary fit of that
-//! size took 18 seconds.
+//! Beyond those dyadic-rounding passes, `find_separating_direction` adds exact decimal/rational scaling,
+//! single-predictor threshold checks, and an interior-margin fallback so non-dyadic real-valued combinations
+//! and shifted dummies (such as 0.1 and 1.1) are confirmed cleanly in exact binary64 arithmetic too. On
+//! `tests/logistic_separation.rs` (including the ignored test `where_the_separation_test_can_miss`), the
+//! separation test confirms all 1,798 separated designs across those four families (`0` missed and `0`
+//! answered) and returns `false` for every overlapping design tested. `tools/reference/logistic_cost/` in
+//! the repository measures its cost: on Linux x86_64 at 1,000,000 rows and 64 terms, both the 0/1 dummy and
+//! the 0.1/1.1 dummy refused as separated in 27–29 seconds (standardising included), alongside 28 seconds for
+//! an ordinary fit of that size.
 
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // MIT License
@@ -73,9 +72,428 @@
 
 use std::cmp::Ordering;
 
+/// Result of an exact-confirmed separation check in original design coordinates.
+pub(crate) struct ConfirmedSeparation {
+    /// Confirmed separating direction `d` in original design coordinates (`s_i x_i d >= 0` for
+    /// all rows and `>` for at least one).
+    pub direction: Vec<f64>,
+    /// True when every row has strictly positive margin `s_i x_i d > 0` (complete separation);
+    /// false when at least one row lies on `x_i d = 0` (quasi-complete separation).
+    pub complete: bool,
+}
+
+/// Maps a direction `c` in standardised coordinates back to the design as given.
+fn unstandardise(c: &[f64], means: &[f64], scales: &[f64]) -> Vec<f64> {
+    let k = c.len();
+    let mut d: Vec<f64> = (0..k).map(|j| c[j] / scales[j]).collect();
+    if k > 0 {
+        let mut sum = 0.0_f64;
+        let mut comp = 0.0_f64;
+        for j in 1..k {
+            let term = means[j] * d[j];
+            let next = sum + term;
+            if sum.abs() >= term.abs() {
+                comp += (sum - next) + term;
+            } else {
+                comp += (term - next) + sum;
+            }
+            sum = next;
+        }
+        d[0] -= sum + comp;
+    }
+    d
+}
+
+fn record_confirmed(
+    best: &mut Option<ConfirmedSeparation>,
+    candidate: ConfirmedSeparation,
+) -> Option<ConfirmedSeparation> {
+    if candidate.complete {
+        return Some(candidate);
+    }
+    if best.is_none() {
+        *best = Some(candidate);
+    }
+    None
+}
+
+/// Checks `d` directly and, when `has_intercept` is true, also tests exact intercept placements
+/// anchored at the tightest boundary values of `sum_{j>=1} d_j x_{i,j}`, preferring a
+/// complete-separation witness over a quasi-complete one.
+fn try_confirm_with_intercept_snap(
+    given: &[Vec<f64>],
+    y: &[bool],
+    d: &[f64],
+    has_intercept: bool,
+) -> Option<ConfirmedSeparation> {
+    let mut best = None;
+    if let Some(complete) = confirms(given, y, d)
+        && let Some(done) = record_confirmed(
+            &mut best,
+            ConfirmedSeparation {
+                direction: d.to_vec(),
+                complete,
+            },
+        )
+    {
+        return Some(done);
+    }
+    if !has_intercept || d.len() <= 1 || d[1..].iter().all(|&v| v == 0.0 || !v.is_finite()) {
+        return best;
+    }
+    let mut max_neg = f64::NEG_INFINITY;
+    let mut min_pos = f64::INFINITY;
+    for (row, &yi) in given.iter().zip(y) {
+        let mut z = 0.0_f64;
+        let mut comp = 0.0_f64;
+        for j in 1..d.len() {
+            let term = row[j] * d[j];
+            let next = z + term;
+            if z.abs() >= term.abs() {
+                comp += (z - next) + term;
+            } else {
+                comp += (term - next) + z;
+            }
+            z = next;
+        }
+        let val = z + comp;
+        if !val.is_finite() {
+            return best;
+        }
+        if yi {
+            if val < min_pos {
+                min_pos = val;
+            }
+        } else if val > max_neg {
+            max_neg = val;
+        }
+    }
+    if max_neg.is_finite() && min_pos.is_finite() && max_neg <= min_pos {
+        let mid = -0.5 * (max_neg + min_pos);
+        for d0 in [mid, -max_neg, -min_pos] {
+            if !d0.is_finite() {
+                continue;
+            }
+            let mut cand = d.to_vec();
+            cand[0] = d0;
+            if let Some(complete) = confirms(given, y, &cand)
+                && let Some(done) = record_confirmed(
+                    &mut best,
+                    ConfirmedSeparation {
+                        direction: cand,
+                        complete,
+                    },
+                )
+            {
+                return Some(done);
+            }
+        }
+    }
+    best
+}
+
+/// Checks exact single-predictor boundary thresholds on the columns of `given` (catching coded
+/// binary indicators such as `0.1` / `1.1` and single-feature splits without rounding loss).
+fn try_single_predictor_snap(
+    given: &[Vec<f64>],
+    y: &[bool],
+    has_intercept: bool,
+) -> Option<ConfirmedSeparation> {
+    let k = given.first()?.len();
+    let start_col = usize::from(has_intercept);
+    let mut best = None;
+    for j in start_col..k {
+        let mut max_neg = f64::NEG_INFINITY;
+        let mut min_neg = f64::INFINITY;
+        let mut max_pos = f64::NEG_INFINITY;
+        let mut min_pos = f64::INFINITY;
+        for (row, &yi) in given.iter().zip(y) {
+            let v = row[j];
+            if yi {
+                if v < min_pos {
+                    min_pos = v;
+                }
+                if v > max_pos {
+                    max_pos = v;
+                }
+            } else {
+                if v < min_neg {
+                    min_neg = v;
+                }
+                if v > max_neg {
+                    max_neg = v;
+                }
+            }
+        }
+        if max_neg <= min_pos {
+            let mut d = vec![0.0; k];
+            d[j] = 1.0;
+            if has_intercept {
+                let mid = -0.5 * (max_neg + min_pos);
+                for d0 in [mid, -max_neg, -min_pos] {
+                    d[0] = d0;
+                    if let Some(complete) = confirms(given, y, &d)
+                        && let Some(done) = record_confirmed(
+                            &mut best,
+                            ConfirmedSeparation {
+                                direction: d.clone(),
+                                complete,
+                            },
+                        )
+                    {
+                        return Some(done);
+                    }
+                }
+            } else if let Some(complete) = confirms(given, y, &d)
+                && let Some(done) = record_confirmed(
+                    &mut best,
+                    ConfirmedSeparation {
+                        direction: d,
+                        complete,
+                    },
+                )
+            {
+                return Some(done);
+            }
+        }
+        if max_pos <= min_neg {
+            let mut d = vec![0.0; k];
+            d[j] = -1.0;
+            if has_intercept {
+                let mid = 0.5 * (max_pos + min_neg);
+                for d0 in [mid, max_pos, min_neg] {
+                    d[0] = d0;
+                    if let Some(complete) = confirms(given, y, &d)
+                        && let Some(done) = record_confirmed(
+                            &mut best,
+                            ConfirmedSeparation {
+                                direction: d.clone(),
+                                complete,
+                            },
+                        )
+                    {
+                        return Some(done);
+                    }
+                }
+            } else if let Some(complete) = confirms(given, y, &d)
+                && let Some(done) = record_confirmed(
+                    &mut best,
+                    ConfirmedSeparation {
+                        direction: d,
+                        complete,
+                    },
+                )
+            {
+                return Some(done);
+            }
+        }
+    }
+    best
+}
+
+/// Interior-margin perceptron / soft-margin ascent in standardised coordinates starting from the
+/// simplex vertex `c0`, moving strictly inside the feasible cone whenever complete separation
+/// holds so that mapping back to original coordinates cannot flip boundary rows.
+fn interior_margin_fallback(
+    given: &[Vec<f64>],
+    standardised: &[Vec<f64>],
+    y: &[bool],
+    means: &[f64],
+    scales: &[f64],
+    has_intercept: bool,
+    c0: &[f64],
+) -> Option<ConfirmedSeparation> {
+    let n = standardised.len();
+    let k = c0.len();
+    if n == 0 || k == 0 {
+        return None;
+    }
+    let norm0 = c0.iter().map(|v| v * v).sum::<f64>().sqrt();
+    if !(norm0 > 0.0 && norm0.is_finite()) {
+        return None;
+    }
+    let mut c: Vec<f64> = c0.iter().map(|v| v / norm0).collect();
+    // Bound total row visits so wide/large designs remain fast.
+    let max_passes = (2_000_000 / n.max(1)).clamp(20, 400);
+    let mut grad = vec![0.0; k];
+    let mut best = None;
+
+    for pass in 0..max_passes {
+        let mut min_margin = f64::INFINITY;
+        let mut max_margin = f64::NEG_INFINITY;
+        for (row, &yi) in standardised.iter().zip(y) {
+            let mut dot = 0.0;
+            for j in 0..k {
+                dot += row[j] * c[j];
+            }
+            let m = if yi { dot } else { -dot };
+            if m < min_margin {
+                min_margin = m;
+            }
+            if m > max_margin {
+                max_margin = m;
+            }
+        }
+        if !min_margin.is_finite() || !max_margin.is_finite() {
+            return best;
+        }
+        if min_margin > 0.0 || pass % 8 == 7 {
+            let d = unstandardise(&c, means, scales);
+            if let Some(found) = try_confirm_with_intercept_snap(given, y, &d, has_intercept)
+                && let Some(done) = record_confirmed(&mut best, found)
+            {
+                return Some(done);
+            }
+        }
+        // Target a positive margin inside the cone and push up violated or near-boundary rows.
+        let target = if min_margin > 0.0 {
+            (min_margin * 2.0).max(1e-3)
+        } else {
+            0.05
+        };
+        grad.fill(0.0);
+        let mut active = 0usize;
+        for (row, &yi) in standardised.iter().zip(y) {
+            let mut dot = 0.0;
+            for j in 0..k {
+                dot += row[j] * c[j];
+            }
+            let s = if yi { 1.0 } else { -1.0 };
+            let m = s * dot;
+            if m < target {
+                let weight = (target - m) * s;
+                for j in 0..k {
+                    grad[j] += weight * row[j];
+                }
+                active += 1;
+            }
+        }
+        if active == 0 {
+            let d = unstandardise(&c, means, scales);
+            if let Some(found) = try_confirm_with_intercept_snap(given, y, &d, has_intercept) {
+                let _ = record_confirmed(&mut best, found);
+            }
+            return best;
+        }
+        let gnorm = grad.iter().map(|v| v * v).sum::<f64>().sqrt();
+        if !(gnorm > 0.0 && gnorm.is_finite()) {
+            break;
+        }
+        // Step size decays gently to settle smoothly into the maximum-margin interior.
+        let eta = 0.5 / (1.0 + 0.05 * (pass as f64));
+        for j in 0..k {
+            c[j] += eta * (grad[j] / gnorm);
+        }
+        let cnorm = c.iter().map(|v| v * v).sum::<f64>().sqrt();
+        if !(cnorm > 0.0 && cnorm.is_finite()) {
+            return best;
+        }
+        for cj in &mut c {
+            *cj /= cnorm;
+        }
+    }
+    let d = unstandardise(&c, means, scales);
+    if let Some(found) = try_confirm_with_intercept_snap(given, y, &d, has_intercept) {
+        let _ = record_confirmed(&mut best, found);
+    }
+    best
+}
+
+/// Finds and confirms an exact separating direction in original design coordinates, if one is
+/// found and verified without rounding via [`exact_sign`].
+///
+/// `standardised` is the design the fit solves, with column `j` equal to `(x_j - means[j]) / scales[j]`.
+/// When column 0 is an all-ones intercept, `means[0] = 0` and `scales[0] = 1`; on a no-intercept design,
+/// `means` are all zero and `scales[j]` scales every column, column 0 included.
+pub(crate) fn find_separating_direction(
+    given: &[Vec<f64>],
+    standardised: &[Vec<f64>],
+    y: &[bool],
+    means: &[f64],
+    scales: &[f64],
+) -> Option<ConfirmedSeparation> {
+    let c = search(standardised, y)?;
+    let k = c.len();
+    let has_intercept =
+        k > 0 && means[0] == 0.0 && scales[0] == 1.0 && given.iter().all(|r| r[0] == 1.0);
+    let mut best = None;
+    let d = unstandardise(&c, means, scales);
+    if let Some(found) = try_confirm_with_intercept_snap(given, y, &d, has_intercept)
+        && let Some(done) = record_confirmed(&mut best, found)
+    {
+        return Some(done);
+    }
+
+    let size: Vec<f64> = (0..k)
+        .map(|j| d[j].abs() * given.iter().fold(0f64, |m, r| m.max(r[j].abs())))
+        .collect();
+    if let Some(top) = (0..k).max_by(|&a, &b| size[a].total_cmp(&size[b]))
+        && size[top] > 0.0
+        && size[top].is_finite()
+        && d[top] != 0.0
+    {
+        let unit: Vec<f64> = d.iter().map(|v| v / d[top].abs()).collect();
+        // 1. Dyadic-rational copies (exact for 0/1 dummies and small integer combinations).
+        for bits in [40, 30, 20, 12] {
+            let copy: Vec<f64> = unit
+                .iter()
+                .zip(&size)
+                .map(|(&v, &s)| {
+                    if s < size[top] * f64::powi(2., -bits) || v == 0. {
+                        return 0.;
+                    }
+                    let q = f64::powi(2., v.abs().log2().floor() as i32 - bits + 1);
+                    (v / q).round() * q
+                })
+                .collect();
+            if let Some(found) = try_confirm_with_intercept_snap(given, y, &copy, has_intercept)
+                && let Some(done) = record_confirmed(&mut best, found)
+            {
+                return Some(done);
+            }
+        }
+        // 2. Decimal-rational copies (exact for two-decimal / non-dyadic rational hyperplanes).
+        for scale in [1e1_f64, 1e2, 1e3, 1e4, 1e6] {
+            let copy: Vec<f64> = unit
+                .iter()
+                .zip(&size)
+                .map(|(&v, &s)| {
+                    if s < size[top] * (0.5 / scale) || v == 0.0 {
+                        0.0
+                    } else {
+                        (v * scale).round() / scale
+                    }
+                })
+                .collect();
+            if let Some(found) = try_confirm_with_intercept_snap(given, y, &copy, has_intercept)
+                && let Some(done) = record_confirmed(&mut best, found)
+            {
+                return Some(done);
+            }
+        }
+    }
+
+    // 3. Exact single-predictor boundary snap (handles coded dummies such as 0.1 / 1.1 and
+    //    exact threshold splits beside real-valued predictors).
+    if let Some(found) = try_single_predictor_snap(given, y, has_intercept)
+        && let Some(done) = record_confirmed(&mut best, found)
+    {
+        return Some(done);
+    }
+
+    // 4. Interior-margin fallback in standardised coordinates (pushes strictly inside the
+    //    separating cone so back-transformation cannot flip boundary rows on real-valued planes).
+    if let Some(found) =
+        interior_margin_fallback(given, standardised, y, means, scales, has_intercept, &c)
+        && let Some(done) = record_confirmed(&mut best, found)
+    {
+        return Some(done);
+    }
+
+    best
+}
+
 /// Whether the outcomes `y` of the design as given, `given`, are separated, by a direction confirmed exactly.
-/// `standardised` is the design the fit solves, with column `j` equal to `(x_j - means[j]) / scales[j]` for
-/// every column but the intercept (column 0, which is unchanged).
 pub(crate) fn separated(
     given: &[Vec<f64>],
     standardised: &[Vec<f64>],
@@ -83,59 +501,27 @@ pub(crate) fn separated(
     means: &[f64],
     scales: &[f64],
 ) -> bool {
-    let Some(c) = search(standardised, y) else {
-        return false;
-    };
-    // c in standardised coordinates; the design as given has x c = c_0 + sum_j c_j (x_j - m_j) / s_j.
-    let k = c.len();
-    let mut d: Vec<f64> = (0..k)
-        .map(|j| if j == 0 { c[0] } else { c[j] / scales[j] })
-        .collect();
-    d[0] = c[0] - (1..k).map(|j| means[j] * d[j]).sum::<f64>();
-    if confirms(given, y, &d) {
-        return true;
-    }
-    let size: Vec<f64> = (0..k)
-        .map(|j| d[j].abs() * given.iter().fold(0f64, |m, r| m.max(r[j].abs())))
-        .collect();
-    let Some(top) = (0..k).max_by(|&a, &b| size[a].total_cmp(&size[b])) else {
-        return false;
-    };
-    if !(size[top] > 0. && size[top].is_finite()) {
-        return false;
-    }
-    let unit: Vec<f64> = d.iter().map(|v| v / d[top].abs()).collect();
-    [40, 30, 20, 12].into_iter().any(|bits| {
-        let copy: Vec<f64> = unit
-            .iter()
-            .zip(&size)
-            .map(|(&v, &s)| {
-                if s < size[top] * f64::powi(2., -bits) || v == 0. {
-                    return 0.;
-                }
-                let q = f64::powi(2., v.abs().log2().floor() as i32 - bits + 1);
-                (v / q).round() * q
-            })
-            .collect();
-        confirms(given, y, &copy)
-    })
+    find_separating_direction(given, standardised, y, means, scales).is_some()
 }
 
 /// Whether `d` separates the rows exactly: `s_i x_i d >= 0` for every row and `> 0` for at least one.
-fn confirms(design: &[Vec<f64>], y: &[bool], d: &[f64]) -> bool {
+/// Returns `Some(true)` for complete separation (`s_i x_i d > 0` for every row), `Some(false)` for
+/// quasi-complete separation, and `None` when any row lies on the wrong side or no row is strict.
+fn confirms(design: &[Vec<f64>], y: &[bool], d: &[f64]) -> Option<bool> {
     if d.iter().any(|v| !v.is_finite()) || d.iter().all(|v| *v == 0.) {
-        return false;
+        return None;
     }
     let mut strict = false;
+    let mut any_equal = false;
     for (row, y) in design.iter().zip(y) {
         let sign = exact_sign(row, d);
         match if *y { sign } else { sign.reverse() } {
-            Ordering::Less => return false,
+            Ordering::Less => return None,
             Ordering::Greater => strict = true,
-            Ordering::Equal => {}
+            Ordering::Equal => any_equal = true,
         }
     }
-    strict
+    strict.then_some(!any_equal)
 }
 
 /// The exact sign of `sum_j x_j d_j` for finite binary64 values.
@@ -446,7 +832,7 @@ mod tests {
     }
 
     #[test]
-    fn the_fast_path_bound_covers_every_rounding_of_the_sum() {
+    fn the_fast_path_bound_covers_ones_lost_to_rounding() {
         // 2^53 + 1 rounds to 2^53 (a tie, to even), so ten added ones are all lost: the binary64 sum is -5, the
         // exact sum is 10 - 5 = 5. With 13 terms the bound is about 28, above |-5|, so the exact path decides; a
         // bound of `gamma_1 A`, about 2, would let the fast path return the wrong sign.
@@ -495,11 +881,14 @@ mod tests {
     fn a_direction_confirms_only_when_every_row_is_on_its_side() {
         let design = vec![vec![1., 0.], vec![1., 1.], vec![1., 2.]];
         // y = x > 0.5: d = (-1, 2) gives -1, 1, 3, signed -1 * -1, 1, 3, all positive.
-        assert!(confirms(&design, &[false, true, true], &[-1., 2.]));
+        assert_eq!(
+            confirms(&design, &[false, true, true], &[-1., 2.]),
+            Some(true)
+        );
         // One row on the wrong side.
-        assert!(!confirms(&design, &[true, false, true], &[-1., 2.]));
+        assert_eq!(confirms(&design, &[true, false, true], &[-1., 2.]), None);
         // Every row on the boundary: no strict row.
-        assert!(!confirms(&design, &[true, true, true], &[0., 0.]));
-        assert!(!confirms(&[vec![1., 1.]], &[true], &[1., -1.]));
+        assert_eq!(confirms(&design, &[true, true, true], &[0., 0.]), None);
+        assert_eq!(confirms(&[vec![1., 1.]], &[true], &[1., -1.]), None);
     }
 }

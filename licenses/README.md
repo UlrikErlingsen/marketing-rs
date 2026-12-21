@@ -1,31 +1,34 @@
 # Source and dependency notices
 
 The source code is copyright 2026 Ulrik Øhrn Erlingsen. Each Rust source file under `src/`
-and the example carries the MIT copyright and permission notice. The software is
+and `examples/` carries the MIT copyright and permission notice. The software is
 available under MIT OR Apache-2.0; both complete licence texts are included at
 the package root.
 
-Parameter fits use bounded Nelder-Mead searches (`bgnbd`, `sbg`, `pareto_nbd`,
-`exponential_gamma`, `gamma_gamma`, `ets`, `bgbb`), trust-region Newton optimization in
-`bgbb` (after its Nelder-Mead searches), and Newton optimization in `logistic`. Each model documents its solver
-and limits. Finite-range admission checks refuse unsupported combinations and
-nonfinite calculated values, as documented in the changelog.
+The 43 dependencies locked for 0.4.0 are listed below. [Additional notices](dependencies.txt)
+collect the MIT notices, the Rand copyright statements and the Unicode License v3
+required alongside the licence of `unicode-ident`. Identical notices are grouped.
+For `approx`, `ryu` and `r-efi` the applicable text is [Apache 2.0](../LICENSE-APACHE).
+The two direct library dependencies also have separate MIT files here.
 
-`statrs` 0.18.0 supplies the log-gamma (`ln_gamma`) and log-beta
-(`checked_ln_beta`) functions, plus the chi-square distribution (`ChiSquared`) for
-the logistic Wald and likelihood-ratio p-values. Repository-only tests also call its
-`digamma` function; the packaged library computes `digamma(z) - ln z` in
-`src/gamma_gamma.rs`. `statrs` is MIT licensed; its copyright and permission notice
-are retained in `statrs-MIT.txt`. The dependency is used with default features
-disabled. No statrs source is vendored.
+Parameter fits use bounded Nelder-Mead searches (`bgnbd`, `sbg`, `pareto_nbd` fallback,
+`exponential_gamma`, `gamma_gamma`, `ets`, `bgbb`), damped/trust-region Newton optimization in
+`bgbb` (after its Nelder-Mead searches) and `pareto_nbd`, Newton and Firth penalized optimization in
+`logistic`, and native Gauss-Newton/trust-region/least-squares solvers in the 0.4 modules. Each
+model documents its solver and limits. Finite-range admission checks refuse unsupported combinations
+and nonfinite calculated values, as documented in the changelog.
+
+`statrs` 0.18.0 supplies special functions (log-gamma, log-beta, and digamma)
+and standard probability distributions (Normal, Student's t, chi-square, F, and
+Beta) used across the likelihood and inference modules. It is MIT licensed; its
+copyright and permission notice are retained in `statrs-MIT.txt`. The
+dependency is used with default features disabled. No statrs source is vendored.
 
 The linear solves of the gamma-gamma fit, the logistic fit, the shared Newton
-fit screen and the BG/NBD covariance use a Cholesky solver that is part of this
-crate. `statrs` brings in `approx` 0.5.1 (Apache-2.0) and `num-traits` 0.2.19
-(MIT OR Apache-2.0), with `autocfg` 1.5.1 (Apache-2.0 OR MIT) at build time only.
-None of these crates ships a NOTICE file, and no source from them is vendored, so
-the package adds no further
-notice file. The complete Apache-2.0 text is in `LICENSE-APACHE` at the package
+fit screen, the BG/NBD covariance, and the 0.4 regression/factor/panel modules use a Cholesky
+solver that is part of this crate. `statrs` brings in `approx` 0.5.1 (Apache-2.0) and `num-traits`
+0.2.19 (MIT OR Apache-2.0), with `autocfg` 1.5.1 (Apache-2.0 OR MIT) at build time only. None of
+these crates ships a NOTICE file. No source from them is vendored. The complete Apache-2.0 text is in `LICENSE-APACHE` at the package
 root.
 
 `serde` 1.0.230, with `serde_core` 1.0.230 and `serde_derive` 1.0.230, is an
@@ -41,9 +44,8 @@ program. None of these crates ships a NOTICE file, and no source from them is
 vendored. The `serde` crates and `proc-macro2`, `quote` and `syn` declare
 `rust-version` 1.71 or lower, below this crate's 1.88.
 
-The remaining packages in `Cargo.lock` are development dependencies used by the
-repository's test suite only; none is in the published package and a user of the
-crate never builds them:
+The remaining packages in `Cargo.lock` serve the test suite. Their names can appear
+in the packaged manifests and lockfile. Building the library as a dependency skips them.
 - `proptest` 1.12.0 (MIT OR Apache-2.0, `default-features = false`, `std` enabled):
   property-test generation, shrinking, and seeded RNGs; brings in `rand` 0.10.4,
   `rand_core` 0.10.1, `rand_xorshift` 0.5.0, `chacha20` 0.10.2, `cpufeatures` 0.3.1,
@@ -68,4 +70,6 @@ None of these crates ships a NOTICE file, and the repository includes no source
 from them.
 
 Academic citations name the published mathematical methods. Reference inputs
-are synthetic. Publisher artwork and borrowed datasets are not included.
+are synthetic. Some use parameter estimates published in the cited articles,
+and the test or fixture that uses them names the article. Publisher artwork and
+borrowed datasets are not included.

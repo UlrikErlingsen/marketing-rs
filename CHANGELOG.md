@@ -1,5 +1,416 @@
 # Changelog
 
+## 0.4.0
+
+### Upgrading from 0.3.0
+
+The only two changed signatures are the checked Pareto/NBD forecasts.
+No public item was removed. Rust 1.88 and the default features are unchanged.
+The [25 new modules](#new-modules) are additions. In particular,
+`bgcnbdk::fit_selecting_k` needs the per-customer sums of log gaps for
+the observed-path likelihood, AIC and BIC. There was no 0.3.0 selector.
+
+- `pareto_nbd::Fit::predict` and `pareto_nbd::Fit::discounted_expected_purchases`
+  return `pareto_nbd::FitForecast<Prediction>` and `pareto_nbd::FitForecast<f64>`
+  on success. Previously they returned the `Prediction` or `f64` directly. Read
+  `.value` for the answer and `.warning` (`Option<ModelLimit>`) for the kept
+  limiting model, if any (`None` at an interior maximum). Checked limit fits
+  are qualified under `Fit::is_qualified()`, while `Fit::converged()` remains
+  `true` only at `FitStatus::InteriorMaximum`. The free functions
+  `pareto_nbd::predict` and `pareto_nbd::discounted_expected_purchases` still
+  return the supplied-parameter forecast values directly.
+
+```rust
+// 0.3.0
+use marketing::pareto_nbd::{self, History};
+
+let histories = [
+    History::new(0, 0.0, 12.0).with_weight(40.0),
+    History::new(1, 2.0, 12.0).with_weight(15.0),
+    History::new(1, 9.0, 12.0).with_weight(10.0),
+    History::new(2, 4.0, 12.0).with_weight(8.0),
+    History::new(3, 10.5, 12.0).with_weight(6.0),
+    History::new(5, 11.0, 12.0).with_weight(3.0),
+];
+let fit = pareto_nbd::fit(&histories)?;
+if fit.is_qualified() {
+    let pred = fit.predict(histories[3], 4.0)?;
+    let det = fit.discounted_expected_purchases(histories[3], 0.02)?;
+    println!(
+        "active={} expected={} discounted={}",
+        pred.probability_active, pred.expected_purchases, det
+    );
+}
+```
+
+```rust
+// 0.4.0
+use marketing::pareto_nbd::{self, History};
+
+let histories = [
+    History::new(0, 0.0, 12.0).with_weight(40.0),
+    History::new(1, 2.0, 12.0).with_weight(15.0),
+    History::new(1, 9.0, 12.0).with_weight(10.0),
+    History::new(2, 4.0, 12.0).with_weight(8.0),
+    History::new(3, 10.5, 12.0).with_weight(6.0),
+    History::new(5, 11.0, 12.0).with_weight(3.0),
+];
+let fit = pareto_nbd::fit(&histories)?;
+if fit.is_qualified() {
+    let pred = fit.predict(histories[3], 4.0)?;
+    if let Some(limit) = pred.warning {
+        eprintln!("limit model: {limit}");
+    }
+    let det = fit.discounted_expected_purchases(histories[3], 0.02)?;
+    println!(
+        "active={} expected={} discounted={}",
+        pred.value.probability_active, pred.value.expected_purchases, det.value
+    );
+}
+```
+
+- In `pareto_nbd`, inspect `Fit::limit_model` for the selected `LimitModel`
+  and `Fit::search_log_likelihood` for the full search. With `serde`,
+  serialized fits now include `limit_model` and `search_log_likelihood`.
+  Allow both new fields in strict readers. `FitForecast` and `LimitModel`
+  support `Serialize` only.
+- In `logistic`, `Fit::event_counts` and the standalone `event_counts`
+  report an `EventCountDiagnostic`, including `BinaryPredictorCounts`
+  and flags based on `SPARSE_CELL_THRESHOLD`. Use `check_separation` for a
+  `SeparationDiagnostic`, `fit_firth` for a `FirthFit` and `firth_profile_lr`
+  for a `ProfileLrTest`. All five new types and the existing `Definition`
+  support `Serialize` and `Deserialize` with `serde`. The ordinary `Fit`
+  remains non-exhaustive and has neither trait.
+- In `sbg`, `Parameters` now implements `PartialEq`. To include constant churn,
+  use `MeanPolarization`, `fit_mean_polarization`, `MeanPolarizationFit`,
+  `HeterogeneityTest` and `boundary_lrt_p_value`. The three new types support
+  both `serde` traits. The new evaluators are `mean_polarization_log_likelihood`,
+  `mean_polarization_survival`, `mean_polarization_retention`,
+  `mean_polarization_duration_probability` and `mean_polarization_expected_lifetime`.
+
+Outputs and refusals that change against 0.3.0 (details follow):
+
+- `pareto_nbd::fit`, `pareto_nbd::validate_histories`,
+  `pareto_nbd::Fit::{log_likelihood, predict, discounted_expected_purchases}`:
+  widened `[-16, 8.5]` box, analytic-derivative search, five competing limit models
+  (`AtModelLimit`), `Fit::log_likelihood` returning the kept limit total
+  alongside new `Fit::search_log_likelihood` and `Fit::limit_model`,
+  `InsufficientPrecision` in `validate_histories` when any positive-weight
+  row has `repeat_purchases >= 10_000` or a positive scaled observation age
+  below `1e-150`, `NotIdentified` in both
+  `validate_histories` and `fit` when all positive-weight repeats are at age
+  zero, and stabilized limit forecasts on extreme inputs. Check the new
+  work budget after pooling and the revised `StallReason` values below.
+- `bgnbd::log_likelihood` and `total_log_likelihood` preserve small terms at
+  extreme shapes and short ages. `bgnbd::fit` refines the search and limit
+  fits. Recheck parameters, likelihoods, evaluation counts, qualification,
+  covariance availability and forecasts, especially near ties and bounds.
+- `bgnbd::Fit::predict`: at a gamma-purchase model limit, preserves both terms
+  of `alpha + last_repeat_age` and `alpha + observed_age` when either sum
+  overflows (bit-identical when both sums are finite).
+- `bgbb::discounted_expected_purchases`,
+  `bgbb::Fit::discounted_expected_purchases`, `bgbb::predict`,
+  `bgbb::Fit::predict`, `bgbb::log_likelihood`, `bgbb::total_log_likelihood`,
+  `bgbb::fit`, `bgbb::fit_with_options`: 106-bit extended-precision evaluation
+  of likelihoods, posterior predictions, and free or interior discounted series
+  (Euler-Maclaurin log-beta, batched rational recurrences, and zero-purchase
+  complement, solving precision loss and 6 former wide-range refusals on
+  `predict`, with a `1e-17` finite series tail tolerance; `Dropout::Beta` limit
+  fits evaluate the finite series in binary64 to `2e-14`); adaptive 106-bit
+  integral evaluation for slow series (`2e-17` target, `<= 1e-11` admission ceiling,
+  `series_terms == 0`, recovering 151 capped small-discount cases and returning
+  `InsufficientPrecision` when `1 / (1 + rate_per_period)` rounds to one or the
+  quadrature error estimate exceeds `1e-11`, or `OutOfRange` if nonfinite) and
+  direct closed-form evaluation at `Dropout::Never`, `Dropout::Polarized`,
+  `Dropout::Common`, or zero-activity histories (`series_terms == 0`,
+  `remaining_upper_bound == 0.0`); and 28 fixed and Halton Newton starts (up from 16) in `fit`
+  and `fit_with_options` (possible trailing-bit shifts on tied limit fits or
+  higher likelihoods on wide/reweighted inputs).
+- `beta_binomial::Predictive::log_pmf`, `beta_binomial::Predictive::pmf`:
+  shape-paired log-gamma differences above 128 future trials (answering formerly
+  refused inputs and improving precision), and `InsufficientPrecision` on
+  four degenerate test inputs with a shape of `1e-300`.
+- `sbg::survival`, `sbg::duration_probability`, `sbg::Fit::survival`,
+  `sbg::Fit::duration_probability`: closed-form evaluation from period 129
+  (survival) and period 130 (duration).
+- `sbg::discounted_series`, `sbg::discounted_lifetime`,
+  `sbg::discounted_remaining_lifetime`, `sbg::Fit::discounted_series`,
+  `sbg::Fit::discounted_lifetime`, `sbg::Fit::discounted_remaining_lifetime`:
+  running rounding-error tracking (values, tail bounds, and term counts can
+  shift within tolerance; newly answered cases and `InsufficientPrecision` ->
+  `WorkLimit` at exhausted term budget).
+- `logistic::fit`: separation screening with exact verification of proposed
+  directions before Newton steps classifies
+  more separated designs as `NotIdentified` instead of solver failures;
+  shifted/max-scaled standardization and compensated back-transformation can
+  shift `coefficients` (including `std_error`, `wald`, `p_value`, `odds_ratio`),
+  `predictions`, `log_likelihood`, `minus_two_log_likelihood`, `lr_statistic`,
+  and `lr_p_value` in trailing bits on ordinary designs.
+
+- `logistic::predict` compensates for cancellation in the linear predictor.
+  Probabilities can change when large terms nearly cancel.
+- `sbg::fit` can return different shapes for two observed periods, changing
+  fitted forecasts and whether `Fit::expected_lifetime` gives a finite mean.
+  The discounted sums above can finish within the cap using a bounded tail.
+- `exponential_gamma::fit` can refine a converged solution near shape one.
+  The parameters, likelihood, evaluation count and fitted forecasts can
+  change, including whether `Fit::expected_remaining_lifetime` gives a mean.
+- `ets::fit_smoothing` can select a qualified centred fit at a numerical tie
+  when the raw objective fails. Check the returned parameters, filter,
+  diagnostics, status and `Fit::forecast` availability and values.
+- `networks::modularity`, `greedy` and `louvain` normalize weights more
+  accurately. Scores can move in the last bits. A changed tie can also
+  change the partition and the levels and moves reported by Louvain.
+
+### Performance
+
+The sBG, BG/NBD, Pareto/NBD, gamma-gamma and BG/BB fitters reuse repeated
+likelihood terms and intermediate results. BG/NBD with complaints reuses
+identical quadrature inputs within a forecast. The changes to searches and forecast eligibility are detailed below.
+
+### Changes to existing answers
+
+- For concentrated BG/NBD shapes and very small `b` at the first repeat,
+  `log_likelihood` evaluates ratios to avoid subtracting large log gamma terms.
+  The no-dropout limit with gamma purchase rates can take a final local Newton
+  step. Compare `Fit::log_likelihood` with the selected model and
+  `Fit::search_log_likelihood` with the four search parameters.
+- For a qualified two-period sBG fit, the exact interior shapes keep the
+  lifetime decision consistent when counts are replicated. Subnormal churn
+  products in the mean-polarization likelihood use sums of logs. Discounted
+  duration can use one bounded geometric contribution within the term cap.
+  This covers the daily discount equivalent of 1% a year at shapes 0.704 and 1.182.
+- Near the finite-mean threshold, exponential-gamma fits can refine the score
+  to reduce sensitivity to time units. ETS can keep a qualified
+  centred fit when the raw objective fails and the likelihoods tie.
+- Logistic prediction compensates for cancelling products. Community detection
+  normalizes edge weights with a compensated total. Ties can depend on rounding.
+
+**Pareto/NBD.** `pareto_nbd::fit` changes the full-model search box
+from `[-9, 9]` to `[-16, 8.5]` in log parameters and compares five limiting
+models. `Fit::status` can now report `AtModelLimit`. These fits pass
+`is_qualified`. The checked forecasts also enforce their numerical limits. Against 0.3.0 in ten interior
+comparisons, the largest relative parameter and prediction differences were
+2.49e-6 and 8.57e-6.
+
+- `fit` and `pareto_nbd::total_log_likelihood` sum in history and weight order.
+  This can change rounding compared with summing in input order. The total
+  now sorts a copy of the rows.
+- The identical-repeat and final-age-repeat examples went from `BoxLimited`
+  to qualified limits. A single repeat at age 0.5 observed until age 1 also
+  went from `BoxLimited` to a qualified no-dropout model.
+- A single repeat at age 1 observed until age 10 and a sample with a count of
+  9,997 both gave `InsufficientPrecision`. Both qualify with common dropout.
+- `validate_histories` used to admit positive-weight rows with 10,000 or more
+  repeats. It now returns the same `InsufficientPrecision` as `fit` before
+  the search. If there are repeats and all positive-weight repeats are at
+  age zero, both functions now give `NotIdentified`. Previously validation
+  passed and a one-repeat example gave `InsufficientPrecision` in the fit.
+  A base without repeats still gives `InvalidInput` if it passes the
+  preceding checks. In particular, both functions now return
+  `InsufficientPrecision` for a positive-weight observation age that
+  remains positive but falls below `1e-150` after scaling by the largest
+  positive-weight age. Scaling an observation age to zero is still invalid.
+- The 20,000-row cap still includes zero weights. For the search budget,
+  `fit` counts distinct scaled histories with positive weights in place of
+  input rows. The cap is the smaller of 40,000 evaluations and 100 million
+  divided by that count. The fit sorts by history and then weight before
+  summing. Pooling and summation order can affect parameters, model choice,
+  both reported likelihoods, forecasts and `WorkLimit`.
+- `Diagnostics::score_max` now uses analytic derivatives. The Newton check
+  replaces the old solver and finite-difference tests. A stalled fit can
+  report `NonfiniteObjective`, `UnstableScore` or `Nonstationary`.
+  `SolverExhausted` is no longer a Pareto/NBD outcome. A winning limit
+  outside the positive finite range in caller units gives `OutOfRange`.
+- At a limit, `Fit::log_likelihood` gives the winning model's total.
+  `search_log_likelihood`, `parameters` and `diagnostics` describe the full-model
+  search point. Use `limit_model` to see the winning parameters.
+
+**Numerical limits of the new forecasts.** Version 0.3.0 did not qualify
+these limiting models. The examples below show how their forecasts treat
+extreme inputs.
+
+For common dropout, `Fit::predict` keeps a small positive
+mean even when multiplying by the dropout probability first would round it
+to zero. Two short-horizon examples give 1.0411e-208 and 1.6958e-208
+purchases.
+
+At very large time scales, `Fit::predict` and
+`Fit::discounted_expected_purchases` preserve both terms of the purchase-rate
+denominators (`alpha + observed_age`, and `alpha + last_repeat_age` in the
+common-dropout activity integral) and of the common-purchase-rate dropout
+denominators (`beta + observed_age` and `beta + last_repeat_age`). They do
+the same for the sum of discount and dropout rates in the discounted forecast
+and for `purchase_rate + dropout_rate` in the common-rate activity
+probability. A no-dropout example gives about 0.682186 for both forecasts
+and a common-rate discounted example gives 9.72787e-13. With common dropout
+and varying purchase rates, examples with `last_repeat_age == observed_age`
+give 2.09029e-11 undiscounted and 1.04514e-11 or 1.58451e-12 discounted, and
+an example with `last_repeat_age < observed_age` and overflowing
+`alpha + observed_age` gives activity probability about 0.864023,
+undiscounted mean about 2.06508e-12, and discounted mean about 9.03028e-12.
+
+For a common purchase rate, `Fit::predict` also keeps the horizon when
+dividing by a very large age would round it to zero. A short forecast
+gives about 7.58447e-31 purchases.
+
+When inactivity odds overflow, `Fit::predict` at a limit can still return
+a positive subnormal activity probability. In one example the probability
+and mean are about 3.55205e-309 and 1.52109e-309. At a continuous discount
+rate of 0.1, `Fit::discounted_expected_purchases` gives about 3.37880e-309.
+
+**BG/BB.**
+
+- `bgbb::log_likelihood`, `bgbb::total_log_likelihood`, `bgbb::predict`,
+  `bgbb::discounted_expected_purchases`, and interior `bgbb::Fit::predict` and
+  `bgbb::Fit::discounted_expected_purchases` compute log-beta ratios, stay/drop
+  recurrences, zero-purchase complements, survival ratios, and finite series
+  sums in 106-bit double-double arithmetic, avoiding catastrophic cancellation on
+  extreme shapes, high-frequency cohorts, and rare-purchase histories and
+  resolving 6 wide-range refusals on `predict` to finite answers.
+  Across 50,237 shape-suite calls compared against 0.3.0, 3,228 `log_likelihood`
+  and 5,930 `predict` calls stay bit-identical while 47,009 `log_likelihood`
+  and 44,304 `predict` calls (including the 6 former refusals) match
+  the independent 106-bit evaluator (`0.00` ULP max) and 80-digit `mpmath`
+  (`<= 0.586` ULP on audited sets; `<= 0.958` ULP across `synthetic` diffs).
+- `bgbb::discounted_expected_purchases` and interior
+  `bgbb::Fit::discounted_expected_purchases` evaluate the finite hypergeometric
+  series in 106-bit double-double arithmetic stopping at `<= 1e-17` times the
+  sum. They can switch to Euler integration early or after 20,000 terms beyond the first.
+  For concentrated Beta distributions, a bound on the error can allow the
+  mean or a short central-moment expansion. Otherwise the evaluator uses
+  adaptive Gauss-Kronrod quadrature (targeting `2e-17` relative error, admitting error estimates up to
+  `1e-11` times the value), where `series_terms == 0` and
+  `remaining_upper_bound` reports the integral error estimate. For a checked
+  `Dropout::Beta` limit fit, `bgbb::Fit::discounted_expected_purchases`
+  evaluates the finite series in binary64 (`f64`) stopping at `<= 2e-14` times
+  the sum and delegates after 20,000 terms beyond the first to the same double-double
+  integral evaluator (targeting `2e-17` relative error, admitting up to
+  `1e-11`). At a checked limit fit with `Dropout::Never`, `Dropout::Polarized`,
+  or `Dropout::Common`, or for a history with zero activity probability or zero
+  posterior purchase mean, `Fit::discounted_expected_purchases` evaluates a
+  closed form directly without quadrature and returns `series_terms == 0` with
+  `remaining_upper_bound == 0.0`. On 51,022 test inputs compared with 0.3.0,
+  151 calls that reached the old cap of one million terms after the first now return values, 3,314
+  calls use quadrature, 3,639 recover a small leading factor in logarithms, 140
+  match non-cap refusals, 11 match bit for bit, and all 50,871 changed answers
+  match the independent 106-bit evaluator within 1 ULP (`<= 0.586` ULP on
+  80-digit `mpmath` samples). A discount for which `1 / (1 + rate_per_period)`
+  rounds to one or an integral error estimate above `1e-11` times the value
+  returns `ErrorKind::InsufficientPrecision`, and a nonfinite forecast or
+  quadrature step returns `ErrorKind::OutOfRange`.
+- `fit` and `fit_with_options` use 28 fixed and Halton starting points for Newton searches, up from 16, with 106-bit
+  batched objective/prefix evaluation for large cohorts. The search combines
+  eight fixed starts and two sets of 12 and eight Halton points, recovering
+  higher likelihoods on wide and reweighted examples. On 300 model-drawn
+  bases, no total was lower (`231` same maximum, `2` higher total; `232`
+  interior fits, `67` limit fits, `1` `NotIdentified`). Parameters can change
+  in their last bits on tied limit fits. The default budget remains four
+  billion steps. On Linux x86-64, `sim_100000_365` used 2,780,515,485 steps
+  in 0.3.0 and 3,022,055,214 across 1,614 evaluations in 0.4.0. For
+  `sim_10000_1095` the counts were 2,651,189,502 and 2,810,008,206 across
+  1,557 evaluations.
+
+**Beta-binomial.** For more than 128 future trials,
+`beta_binomial::Predictive::log_pmf` and `pmf` pair log-gamma differences by
+shape. Compared with 0.3.0 on test inputs, 933 former refusals now return
+probabilities. On 320 changed answers the largest absolute log difference was
+4.32e-12 and the largest relative probability difference was 3.87e-12. Four
+degenerate cases with a shape of 1e-300 gave log probabilities near -7e-13
+and now return `InsufficientPrecision`.
+
+**Shifted beta-geometric.** These changes also apply to the corresponding
+checked `sbg::Fit` methods.
+
+- `sbg::survival` from period 129 and `duration_probability` from period 130
+  use a closed form. Compared with 0.3.0, 16 checked survival values and
+  288 duration probabilities changed, with a maximum relative difference
+  of 1.79e-12 for duration.
+- `discounted_series`, `discounted_lifetime` and `discounted_remaining_lifetime`
+  track rounding error as they sum. Values, tail bounds and term counts can
+  change. At the original tolerances, 161 of the 200 successful recorded values, all 200
+  tail bounds and 120 term counts change. The three refusals keep their text. Across
+  synthetic duration and discount sweeps compared with 0.3.0, 5,040 certified
+  results changed within tolerance. Seven former refusals now give values. Six
+  cases with tiny discounts now exhaust the term budget and return `WorkLimit`
+  instead of `InsufficientPrecision`.
+- `fit_mean_polarization` adds a fit in mean churn and polarization, including
+  constant churn and a boundary likelihood-ratio test.
+
+**Logistic regression.** `logistic::fit` now detects more separated designs.
+Across two synthetic separation sets compared with 0.3.0, separation refusals
+rose from 28 to 34 and from 5 to 7. Corresponding solver refusals fell from
+8 to 2 and from 148 to 146. A detected separation gives `NotIdentified` in the
+unpenalized fit. `check_separation` reports a diagnostic.
+`logistic::fit` also uses shifted-anchor column means, max-scaled RMS
+standardization (including column 0 on no-intercept designs), compensated
+intercept back-transformation, and `||L^-1 t||_2` intercept standard errors,
+which can shift coefficients, standard errors, Wald statistics, p-values,
+predictions, and log likelihoods in their trailing bits on ordinary designs.
+Across 450 synthetic ordinary fits compared with 0.3.0 (300 unit-scale
+intercept, 100 shifted-scale intercept, and 50 no-intercept designs), 449
+differed in trailing bits; the largest relative differences were 1.19e-13 for
+coefficients, 2.04e-15 for standard errors, 2.37e-13 for Wald statistics,
+1.57e-14 for p-values, 1.78e-14 for predictions, and 4.03e-16 for log
+likelihoods.
+`fit_firth` and `firth_profile_lr` add bias-reduced fits and profile tests.
+Separation alone does not disqualify a Firth fit.
+
+**BG/NBD.** `bgnbd::Predictor` reuses per-history calculations across forecast
+horizons. The scalar and batch forecasts retain the same rounding order.
+At a gamma-purchase model limit, `bgnbd::Fit::predict` preserves both terms of
+`alpha + last_repeat_age` and `alpha + observed_age` when either sum overflows;
+forecasts where both sums are finite keep the same bits as in 0.3.0.
+
+### New modules
+
+The following 25 modules are new in 0.4.0. Their limits apply to this release.
+
+#### Customer histories and valuation
+
+- `clv_prep` builds customer histories and holdouts from transaction logs and checks timing regularity.
+  `assess_cbs_regularity` computes its gap moments in days and reports the pooled mean and
+  standard deviation in the chosen unit. Equal positive gaps within each contributing customer
+  give zero within-customer variation and no `k`. Guidance compares the computed
+  `1.0 / k.sqrt()` with 0.85 and 1.25.
+- `bgnbd_complaints` models repeat buying with same-day and lagged complaints, including modified BG/NBD.
+- `bgcnbdk` fits and forecasts repeat purchases with Erlang waiting times and a choice of regularity parameter.
+- `clv_extended` combines discounted purchases with expected spend and handles time-varying schedules.
+- `markov` estimates transitions, stationary shares and finite or infinite customer values.
+- `customer_equity` allocates acquisition and retention spending. The finite-horizon and constrained searches sample a grid and can miss a peak narrower than its spacing. Some stopping and comparison rules have an absolute part. The infinite-horizon solver can reach its iteration cap. Boundary flags refer to the reported spends. A positive budget that rounds to zero spending despite a positive marginal return gives `InsufficientPrecision`.
+- `projections` values cohorts and computes net present value, payback, internal rates of return and unit economics.
+
+#### Products, prices and channels
+
+- `pricing` estimates demand elasticities for up to 128 products, survey price ranges and demand curves.
+- `bundling` compares component, bundle and mixed offers for two goods. The mixed search allows up to 200 distinct valuation triples after pooling, counting both signs of zero together. Zero buyer surplus is eligible.
+  - The three price searches can miss a better menu; the module notes say how candidates are formed and compared. Mixed menus can lose the explicit bundle before scoring. Strategy selection compares profit differences with `1e-11` times the largest absolute profit.
+  - First-best welfare, deadweight loss and exclusion account for buying both goods separately. Inclusion applies when the effective bundle value and cost equal their component sums. Both diagnostics compare binary64 amounts without a tolerance.
+  - Individual-item savings sum the per-item price gaps, and the other savings use compensated sums, so a small gap beside a large price is usually kept. The sums are not exact.
+- `conjoint` fits part-worths from ratings, simulates shares and searches up to 200,000 combinations by default. First choices split tied votes. See `fit_conjoint` for the rounding limits.
+- `bass` fits diffusion curves and forecasts adoption. A search can return parameters with `converged = false` when the lower innovation bound admits a better curve.
+- `reach` estimates trade areas and market shares for up to 200,000 Huff origins and measures duplication across brands.
+- `allocation` calibrates response curves and optimizes budgets. The Hill and ADBUDG least-squares fits refuse unresolved half-efforts at a search boundary.
+- `attribution` assigns conversion credit by touch, time, Shapley value or Markov removal. It accepts up to two million journeys and 640 observed Markov states.
+
+#### Measurement and decisions
+
+- `experiment` supplies proportion, mean and variance tests, covariate adjustment, multiple comparisons and difference-in-differences estimates.
+- `decision` compares actions and the value of sampling. The binomial sample size search covers sizes up to 100,000. Pruning and rounding can affect close decisions.
+- `funnel` measures stage conversion and survival. Kaplan-Meier and log-rank calculations accept up to two million observations.
+- `targeting` evaluates rankings, calibration, response, profit and uplift and fits binary classification trees. `qini_curve` estimates each point by Radcliffe (2007), equation (6), with the treated-to-control ratio of the targeted prefix, reports no value for a prefix without a control observation together with the share of the ranking left unmeasured, and gives the area above random targeting with its ratio to the same area of scikit-uplift's perfect curve. The ratio can exceed 1 and can differ from scikit-uplift's `qini_auc_score` when the highest-scored group lacks controls.
+  - `targeting_profit_curve` compares incremental revenue and cost before rounding, keeping the fewest contacts on a tie. It uses the sign of the fused net profit for the theoretical cutoff. Reported profits and ROI are rounded.
+- `tracking` estimates weighted survey results, trends and wave differences with optional panel overlap.
+- `measure` estimates scale reliability and factor structure. Reliability accepts 128 items and omits both omega estimates above 64.
+- `driver` fits driver regressions and decomposes explained variance. All-subsets Shapley analysis accepts 17 predictors. `importance_performance` returns `BelowNormal` if a cutoff needs a mean and the corresponding input has a nonzero subnormal span.
+- `recommend` mines pair rules for up to 2,048 observed items, measures item similarity and scores recommendations.
+- `clustering` standardizes features, clusters by k-means or Ward linkage and measures silhouettes.
+- `positioning` builds perceptual maps and preference vectors. Adjacent floating-point coordinates count as distinct.
+- `panel` fits pooled, fixed-effects and random-effects models and compares estimates with a Hausman test.
+
+The repository adds 15 runnable examples alongside module, CLV pipeline, and source guides (`docs/MODULE_GUIDE.md`, `docs/CLV_PIPELINE.md`, `docs/SOURCES.md`). The package keeps
+the same Rust requirement and runtime dependencies.
+
 ## 0.3.0
 
 Version 0.3.0 expands `marketing` from five modules (`rfm`, `clv`, `bgnbd`, `sbg`, `bgbb`) to fifteen
@@ -312,10 +723,9 @@ math library versions.
 - **`bgnbd::fit` (weight normalization, two-median starts, time-unit rescaling, 9 limit models,
   second search from limit starts, exact Newton screen and `FitStatus`):**
   - **Weights and starts:** weights are divided by the largest weight before summing, and the search
-    minimizes minus the weighted mean log likelihood. Histories with weight zero or underflowing
-    weight ratios are ignored; multiplying every weight by a power of two gives the same fit bit for
-    bit while weights stay normal and totals stay finite; equal positive weights of any size give the
-    unit-weight fit. When weights are unequal and the weighted median observation age differs from the
+    minimizes minus the weighted mean log likelihood. Validated rows with zero weight or
+    a ratio rounded to zero contribute nothing to the objective. Equal positive weights
+    give unit ratios. The total and covariance still depend on the weight scale. When weights are unequal and the weighted median observation age differs from the
     plain median, the fit searches from both medians and keeps the higher total (ties keep the
     first). Row order can still move a BG/NBD fit (and on a flat ridge near a status edge, its
     status); sort the rows before fitting for an order-independent result.
@@ -426,10 +836,9 @@ math library versions.
   - **Observed sizes (Linux x86_64, release, `tools/reference/sbg_fit_status` and
     `sbg_limit_forecasts` in the crate's repository):** on 3,000 simulated cohorts (seed 20261205),
     2,207 are `InteriorMaximum` (26,484 forecasts keep their values, `warning: None`), 791 are
-    `AtModelLimit` (9,492 previously refused forecasts now answer with a warning; totals rise by
+    `AtModelLimit` (9,492 forecasts answer from the limit model with a warning; totals are higher by
     `1.8e-9` to `0.174`), and 2 are `Stalled(Nonstationary)`; on 1,000 weak-heterogeneity cohorts
-    (seed 20261207), 1 fit loses `converged()` (`Stalled(UnstableScore)`, condition number `1.2e10`).
-    Fit times for 1,000,000-customer cohorts stayed 10–20 ms at 100 periods and 0.17–1.15 s at
+    (seed 20261207), 1 fit is `Stalled(UnstableScore)` (condition number `1.2e10`). Fit times for 1,000,000-customer cohorts were 10–20 ms at 100 periods and 0.17–1.15 s at
     10,000 periods; `sbg::fit` takes about `4` to `10` times 0.2.2 (`2.1 ms` vs `0.3 ms` at `1,000`
     customers × `52` periods, and `0.27 s` vs `0.069 s` at `100,000` customers × `10,000` periods).
 - **New sBG items in 0.3.0:** `sbg::Parameters::validate`, `sbg::Fit::log_covariance()` (central-
@@ -439,7 +848,7 @@ math library versions.
   1,000,000-term cap, and fast tail-bound skipping: returning identical bits on all 203
   `tests/fixtures/sbg_series_bits` cases in `0.44 ms`, `4.5 ms` and `46 ms`
   at `d = 0.1, 0.01, 0.001` for Regular segment `alpha = 0.704, beta = 1.182` from Fader & Hardie
-  2007 / Fader et al. 2018 Table 2, eight-year calibration period, and about `0.06 s` on
+  2007, and about `0.06 s` on
   `1,000,000`-term cap refusals), `sbg::mean_churn`, `sbg::geometric_log_likelihood`,
   `sbg::geometric_baseline` (`sbg::Geometric`), `sbg::mean_churn_discounted_lifetime`,
   `sbg::LimitModel`, `sbg::FitForecast`.
@@ -508,13 +917,9 @@ math library versions.
   identification, 15 limit models, multi-start Newton search and `FitStatus`):**
   - **Weights and row order:** weights are divided by the largest weight and pooled ratios of
     identical histories are added in ascending order, making BG/BB fits independent of row order.
-    Zero-weight and underflowing-ratio histories change nothing and are excluded from
-    `distinct_histories()`; scaling all weights by a factor whose ratios stay exact (such as a power
-    of two or uniform positive weights) keeps parameter bits identical; equal weights match unit
-    weights. Because dividing by a largest count that is not a power of two rounds the ratios,
-    grouped histories and the same cohort expanded to unit-weight rows give the same log likelihood
-    to about 15 significant digits while fitted parameters can differ from about the seventh
-    significant digit: on a 22-history cohort of `3,000` synthetic customers (`n = 6`, maximum count
+    Valid histories whose ratios are zero are excluded from `distinct_histories()`.
+    Equal positive weights yield unit ratios. Pooling integer counts can change
+    rounding compared with repeating unit rows. For example, on a 22-history cohort of `3,000` synthetic customers (`n = 6`, maximum count
     `1,266`) against `3,000` expanded unit rows,
     log likelihood differs by `2.163e-16` relative (`-8410.539593917894` vs. `-8410.539593917896`,
     1 ULP) and fitted parameters by up to `4.997e-7` relative (`alpha`: `1.4773151833761065` vs.
@@ -529,8 +934,8 @@ math library versions.
     trust-region Newton search (`limits+newton16`) from the Nelder–Mead end, starts at log-parameter
     depth 3 along each fitted limit path, four fixed starts and 12 Halton starts, replacing the
     Nelder–Mead end only on weighted mean log-likelihood gain `> 1e-10 * (1 + |f0|)`. On
-    `bgbb-A-many_tiny` in `tests/fixtures/weighted_fits` of the crate's repository (which previously
-    stopped at a local maximum with up to 92% forecast error), `bgbb::fit` now reaches the global
+    `bgbb-A-many_tiny` in `tests/fixtures/weighted_fits` of the crate's repository (where 0.2.2 stops
+    at a lower local maximum), `bgbb::fit` now reaches the global
     maximum (within `3.54e-8` in log parameters and `-5.329e-15` in log likelihood). A strictly
     higher limit model (or nested simpler limit within `1e-10 * (1 + |best|)` and strictly above the
     search's point) sets `FitStatus::AtModelLimit(limit)` (`NoDropout`, `CommonDropout`,
@@ -586,10 +991,11 @@ math library versions.
 
 ### New in 0.3.0
 
-- **Optional `serde` feature:** off by default; derives `Serialize` and `Deserialize` on parameters,
-  histories and plain results, and `Serialize` only on fits, limit models and fit-forecast wrappers
-  so a saved fit cannot be deserialized into a qualified one without checking. `licenses/README.md`
-  records the crates enabled by the feature.
+- **Optional `serde` feature:** off by default; derives `Serialize` and `Deserialize` on the
+  parameters, histories and predictions of BG/NBD, BG/BB, Pareto/NBD, sBG, exponential-gamma and
+  gamma-gamma and on a few other plain results, and `Serialize` only on those models' fits, limit
+  models and fit-forecast wrappers so a saved fit cannot be deserialized into a qualified one
+  without checking. `licenses/README.md` records the crates enabled by the feature.
 - **Additional `clv` functions:**
   - `clv::finite_multiple(r, rate_per_period, periods)` and `clv::window_multiple(r, rate_per_period,
     Window)` sum `(r / (1 + d))^t` over finite horizons or inclusive windows (optionally starting at
@@ -621,7 +1027,7 @@ math library versions.
   `log_likelihood`, `validate_histories`, `total_log_likelihood`, `fit`, `History::{new, with_weight}`,
   `Parameters`, `Fit`, `Diagnostics`, `LimitModel::{NoDropout, CommonDropout}`, `FitForecast`). Note
   `alpha` is the gamma rate parameter; `fit` refuses weighted mean time served outside about
-  `3.6e-303..1.1e303`, keeps power-of-two weight scaling bit-invariant, reports unified `FitStatus`,
+  `3.6e-303..1.1e303`, normalizes weight ratios, reports unified `FitStatus`,
   exposes `Fit::cancellation_at_zero()` (checking the lower wall when a counted cancellation occurs
   at `t = 0`), and provides checked `Fit` forecast methods returning `FitForecast<T>` at both
   `InteriorMaximum` and `AtModelLimit` (closed forms `exp(-lambda t)`, `1 / lambda`,
@@ -656,8 +1062,7 @@ math library versions.
     checked `Fit` methods.
   - `fit` is marked experimental in 0.3.0; it admits at most 20,000 rows, refuses before searching
     when no positive-weight row has a repeat purchase (`"Pareto/NBD fit needs at least one customer
-    with a repeat purchase: ..."`), keeps power-of-two weight scaling within normal range
-    invariant, reports unified `FitStatus` (`InteriorMaximum`, `BoxLimited`, `Stalled`), and guards
+    with a repeat purchase: ..."`), uses relative weights, reports unified `FitStatus` (`InteriorMaximum`, `BoxLimited`, `Stalled`), and guards
     checked `Fit::predict` and `Fit::discounted_expected_purchases` on `InteriorMaximum`.
 - **`logistic`:** unpenalized binary logistic regression (`prepare`, `Prepared::from_design`, `fit`,
   `predict`, `classify`, `Column`, `Data::{Numeric, Categorical}`, `Definition`, `Prepared`, `Fit`,
@@ -704,8 +1109,7 @@ math library versions.
 
 ## 0.2.2
 
-No result changes. Every likelihood, fit, score and forecast equals 0.2.1 bit for bit, and no public item
-is added, removed or renamed.
+The calculation code carries over from 0.2.1. No public item is added, removed or renamed.
 
 - The source, the tests and the answer keys are in a public repository,
   <https://github.com/UlrikErlingsen/marketing-rs>. `Cargo.toml` and the README link to it.
@@ -748,7 +1152,7 @@ Fixes only. No public item is added, removed or renamed.
   `n`, with a purchase at every opportunity up to the last purchase.
 - Documentation: state the numerical limits of the BG/NBD forecast with measured
   figures; describe `Prediction::expected_purchases` as the product of the other
-  two fields; note that RFM bands follow sorted position and so differ from
+  two fields; note that RFM bands follow sorted position and so can differ from
   value-quantile binning on tied data, and that a nested cell can hold one row;
   remove README text and a link about repository files that are not in the
   package; use straight quotes.

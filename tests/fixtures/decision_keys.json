@@ -1,0 +1,643 @@
+{
+  "payload_sha256": "3a3fc2fae390589713086a55ef1af6567fc3c58be094ab1de3dd2140a229c5c8",
+  "schema_version": 1,
+  "generator": "tools/reference/decision/generate_keys.py",
+  "method": "Exact Fraction Bayes theorem, math.comb binomial likelihoods, and exhaustive optimal n* scan",
+  "discrete_cases": [
+    {
+      "name": "product_launch_2_states_2_signals",
+      "priors": [
+        0.4,
+        0.6
+      ],
+      "payoffs": [
+        [
+          500.0,
+          -200.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "likelihood_matrix": [
+        [
+          0.8,
+          0.2
+        ],
+        [
+          0.25,
+          0.75
+        ]
+      ],
+      "sample_cost": 25.0,
+      "expected_prior": {
+        "expected_payoffs": [
+          80.0,
+          0.0
+        ],
+        "expected_opportunity_losses": [
+          120.0,
+          200.0
+        ],
+        "optimal_action": 0,
+        "optimal_expected_payoff": 80.0,
+        "expected_value_with_perfect_info": 200.0,
+        "evpi": 120.0
+      },
+      "expected_bayes": {
+        "signal_probabilities": [
+          0.47,
+          0.53
+        ],
+        "posteriors": [
+          [
+            0.6808510638297872,
+            0.3191489361702128
+          ],
+          [
+            0.1509433962264151,
+            0.8490566037735849
+          ]
+        ]
+      },
+      "expected_evsi": {
+        "prior_optimal_action": 0,
+        "prior_expected_payoff": 80.0,
+        "expected_value_with_sample_info": 130.0,
+        "evpi": 120.0,
+        "evsi": 50.0,
+        "sample_cost": 25.0,
+        "engs": 25.0,
+        "information_efficiency": 0.4166666666666667,
+        "signal_probabilities": [
+          0.47,
+          0.53
+        ],
+        "optimal_action_by_signal": [
+          0,
+          1
+        ],
+        "posterior_expected_payoff_by_signal": [
+          276.59574468085106,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "three_actions_three_states_with_impossible_signal",
+      "priors": [
+        0.25,
+        0.5,
+        0.25
+      ],
+      "payoffs": [
+        [
+          120.0,
+          20.0,
+          -80.0
+        ],
+        [
+          70.0,
+          50.0,
+          -10.0
+        ],
+        [
+          10.0,
+          10.0,
+          10.0
+        ]
+      ],
+      "likelihood_matrix": [
+        [
+          0.7,
+          0.3,
+          0.0
+        ],
+        [
+          0.2,
+          0.8,
+          0.0
+        ],
+        [
+          0.1,
+          0.9,
+          0.0
+        ]
+      ],
+      "sample_cost": 5.0,
+      "expected_prior": {
+        "expected_payoffs": [
+          20.0,
+          40.0,
+          10.0
+        ],
+        "expected_opportunity_losses": [
+          37.5,
+          17.5,
+          47.5
+        ],
+        "optimal_action": 1,
+        "optimal_expected_payoff": 40.0,
+        "expected_value_with_perfect_info": 57.5,
+        "evpi": 17.5
+      },
+      "expected_bayes": {
+        "signal_probabilities": [
+          0.3,
+          0.7,
+          0.0
+        ],
+        "posteriors": [
+          [
+            0.5833333333333334,
+            0.3333333333333333,
+            0.08333333333333333
+          ],
+          [
+            0.10714285714285714,
+            0.5714285714285714,
+            0.32142857142857145
+          ],
+          null
+        ]
+      },
+      "expected_evsi": {
+        "prior_optimal_action": 1,
+        "prior_expected_payoff": 40.0,
+        "expected_value_with_sample_info": 44.0,
+        "evpi": 17.5,
+        "evsi": 4.0,
+        "sample_cost": 5.0,
+        "engs": -1.0,
+        "information_efficiency": 0.22857142857142856,
+        "signal_probabilities": [
+          0.3,
+          0.7,
+          0.0
+        ],
+        "optimal_action_by_signal": [
+          0,
+          1,
+          null
+        ],
+        "posterior_expected_payoff_by_signal": [
+          70.0,
+          32.857142857142854,
+          null
+        ]
+      }
+    },
+    {
+      "name": "perfect_signal_evsi_equals_evpi",
+      "priors": [
+        0.3,
+        0.7
+      ],
+      "payoffs": [
+        [
+          300.0,
+          -100.0
+        ],
+        [
+          20.0,
+          40.0
+        ]
+      ],
+      "likelihood_matrix": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "sample_cost": 10.0,
+      "expected_prior": {
+        "expected_payoffs": [
+          20.0,
+          34.0
+        ],
+        "expected_opportunity_losses": [
+          98.0,
+          84.0
+        ],
+        "optimal_action": 1,
+        "optimal_expected_payoff": 34.0,
+        "expected_value_with_perfect_info": 118.0,
+        "evpi": 84.0
+      },
+      "expected_bayes": {
+        "signal_probabilities": [
+          0.3,
+          0.7
+        ],
+        "posteriors": [
+          [
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "expected_evsi": {
+        "prior_optimal_action": 1,
+        "prior_expected_payoff": 34.0,
+        "expected_value_with_sample_info": 118.0,
+        "evpi": 84.0,
+        "evsi": 84.0,
+        "sample_cost": 10.0,
+        "engs": 74.0,
+        "information_efficiency": 1.0,
+        "signal_probabilities": [
+          0.3,
+          0.7
+        ],
+        "optimal_action_by_signal": [
+          0,
+          1
+        ],
+        "posterior_expected_payoff_by_signal": [
+          300.0,
+          40.0
+        ]
+      }
+    },
+    {
+      "name": "uninformative_signal_evsi_zero",
+      "priors": [
+        0.45,
+        0.55
+      ],
+      "payoffs": [
+        [
+          200.0,
+          -150.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "likelihood_matrix": [
+        [
+          0.6,
+          0.4
+        ],
+        [
+          0.6,
+          0.4
+        ]
+      ],
+      "sample_cost": 15.0,
+      "expected_prior": {
+        "expected_payoffs": [
+          7.5,
+          0.0
+        ],
+        "expected_opportunity_losses": [
+          82.5,
+          90.0
+        ],
+        "optimal_action": 0,
+        "optimal_expected_payoff": 7.5,
+        "expected_value_with_perfect_info": 90.0,
+        "evpi": 82.5
+      },
+      "expected_bayes": {
+        "signal_probabilities": [
+          0.6,
+          0.4
+        ],
+        "posteriors": [
+          [
+            0.45,
+            0.55
+          ],
+          [
+            0.45,
+            0.55
+          ]
+        ]
+      },
+      "expected_evsi": {
+        "prior_optimal_action": 0,
+        "prior_expected_payoff": 7.5,
+        "expected_value_with_sample_info": 7.5,
+        "evpi": 82.5,
+        "evsi": 0.0,
+        "sample_cost": 15.0,
+        "engs": -15.0,
+        "information_efficiency": 0.0,
+        "signal_probabilities": [
+          0.6,
+          0.4
+        ],
+        "optimal_action_by_signal": [
+          0,
+          0
+        ],
+        "posterior_expected_payoff_by_signal": [
+          7.5,
+          7.5
+        ]
+      }
+    },
+    {
+      "name": "dominant_action_evpi_zero",
+      "priors": [
+        0.5,
+        0.5
+      ],
+      "payoffs": [
+        [
+          100.0,
+          80.0
+        ],
+        [
+          50.0,
+          60.0
+        ]
+      ],
+      "likelihood_matrix": [
+        [
+          0.9,
+          0.1
+        ],
+        [
+          0.2,
+          0.8
+        ]
+      ],
+      "sample_cost": 10.0,
+      "expected_prior": {
+        "expected_payoffs": [
+          90.0,
+          55.0
+        ],
+        "expected_opportunity_losses": [
+          0.0,
+          35.0
+        ],
+        "optimal_action": 0,
+        "optimal_expected_payoff": 90.0,
+        "expected_value_with_perfect_info": 90.0,
+        "evpi": 0.0
+      },
+      "expected_bayes": {
+        "signal_probabilities": [
+          0.55,
+          0.45
+        ],
+        "posteriors": [
+          [
+            0.8181818181818182,
+            0.18181818181818182
+          ],
+          [
+            0.1111111111111111,
+            0.8888888888888888
+          ]
+        ]
+      },
+      "expected_evsi": {
+        "prior_optimal_action": 0,
+        "prior_expected_payoff": 90.0,
+        "expected_value_with_sample_info": 90.0,
+        "evpi": 0.0,
+        "evsi": 0.0,
+        "sample_cost": 10.0,
+        "engs": -10.0,
+        "information_efficiency": null,
+        "signal_probabilities": [
+          0.55,
+          0.45
+        ],
+        "optimal_action_by_signal": [
+          0,
+          0
+        ],
+        "posterior_expected_payoff_by_signal": [
+          96.36363636363636,
+          82.22222222222223
+        ]
+      }
+    }
+  ],
+  "binomial_cases": [
+    {
+      "name": "test_market_launch_interior_n",
+      "priors": [
+        0.4,
+        0.6
+      ],
+      "payoffs": [
+        [
+          400000.0,
+          -250000.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "state_response_rates": [
+        0.3,
+        0.12
+      ],
+      "fixed_cost": 5000.0,
+      "variable_cost": 350.0,
+      "max_sample_size": 40,
+      "probe_n": 15,
+      "expected_probe_evsi": {
+        "evsi": 89892.40633733282,
+        "engs": 79642.40633733282,
+        "evpi": 150000.0,
+        "expected_value_with_sample_info": 99892.40633733282,
+        "information_efficiency": 0.5992827089155522
+      },
+      "expected_optimal": {
+        "optimal_sample_size": 39,
+        "evsi": 126087.03903085021,
+        "sample_cost": 18650.0,
+        "engs": 107437.03903085021,
+        "evpi": 150000.0,
+        "prior_expected_payoff": 10000.0,
+        "information_efficiency": 0.8405802602056681
+      }
+    },
+    {
+      "name": "three_state_conversion_survey",
+      "priors": [
+        0.3,
+        0.4,
+        0.3
+      ],
+      "payoffs": [
+        [
+          200000.0,
+          40000.0,
+          -180000.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "state_response_rates": [
+        0.25,
+        0.15,
+        0.05
+      ],
+      "fixed_cost": 2000.0,
+      "variable_cost": 200.0,
+      "max_sample_size": 35,
+      "probe_n": 12,
+      "expected_probe_evsi": {
+        "evsi": 31010.308583876544,
+        "engs": 26610.308583876544,
+        "evpi": 54000.0,
+        "expected_value_with_sample_info": 53010.30858387654,
+        "information_efficiency": 0.5742649737754916
+      },
+      "expected_optimal": {
+        "optimal_sample_size": 33,
+        "evsi": 44410.68260023514,
+        "sample_cost": 8600.0,
+        "engs": 35810.68260023514,
+        "evpi": 54000.0,
+        "prior_expected_payoff": 22000.0,
+        "information_efficiency": 0.8224200481525025
+      }
+    },
+    {
+      "name": "prohibitive_fixed_cost_n_zero",
+      "priors": [
+        0.5,
+        0.5
+      ],
+      "payoffs": [
+        [
+          10000.0,
+          -8000.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "state_response_rates": [
+        0.4,
+        0.2
+      ],
+      "fixed_cost": 6000.0,
+      "variable_cost": 100.0,
+      "max_sample_size": 25,
+      "probe_n": 10,
+      "expected_probe_evsi": {
+        "evsi": 1874.7493376,
+        "engs": -5125.2506624,
+        "evpi": 4000.0,
+        "expected_value_with_sample_info": 2874.7493376,
+        "information_efficiency": 0.4686873344
+      },
+      "expected_optimal": {
+        "optimal_sample_size": 0,
+        "evsi": 0.0,
+        "sample_cost": 0.0,
+        "engs": 0.0,
+        "evpi": 4000.0,
+        "prior_expected_payoff": 1000.0,
+        "information_efficiency": 0.0
+      }
+    },
+    {
+      "name": "zero_cost_hits_max_n",
+      "priors": [
+        0.5,
+        0.5
+      ],
+      "payoffs": [
+        [
+          100000.0,
+          -100000.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "state_response_rates": [
+        0.35,
+        0.15
+      ],
+      "fixed_cost": 0.0,
+      "variable_cost": 0.0,
+      "max_sample_size": 20,
+      "probe_n": 8,
+      "expected_probe_evsi": {
+        "evsi": 24402.8084375,
+        "engs": 24402.8084375,
+        "evpi": 50000.0,
+        "expected_value_with_sample_info": 24402.8084375,
+        "information_efficiency": 0.48805616875
+      },
+      "expected_optimal": {
+        "optimal_sample_size": 20,
+        "evsi": 35582.514341497335,
+        "sample_cost": 0.0,
+        "engs": 35582.514341497335,
+        "evpi": 50000.0,
+        "prior_expected_payoff": 0.0,
+        "information_efficiency": 0.7116502868299468
+      }
+    },
+    {
+      "name": "exact_engs_tie_prefers_smaller_n",
+      "priors": [
+        0.5,
+        0.5
+      ],
+      "payoffs": [
+        [
+          100000.0,
+          -100000.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "state_response_rates": [
+        0.75,
+        0.25
+      ],
+      "fixed_cost": 1000.0,
+      "variable_cost": 0.0,
+      "max_sample_size": 2,
+      "probe_n": 2,
+      "expected_probe_evsi": {
+        "evsi": 25000.0,
+        "engs": 24000.0,
+        "evpi": 50000.0,
+        "expected_value_with_sample_info": 25000.0,
+        "information_efficiency": 0.5
+      },
+      "expected_optimal": {
+        "optimal_sample_size": 1,
+        "evsi": 25000.0,
+        "sample_cost": 1000.0,
+        "engs": 24000.0,
+        "evpi": 50000.0,
+        "prior_expected_payoff": 0.0,
+        "information_efficiency": 0.5
+      }
+    }
+  ]
+}

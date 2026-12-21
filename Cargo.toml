@@ -1,6 +1,6 @@
 [package]
 name = "marketing"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT OR Apache-2.0"
@@ -22,7 +22,7 @@ statrs = { version = "0.18.0", default-features = false }
 serde = { version = "1", features = ["derive"], optional = true }
 
 [features]
-# Serialize and Deserialize on parameters, histories and plain results, and Serialize on fits. Off by default.
+# Serialize and Deserialize on many, not all, parameter, history, result and configuration types, and Serialize only on six model fits and the types that describe them. Off by default.
 serde = ["dep:serde"]
 
 [dev-dependencies]

@@ -35,8 +35,8 @@ of a total `t`. The status is decided in this order.
    a matrix that the crate's Cholesky solver refuses (`NotFinite`, `Unreliable`), and `Nonstationary` otherwise
    (`Indefinite`, `Moves`).
 
-`converged` is true exactly at `InteriorMaximum`; a covariance (the finite-difference covariance of the earlier
-versions, unchanged) is formed only there; `log_likelihood` is the kept limit model's total when the fit keeps one,
+`converged` is true exactly at `InteriorMaximum`; a covariance (from finite differences, formed as in the "before"
+fit of the run below) is formed only there; `log_likelihood` is the kept limit model's total when the fit keeps one,
 and `t_s` otherwise.
 
 ## The sample
@@ -69,9 +69,9 @@ timing: for each of 100, 1,000, 10,000 and 100,000 periods, one cohort of each f
 
 ## What is counted, and the bars
 
-- **Before and after.** `status_study.rs` fits every cohort and prints the fit; it builds against the library before
-  and after the change (`build.py`), and `compare.py` counts, cohort by cohort, the status before (the earlier fit
-  had none; `compare.py` names it `converged`, `not converged`) against the status after, the fits whose
+- **Before and after.** `status_study.rs` fits every cohort and prints the fit; it builds against a checkout with each
+  of the two fits (`build.py`), and `compare.py` counts, cohort by cohort, the status before (the "before" fit has
+  none; `compare.py` names it `converged`, `not converged`) against the status after, the fits whose
   `converged`, covariance, parameters or `log_likelihood` changed, and how much. The search's point and its total must
   keep their bits on every cohort (the search is unchanged): any difference is a failure.
 - **The independent check of a status.** `oracle.py` recomputes, at 60 digits with mpmath, the score and Hessian of
@@ -89,9 +89,9 @@ timing: for each of 100, 1,000, 10,000 and 100,000 periods, one cohort of each f
 - **Agreement of the screen.** For every fit decided by the screen, the crate's verdict (`InteriorMaximum` or not)
   against the exact screen's. Every `InteriorMaximum` that the exact screen rejects is a wrong status and is reported
   with its cohort; there is no allowance for it.
-- **Fit time.** Release builds, the library before and after the change built side by side, each fit timed as the
-  median of five runs on the cohorts of `generate.py timing`. Cohorts of 100,000 periods must be refused, before and
-  after, by the limit of 10,000 periods, before any search. The machine is shared, so the times are observations, not
+- **Fit time.** Release builds, the two fits built side by side, each fit timed as the median of five runs on the
+  cohorts of `generate.py timing`. Cohorts of 100,000 periods must be refused by both fits, by the limit of 10,000
+  periods, before any search. The machine is shared, so the times are observations, not
   bars.
 
 Every count is an observation on this sample, not a property of every cohort.
@@ -113,8 +113,9 @@ python3 oracle.py cohorts.tsv after.out 2
 
 ## Recorded run, 2026-12-05
 
-Linux x86-64, rustc 1.100.1, release builds, Python 3.13 with numpy 2.5.3 and mpmath 1.4.1. "Before" is the library
-whose `sbg::Fit` has no status (version 0.2.2's fit); "after" decides the status by the rules above.
+Linux x86-64, rustc 1.100.1, release builds, Python 3.13 with numpy 2.5.3 and mpmath 1.4.1. "Before" is an sBG fit
+with the same search and no status: it reports `converged`, forms a covariance from finite differences and refuses
+more than 10,000 observed periods. "After" decides the status by the rules above.
 
 The 3,000 cohorts of seed 20261205:
 

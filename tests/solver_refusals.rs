@@ -255,8 +255,8 @@ fn six_raw_predictors_alone_answer() {
 /// slope and its standard error to 1e-6 of the standard error, the intercept to 1e-6 of its standard error. The
 /// fit standardises every column, so the stopping rule sees coefficients of the same size in both. With the
 /// columns only centred, a balanced outcome makes the first step of the intercept zero, the step of a slope per
-/// millisecond is about 3.6e-9, below the rule's 1e-8, and the fit stopped after one Newton step, short of the
-/// maximum.
+/// millisecond is about 3.6e-9, below the rule's 1e-8, and a fit with that rule stops after one Newton step,
+/// short of the maximum.
 #[test]
 fn a_timestamp_in_milliseconds_fits_as_the_same_timestamp_in_days() {
     let mut rng = Rng(0x07e5_7a3b);

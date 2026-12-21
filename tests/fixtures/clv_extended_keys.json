@@ -1,0 +1,1483 @@
+{
+  "schema_version": 1,
+  "rate_conversions": [
+    {
+      "name": "annual_10pct_monthly",
+      "annual_rate": 0.1,
+      "periods_per_year": 12,
+      "effective_period_rate": 0.007974140428903742,
+      "continuous_rate": 0.007942514983693739
+    },
+    {
+      "name": "annual_12pct_quarterly",
+      "annual_rate": 0.12,
+      "periods_per_year": 4,
+      "effective_period_rate": 0.02873734472208028,
+      "continuous_rate": 0.028332171326750793
+    },
+    {
+      "name": "annual_15pct_weekly",
+      "annual_rate": 0.15,
+      "periods_per_year": 52,
+      "effective_period_rate": 0.002691344844579309,
+      "continuous_rate": 0.002687729661060744
+    },
+    {
+      "name": "annual_8pct_daily",
+      "annual_rate": 0.08,
+      "periods_per_year": 365,
+      "effective_period_rate": 0.00021087439837695992,
+      "continuous_rate": 0.00021085216749624198
+    },
+    {
+      "name": "tiny_1e-6_monthly",
+      "annual_rate": 1e-06,
+      "periods_per_year": 12,
+      "effective_period_rate": 8.333329513891329e-08,
+      "continuous_rate": 8.333329166669445e-08
+    },
+    {
+      "name": "tiny_1e-9_daily",
+      "annual_rate": 1e-09,
+      "periods_per_year": 365,
+      "effective_period_rate": 2.7397260260311503e-12,
+      "continuous_rate": 2.7397260260273973e-12
+    },
+    {
+      "name": "negative_5pct_monthly",
+      "annual_rate": -0.05,
+      "periods_per_year": 12,
+      "effective_period_rate": -0.004265318777560666,
+      "continuous_rate": -0.004274441198962545
+    },
+    {
+      "name": "zero_rate_monthly",
+      "annual_rate": 0.0,
+      "periods_per_year": 12,
+      "effective_period_rate": 0.0,
+      "continuous_rate": 0.0
+    }
+  ],
+  "schedule_clv": [
+    {
+      "name": "varying_end_of_period_finite",
+      "timing": "EndOfPeriod",
+      "acquisition_cost": 120.0,
+      "periods": [
+        {
+          "margin": 60.0,
+          "retention": 0.7,
+          "retention_cost": 10.0,
+          "discount_rate": 0.1
+        },
+        {
+          "margin": 80.0,
+          "retention": 0.8,
+          "retention_cost": 12.0,
+          "discount_rate": 0.1
+        },
+        {
+          "margin": 100.0,
+          "retention": 0.85,
+          "retention_cost": 12.0,
+          "discount_rate": 0.12
+        },
+        {
+          "margin": 110.0,
+          "retention": 0.9,
+          "retention_cost": 15.0,
+          "discount_rate": 0.12
+        }
+      ],
+      "terminal": null,
+      "expected": {
+        "periods": [
+          {
+            "period": 1,
+            "survival_probability": 0.7,
+            "discount_factor": 0.9090909090909091,
+            "expected_net_cashflow": 35.0,
+            "discounted_expected_cashflow": 31.818181818181817,
+            "cumulative_gross_clv": 31.818181818181817
+          },
+          {
+            "period": 2,
+            "survival_probability": 0.56,
+            "discount_factor": 0.8264462809917356,
+            "expected_net_cashflow": 38.08,
+            "discounted_expected_cashflow": 31.47107438016529,
+            "cumulative_gross_clv": 63.289256198347104
+          },
+          {
+            "period": 3,
+            "survival_probability": 0.476,
+            "discount_factor": 0.7378984651711924,
+            "expected_net_cashflow": 41.888,
+            "discounted_expected_cashflow": 30.90909090909091,
+            "cumulative_gross_clv": 94.19834710743801
+          },
+          {
+            "period": 4,
+            "survival_probability": 0.4284,
+            "discount_factor": 0.6588379153314218,
+            "expected_net_cashflow": 40.698,
+            "discounted_expected_cashflow": 26.813385478158207,
+            "cumulative_gross_clv": 121.01173258559622
+          }
+        ],
+        "finite_gross_clv": 121.01173258559622,
+        "terminal_value": 0.0,
+        "gross_clv": 121.01173258559622,
+        "net_clv": 1.011732585596222,
+        "ending_survival": 0.4284,
+        "ending_discount_factor": 0.6588379153314218
+      }
+    },
+    {
+      "name": "varying_beginning_negative_initial_margin",
+      "timing": "BeginningOfPeriod",
+      "acquisition_cost": 50.0,
+      "periods": [
+        {
+          "margin": -20.0,
+          "retention": 0.75,
+          "retention_cost": 5.0,
+          "discount_rate": 0.08
+        },
+        {
+          "margin": 90.0,
+          "retention": 0.85,
+          "retention_cost": 10.0,
+          "discount_rate": 0.08
+        },
+        {
+          "margin": 130.0,
+          "retention": 0.9,
+          "retention_cost": 10.0,
+          "discount_rate": 0.09
+        }
+      ],
+      "terminal": null,
+      "expected": {
+        "periods": [
+          {
+            "period": 0,
+            "survival_probability": 1.0,
+            "discount_factor": 1.0,
+            "expected_net_cashflow": -25.0,
+            "discounted_expected_cashflow": -25.0,
+            "cumulative_gross_clv": -25.0
+          },
+          {
+            "period": 1,
+            "survival_probability": 0.75,
+            "discount_factor": 0.9259259259259259,
+            "expected_net_cashflow": 60.0,
+            "discounted_expected_cashflow": 55.55555555555556,
+            "cumulative_gross_clv": 30.555555555555557
+          },
+          {
+            "period": 2,
+            "survival_probability": 0.6375,
+            "discount_factor": 0.8573388203017832,
+            "expected_net_cashflow": 76.5,
+            "discounted_expected_cashflow": 65.58641975308642,
+            "cumulative_gross_clv": 96.14197530864197
+          }
+        ],
+        "finite_gross_clv": 96.14197530864197,
+        "terminal_value": 0.0,
+        "gross_clv": 96.14197530864197,
+        "net_clv": 46.141975308641975,
+        "ending_survival": 0.57375,
+        "ending_discount_factor": 0.7865493764236544
+      }
+    },
+    {
+      "name": "ramp_plus_perpetuity_end_of_period",
+      "timing": "EndOfPeriod",
+      "acquisition_cost": 200.0,
+      "periods": [
+        {
+          "margin": 50.0,
+          "retention": 0.65,
+          "retention_cost": 8.0,
+          "discount_rate": 0.1
+        },
+        {
+          "margin": 90.0,
+          "retention": 0.78,
+          "retention_cost": 10.0,
+          "discount_rate": 0.1
+        },
+        {
+          "margin": 120.0,
+          "retention": 0.85,
+          "retention_cost": 10.0,
+          "discount_rate": 0.1
+        }
+      ],
+      "terminal": {
+        "retention": 0.88,
+        "margin": 120.0,
+        "retention_cost": 10.0,
+        "discount_rate": 0.1,
+        "growth_rate": 0.03
+      },
+      "expected": {
+        "periods": [
+          {
+            "period": 1,
+            "survival_probability": 0.65,
+            "discount_factor": 0.9090909090909091,
+            "expected_net_cashflow": 27.3,
+            "discounted_expected_cashflow": 24.818181818181817,
+            "cumulative_gross_clv": 24.818181818181817
+          },
+          {
+            "period": 2,
+            "survival_probability": 0.507,
+            "discount_factor": 0.8264462809917356,
+            "expected_net_cashflow": 40.56,
+            "discounted_expected_cashflow": 33.52066115702479,
+            "cumulative_gross_clv": 58.33884297520661
+          },
+          {
+            "period": 3,
+            "survival_probability": 0.43095,
+            "discount_factor": 0.7513148009015778,
+            "expected_net_cashflow": 47.4045,
+            "discounted_expected_cashflow": 35.61570247933884,
+            "cumulative_gross_clv": 93.95454545454545
+          }
+        ],
+        "finite_gross_clv": 93.95454545454545,
+        "terminal_value": 168.95382829041733,
+        "gross_clv": 262.9083737449628,
+        "net_clv": 62.90837374496277,
+        "ending_survival": 0.43095,
+        "ending_discount_factor": 0.7513148009015778
+      }
+    },
+    {
+      "name": "ramp_plus_perpetuity_beginning_of_period",
+      "timing": "BeginningOfPeriod",
+      "acquisition_cost": 150.0,
+      "periods": [
+        {
+          "margin": 40.0,
+          "retention": 0.7,
+          "retention_cost": 5.0,
+          "discount_rate": 0.09
+        },
+        {
+          "margin": 85.0,
+          "retention": 0.82,
+          "retention_cost": 8.0,
+          "discount_rate": 0.09
+        }
+      ],
+      "terminal": {
+        "retention": 0.86,
+        "margin": 110.0,
+        "retention_cost": 8.0,
+        "discount_rate": 0.09,
+        "growth_rate": 0.025
+      },
+      "expected": {
+        "periods": [
+          {
+            "period": 0,
+            "survival_probability": 1.0,
+            "discount_factor": 1.0,
+            "expected_net_cashflow": 35.0,
+            "discounted_expected_cashflow": 35.0,
+            "cumulative_gross_clv": 35.0
+          },
+          {
+            "period": 1,
+            "survival_probability": 0.7,
+            "discount_factor": 0.9174311926605505,
+            "expected_net_cashflow": 53.9,
+            "discounted_expected_cashflow": 49.44954128440367,
+            "cumulative_gross_clv": 84.44954128440367
+          }
+        ],
+        "finite_gross_clv": 84.44954128440367,
+        "terminal_value": 259.5087328621347,
+        "gross_clv": 343.9582741465384,
+        "net_clv": 193.95827414653837,
+        "ending_survival": 0.574,
+        "ending_discount_factor": 0.8416799932665601
+      }
+    }
+  ],
+  "growing_margin": [
+    {
+      "name": "infinite_end_with_growth_and_costs",
+      "spec": {
+        "initial_margin": 100.0,
+        "retention": 0.8,
+        "growth_rate": 0.05,
+        "discount_rate": 0.1,
+        "retention_cost": 12.0,
+        "acquisition_cost": 75.0,
+        "timing": "EndOfPeriod",
+        "horizon": null
+      },
+      "expected_clv": {
+        "margin_pv": 323.0769230769231,
+        "retention_cost_pv": 32.0,
+        "gross_clv": 291.0769230769231,
+        "net_clv": 216.07692307692307,
+        "margin_ratio": 0.7636363636363637
+      },
+      "expected_elasticities": {
+        "net_clv": 216.07692307692307,
+        "gross_clv": 291.0769230769231,
+        "d_margin": 3.230769230769231,
+        "d_retention": 1561.9132149901382,
+        "d_discount": -1135.9368836291912,
+        "d_growth": 1301.775147928994,
+        "d_retention_cost": -2.6666666666666665,
+        "d_acquisition_cost": -1.0,
+        "margin_elasticity": 1.495194019223923,
+        "retention_elasticity": 5.782804355962063,
+        "discount_elasticity": -0.5257094869056421,
+        "growth_elasticity": 0.30122956431251197,
+        "retention_cost_elasticity": -0.14809540761836953,
+        "acquisition_cost_elasticity": -0.34709861160555355
+      }
+    },
+    {
+      "name": "infinite_beginning_negative_growth",
+      "spec": {
+        "initial_margin": 150.0,
+        "retention": 0.85,
+        "growth_rate": -0.04,
+        "discount_rate": 0.08,
+        "retention_cost": 10.0,
+        "acquisition_cost": 100.0,
+        "timing": "BeginningOfPeriod",
+        "horizon": null
+      },
+      "expected_clv": {
+        "margin_pv": 613.6363636363636,
+        "retention_cost_pv": 46.95652173913044,
+        "gross_clv": 566.6798418972332,
+        "net_clv": 466.6798418972332,
+        "margin_ratio": 0.7555555555555555
+      },
+      "expected_elasticities": {
+        "net_clv": 466.6798418972332,
+        "gross_clv": 566.6798418972332,
+        "d_margin": 4.090909090909091,
+        "d_retention": 2027.2461685075536,
+        "d_discount": -1595.5178178068709,
+        "d_growth": 1975.7231404958677,
+        "d_retention_cost": -4.695652173913044,
+        "d_acquisition_cost": -1.0,
+        "margin_elasticity": 1.3148979418988735,
+        "retention_elasticity": 3.692379847019136,
+        "discount_elasticity": -0.2735096182977138,
+        "growth_elasticity": -0.16934291675970342,
+        "retention_cost_elasticity": -0.10061827729313119,
+        "acquisition_cost_elasticity": -0.21427966460574235
+      }
+    },
+    {
+      "name": "infinite_end_zero_growth_classical",
+      "spec": {
+        "initial_margin": 64.0,
+        "retention": 0.81,
+        "growth_rate": 0.0,
+        "discount_rate": 0.08,
+        "retention_cost": 0.0,
+        "acquisition_cost": 0.0,
+        "timing": "EndOfPeriod",
+        "horizon": null
+      },
+      "expected_clv": {
+        "margin_pv": 192.0,
+        "retention_cost_pv": 0.0,
+        "gross_clv": 192.0,
+        "net_clv": 192.0,
+        "margin_ratio": 0.75
+      },
+      "expected_elasticities": {
+        "net_clv": 192.0,
+        "gross_clv": 192.0,
+        "d_margin": 3.0,
+        "d_retention": 948.1481481481482,
+        "d_discount": -711.1111111111111,
+        "d_growth": 768.0,
+        "d_retention_cost": -3.0,
+        "d_acquisition_cost": -1.0,
+        "margin_elasticity": 1.0,
+        "retention_elasticity": 4.0,
+        "discount_elasticity": -0.2962962962962963,
+        "growth_elasticity": 0.0,
+        "retention_cost_elasticity": 0.0,
+        "acquisition_cost_elasticity": 0.0
+      }
+    },
+    {
+      "name": "finite_end_standard",
+      "spec": {
+        "initial_margin": 120.0,
+        "retention": 0.82,
+        "growth_rate": 0.04,
+        "discount_rate": 0.1,
+        "retention_cost": 15.0,
+        "acquisition_cost": 80.0,
+        "timing": "EndOfPeriod",
+        "horizon": 10
+      },
+      "expected_clv": {
+        "margin_pv": 381.50738632063263,
+        "retention_cost_pv": 41.600701273712076,
+        "gross_clv": 339.9066850469206,
+        "net_clv": 259.9066850469206,
+        "margin_ratio": 0.7752727272727272
+      },
+      "expected_elasticities": {
+        "net_clv": 259.9066850469206,
+        "gross_clv": 339.9066850469206,
+        "d_margin": 3.179228219338605,
+        "d_retention": 1503.3677434387723,
+        "d_discount": -1120.6923178361756,
+        "d_growth": 1320.109783176577,
+        "d_retention_cost": -2.7733800849141383,
+        "d_acquisition_cost": -1.0,
+        "margin_elasticity": 1.4678629226168602,
+        "retention_elasticity": 4.743092888885273,
+        "discount_elasticity": -0.4311902626259339,
+        "growth_elasticity": 0.20316673008056862,
+        "retention_cost_elasticity": -0.16006014337877444,
+        "acquisition_cost_elasticity": -0.30780277923808586
+      }
+    },
+    {
+      "name": "finite_beginning_divergent_ratio_gt_one",
+      "spec": {
+        "initial_margin": 50.0,
+        "retention": 0.95,
+        "growth_rate": 0.2,
+        "discount_rate": 0.05,
+        "retention_cost": 5.0,
+        "acquisition_cost": 40.0,
+        "timing": "BeginningOfPeriod",
+        "horizon": 8
+      },
+      "expected_clv": {
+        "margin_pv": 542.9332848588112,
+        "retention_cost_pv": 28.925974272799508,
+        "gross_clv": 514.0073105860117,
+        "net_clv": 474.0073105860117,
+        "margin_ratio": 1.0857142857142856
+      },
+      "expected_elasticities": {
+        "net_clv": 474.0073105860117,
+        "gross_clv": 514.0073105860117,
+        "d_margin": 10.858665697176225,
+        "d_retention": 2154.498372861287,
+        "d_discount": -1949.3080516364025,
+        "d_growth": 1777.4816699935118,
+        "d_retention_cost": -5.785194854559902,
+        "d_acquisition_cost": -1.0,
+        "margin_elasticity": 1.1454112051301208,
+        "retention_elasticity": 4.318020858555561,
+        "discount_elasticity": -0.20562004088359812,
+        "growth_elasticity": 0.749980698734804,
+        "retention_cost_elasticity": -0.06102432098998334,
+        "acquisition_cost_elasticity": -0.08438688414013762
+      }
+    },
+    {
+      "name": "finite_end_exact_unit_ratio",
+      "spec": {
+        "initial_margin": 80.0,
+        "retention": 0.8,
+        "growth_rate": 0.35,
+        "discount_rate": 0.08,
+        "retention_cost": 6.0,
+        "acquisition_cost": 30.0,
+        "timing": "EndOfPeriod",
+        "horizon": 15
+      },
+      "expected_clv": {
+        "margin_pv": 1200.0,
+        "retention_cost_pv": 16.95271574664964,
+        "gross_clv": 1183.0472842533504,
+        "net_clv": 1153.0472842533504,
+        "margin_ratio": 1.0
+      },
+      "expected_elasticities": {
+        "net_clv": 1153.0472842533504,
+        "gross_clv": 1183.0472842533504,
+        "d_margin": 15.0,
+        "d_retention": 11921.828843114687,
+        "d_discount": -8830.984328233102,
+        "d_growth": 7111.111111111111,
+        "d_retention_cost": -2.8254526244416067,
+        "d_acquisition_cost": -1.0,
+        "margin_elasticity": 1.0407205466660925,
+        "retention_elasticity": 8.271528153910603,
+        "discount_elasticity": -0.6127057891785632,
+        "growth_elasticity": 2.1585315041963398,
+        "retention_cost_elasticity": -0.014702532999440071,
+        "acquisition_cost_elasticity": -0.02601801366665231
+      }
+    },
+    {
+      "name": "finite_end_near_one_ratio_plus_1e-10",
+      "spec": {
+        "initial_margin": 100.0,
+        "retention": 0.8,
+        "growth_rate": 0.350000000135,
+        "discount_rate": 0.08,
+        "retention_cost": 5.0,
+        "acquisition_cost": 25.0,
+        "timing": "EndOfPeriod",
+        "horizon": 60
+      },
+      "expected_clv": {
+        "margin_pv": 6000.0000183,
+        "retention_cost_pv": 14.28571406950425,
+        "gross_clv": 5985.714304230496,
+        "net_clv": 5960.714304230496,
+        "margin_ratio": 1.0000000001
+      },
+      "expected_elasticities": {
+        "net_clv": 5960.714304230496,
+        "gross_clv": 5985.714304230496,
+        "d_margin": 60.000000183,
+        "d_retention": 228681.1233888628,
+        "d_discount": -169393.42473249097,
+        "d_growth": 135555.55608874073,
+        "d_retention_cost": -2.85714281390085,
+        "d_acquisition_cost": -1.0,
+        "margin_elasticity": 1.006590772861169,
+        "retention_elasticity": 30.691774403824187,
+        "discount_elasticity": -2.2734647706536437,
+        "growth_elasticity": 7.9595233436513695,
+        "retention_cost_elasticity": -0.0023966446537062266,
+        "acquisition_cost_elasticity": -0.00419412820746278
+      }
+    },
+    {
+      "name": "finite_beginning_near_one_ratio_minus_1e-10",
+      "spec": {
+        "initial_margin": 100.0,
+        "retention": 0.8,
+        "growth_rate": 0.349999999865,
+        "discount_rate": 0.08,
+        "retention_cost": 5.0,
+        "acquisition_cost": 25.0,
+        "timing": "BeginningOfPeriod",
+        "horizon": 60
+      },
+      "expected_clv": {
+        "margin_pv": 5999.9999823,
+        "retention_cost_pv": 19.285713993830736,
+        "gross_clv": 5980.714268306169,
+        "net_clv": 5955.714268306169,
+        "margin_ratio": 0.9999999999
+      },
+      "expected_elasticities": {
+        "net_clv": 5955.714268306169,
+        "gross_clv": 5980.714268306169,
+        "d_margin": 59.999999823,
+        "d_retention": 221181.1215942883,
+        "d_discount": -163837.86784762098,
+        "d_growth": 131111.11060414815,
+        "d_retention_cost": -3.857142798766147,
+        "d_acquisition_cost": -1.0,
+        "margin_elasticity": 1.0074358359046036,
+        "retention_elasticity": 29.71010517026609,
+        "discount_elasticity": -2.2007485311308215,
+        "growth_elasticity": 7.705018512717006,
+        "retention_cost_elasticity": -0.0032381865759513132,
+        "acquisition_cost_elasticity": -0.004197649328652247
+      }
+    }
+  ],
+  "bgnbd_clv": [
+    {
+      "name": "discrete_standard_repeat",
+      "params": {
+        "r": 0.35,
+        "alpha": 5.25,
+        "a": 0.72,
+        "b": 2.65
+      },
+      "history": {
+        "x": 3,
+        "tx": 12.0,
+        "T": 20.0
+      },
+      "horizon": {
+        "kind": "DiscreteFinite",
+        "rate_per_period": 0.01,
+        "periods": 12
+      },
+      "spend": {
+        "gamma_gamma": {
+          "p": 4.2,
+          "q": 3.5,
+          "v": 18.0
+        },
+        "observed_mean_spend": 42.5,
+        "profit_margin": 0.35,
+        "fallback": {
+          "kind": "PriorMean"
+        }
+      },
+      "expected": {
+        "discounted_transactions": 0.8677743501062191,
+        "expected_spend": 40.47019867549669,
+        "spend_source": "GammaGammaConditional",
+        "clv": 12.291650124004548
+      }
+    },
+    {
+      "name": "discrete_zero_repeat_prior_fallback",
+      "params": {
+        "r": 0.8,
+        "alpha": 7.5,
+        "a": 1.6,
+        "b": 3.2
+      },
+      "history": {
+        "x": 0,
+        "tx": 0.0,
+        "T": 10.0
+      },
+      "horizon": {
+        "kind": "DiscreteFinite",
+        "rate_per_period": 0.02,
+        "periods": 12
+      },
+      "spend": {
+        "gamma_gamma": {
+          "p": 4.2,
+          "q": 3.5,
+          "v": 18.0
+        },
+        "observed_mean_spend": null,
+        "profit_margin": 0.3,
+        "fallback": {
+          "kind": "PriorMean"
+        }
+      },
+      "expected": {
+        "discounted_transactions": 0.40810877499926296,
+        "expected_spend": 30.24,
+        "spend_source": "GammaGammaPriorFallback",
+        "clv": 3.7023628067933134
+      }
+    },
+    {
+      "name": "discrete_zero_repeat_fixed_fallback",
+      "params": {
+        "r": 0.8,
+        "alpha": 7.5,
+        "a": 1.6,
+        "b": 3.2
+      },
+      "history": {
+        "x": 0,
+        "tx": 0.0,
+        "T": 10.0
+      },
+      "horizon": {
+        "kind": "DiscreteFinite",
+        "rate_per_period": 0.02,
+        "periods": 12
+      },
+      "spend": {
+        "gamma_gamma": {
+          "p": 4.2,
+          "q": 3.5,
+          "v": 18.0
+        },
+        "observed_mean_spend": null,
+        "profit_margin": 0.3,
+        "fallback": {
+          "kind": "FixedSpend",
+          "value": 55.0
+        }
+      },
+      "expected": {
+        "discounted_transactions": 0.40810877499926296,
+        "expected_spend": 55.0,
+        "spend_source": "CallerFallback",
+        "clv": 6.733794787487838
+      }
+    },
+    {
+      "name": "continuous_a_lt_1_synthetic_regime",
+      "params": {
+        "r": 0.35,
+        "alpha": 5.25,
+        "a": 0.72,
+        "b": 2.65
+      },
+      "history": {
+        "x": 3,
+        "tx": 12.0,
+        "T": 20.0
+      },
+      "horizon": {
+        "kind": "ContinuousInfinite",
+        "continuous_rate": 0.01
+      },
+      "spend": {
+        "gamma_gamma": {
+          "p": 4.2,
+          "q": 3.5,
+          "v": 18.0
+        },
+        "observed_mean_spend": 42.5,
+        "profit_margin": 0.35,
+        "fallback": {
+          "kind": "PriorMean"
+        }
+      },
+      "expected": {
+        "discounted_transactions": 4.35330626023066,
+        "expected_spend": 40.47019867549669,
+        "spend_source": "GammaGammaConditional",
+        "clv": 61.662709236386405
+      }
+    },
+    {
+      "name": "continuous_a_eq_1_boundary",
+      "params": {
+        "r": 0.9,
+        "alpha": 6.0,
+        "a": 1.0,
+        "b": 2.5
+      },
+      "history": {
+        "x": 4,
+        "tx": 9.0,
+        "T": 14.0
+      },
+      "horizon": {
+        "kind": "ContinuousInfinite",
+        "continuous_rate": 0.02
+      },
+      "spend": {
+        "gamma_gamma": {
+          "p": 4.2,
+          "q": 3.5,
+          "v": 18.0
+        },
+        "observed_mean_spend": 30.0,
+        "profit_margin": 0.4,
+        "fallback": {
+          "kind": "PriorMean"
+        }
+      },
+      "expected": {
+        "discounted_transactions": 3.2905447928792815,
+        "expected_spend": 30.031088082901555,
+        "spend_source": "GammaGammaConditional",
+        "clv": 39.527456206276305
+      }
+    },
+    {
+      "name": "continuous_a_gt_1_zero_repeat",
+      "params": {
+        "r": 0.8,
+        "alpha": 7.5,
+        "a": 1.6,
+        "b": 3.2
+      },
+      "history": {
+        "x": 0,
+        "tx": 0.0,
+        "T": 10.0
+      },
+      "horizon": {
+        "kind": "ContinuousInfinite",
+        "continuous_rate": 0.005
+      },
+      "spend": {
+        "gamma_gamma": {
+          "p": 4.2,
+          "q": 3.5,
+          "v": 18.0
+        },
+        "observed_mean_spend": null,
+        "profit_margin": 0.25,
+        "fallback": {
+          "kind": "PriorMean"
+        }
+      },
+      "expected": {
+        "discounted_transactions": 2.2337391421424093,
+        "expected_spend": 30.24,
+        "spend_source": "GammaGammaPriorFallback",
+        "clv": 16.887067914596614
+      }
+    },
+    {
+      "name": "continuous_high_frequency_fast_discount",
+      "params": {
+        "r": 1.2,
+        "alpha": 5.0,
+        "a": 1.4,
+        "b": 4.0
+      },
+      "history": {
+        "x": 12,
+        "tx": 18.0,
+        "T": 20.0
+      },
+      "horizon": {
+        "kind": "ContinuousInfinite",
+        "continuous_rate": 0.15
+      },
+      "spend": {
+        "gamma_gamma": {
+          "p": 4.2,
+          "q": 3.5,
+          "v": 18.0
+        },
+        "observed_mean_spend": 65.0,
+        "profit_margin": 0.28,
+        "fallback": {
+          "kind": "PriorMean"
+        }
+      },
+      "expected": {
+        "discounted_transactions": 2.1762949764381223,
+        "expected_spend": 63.35727788279773,
+        "spend_source": "GammaGammaConditional",
+        "clv": 38.60755516159552
+      }
+    }
+  ],
+  "pareto_nbd_clv": [
+    {
+      "name": "continuous_standard_repeat",
+      "params": {
+        "r": 0.55,
+        "alpha": 10.5,
+        "s": 0.61,
+        "beta": 11.6
+      },
+      "history": {
+        "x": 4,
+        "tx": 28.0,
+        "T": 36.0
+      },
+      "horizon": {
+        "kind": "ContinuousInfinite",
+        "continuous_rate": 0.005
+      },
+      "spend": {
+        "gamma_gamma": {
+          "p": 5.0,
+          "q": 4.0,
+          "v": 20.0
+        },
+        "observed_mean_spend": 40.0,
+        "profit_margin": 0.3,
+        "fallback": {
+          "kind": "PriorMean"
+        }
+      },
+      "expected": {
+        "discounted_transactions": 7.852152206738287,
+        "expected_spend": 39.130434782608695,
+        "spend_source": "GammaGammaConditional",
+        "clv": 92.17743894866685
+      }
+    },
+    {
+      "name": "continuous_s_eq_1_zero_repeat_prior",
+      "params": {
+        "r": 0.7,
+        "alpha": 8.0,
+        "s": 1.0,
+        "beta": 12.0
+      },
+      "history": {
+        "x": 0,
+        "tx": 0.0,
+        "T": 15.0
+      },
+      "horizon": {
+        "kind": "ContinuousInfinite",
+        "continuous_rate": 0.01
+      },
+      "spend": {
+        "gamma_gamma": {
+          "p": 5.0,
+          "q": 4.0,
+          "v": 20.0
+        },
+        "observed_mean_spend": null,
+        "profit_margin": 0.35,
+        "fallback": {
+          "kind": "PriorMean"
+        }
+      },
+      "expected": {
+        "discounted_transactions": 0.3639015878402679,
+        "expected_spend": 33.333333333333336,
+        "spend_source": "GammaGammaPriorFallback",
+        "clv": 4.245518524803125
+      }
+    },
+    {
+      "name": "discrete_s_gt_1_repeat",
+      "params": {
+        "r": 0.6,
+        "alpha": 9.0,
+        "s": 1.4,
+        "beta": 14.0
+      },
+      "history": {
+        "x": 5,
+        "tx": 20.0,
+        "T": 25.0
+      },
+      "horizon": {
+        "kind": "DiscreteFinite",
+        "rate_per_period": 0.015,
+        "periods": 12
+      },
+      "spend": {
+        "gamma_gamma": {
+          "p": 5.0,
+          "q": 4.0,
+          "v": 20.0
+        },
+        "observed_mean_spend": 52.0,
+        "profit_margin": 0.32,
+        "fallback": {
+          "kind": "PriorMean"
+        }
+      },
+      "expected": {
+        "discounted_transactions": 1.1096375379457644,
+        "expected_spend": 50.0,
+        "spend_source": "GammaGammaConditional",
+        "clv": 17.75420060713223
+      }
+    },
+    {
+      "name": "discrete_s_eq_1_zero_repeat_fixed",
+      "params": {
+        "r": 0.7,
+        "alpha": 8.0,
+        "s": 1.0,
+        "beta": 12.0
+      },
+      "history": {
+        "x": 0,
+        "tx": 0.0,
+        "T": 15.0
+      },
+      "horizon": {
+        "kind": "DiscreteFinite",
+        "rate_per_period": 0.01,
+        "periods": 10
+      },
+      "spend": {
+        "gamma_gamma": {
+          "p": 5.0,
+          "q": 4.0,
+          "v": 20.0
+        },
+        "observed_mean_spend": null,
+        "profit_margin": 0.25,
+        "fallback": {
+          "kind": "FixedSpend",
+          "value": 38.0
+        }
+      },
+      "expected": {
+        "discounted_transactions": 0.08438604167681456,
+        "expected_spend": 38.0,
+        "spend_source": "CallerFallback",
+        "clv": 0.8016673959297383
+      }
+    }
+  ],
+  "bgcnbdk_clv": [
+    {
+      "name": "k1_matches_bgnbd",
+      "params": {
+        "k": 1,
+        "r": 0.8,
+        "alpha": 7.5,
+        "a": 1.6,
+        "b": 3.2
+      },
+      "history": {
+        "x": 3,
+        "tx": 8.0,
+        "t": 12.0
+      },
+      "rate_per_period": 0.015,
+      "horizon_periods": 8,
+      "spend": {
+        "gamma_gamma": {
+          "p": 4.2,
+          "q": 3.5,
+          "v": 18.0
+        },
+        "observed_mean_spend": 45.0,
+        "profit_margin": 0.35,
+        "fallback": {
+          "kind": "PriorMean"
+        }
+      },
+      "expected": {
+        "discounted_transactions": 0.704698774684844,
+        "expected_spend": 42.556291390728475,
+        "spend_source": "GammaGammaConditional",
+        "clv": 10.496278239362136
+      }
+    },
+    {
+      "name": "k2_regular_repeat",
+      "params": {
+        "k": 2,
+        "r": 1.1,
+        "alpha": 6.5,
+        "a": 0.9,
+        "b": 2.8
+      },
+      "history": {
+        "x": 4,
+        "tx": 10.0,
+        "t": 14.0
+      },
+      "rate_per_period": 0.02,
+      "horizon_periods": 8,
+      "spend": {
+        "gamma_gamma": {
+          "p": 4.2,
+          "q": 3.5,
+          "v": 18.0
+        },
+        "observed_mean_spend": 50.0,
+        "profit_margin": 0.3,
+        "fallback": {
+          "kind": "PriorMean"
+        }
+      },
+      "expected": {
+        "discounted_transactions": 1.1756518750939433,
+        "expected_spend": 47.44041450777202,
+        "spend_source": "GammaGammaConditional",
+        "clv": 16.732023681388828
+      }
+    },
+    {
+      "name": "k3_zero_repeat_prior_fallback",
+      "params": {
+        "k": 3,
+        "r": 1.5,
+        "alpha": 8.0,
+        "a": 1.2,
+        "b": 3.5
+      },
+      "history": {
+        "x": 0,
+        "tx": 0.0,
+        "t": 10.0
+      },
+      "rate_per_period": 0.01,
+      "horizon_periods": 6,
+      "spend": {
+        "gamma_gamma": {
+          "p": 4.2,
+          "q": 3.5,
+          "v": 18.0
+        },
+        "observed_mean_spend": null,
+        "profit_margin": 0.25,
+        "fallback": {
+          "kind": "PriorMean"
+        }
+      },
+      "expected": {
+        "discounted_transactions": 0.24083356644111495,
+        "expected_spend": 30.24,
+        "spend_source": "GammaGammaPriorFallback",
+        "clv": 1.8207017622948292
+      }
+    },
+    {
+      "name": "k2_zero_repeat_fixed_fallback",
+      "params": {
+        "k": 2,
+        "r": 1.1,
+        "alpha": 6.5,
+        "a": 0.9,
+        "b": 2.8
+      },
+      "history": {
+        "x": 0,
+        "tx": 0.0,
+        "t": 10.0
+      },
+      "rate_per_period": 0.02,
+      "horizon_periods": 6,
+      "spend": {
+        "gamma_gamma": {
+          "p": 4.2,
+          "q": 3.5,
+          "v": 18.0
+        },
+        "observed_mean_spend": null,
+        "profit_margin": 0.25,
+        "fallback": {
+          "kind": "FixedSpend",
+          "value": 60.0
+        }
+      },
+      "expected": {
+        "discounted_transactions": 0.24749540155323646,
+        "expected_spend": 60.0,
+        "spend_source": "CallerFallback",
+        "clv": 3.7124310232985467
+      }
+    }
+  ],
+  "bgbb_clv": [
+    {
+      "name": "infinite_repeat",
+      "params": {
+        "alpha": 1.35,
+        "beta": 0.9,
+        "gamma": 0.74,
+        "delta": 2.95
+      },
+      "history": {
+        "x": 4,
+        "tx": 5,
+        "n": 6
+      },
+      "rate_per_period": 0.1,
+      "future_periods": null,
+      "spend": {
+        "gamma_gamma": {
+          "p": 4.2,
+          "q": 3.5,
+          "v": 18.0
+        },
+        "observed_mean_spend": 35.0,
+        "profit_margin": 0.4,
+        "fallback": {
+          "kind": "PriorMean"
+        }
+      },
+      "expected": {
+        "discounted_transactions": 2.994530991534992,
+        "expected_spend": 34.38341968911917,
+        "spend_source": "GammaGammaConditional",
+        "clv": 41.18488634160872
+      }
+    },
+    {
+      "name": "finite_repeat",
+      "params": {
+        "alpha": 1.35,
+        "beta": 0.9,
+        "gamma": 0.74,
+        "delta": 2.95
+      },
+      "history": {
+        "x": 4,
+        "tx": 5,
+        "n": 6
+      },
+      "rate_per_period": 0.1,
+      "future_periods": 10,
+      "spend": {
+        "gamma_gamma": {
+          "p": 4.2,
+          "q": 3.5,
+          "v": 18.0
+        },
+        "observed_mean_spend": 35.0,
+        "profit_margin": 0.4,
+        "fallback": {
+          "kind": "PriorMean"
+        }
+      },
+      "expected": {
+        "discounted_transactions": 2.200056940311267,
+        "expected_spend": 34.38341968911917,
+        "spend_source": "GammaGammaConditional",
+        "clv": 30.25819244747268
+      }
+    },
+    {
+      "name": "infinite_zero_repeat_prior_fallback",
+      "params": {
+        "alpha": 1.5,
+        "beta": 2.0,
+        "gamma": 0.8,
+        "delta": 3.0
+      },
+      "history": {
+        "x": 0,
+        "tx": 0,
+        "n": 4
+      },
+      "rate_per_period": 0.08,
+      "future_periods": null,
+      "spend": {
+        "gamma_gamma": {
+          "p": 4.2,
+          "q": 3.5,
+          "v": 18.0
+        },
+        "observed_mean_spend": null,
+        "profit_margin": 0.3,
+        "fallback": {
+          "kind": "PriorMean"
+        }
+      },
+      "expected": {
+        "discounted_transactions": 0.3117307875123447,
+        "expected_spend": 30.24,
+        "spend_source": "GammaGammaPriorFallback",
+        "clv": 2.828021704311991
+      }
+    },
+    {
+      "name": "finite_zero_repeat_fixed_fallback",
+      "params": {
+        "alpha": 1.5,
+        "beta": 2.0,
+        "gamma": 0.8,
+        "delta": 3.0
+      },
+      "history": {
+        "x": 0,
+        "tx": 0,
+        "n": 4
+      },
+      "rate_per_period": 0.08,
+      "future_periods": 8,
+      "spend": {
+        "gamma_gamma": {
+          "p": 4.2,
+          "q": 3.5,
+          "v": 18.0
+        },
+        "observed_mean_spend": null,
+        "profit_margin": 0.3,
+        "fallback": {
+          "kind": "FixedSpend",
+          "value": 48.0
+        }
+      },
+      "expected": {
+        "discounted_transactions": 0.19550175789232246,
+        "expected_spend": 48.0,
+        "spend_source": "CallerFallback",
+        "clv": 2.8152253136494436
+      }
+    }
+  ],
+  "sbg": {
+    "clv_cases": [
+      {
+        "name": "before_acquisition_alpha_lt_1",
+        "params": {
+          "alpha": 0.65,
+          "beta": 1.35
+        },
+        "rate_per_period": 0.1,
+        "point": {
+          "kind": "BeforeAcquisition"
+        },
+        "margin": 100.0,
+        "retention_cost": 10.0,
+        "acquisition_cost": 120.0,
+        "expected": {
+          "discounted_periods": 4.131792477754107,
+          "gross_clv": 371.86132299786965,
+          "net_clv": 251.86132299786968
+        }
+      },
+      {
+        "name": "after_acquisition_alpha_lt_1",
+        "params": {
+          "alpha": 0.65,
+          "beta": 1.35
+        },
+        "rate_per_period": 0.1,
+        "point": {
+          "kind": "AfterAcquisition"
+        },
+        "margin": 100.0,
+        "retention_cost": 10.0,
+        "acquisition_cost": 0.0,
+        "expected": {
+          "discounted_periods": 3.1317924777541073,
+          "gross_clv": 281.86132299786965,
+          "net_clv": 281.86132299786965
+        }
+      },
+      {
+        "name": "before_renewal_4",
+        "params": {
+          "alpha": 0.65,
+          "beta": 1.35
+        },
+        "rate_per_period": 0.1,
+        "point": {
+          "kind": "BeforeRenewal",
+          "n": 4
+        },
+        "margin": 100.0,
+        "retention_cost": 10.0,
+        "acquisition_cost": 0.0,
+        "expected": {
+          "discounted_periods": 5.780874756272061,
+          "gross_clv": 520.2787280644854,
+          "net_clv": 520.2787280644854
+        }
+      },
+      {
+        "name": "after_renewal_4",
+        "params": {
+          "alpha": 0.65,
+          "beta": 1.35
+        },
+        "rate_per_period": 0.1,
+        "point": {
+          "kind": "AfterRenewal",
+          "n": 4
+        },
+        "margin": 100.0,
+        "retention_cost": 10.0,
+        "acquisition_cost": 0.0,
+        "expected": {
+          "discounted_periods": 5.64468362789892,
+          "gross_clv": 508.02152651090285,
+          "net_clv": 508.02152651090285
+        }
+      },
+      {
+        "name": "zero_discount_alpha_gt_1",
+        "params": {
+          "alpha": 2.0,
+          "beta": 3.0
+        },
+        "rate_per_period": 0.0,
+        "point": {
+          "kind": "BeforeAcquisition"
+        },
+        "margin": 80.0,
+        "retention_cost": 5.0,
+        "acquisition_cost": 50.0,
+        "expected": {
+          "discounted_periods": 4.0,
+          "gross_clv": 300.0,
+          "net_clv": 250.0
+        }
+      }
+    ],
+    "cohort_cashflows_case": {
+      "params": {
+        "alpha": 0.65,
+        "beta": 1.35
+      },
+      "rate_per_period": 0.1,
+      "cohort_size": 1000.0,
+      "acquisition_cost": 80.0,
+      "period_specs": [
+        {
+          "margin": 60.0,
+          "retention_cost": 8.0
+        },
+        {
+          "margin": 75.0,
+          "retention_cost": 8.0
+        },
+        {
+          "margin": 90.0,
+          "retention_cost": 10.0
+        },
+        {
+          "margin": 100.0,
+          "retention_cost": 10.0
+        },
+        {
+          "margin": 110.0,
+          "retention_cost": 12.0
+        }
+      ],
+      "expected": {
+        "periods": [
+          {
+            "period": 0,
+            "survival_probability": 1.0,
+            "conditional_retention": null,
+            "expected_active": 1000.0,
+            "discount_factor": 1.0,
+            "expected_net_cashflow": 52000.0,
+            "discounted_cashflow": 52000.0,
+            "cumulative_gross_value": 52000.0
+          },
+          {
+            "period": 1,
+            "survival_probability": 0.675,
+            "conditional_retention": 0.675,
+            "expected_active": 675.0,
+            "discount_factor": 0.9090909090909091,
+            "expected_net_cashflow": 45225.0,
+            "discounted_cashflow": 41113.63636363636,
+            "cumulative_gross_value": 93113.63636363637
+          },
+          {
+            "period": 2,
+            "survival_probability": 0.52875,
+            "conditional_retention": 0.7833333333333333,
+            "expected_active": 528.75,
+            "discount_factor": 0.8264462809917356,
+            "expected_net_cashflow": 42300.0,
+            "discounted_cashflow": 34958.67768595041,
+            "cumulative_gross_value": 128072.31404958677
+          },
+          {
+            "period": 3,
+            "survival_probability": 0.442828125,
+            "conditional_retention": 0.8375,
+            "expected_active": 442.828125,
+            "discount_factor": 0.7513148009015778,
+            "expected_net_cashflow": 39854.53125,
+            "discounted_cashflow": 29943.299211119458,
+            "cumulative_gross_value": 158015.61326070625
+          },
+          {
+            "period": 4,
+            "survival_probability": 0.38526046875,
+            "conditional_retention": 0.87,
+            "expected_active": 385.26046875,
+            "discount_factor": 0.6830134553650707,
+            "expected_net_cashflow": 37755.5259375,
+            "discounted_cashflow": 25787.532229697426,
+            "cumulative_gross_value": 183803.14549040367
+          }
+        ],
+        "finite_gross_value": 183803.14549040367,
+        "total_acquisition_cost": 80000.0,
+        "finite_net_value": 103803.14549040367
+      }
+    }
+  }
+}

@@ -1,0 +1,1399 @@
+{
+  "module": "projections",
+  "precision_digits": 80,
+  "capital_budgeting": [
+    {
+      "name": "conventional_positive_npv",
+      "cash_flows": [
+        -1000.0,
+        320.0,
+        350.0,
+        380.0,
+        410.0,
+        440.0
+      ],
+      "undiscounted_payback": 2.8684210526315788,
+      "irr": 0.2438534127362034,
+      "bracketed_irrs": [],
+      "evaluations": [
+        {
+          "discount_rate": 0.08,
+          "npv": 498.8399813309822,
+          "discounted_payback": 3.338392975609756,
+          "profitability_index": 1.4988399813309823
+        },
+        {
+          "discount_rate": 0.12,
+          "npv": 345.43886568840367,
+          "discounted_payback": 3.6324448780487804,
+          "profitability_index": 1.3454388656884038
+        },
+        {
+          "discount_rate": 0.0,
+          "npv": 900.0,
+          "discounted_payback": 2.8684210526315788,
+          "profitability_index": 1.9
+        },
+        {
+          "discount_rate": -0.05,
+          "npv": 1239.8758692604779,
+          "discounted_payback": 2.62125,
+          "profitability_index": 2.239875869260478
+        }
+      ]
+    },
+    {
+      "name": "conventional_negative_irr",
+      "cash_flows": [
+        -500.0,
+        120.0,
+        130.0,
+        110.0
+      ],
+      "undiscounted_payback": null,
+      "irr": -0.14981665732293697,
+      "bracketed_irrs": [],
+      "evaluations": [
+        {
+          "discount_rate": 0.05,
+          "npv": -172.77831767627686,
+          "discounted_payback": null,
+          "profitability_index": 0.6544433646474462
+        },
+        {
+          "discount_rate": 0.0,
+          "npv": -140.0,
+          "discounted_payback": null,
+          "profitability_index": 0.72
+        },
+        {
+          "discount_rate": -0.1,
+          "npv": -55.28120713305898,
+          "discounted_payback": null,
+          "profitability_index": 0.8894375857338821
+        }
+      ]
+    },
+    {
+      "name": "zero_irr_exact",
+      "cash_flows": [
+        -250.0,
+        100.0,
+        75.0,
+        75.0
+      ],
+      "undiscounted_payback": 3.0,
+      "irr": 0.0,
+      "bracketed_irrs": [],
+      "evaluations": [
+        {
+          "discount_rate": 0.0,
+          "npv": 0.0,
+          "discounted_payback": 3.0,
+          "profitability_index": 1.0
+        },
+        {
+          "discount_rate": 0.1,
+          "npv": -40.75882794891059,
+          "discounted_payback": null,
+          "profitability_index": 0.8369646882043577
+        }
+      ]
+    },
+    {
+      "name": "tiny_positive_irr",
+      "cash_flows": [
+        -1000.0,
+        500.0005,
+        500.0005
+      ],
+      "undiscounted_payback": 1.9999980000020001,
+      "irr": 6.666665925768692e-07,
+      "bracketed_irrs": [],
+      "evaluations": [
+        {
+          "discount_rate": 0.0,
+          "npv": 0.0009999999999763531,
+          "discounted_payback": 1.9999980000020001,
+          "profitability_index": 1.000001
+        },
+        {
+          "discount_rate": 1e-07,
+          "npv": 0.0008499998699763706,
+          "discounted_payback": 1.9999983000016202,
+          "profitability_index": 1.00000084999987
+        }
+      ]
+    },
+    {
+      "name": "high_return_stream",
+      "cash_flows": [
+        -50.0,
+        200.0,
+        300.0,
+        400.0
+      ],
+      "undiscounted_payback": 0.25,
+      "irr": 4.388884377672017,
+      "bracketed_irrs": [],
+      "evaluations": [
+        {
+          "discount_rate": 0.25,
+          "npv": 506.8,
+          "discounted_payback": 0.3125,
+          "profitability_index": 11.136
+        },
+        {
+          "discount_rate": 1.0,
+          "npv": 175.0,
+          "discounted_payback": 0.5,
+          "profitability_index": 4.5
+        }
+      ]
+    },
+    {
+      "name": "financing_loan_stream",
+      "cash_flows": [
+        1000.0,
+        -300.0,
+        -350.0,
+        -450.0,
+        -200.0
+      ],
+      "undiscounted_payback": null,
+      "irr": 0.11722162244947948,
+      "bracketed_irrs": [],
+      "evaluations": [
+        {
+          "discount_rate": 0.05,
+          "npv": -156.4420174721438,
+          "discounted_payback": null,
+          "profitability_index": null
+        },
+        {
+          "discount_rate": 0.15,
+          "npv": 64.24719751573214,
+          "discounted_payback": 0.0,
+          "profitability_index": null
+        }
+      ]
+    },
+    {
+      "name": "delayed_start_stream",
+      "cash_flows": [
+        0.0,
+        0.0,
+        -200.0,
+        90.0,
+        90.0,
+        90.0
+      ],
+      "undiscounted_payback": 4.222222222222222,
+      "irr": 0.16648741726482208,
+      "bracketed_irrs": [],
+      "evaluations": [
+        {
+          "discount_rate": 0.1,
+          "npv": 19.683205940975217,
+          "discounted_payback": 4.647777777777778,
+          "profitability_index": null
+        },
+        {
+          "discount_rate": 0.0,
+          "npv": 70.0,
+          "discounted_payback": 4.222222222222222,
+          "profitability_index": null
+        }
+      ]
+    },
+    {
+      "name": "multi_root_two_irrs",
+      "cash_flows": [
+        -100.0,
+        230.0,
+        -132.0
+      ],
+      "undiscounted_payback": 0.43478260869565216,
+      "irr": null,
+      "bracketed_irrs": [
+        {
+          "lo": 0.0,
+          "hi": 0.15,
+          "irr": 0.1
+        },
+        {
+          "lo": 0.15,
+          "hi": 0.3,
+          "irr": 0.2
+        }
+      ],
+      "evaluations": [
+        {
+          "discount_rate": 0.05,
+          "npv": -0.6802721088435374,
+          "discounted_payback": 0.4565217391304348,
+          "profitability_index": 0.9931972789115646
+        },
+        {
+          "discount_rate": 0.15,
+          "npv": 0.1890359168241966,
+          "discounted_payback": 0.5,
+          "profitability_index": 1.001890359168242
+        },
+        {
+          "discount_rate": 0.25,
+          "npv": -0.48,
+          "discounted_payback": 0.5434782608695652,
+          "profitability_index": 0.9952
+        }
+      ]
+    },
+    {
+      "name": "multi_root_three_irrs",
+      "cash_flows": [
+        -1000.0,
+        3600.0,
+        -4310.0,
+        1716.0
+      ],
+      "undiscounted_payback": 0.2777777777777778,
+      "irr": null,
+      "bracketed_irrs": [
+        {
+          "lo": 0.0,
+          "hi": 0.15,
+          "irr": 0.1
+        },
+        {
+          "lo": 0.15,
+          "hi": 0.25,
+          "irr": 0.2
+        },
+        {
+          "lo": 0.25,
+          "hi": 0.4,
+          "irr": 0.3
+        }
+      ],
+      "evaluations": [
+        {
+          "discount_rate": 0.05,
+          "npv": 1.6196954972465174,
+          "discounted_payback": 0.2916666666666667,
+          "profitability_index": 1.0016196954972465
+        },
+        {
+          "discount_rate": 0.15,
+          "npv": -0.24656858716199556,
+          "discounted_payback": 0.3194444444444444,
+          "profitability_index": 0.999753431412838
+        },
+        {
+          "discount_rate": 0.25,
+          "npv": 0.192,
+          "discounted_payback": 0.3472222222222222,
+          "profitability_index": 1.000192
+        },
+        {
+          "discount_rate": 0.35,
+          "npv": -0.7620789513793624,
+          "discounted_payback": 0.375,
+          "profitability_index": 0.9992379210486206
+        }
+      ]
+    },
+    {
+      "name": "never_payback_discounted",
+      "cash_flows": [
+        -100.0,
+        40.0,
+        40.0,
+        35.0
+      ],
+      "undiscounted_payback": 2.5714285714285716,
+      "irr": 0.0749787589806507,
+      "bracketed_irrs": [],
+      "evaluations": [
+        {
+          "discount_rate": 0.15,
+          "npv": -11.958576477356784,
+          "discounted_payback": null,
+          "profitability_index": 0.8804142352264321
+        },
+        {
+          "discount_rate": 0.05,
+          "npv": 4.610733182161753,
+          "discounted_payback": 2.8475,
+          "profitability_index": 1.0461073318216176
+        }
+      ]
+    },
+    {
+      "name": "exact_payback_boundary",
+      "cash_flows": [
+        -150.0,
+        50.0,
+        100.0,
+        50.0
+      ],
+      "undiscounted_payback": 2.0,
+      "irr": 0.15780067394528596,
+      "bracketed_irrs": [],
+      "evaluations": [
+        {
+          "discount_rate": 0.08,
+          "npv": 21.721790377483106,
+          "discounted_payback": 2.452736,
+          "profitability_index": 1.1448119358498874
+        }
+      ]
+    }
+  ],
+  "projections": [
+    {
+      "name": "existing_plus_future_constant_retention",
+      "cohorts": [
+        {
+          "acquisition_period": 0,
+          "initial_customers": 500.0,
+          "cac_per_customer": 0.0,
+          "revenue_per_active": 120.0,
+          "variable_cost_rate": 0.25,
+          "retention_cost_per_active": 8.0,
+          "revenue_growth_rate": 0.0,
+          "survival": {
+            "type": "constant_retention",
+            "r": 0.85
+          }
+        },
+        {
+          "acquisition_period": 0,
+          "initial_customers": 200.0,
+          "cac_per_customer": 180.0,
+          "revenue_per_active": 110.0,
+          "variable_cost_rate": 0.2,
+          "retention_cost_per_active": 10.0,
+          "revenue_growth_rate": 0.04,
+          "survival": {
+            "type": "constant_retention",
+            "r": 0.8
+          }
+        },
+        {
+          "acquisition_period": 1,
+          "initial_customers": 250.0,
+          "cac_per_customer": 185.0,
+          "revenue_per_active": 110.0,
+          "variable_cost_rate": 0.2,
+          "retention_cost_per_active": 10.0,
+          "revenue_growth_rate": 0.04,
+          "survival": {
+            "type": "constant_retention",
+            "r": 0.8
+          }
+        },
+        {
+          "acquisition_period": 2,
+          "initial_customers": 300.0,
+          "cac_per_customer": 190.0,
+          "revenue_per_active": 110.0,
+          "variable_cost_rate": 0.2,
+          "retention_cost_per_active": 10.0,
+          "revenue_growth_rate": 0.04,
+          "survival": {
+            "type": "constant_retention",
+            "r": 0.8
+          }
+        }
+      ],
+      "config": {
+        "horizon": 6,
+        "discount_rate": 0.1,
+        "fixed_overhead_per_period": 12000.0,
+        "tax_rate": 0.22,
+        "terminal_growth_rate": 0.03
+      },
+      "expected": {
+        "periods": [
+          {
+            "period": 0,
+            "starting_active_customers": 0.0,
+            "new_customers_acquired": 700.0,
+            "ending_active_customers": 700.0,
+            "churned_customers": 0.0,
+            "gross_revenue": 82000.0,
+            "variable_cost": 19400.0,
+            "gross_profit": 62600.0,
+            "retention_spend": 6000.0,
+            "acquisition_spend": 36000.0,
+            "fixed_overhead": 12000.0,
+            "operating_cash_flow": 8600.0,
+            "tax_expense": 1892.0,
+            "free_cash_flow": 6708.0,
+            "discounted_cash_flow": 6708.0,
+            "cumulative_cash_flow": 6708.0,
+            "cumulative_discounted_cash_flow": 6708.0
+          },
+          {
+            "period": 1,
+            "starting_active_customers": 700.0,
+            "new_customers_acquired": 250.0,
+            "ending_active_customers": 835.0,
+            "churned_customers": 115.0,
+            "gross_revenue": 96804.0,
+            "variable_cost": 21910.8,
+            "gross_profit": 74893.2,
+            "retention_spend": 7500.0,
+            "acquisition_spend": 46250.0,
+            "fixed_overhead": 12000.0,
+            "operating_cash_flow": 9143.199999999999,
+            "tax_expense": 2011.504,
+            "free_cash_flow": 7131.695999999999,
+            "discounted_cash_flow": 6483.36,
+            "cumulative_cash_flow": 13839.696,
+            "cumulative_discounted_cash_flow": 13191.359999999999
+          },
+          {
+            "period": 2,
+            "starting_active_customers": 835.0,
+            "new_customers_acquired": 300.0,
+            "ending_active_customers": 989.25,
+            "churned_customers": 145.75,
+            "gross_revenue": 114458.928,
+            "variable_cost": 25059.2856,
+            "gross_profit": 89399.6424,
+            "retention_spend": 9170.0,
+            "acquisition_spend": 57000.0,
+            "fixed_overhead": 12000.0,
+            "operating_cash_flow": 11229.6424,
+            "tax_expense": 2470.521328,
+            "free_cash_flow": 8759.121072,
+            "discounted_cash_flow": 7238.943034710744,
+            "cumulative_cash_flow": 22598.817071999998,
+            "cumulative_discounted_cash_flow": 20430.30303471074
+          },
+          {
+            "period": 3,
+            "starting_active_customers": 989.25,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 809.4625,
+            "churned_customers": 179.7875,
+            "gross_revenue": 96010.128096,
+            "variable_cost": 21044.4006192,
+            "gross_profit": 74965.7274768,
+            "retention_spend": 7480.5,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 12000.0,
+            "operating_cash_flow": 55485.2274768,
+            "tax_expense": 12206.750044896,
+            "free_cash_flow": 43278.477431904,
+            "discounted_cash_flow": 32515.76065507438,
+            "cumulative_cash_flow": 65877.294503904,
+            "cumulative_discounted_cash_flow": 52946.06368978512
+          },
+          {
+            "period": 4,
+            "starting_active_customers": 809.4625,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 662.923125,
+            "churned_customers": 146.53937499999998,
+            "gross_revenue": 80543.681575872,
+            "variable_cost": 17674.755065174402,
+            "gross_profit": 62868.9265106976,
+            "retention_spend": 6107.225,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 12000.0,
+            "operating_cash_flow": 44761.7015106976,
+            "tax_expense": 9847.574332353473,
+            "free_cash_flow": 34914.12717834413,
+            "discounted_cash_flow": 23846.81864513635,
+            "cumulative_cash_flow": 100791.42168224812,
+            "cumulative_discounted_cash_flow": 76792.88233492148
+          },
+          {
+            "period": 5,
+            "starting_active_customers": 662.923125,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 543.38865625,
+            "churned_customers": 119.53446875,
+            "gross_revenue": 67576.10982112552,
+            "variable_cost": 14846.337901725103,
+            "gross_profit": 52729.77191940041,
+            "retention_spend": 4990.181250000001,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 12000.0,
+            "operating_cash_flow": 35739.59066940041,
+            "tax_expense": 7862.709947268089,
+            "free_cash_flow": 27876.88072213232,
+            "discounted_cash_flow": 17309.349660748656,
+            "cumulative_cash_flow": 128668.30240438045,
+            "cumulative_discounted_cash_flow": 94102.23199567012
+          },
+          {
+            "period": 6,
+            "starting_active_customers": 543.38865625,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 445.80355781250006,
+            "churned_customers": 97.5850984375,
+            "gross_revenue": 56702.525108676426,
+            "variable_cost": 12471.953568610284,
+            "gross_profit": 44230.57154006614,
+            "retention_spend": 4080.8860625000007,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 12000.0,
+            "operating_cash_flow": 28149.685477566138,
+            "tax_expense": 6192.93080506455,
+            "free_cash_flow": 21956.75467250159,
+            "discounted_cash_flow": 12394.015601213612,
+            "cumulative_cash_flow": 150625.05707688205,
+            "cumulative_discounted_cash_flow": 106496.24759688374
+          }
+        ],
+        "total_revenue": 594095.3726016739,
+        "total_gross_profit": 461687.83984696417,
+        "total_acquisition_spend": 139250.0,
+        "total_free_cash_flow": 150625.05707688205,
+        "customer_equity_npv": 200796.77915878227,
+        "operating_npv": 106496.24759688374,
+        "terminal_value_pv": 182369.0867035717,
+        "enterprise_value": 288865.33430045546
+      }
+    },
+    {
+      "name": "sbg_multi_cohort_cbcv",
+      "cohorts": [
+        {
+          "acquisition_period": 0,
+          "initial_customers": 1000.0,
+          "cac_per_customer": 0.0,
+          "revenue_per_active": 90.0,
+          "variable_cost_rate": 0.3,
+          "retention_cost_per_active": 5.0,
+          "revenue_growth_rate": 0.02,
+          "survival": {
+            "type": "sbg",
+            "alpha": 0.85,
+            "beta": 1.45
+          }
+        },
+        {
+          "acquisition_period": 1,
+          "initial_customers": 400.0,
+          "cac_per_customer": 140.0,
+          "revenue_per_active": 95.0,
+          "variable_cost_rate": 0.28,
+          "retention_cost_per_active": 6.0,
+          "revenue_growth_rate": 0.03,
+          "survival": {
+            "type": "sbg",
+            "alpha": 1.5,
+            "beta": 4.5
+          }
+        },
+        {
+          "acquisition_period": 2,
+          "initial_customers": 450.0,
+          "cac_per_customer": 145.0,
+          "revenue_per_active": 95.0,
+          "variable_cost_rate": 0.28,
+          "retention_cost_per_active": 6.0,
+          "revenue_growth_rate": 0.03,
+          "survival": {
+            "type": "sbg",
+            "alpha": 1.5,
+            "beta": 4.5
+          }
+        },
+        {
+          "acquisition_period": 3,
+          "initial_customers": 500.0,
+          "cac_per_customer": 150.0,
+          "revenue_per_active": 95.0,
+          "variable_cost_rate": 0.28,
+          "retention_cost_per_active": 6.0,
+          "revenue_growth_rate": 0.03,
+          "survival": {
+            "type": "sbg",
+            "alpha": 1.5,
+            "beta": 4.5
+          }
+        }
+      ],
+      "config": {
+        "horizon": 8,
+        "discount_rate": 0.12,
+        "fixed_overhead_per_period": 5000.0,
+        "tax_rate": 0.25,
+        "terminal_growth_rate": 0.025
+      },
+      "expected": {
+        "periods": [
+          {
+            "period": 0,
+            "starting_active_customers": 0.0,
+            "new_customers_acquired": 1000.0,
+            "ending_active_customers": 1000.0,
+            "churned_customers": 0.0,
+            "gross_revenue": 90000.0,
+            "variable_cost": 27000.0,
+            "gross_profit": 63000.0,
+            "retention_spend": 5000.0,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 5000.0,
+            "operating_cash_flow": 53000.0,
+            "tax_expense": 13250.0,
+            "free_cash_flow": 39750.0,
+            "discounted_cash_flow": 39750.0,
+            "cumulative_cash_flow": 39750.0,
+            "cumulative_discounted_cash_flow": 39750.0
+          },
+          {
+            "period": 1,
+            "starting_active_customers": 1000.0,
+            "new_customers_acquired": 400.0,
+            "ending_active_customers": 1030.4347826086957,
+            "churned_customers": 369.5652173913044,
+            "gross_revenue": 95873.91304347826,
+            "variable_cost": 28002.17391304348,
+            "gross_profit": 67871.73913043478,
+            "retention_spend": 5552.173913043478,
+            "acquisition_spend": 56000.0,
+            "fixed_overhead": 5000.0,
+            "operating_cash_flow": 1319.565217391304,
+            "tax_expense": 329.891304347826,
+            "free_cash_flow": 989.6739130434779,
+            "discounted_cash_flow": 883.6374223602481,
+            "cumulative_cash_flow": 40739.67391304348,
+            "cumulative_discounted_cash_flow": 40633.63742236025
+          },
+          {
+            "period": 2,
+            "starting_active_customers": 1030.4347826086957,
+            "new_customers_acquired": 450.0,
+            "ending_active_customers": 1218.0500658761528,
+            "churned_customers": 262.3847167325428,
+            "gross_revenue": 115931.33596837944,
+            "variable_cost": 33337.30079051384,
+            "gross_profit": 82594.0351778656,
+            "retention_spend": 6840.250329380764,
+            "acquisition_spend": 65250.0,
+            "fixed_overhead": 5000.0,
+            "operating_cash_flow": 5503.784848484847,
+            "tax_expense": 1375.9462121212118,
+            "free_cash_flow": 4127.8386363636355,
+            "discounted_cash_flow": 3290.687688427643,
+            "cumulative_cash_flow": 44867.51254940711,
+            "cumulative_discounted_cash_flow": 43924.32511078789
+          },
+          {
+            "period": 3,
+            "starting_active_customers": 1218.0500658761528,
+            "new_customers_acquired": 500.0,
+            "ending_active_customers": 1448.7428269405013,
+            "churned_customers": 269.30723893565147,
+            "gross_revenue": 140147.20743884024,
+            "variable_cost": 39958.543088794926,
+            "gross_profit": 100188.6643500453,
+            "retention_spend": 8316.928420416793,
+            "acquisition_spend": 75000.0,
+            "fixed_overhead": 5000.0,
+            "operating_cash_flow": 11871.735929628509,
+            "tax_expense": 2967.933982407127,
+            "free_cash_flow": 8903.801947221382,
+            "discounted_cash_flow": 6337.550356474767,
+            "cumulative_cash_flow": 53771.314496628496,
+            "cumulative_discounted_cash_flow": 50261.87546726266
+          },
+          {
+            "period": 4,
+            "starting_active_customers": 1448.7428269405013,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 1146.998694317968,
+            "churned_customers": 301.74413262253324,
+            "gross_revenue": 114017.59272236073,
+            "variable_cost": 32539.253924877863,
+            "gross_profit": 81478.33879748287,
+            "retention_spend": 6566.689900161269,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 5000.0,
+            "operating_cash_flow": 69911.6488973216,
+            "tax_expense": 17477.9122243304,
+            "free_cash_flow": 52433.736672991196,
+            "discounted_cash_flow": 33322.5875740043,
+            "cumulative_cash_flow": 106205.05116961969,
+            "cumulative_discounted_cash_flow": 83584.46304126696
+          },
+          {
+            "period": 5,
+            "starting_active_customers": 1146.998694317968,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 942.4601445743874,
+            "churned_customers": 204.53854974358075,
+            "gross_revenue": 96230.51684857081,
+            "variable_cost": 27486.616010327944,
+            "gross_profit": 68743.90083824287,
+            "retention_spend": 5381.999383586222,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 5000.0,
+            "operating_cash_flow": 58361.901454656654,
+            "tax_expense": 14590.475363664164,
+            "free_cash_flow": 43771.42609099249,
+            "discounted_cash_flow": 24837.082677130933,
+            "cumulative_cash_flow": 149976.47726061218,
+            "cumulative_discounted_cash_flow": 108421.54571839789
+          },
+          {
+            "period": 6,
+            "starting_active_customers": 942.4601445743874,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 795.6053796973306,
+            "churned_customers": 146.85476487705685,
+            "gross_revenue": 83416.31529963168,
+            "variable_cost": 23845.1007544254,
+            "gross_profit": 59571.214545206276,
+            "retention_spend": 4532.63069312951,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 5000.0,
+            "operating_cash_flow": 50038.583852076765,
+            "tax_expense": 12509.645963019191,
+            "free_cash_flow": 37528.937889057575,
+            "discounted_cash_flow": 19013.327879327277,
+            "cumulative_cash_flow": 187505.41514966975,
+            "cumulative_discounted_cash_flow": 127434.87359772516
+          },
+          {
+            "period": 7,
+            "starting_active_customers": 795.6053796973306,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 685.5938583201943,
+            "churned_customers": 110.01152137713626,
+            "gross_revenue": 73792.30171412109,
+            "variable_cost": 21109.116557489604,
+            "gross_profit": 52683.18515663149,
+            "retention_spend": 3897.2424500831144,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 5000.0,
+            "operating_cash_flow": 43785.942706548376,
+            "tax_expense": 10946.485676637094,
+            "free_cash_flow": 32839.45702991128,
+            "discounted_cash_flow": 14854.902619570004,
+            "cumulative_cash_flow": 220344.87217958103,
+            "cumulative_discounted_cash_flow": 142289.77621729518
+          },
+          {
+            "period": 8,
+            "starting_active_customers": 685.5938583201943,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 600.4417521858024,
+            "churned_customers": 85.1521061343918,
+            "gross_revenue": 66330.12556799094,
+            "variable_cost": 18986.955377992323,
+            "gross_profit": 47343.17018999862,
+            "retention_spend": 3406.101060036155,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 5000.0,
+            "operating_cash_flow": 38937.06912996247,
+            "tax_expense": 9734.267282490617,
+            "free_cash_flow": 29202.80184747185,
+            "discounted_cash_flow": 11794.521876198822,
+            "cumulative_cash_flow": 249547.67402705288,
+            "cumulative_discounted_cash_flow": 154084.298093494
+          }
+        ],
+        "total_revenue": 875739.3086033732,
+        "total_gross_profit": 623474.2481859078,
+        "total_acquisition_spend": 196250.0,
+        "total_free_cash_flow": 249547.67402705288,
+        "customer_equity_npv": 235283.92962551827,
+        "operating_npv": 154084.298093494,
+        "terminal_value_pv": 127256.68340109255,
+        "enterprise_value": 281340.98149458657
+      }
+    },
+    {
+      "name": "explicit_curve_zero_overhead",
+      "cohorts": [
+        {
+          "acquisition_period": 0,
+          "initial_customers": 300.0,
+          "cac_per_customer": 90.0,
+          "revenue_per_active": 80.0,
+          "variable_cost_rate": 0.25,
+          "retention_cost_per_active": 4.0,
+          "revenue_growth_rate": 0.0,
+          "survival": {
+            "type": "explicit_curve",
+            "curve": [
+              1.0,
+              0.88,
+              0.79,
+              0.72,
+              0.67,
+              0.63
+            ]
+          }
+        },
+        {
+          "acquisition_period": 2,
+          "initial_customers": 200.0,
+          "cac_per_customer": 95.0,
+          "revenue_per_active": 85.0,
+          "variable_cost_rate": 0.25,
+          "retention_cost_per_active": 4.0,
+          "revenue_growth_rate": 0.05,
+          "survival": {
+            "type": "explicit_curve",
+            "curve": [
+              1.0,
+              0.9,
+              0.82,
+              0.76
+            ]
+          }
+        }
+      ],
+      "config": {
+        "horizon": 5,
+        "discount_rate": 0.09,
+        "fixed_overhead_per_period": 0.0,
+        "tax_rate": 0.0,
+        "terminal_growth_rate": null
+      },
+      "expected": {
+        "periods": [
+          {
+            "period": 0,
+            "starting_active_customers": 0.0,
+            "new_customers_acquired": 300.0,
+            "ending_active_customers": 300.0,
+            "churned_customers": 0.0,
+            "gross_revenue": 24000.0,
+            "variable_cost": 6000.0,
+            "gross_profit": 18000.0,
+            "retention_spend": 1200.0,
+            "acquisition_spend": 27000.0,
+            "fixed_overhead": 0.0,
+            "operating_cash_flow": -10200.0,
+            "tax_expense": 0.0,
+            "free_cash_flow": -10200.0,
+            "discounted_cash_flow": -10200.0,
+            "cumulative_cash_flow": -10200.0,
+            "cumulative_discounted_cash_flow": -10200.0
+          },
+          {
+            "period": 1,
+            "starting_active_customers": 300.0,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 264.0,
+            "churned_customers": 36.0,
+            "gross_revenue": 21120.0,
+            "variable_cost": 5280.0,
+            "gross_profit": 15840.0,
+            "retention_spend": 1056.0,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 0.0,
+            "operating_cash_flow": 14784.0,
+            "tax_expense": 0.0,
+            "free_cash_flow": 14784.0,
+            "discounted_cash_flow": 13563.302752293577,
+            "cumulative_cash_flow": 4584.0,
+            "cumulative_discounted_cash_flow": 3363.302752293578
+          },
+          {
+            "period": 2,
+            "starting_active_customers": 264.0,
+            "new_customers_acquired": 200.0,
+            "ending_active_customers": 437.0,
+            "churned_customers": 26.99999999999999,
+            "gross_revenue": 35960.0,
+            "variable_cost": 8990.0,
+            "gross_profit": 26970.0,
+            "retention_spend": 1748.0,
+            "acquisition_spend": 19000.0,
+            "fixed_overhead": 0.0,
+            "operating_cash_flow": 6222.000000000001,
+            "tax_expense": 0.0,
+            "free_cash_flow": 6222.000000000001,
+            "discounted_cash_flow": 5236.932918104537,
+            "cumulative_cash_flow": 10806.0,
+            "cumulative_discounted_cash_flow": 8600.235670398115
+          },
+          {
+            "period": 3,
+            "starting_active_customers": 437.0,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 396.0,
+            "churned_customers": 41.000000000000014,
+            "gross_revenue": 33345.0,
+            "variable_cost": 8336.25,
+            "gross_profit": 25008.75,
+            "retention_spend": 1584.0,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 0.0,
+            "operating_cash_flow": 23424.75,
+            "tax_expense": 0.0,
+            "free_cash_flow": 23424.75,
+            "discounted_cash_flow": 18088.204974560416,
+            "cumulative_cash_flow": 34230.75,
+            "cumulative_discounted_cash_flow": 26688.44064495853
+          },
+          {
+            "period": 4,
+            "starting_active_customers": 396.0,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 365.0,
+            "churned_customers": 30.999999999999993,
+            "gross_revenue": 31448.85,
+            "variable_cost": 7862.2125,
+            "gross_profit": 23586.6375,
+            "retention_spend": 1460.0,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 0.0,
+            "operating_cash_flow": 22126.6375,
+            "tax_expense": 0.0,
+            "free_cash_flow": 22126.6375,
+            "discounted_cash_flow": 15675.067841100594,
+            "cumulative_cash_flow": 56357.3875,
+            "cumulative_discounted_cash_flow": 42363.50848605912
+          },
+          {
+            "period": 5,
+            "starting_active_customers": 365.0,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 341.0,
+            "churned_customers": 24.0,
+            "gross_revenue": 30076.515,
+            "variable_cost": 7519.12875,
+            "gross_profit": 22557.38625,
+            "retention_spend": 1364.0,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 0.0,
+            "operating_cash_flow": 21193.38625,
+            "tax_expense": 0.0,
+            "free_cash_flow": 21193.38625,
+            "discounted_cash_flow": 13774.246905818794,
+            "cumulative_cash_flow": 77550.77375000001,
+            "cumulative_discounted_cash_flow": 56137.755391877916
+          }
+        ],
+        "total_revenue": 175950.365,
+        "total_gross_profit": 131962.77375,
+        "total_acquisition_spend": 46000.0,
+        "total_free_cash_flow": 77550.77375000001,
+        "customer_equity_npv": 56137.755391877916,
+        "operating_npv": 56137.755391877916,
+        "terminal_value_pv": 0.0,
+        "enterprise_value": 56137.755391877916
+      }
+    },
+    {
+      "name": "loss_making_early_zero_tax_on_losses",
+      "cohorts": [
+        {
+          "acquisition_period": 0,
+          "initial_customers": 500.0,
+          "cac_per_customer": 300.0,
+          "revenue_per_active": 100.0,
+          "variable_cost_rate": 0.2,
+          "retention_cost_per_active": 5.0,
+          "revenue_growth_rate": 0.05,
+          "survival": {
+            "type": "constant_retention",
+            "r": 0.9
+          }
+        },
+        {
+          "acquisition_period": 1,
+          "initial_customers": 400.0,
+          "cac_per_customer": 300.0,
+          "revenue_per_active": 100.0,
+          "variable_cost_rate": 0.2,
+          "retention_cost_per_active": 5.0,
+          "revenue_growth_rate": 0.05,
+          "survival": {
+            "type": "constant_retention",
+            "r": 0.9
+          }
+        }
+      ],
+      "config": {
+        "horizon": 5,
+        "discount_rate": 0.1,
+        "fixed_overhead_per_period": 15000.0,
+        "tax_rate": 0.22,
+        "terminal_growth_rate": null
+      },
+      "expected": {
+        "periods": [
+          {
+            "period": 0,
+            "starting_active_customers": 0.0,
+            "new_customers_acquired": 500.0,
+            "ending_active_customers": 500.0,
+            "churned_customers": 0.0,
+            "gross_revenue": 50000.0,
+            "variable_cost": 10000.0,
+            "gross_profit": 40000.0,
+            "retention_spend": 2500.0,
+            "acquisition_spend": 150000.0,
+            "fixed_overhead": 15000.0,
+            "operating_cash_flow": -127500.0,
+            "tax_expense": 0.0,
+            "free_cash_flow": -127500.0,
+            "discounted_cash_flow": -127500.0,
+            "cumulative_cash_flow": -127500.0,
+            "cumulative_discounted_cash_flow": -127500.0
+          },
+          {
+            "period": 1,
+            "starting_active_customers": 500.0,
+            "new_customers_acquired": 400.0,
+            "ending_active_customers": 850.0,
+            "churned_customers": 49.999999999999986,
+            "gross_revenue": 87250.0,
+            "variable_cost": 17450.0,
+            "gross_profit": 69800.0,
+            "retention_spend": 4250.0,
+            "acquisition_spend": 120000.0,
+            "fixed_overhead": 15000.0,
+            "operating_cash_flow": -69450.0,
+            "tax_expense": 0.0,
+            "free_cash_flow": -69450.0,
+            "discounted_cash_flow": -63136.36363636364,
+            "cumulative_cash_flow": -196950.0,
+            "cumulative_discounted_cash_flow": -190636.36363636365
+          },
+          {
+            "period": 2,
+            "starting_active_customers": 850.0,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 765.0,
+            "churned_customers": 84.99999999999999,
+            "gross_revenue": 82451.25,
+            "variable_cost": 16490.25,
+            "gross_profit": 65961.0,
+            "retention_spend": 3825.0,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 15000.0,
+            "operating_cash_flow": 47136.0,
+            "tax_expense": 10369.92,
+            "free_cash_flow": 36766.08,
+            "discounted_cash_flow": 30385.19008264463,
+            "cumulative_cash_flow": -160183.92,
+            "cumulative_discounted_cash_flow": -160251.173553719
+          },
+          {
+            "period": 3,
+            "starting_active_customers": 765.0,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 688.5,
+            "churned_customers": 76.49999999999999,
+            "gross_revenue": 77916.43125000001,
+            "variable_cost": 15583.286250000003,
+            "gross_profit": 62333.145000000004,
+            "retention_spend": 3442.5,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 15000.0,
+            "operating_cash_flow": 43890.645000000004,
+            "tax_expense": 9655.941900000002,
+            "free_cash_flow": 34234.703100000006,
+            "discounted_cash_flow": 25721.03914350113,
+            "cumulative_cash_flow": -125949.2169,
+            "cumulative_discounted_cash_flow": -134530.13441021787
+          },
+          {
+            "period": 4,
+            "starting_active_customers": 688.5,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 619.6500000000001,
+            "churned_customers": 68.85,
+            "gross_revenue": 73631.02753125,
+            "variable_cost": 14726.205506250002,
+            "gross_profit": 58904.822025,
+            "retention_spend": 3098.2500000000005,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 15000.0,
+            "operating_cash_flow": 40806.572025,
+            "tax_expense": 8977.4458455,
+            "free_cash_flow": 31829.126179500003,
+            "discounted_cash_flow": 21739.721453111128,
+            "cumulative_cash_flow": -94120.0907205,
+            "cumulative_discounted_cash_flow": -112790.41295710675
+          },
+          {
+            "period": 5,
+            "starting_active_customers": 619.6500000000001,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 557.6850000000001,
+            "churned_customers": 61.96499999999999,
+            "gross_revenue": 69581.32101703125,
+            "variable_cost": 13916.264203406252,
+            "gross_profit": 55665.05681362501,
+            "retention_spend": 2788.425,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 15000.0,
+            "operating_cash_flow": 37876.631813625005,
+            "tax_expense": 8332.8589989975,
+            "free_cash_flow": 29543.772814627504,
+            "discounted_cash_flow": 18344.35850421761,
+            "cumulative_cash_flow": -64576.317905872485,
+            "cumulative_discounted_cash_flow": -94446.05445288915
+          }
+        ],
+        "total_revenue": 440830.02979828126,
+        "total_gross_profit": 352664.023838625,
+        "total_acquisition_spend": 270000.0,
+        "total_free_cash_flow": -64576.317905872485,
+        "customer_equity_npv": 4546.347114345774,
+        "operating_npv": -94446.05445288915,
+        "terminal_value_pv": 0.0,
+        "enterprise_value": -94446.05445288915
+      }
+    },
+    {
+      "name": "future_cohort_beyond_horizon",
+      "cohorts": [
+        {
+          "acquisition_period": 0,
+          "initial_customers": 100.0,
+          "cac_per_customer": 50.0,
+          "revenue_per_active": 60.0,
+          "variable_cost_rate": 0.25,
+          "retention_cost_per_active": 5.0,
+          "revenue_growth_rate": 0.0,
+          "survival": {
+            "type": "constant_retention",
+            "r": 0.8
+          }
+        },
+        {
+          "acquisition_period": 5,
+          "initial_customers": 999.0,
+          "cac_per_customer": 100.0,
+          "revenue_per_active": 200.0,
+          "variable_cost_rate": 0.1,
+          "retention_cost_per_active": 2.0,
+          "revenue_growth_rate": 0.1,
+          "survival": {
+            "type": "constant_retention",
+            "r": 0.95
+          }
+        }
+      ],
+      "config": {
+        "horizon": 3,
+        "discount_rate": 0.08,
+        "fixed_overhead_per_period": 1000.0,
+        "tax_rate": 0.2,
+        "terminal_growth_rate": null
+      },
+      "expected": {
+        "periods": [
+          {
+            "period": 0,
+            "starting_active_customers": 0.0,
+            "new_customers_acquired": 100.0,
+            "ending_active_customers": 100.0,
+            "churned_customers": 0.0,
+            "gross_revenue": 6000.0,
+            "variable_cost": 1500.0,
+            "gross_profit": 4500.0,
+            "retention_spend": 500.0,
+            "acquisition_spend": 5000.0,
+            "fixed_overhead": 1000.0,
+            "operating_cash_flow": -2000.0,
+            "tax_expense": 0.0,
+            "free_cash_flow": -2000.0,
+            "discounted_cash_flow": -2000.0,
+            "cumulative_cash_flow": -2000.0,
+            "cumulative_discounted_cash_flow": -2000.0
+          },
+          {
+            "period": 1,
+            "starting_active_customers": 100.0,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 80.0,
+            "churned_customers": 19.999999999999996,
+            "gross_revenue": 4800.0,
+            "variable_cost": 1200.0,
+            "gross_profit": 3600.0,
+            "retention_spend": 400.0,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 1000.0,
+            "operating_cash_flow": 2200.0,
+            "tax_expense": 440.00000000000006,
+            "free_cash_flow": 1760.0000000000002,
+            "discounted_cash_flow": 1629.6296296296298,
+            "cumulative_cash_flow": -239.9999999999999,
+            "cumulative_discounted_cash_flow": -370.37037037037027
+          },
+          {
+            "period": 2,
+            "starting_active_customers": 80.0,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 64.00000000000001,
+            "churned_customers": 15.999999999999996,
+            "gross_revenue": 3840.0000000000005,
+            "variable_cost": 960.0000000000001,
+            "gross_profit": 2880.0000000000005,
+            "retention_spend": 320.00000000000006,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 1000.0,
+            "operating_cash_flow": 1560.0000000000002,
+            "tax_expense": 312.00000000000006,
+            "free_cash_flow": 1248.0000000000002,
+            "discounted_cash_flow": 1069.9588477366258,
+            "cumulative_cash_flow": 1008.0000000000003,
+            "cumulative_discounted_cash_flow": 699.5884773662555
+          },
+          {
+            "period": 3,
+            "starting_active_customers": 64.00000000000001,
+            "new_customers_acquired": 0.0,
+            "ending_active_customers": 51.20000000000001,
+            "churned_customers": 12.799999999999999,
+            "gross_revenue": 3072.0000000000005,
+            "variable_cost": 768.0000000000001,
+            "gross_profit": 2304.0000000000005,
+            "retention_spend": 256.00000000000006,
+            "acquisition_spend": 0.0,
+            "fixed_overhead": 1000.0,
+            "operating_cash_flow": 1048.0000000000005,
+            "tax_expense": 209.60000000000008,
+            "free_cash_flow": 838.4000000000002,
+            "discounted_cash_flow": 665.5489508713105,
+            "cumulative_cash_flow": 1846.4000000000005,
+            "cumulative_discounted_cash_flow": 1365.137428237566
+          }
+        ],
+        "total_revenue": 17712.0,
+        "total_gross_profit": 13284.0,
+        "total_acquisition_spend": 5000.0,
+        "total_free_cash_flow": 1846.4000000000005,
+        "customer_equity_npv": 5783.518772544836,
+        "operating_npv": 1365.137428237566,
+        "terminal_value_pv": 0.0,
+        "enterprise_value": 1365.137428237566
+      }
+    }
+  ],
+  "unit_economics": [
+    {
+      "name": "saas_monthly_constant_retention",
+      "cohort": {
+        "acquisition_period": 0,
+        "initial_customers": 250.0,
+        "cac_per_customer": 480.0,
+        "revenue_per_active": 95.0,
+        "variable_cost_rate": 0.2,
+        "retention_cost_per_active": 6.0,
+        "revenue_growth_rate": 0.005,
+        "survival": {
+          "type": "constant_retention",
+          "r": 0.94
+        }
+      },
+      "horizon": 36,
+      "discount_rate": 0.01,
+      "periods_per_year": 12,
+      "expected": {
+        "gross_ltv": 995.8664691785501,
+        "net_ltv": 515.8664691785501,
+        "ltv_cac_ratio": 2.074721810788646,
+        "cac_payback_periods_undiscounted": 7.371832231610675,
+        "cac_payback_periods_discounted": 7.753310160116561,
+        "first_year_gross_margin": 679.9127138789621,
+        "cohort_irr": 0.10588418588576204
+      }
+    },
+    {
+      "name": "sbg_annual_cohort",
+      "cohort": {
+        "acquisition_period": 0,
+        "initial_customers": 100.0,
+        "cac_per_customer": 250.0,
+        "revenue_per_active": 140.0,
+        "variable_cost_rate": 0.3,
+        "retention_cost_per_active": 12.0,
+        "revenue_growth_rate": 0.02,
+        "survival": {
+          "type": "sbg",
+          "alpha": 1.5,
+          "beta": 4.5
+        }
+      },
+      "horizon": 10,
+      "discount_rate": 0.1,
+      "periods_per_year": 1,
+      "expected": {
+        "gross_ltv": 325.71115974571234,
+        "net_ltv": 75.71115974571237,
+        "ltv_cac_ratio": 1.3028446389828494,
+        "cac_payback_periods_undiscounted": 3.025841149669615,
+        "cac_payback_periods_discounted": 4.07323699658004,
+        "first_year_gross_margin": 98.0,
+        "cohort_irr": 0.23228910405615982
+      }
+    },
+    {
+      "name": "zero_cac_existing_cohort",
+      "cohort": {
+        "acquisition_period": 0,
+        "initial_customers": 500.0,
+        "cac_per_customer": 0.0,
+        "revenue_per_active": 100.0,
+        "variable_cost_rate": 0.25,
+        "retention_cost_per_active": 5.0,
+        "revenue_growth_rate": 0.0,
+        "survival": {
+          "type": "constant_retention",
+          "r": 0.85
+        }
+      },
+      "horizon": 6,
+      "discount_rate": 0.1,
+      "periods_per_year": 1,
+      "expected": {
+        "gross_ltv": 257.3319255059521,
+        "net_ltv": 257.3319255059521,
+        "ltv_cac_ratio": null,
+        "cac_payback_periods_undiscounted": 0.0,
+        "cac_payback_periods_discounted": 0.0,
+        "first_year_gross_margin": 75.0,
+        "cohort_irr": null
+      }
+    },
+    {
+      "name": "explicit_curve_short_horizon_unrecovered",
+      "cohort": {
+        "acquisition_period": 0,
+        "initial_customers": 100.0,
+        "cac_per_customer": 300.0,
+        "revenue_per_active": 100.0,
+        "variable_cost_rate": 0.35,
+        "retention_cost_per_active": 10.0,
+        "revenue_growth_rate": -0.05,
+        "survival": {
+          "type": "explicit_curve",
+          "curve": [
+            1.0,
+            0.8,
+            0.65
+          ]
+        }
+      },
+      "horizon": 2,
+      "discount_rate": 0.08,
+      "periods_per_year": 4,
+      "expected": {
+        "gross_ltv": 120.45149605624144,
+        "net_ltv": -179.54850394375856,
+        "ltv_cac_ratio": 0.4015049868541381,
+        "cac_payback_periods_undiscounted": null,
+        "cac_payback_periods_discounted": null,
+        "first_year_gross_margin": 152.53062500000001,
+        "cohort_irr": -0.5463989505942023
+      }
+    }
+  ]
+}

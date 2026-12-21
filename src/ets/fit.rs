@@ -724,30 +724,32 @@ fn finish(
 /// Two fits are made. The fit as given works on the caller's series. The centred
 /// fit works on the series with the initial level subtracted from every
 /// observation and from the level, divided by the largest power of two `s` at or
-/// below the largest remaining magnitude (observations, trend and seasonal
+/// below the largest remaining magnitude (floored at the smallest normal value,
+/// considering observations, trend and seasonal
 /// states); in exact arithmetic the two have the same likelihood surface. The
-/// centred fit then returns to the caller's units: fitted values and levels as
-/// `level + s * x` with one rounding; prediction errors, trends and seasonal
-/// states multiplied by `s`, exactly; the sum of squares from those errors
-/// (exactly `s * s` times the centred one), and the variance, log likelihood and
-/// mean negative log likelihood from it. Coordinates, coefficients, bound flags,
+/// centred fit then returns to the caller's units. It forms fitted values
+/// and levels as `level + s * x`, multiplies prediction errors, trends and seasonal
+/// states by `s`, and recomputes the sum of squares from the converted errors.
+/// The variance, the log likelihood and the mean negative log likelihood
+/// use this sum. Coordinates, coefficients, bound flags,
 /// score, termination, evaluations and the objective check are those of the
 /// centred fit: its solver divides the centred series by that series' largest
 /// magnitude, and its score and objective check are made in the centred units.
 /// Its flat-history test above is made in the caller's units, with the caller's
 /// `scale`.
 ///
-/// The centred fit is returned when its log likelihood `l_C` exceeds that of the
-/// fit as given, `l_A`, by more than `4 * n * f64::EPSILON * max(|l_A|, n)`;
-/// otherwise, and when the centred fit fails, the fit as given is returned. This
-/// margin is derived here, not taken from a published source: a gain of the
-/// size of rounding in the two reported values does not move the answer. The
-/// factor 4 is an observation with margin, not a proven bound; the module
+/// If only one fit succeeds, it is returned. With both likelihoods present, the centred
+/// fit wins if `l_C - l_A > 4 * n * f64::EPSILON * max(|l_A|, n)`. It also wins when
+/// the original objective check fails, the centred fit qualifies and the reverse test
+/// (using `l_C` for the scale) does not give the original a win. With a missing
+/// likelihood the centred fit wins only if it alone has a likelihood. The
+/// margin reduces sensitivity to small differences. Its factor 4 is empirical. The module
 /// documentation gives the sample. Far from zero relative to its spread, a
 /// series fitted as given rounds at the size of the offset and can be refused
 /// for rounding alone. The rule compares reported values, and rounding can raise
-/// the reported log likelihood of the fit as given; that fit is then kept even
-/// if it is refused and the centred fit qualifies. On that sample shifted by one
+/// the reported log likelihood of the fit as given. That fit is kept if its
+/// advantage exceeds the margin, even when refused. Before the tie rule above,
+/// on the sample shifted by one
 /// million, the fit as given was refused and the centred fit qualified in 945
 /// fits; 542 of them (57.4%) returned the qualified centred fit and 403 kept the
 /// refused fit as given.
@@ -838,7 +840,15 @@ fn choose(
     match (as_given, centred) {
         (Ok(a), Ok(c)) => {
             let wins = match (a.result.log_likelihood, c.result.log_likelihood) {
-                (Some(la), Some(lc)) => centred_wins(la, lc, n),
+                (Some(la), Some(lc)) => {
+                    // An invalid raw objective has not reproduced the solver's own
+                    // likelihood. At a numerical tie prefer an independently qualified
+                    // centred fit. Never displace a meaningfully higher likelihood here.
+                    centred_wins(la, lc, n)
+                        || (!a.diagnostics.finite_objective
+                            && c.diagnostics.successful()
+                            && !centred_wins(lc, la, n))
+                }
                 (None, Some(_)) => true,
                 _ => false,
             };

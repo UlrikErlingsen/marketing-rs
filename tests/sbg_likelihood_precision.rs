@@ -72,7 +72,7 @@ fn likelihood_fixture_seal_is_unchanged() {
     let bytes = std::fs::read(root.join("manifest.json")).unwrap();
     assert_eq!(
         format!("{:x}", Sha256::digest(&bytes)),
-        "86cf8dabe68b7a231be0f8b5f19ab47b84318a70c40ca7a7164b5d392a4e823a"
+        "f46880be4eb68de48c6e2c23a761e23b3a44f8170f2f18d3e1135748a9bfbb88"
     );
     let manifest: Value = serde_json::from_slice(&bytes).unwrap();
     for (name, entry) in manifest.as_object().unwrap() {

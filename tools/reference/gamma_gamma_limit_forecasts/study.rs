@@ -4,7 +4,8 @@
 //! - `fit INPUT`: one summary line per base plus checked and search-point means for each history;
 //! - `time INPUT`: median release-mode fit time over 5 runs for each base in INPUT.
 //!
-//! Compiles against both a checkout before gamma-gamma fit status (`--cfg before_fit_status`) and a checkout after.
+//! Compiles against a checkout whose gamma-gamma fit reports no status (`--cfg before_fit_status`) and against one
+//! whose fit reports a status.
 #![allow(unexpected_cfgs)]
 use marketing::gamma_gamma::{History, conditional_mean, fit, population_mean};
 use std::io::{BufRead, Write};

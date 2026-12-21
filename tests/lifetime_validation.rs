@@ -61,6 +61,70 @@ fn bgnbd_refuses_unrepresentable_likelihoods_and_time_combinations() {
 }
 
 #[test]
+fn bgnbd_scaled_ratios_keep_the_normalizer_range() {
+    let h = bgnbd::History {
+        repeat_purchases: 1,
+        last_repeat_age: 1.,
+        observed_age: 1.,
+        weight: 1.,
+    };
+    // At one repeat at the observation boundary, the two dropout paths
+    // sum to one. With r = alpha = z, the log density is exactly
+    // -(z + 1) ln(1 + 1/z), within 1/z of -1.
+    let p = bgnbd::Parameters {
+        r: 1e305,
+        alpha: 1e305,
+        a: 2.,
+        b: 3.,
+    };
+    let ll = bgnbd::log_likelihood(p, h).unwrap();
+    assert!((ll + 1.).abs() <= 2. * f64::EPSILON, "{ll}");
+    // The scaled ratio alone would still be near -1 in both cases, but
+    // the corresponding log gamma normalizer exceeds the binary64 range.
+    for extreme in [
+        bgnbd::Parameters {
+            r: 1e306,
+            alpha: 1e306,
+            ..p
+        },
+        bgnbd::Parameters {
+            a: 5e305,
+            b: 5e305,
+            ..p
+        },
+    ] {
+        assert!(bgnbd::log_likelihood(extreme, h).is_err());
+    }
+}
+
+#[test]
+fn bgnbd_tiny_observation_time_survives_the_shape_multiplier() {
+    let p = bgnbd::Parameters {
+        r: 1e300,
+        alpha: 1e300,
+        a: 2.,
+        b: 3.,
+    };
+    for t in [1e-17, 1e-31, 1e-150] {
+        for x in [0, 1] {
+            let h = bgnbd::History {
+                repeat_purchases: x,
+                last_repeat_age: if x == 0 { 0. } else { t },
+                observed_age: t,
+                weight: 1.,
+            };
+            // Both cases reduce to -(r+x) ln(1+t/r). The relative
+            // difference from -t is less than 2/r for these inputs.
+            let ll = bgnbd::log_likelihood(p, h).unwrap();
+            assert!(
+                (ll / t + 1.).abs() <= 2. * f64::EPSILON,
+                "x={x} t={t:e} ll={ll:e}"
+            );
+        }
+    }
+}
+
+#[test]
 fn sbg_refuses_parameter_overflow_and_nonfinite_calculated_values() {
     let p = sbg::Parameters {
         alpha: 1e308,

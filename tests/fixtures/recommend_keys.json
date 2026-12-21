@@ -1,0 +1,3298 @@
+{
+  "schema_version": 1,
+  "evaluate_rule_cases": [
+    {
+      "name": "singleton_basket",
+      "n_baskets": 1,
+      "count_a": 1,
+      "count_b": 1,
+      "count_ab": 1,
+      "support": 1.0,
+      "antecedent_support": 1.0,
+      "consequent_support": 1.0,
+      "confidence": 1.0,
+      "lift": 1.0,
+      "leverage": 0.0,
+      "conviction": null,
+      "fisher_p_value": 1.0,
+      "chi_square": 0.0,
+      "chi_square_p_value": 1.0
+    },
+    {
+      "name": "small_2x2_max_overlap",
+      "n_baskets": 8,
+      "count_a": 4,
+      "count_b": 4,
+      "count_ab": 4,
+      "support": 0.5,
+      "antecedent_support": 0.5,
+      "consequent_support": 0.5,
+      "confidence": 1.0,
+      "lift": 2.0,
+      "leverage": 0.25,
+      "conviction": null,
+      "fisher_p_value": 0.014285714285714285,
+      "chi_square": 8.0,
+      "chi_square_p_value": 0.004677734981047266
+    },
+    {
+      "name": "small_2x2_high_overlap",
+      "n_baskets": 8,
+      "count_a": 4,
+      "count_b": 4,
+      "count_ab": 3,
+      "support": 0.375,
+      "antecedent_support": 0.5,
+      "consequent_support": 0.5,
+      "confidence": 0.75,
+      "lift": 1.5,
+      "leverage": 0.125,
+      "conviction": 2.0,
+      "fisher_p_value": 0.24285714285714285,
+      "chi_square": 2.0,
+      "chi_square_p_value": 0.15729920705028513
+    },
+    {
+      "name": "small_2x2_min_overlap",
+      "n_baskets": 8,
+      "count_a": 4,
+      "count_b": 4,
+      "count_ab": 0,
+      "support": 0.0,
+      "antecedent_support": 0.5,
+      "consequent_support": 0.5,
+      "confidence": 0.0,
+      "lift": 0.0,
+      "leverage": -0.25,
+      "conviction": 0.5,
+      "fisher_p_value": 1.0,
+      "chi_square": 8.0,
+      "chi_square_p_value": 0.004677734981047266
+    },
+    {
+      "name": "strong_positive",
+      "n_baskets": 100,
+      "count_a": 30,
+      "count_b": 40,
+      "count_ab": 20,
+      "support": 0.2,
+      "antecedent_support": 0.3,
+      "consequent_support": 0.4,
+      "confidence": 0.6666666666666666,
+      "lift": 1.6666666666666667,
+      "leverage": 0.08,
+      "conviction": 1.8,
+      "fisher_p_value": 0.0004310625524240636,
+      "chi_square": 12.698412698412698,
+      "chi_square_p_value": 0.0003659660914779919
+    },
+    {
+      "name": "negative_association",
+      "n_baskets": 100,
+      "count_a": 30,
+      "count_b": 40,
+      "count_ab": 5,
+      "support": 0.05,
+      "antecedent_support": 0.3,
+      "consequent_support": 0.4,
+      "confidence": 0.16666666666666666,
+      "lift": 0.4166666666666667,
+      "leverage": -0.07,
+      "conviction": 0.72,
+      "fisher_p_value": 0.9997500375505102,
+      "chi_square": 9.722222222222221,
+      "chi_square_p_value": 0.0018205326093252564
+    },
+    {
+      "name": "exact_independence",
+      "n_baskets": 100,
+      "count_a": 25,
+      "count_b": 40,
+      "count_ab": 10,
+      "support": 0.1,
+      "antecedent_support": 0.25,
+      "consequent_support": 0.4,
+      "confidence": 0.4,
+      "lift": 1.0,
+      "leverage": 0.0,
+      "conviction": 1.0,
+      "fisher_p_value": 0.5900118512531421,
+      "chi_square": 0.0,
+      "chi_square_p_value": 1.0
+    },
+    {
+      "name": "perfect_implication_conviction_none",
+      "n_baskets": 50,
+      "count_a": 10,
+      "count_b": 25,
+      "count_ab": 10,
+      "support": 0.2,
+      "antecedent_support": 0.2,
+      "consequent_support": 0.5,
+      "confidence": 1.0,
+      "lift": 2.0,
+      "leverage": 0.1,
+      "conviction": null,
+      "fisher_p_value": 0.0003182117876778643,
+      "chi_square": 12.5,
+      "chi_square_p_value": 0.0004069520174449589
+    },
+    {
+      "name": "zero_cooccurrence",
+      "n_baskets": 40,
+      "count_a": 10,
+      "count_b": 12,
+      "count_ab": 0,
+      "support": 0.0,
+      "antecedent_support": 0.25,
+      "consequent_support": 0.3,
+      "confidence": 0.0,
+      "lift": 0.0,
+      "leverage": -0.075,
+      "conviction": 0.7,
+      "fisher_p_value": 1.0,
+      "chi_square": 5.714285714285714,
+      "chi_square_p_value": 0.016827409482756846
+    },
+    {
+      "name": "nonzero_k_min_boundary",
+      "n_baskets": 10,
+      "count_a": 7,
+      "count_b": 6,
+      "count_ab": 3,
+      "support": 0.3,
+      "antecedent_support": 0.7,
+      "consequent_support": 0.6,
+      "confidence": 0.42857142857142855,
+      "lift": 0.7142857142857143,
+      "leverage": -0.12,
+      "conviction": 0.7,
+      "fisher_p_value": 1.0,
+      "chi_square": 2.857142857142857,
+      "chi_square_p_value": 0.09096894797535775
+    },
+    {
+      "name": "ubiquitous_antecedent",
+      "n_baskets": 25,
+      "count_a": 25,
+      "count_b": 10,
+      "count_ab": 10,
+      "support": 0.4,
+      "antecedent_support": 1.0,
+      "consequent_support": 0.4,
+      "confidence": 0.4,
+      "lift": 1.0,
+      "leverage": 0.0,
+      "conviction": 1.0,
+      "fisher_p_value": 1.0,
+      "chi_square": 0.0,
+      "chi_square_p_value": 1.0
+    },
+    {
+      "name": "ubiquitous_consequent",
+      "n_baskets": 25,
+      "count_a": 10,
+      "count_b": 25,
+      "count_ab": 10,
+      "support": 0.4,
+      "antecedent_support": 0.4,
+      "consequent_support": 1.0,
+      "confidence": 1.0,
+      "lift": 1.0,
+      "leverage": 0.0,
+      "conviction": null,
+      "fisher_p_value": 1.0,
+      "chi_square": 0.0,
+      "chi_square_p_value": 1.0
+    },
+    {
+      "name": "medium_positive_1000",
+      "n_baskets": 1000,
+      "count_a": 250,
+      "count_b": 300,
+      "count_ab": 100,
+      "support": 0.1,
+      "antecedent_support": 0.25,
+      "consequent_support": 0.3,
+      "confidence": 0.4,
+      "lift": 1.3333333333333333,
+      "leverage": 0.025,
+      "conviction": 1.1666666666666667,
+      "fisher_p_value": 6.031567077638413e-05,
+      "chi_square": 15.873015873015873,
+      "chi_square_p_value": 6.773766860745864e-05
+    },
+    {
+      "name": "medium_negative_1000",
+      "n_baskets": 1000,
+      "count_a": 250,
+      "count_b": 300,
+      "count_ab": 60,
+      "support": 0.06,
+      "antecedent_support": 0.25,
+      "consequent_support": 0.3,
+      "confidence": 0.24,
+      "lift": 0.8,
+      "leverage": -0.015,
+      "conviction": 0.9210526315789473,
+      "fisher_p_value": 0.9938246912063233,
+      "chi_square": 5.714285714285714,
+      "chi_square_p_value": 0.016827409482756846
+    },
+    {
+      "name": "sparse_large_10000",
+      "n_baskets": 10000,
+      "count_a": 500,
+      "count_b": 500,
+      "count_ab": 50,
+      "support": 0.005,
+      "antecedent_support": 0.05,
+      "consequent_support": 0.05,
+      "confidence": 0.1,
+      "lift": 2.0,
+      "leverage": 0.0025,
+      "conviction": 1.0555555555555556,
+      "fisher_p_value": 1.7782868199259594e-06,
+      "chi_square": 27.700831024930746,
+      "chi_square_p_value": 1.4160186778599546e-07
+    },
+    {
+      "name": "balanced_large_mode_10000",
+      "n_baskets": 10000,
+      "count_a": 5000,
+      "count_b": 5000,
+      "count_ab": 2500,
+      "support": 0.25,
+      "antecedent_support": 0.5,
+      "consequent_support": 0.5,
+      "confidence": 0.5,
+      "lift": 1.0,
+      "leverage": 0.0,
+      "conviction": 1.0,
+      "fisher_p_value": 0.507978247217053,
+      "chi_square": 0.0,
+      "chi_square_p_value": 1.0
+    },
+    {
+      "name": "balanced_large_upper_10000",
+      "n_baskets": 10000,
+      "count_a": 5000,
+      "count_b": 5000,
+      "count_ab": 2600,
+      "support": 0.26,
+      "antecedent_support": 0.5,
+      "consequent_support": 0.5,
+      "confidence": 0.52,
+      "lift": 1.04,
+      "leverage": 0.01,
+      "conviction": 1.0416666666666667,
+      "fisher_p_value": 3.4386321974459314e-05,
+      "chi_square": 16.0,
+      "chi_square_p_value": 6.334248366623985e-05
+    },
+    {
+      "name": "balanced_large_lower_10000",
+      "n_baskets": 10000,
+      "count_a": 5000,
+      "count_b": 5000,
+      "count_ab": 2400,
+      "support": 0.24,
+      "antecedent_support": 0.5,
+      "consequent_support": 0.5,
+      "confidence": 0.48,
+      "lift": 0.96,
+      "leverage": -0.01,
+      "conviction": 0.9615384615384616,
+      "fisher_p_value": 0.9999709636299123,
+      "chi_square": 16.0,
+      "chi_square_p_value": 6.334248366623985e-05
+    }
+  ],
+  "mine_pair_rules_cases": [
+    {
+      "name": "grocery_standard",
+      "n_items": 6,
+      "min_support": 0.15,
+      "min_confidence": 0.5,
+      "min_lift": 1.0,
+      "baskets": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2,
+          3
+        ],
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          0,
+          1,
+          4
+        ],
+        [],
+        [
+          4
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "rules": [
+        {
+          "antecedent": 0,
+          "consequent": 1,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 5,
+            "count_b": 5,
+            "count_ab": 4,
+            "support": 0.3333333333333333,
+            "antecedent_support": 0.4166666666666667,
+            "consequent_support": 0.4166666666666667,
+            "confidence": 0.8,
+            "lift": 1.92,
+            "leverage": 0.1597222222222222,
+            "conviction": 2.9166666666666665,
+            "fisher_p_value": 0.045454545454545456,
+            "chi_square": 5.182040816326531,
+            "chi_square_p_value": 0.022821503671488084
+          }
+        },
+        {
+          "antecedent": 1,
+          "consequent": 0,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 5,
+            "count_b": 5,
+            "count_ab": 4,
+            "support": 0.3333333333333333,
+            "antecedent_support": 0.4166666666666667,
+            "consequent_support": 0.4166666666666667,
+            "confidence": 0.8,
+            "lift": 1.92,
+            "leverage": 0.1597222222222222,
+            "conviction": 2.9166666666666665,
+            "fisher_p_value": 0.045454545454545456,
+            "chi_square": 5.182040816326531,
+            "chi_square_p_value": 0.022821503671488084
+          }
+        },
+        {
+          "antecedent": 2,
+          "consequent": 3,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 6,
+            "count_b": 5,
+            "count_ab": 4,
+            "support": 0.3333333333333333,
+            "antecedent_support": 0.5,
+            "consequent_support": 0.4166666666666667,
+            "confidence": 0.6666666666666666,
+            "lift": 1.6,
+            "leverage": 0.125,
+            "conviction": 1.75,
+            "fisher_p_value": 0.12121212121212122,
+            "chi_square": 3.085714285714286,
+            "chi_square_p_value": 0.07898257926378298
+          }
+        },
+        {
+          "antecedent": 3,
+          "consequent": 2,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 5,
+            "count_b": 6,
+            "count_ab": 4,
+            "support": 0.3333333333333333,
+            "antecedent_support": 0.4166666666666667,
+            "consequent_support": 0.5,
+            "confidence": 0.8,
+            "lift": 1.6,
+            "leverage": 0.125,
+            "conviction": 2.5,
+            "fisher_p_value": 0.12121212121212122,
+            "chi_square": 3.085714285714286,
+            "chi_square_p_value": 0.07898257926378298
+          }
+        },
+        {
+          "antecedent": 4,
+          "consequent": 3,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 4,
+            "count_b": 5,
+            "count_ab": 2,
+            "support": 0.16666666666666666,
+            "antecedent_support": 0.3333333333333333,
+            "consequent_support": 0.4166666666666667,
+            "confidence": 0.5,
+            "lift": 1.2,
+            "leverage": 0.027777777777777776,
+            "conviction": 1.1666666666666667,
+            "fisher_p_value": 0.5757575757575758,
+            "chi_square": 0.17142857142857143,
+            "chi_square_p_value": 0.6788452994243183
+          }
+        }
+      ]
+    },
+    {
+      "name": "grocery_strict",
+      "n_items": 6,
+      "min_support": 0.2,
+      "min_confidence": 0.6,
+      "min_lift": 1.2,
+      "baskets": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2,
+          3
+        ],
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          0,
+          1,
+          4
+        ],
+        [],
+        [
+          4
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "rules": [
+        {
+          "antecedent": 0,
+          "consequent": 1,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 5,
+            "count_b": 5,
+            "count_ab": 4,
+            "support": 0.3333333333333333,
+            "antecedent_support": 0.4166666666666667,
+            "consequent_support": 0.4166666666666667,
+            "confidence": 0.8,
+            "lift": 1.92,
+            "leverage": 0.1597222222222222,
+            "conviction": 2.9166666666666665,
+            "fisher_p_value": 0.045454545454545456,
+            "chi_square": 5.182040816326531,
+            "chi_square_p_value": 0.022821503671488084
+          }
+        },
+        {
+          "antecedent": 1,
+          "consequent": 0,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 5,
+            "count_b": 5,
+            "count_ab": 4,
+            "support": 0.3333333333333333,
+            "antecedent_support": 0.4166666666666667,
+            "consequent_support": 0.4166666666666667,
+            "confidence": 0.8,
+            "lift": 1.92,
+            "leverage": 0.1597222222222222,
+            "conviction": 2.9166666666666665,
+            "fisher_p_value": 0.045454545454545456,
+            "chi_square": 5.182040816326531,
+            "chi_square_p_value": 0.022821503671488084
+          }
+        },
+        {
+          "antecedent": 2,
+          "consequent": 3,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 6,
+            "count_b": 5,
+            "count_ab": 4,
+            "support": 0.3333333333333333,
+            "antecedent_support": 0.5,
+            "consequent_support": 0.4166666666666667,
+            "confidence": 0.6666666666666666,
+            "lift": 1.6,
+            "leverage": 0.125,
+            "conviction": 1.75,
+            "fisher_p_value": 0.12121212121212122,
+            "chi_square": 3.085714285714286,
+            "chi_square_p_value": 0.07898257926378298
+          }
+        },
+        {
+          "antecedent": 3,
+          "consequent": 2,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 5,
+            "count_b": 6,
+            "count_ab": 4,
+            "support": 0.3333333333333333,
+            "antecedent_support": 0.4166666666666667,
+            "consequent_support": 0.5,
+            "confidence": 0.8,
+            "lift": 1.6,
+            "leverage": 0.125,
+            "conviction": 2.5,
+            "fisher_p_value": 0.12121212121212122,
+            "chi_square": 3.085714285714286,
+            "chi_square_p_value": 0.07898257926378298
+          }
+        }
+      ]
+    },
+    {
+      "name": "grocery_all_cooccurring",
+      "n_items": 6,
+      "min_support": 0.0,
+      "min_confidence": 0.0,
+      "min_lift": 0.0,
+      "baskets": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2,
+          3
+        ],
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          0,
+          1,
+          4
+        ],
+        [],
+        [
+          4
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "rules": [
+        {
+          "antecedent": 0,
+          "consequent": 1,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 5,
+            "count_b": 5,
+            "count_ab": 4,
+            "support": 0.3333333333333333,
+            "antecedent_support": 0.4166666666666667,
+            "consequent_support": 0.4166666666666667,
+            "confidence": 0.8,
+            "lift": 1.92,
+            "leverage": 0.1597222222222222,
+            "conviction": 2.9166666666666665,
+            "fisher_p_value": 0.045454545454545456,
+            "chi_square": 5.182040816326531,
+            "chi_square_p_value": 0.022821503671488084
+          }
+        },
+        {
+          "antecedent": 1,
+          "consequent": 0,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 5,
+            "count_b": 5,
+            "count_ab": 4,
+            "support": 0.3333333333333333,
+            "antecedent_support": 0.4166666666666667,
+            "consequent_support": 0.4166666666666667,
+            "confidence": 0.8,
+            "lift": 1.92,
+            "leverage": 0.1597222222222222,
+            "conviction": 2.9166666666666665,
+            "fisher_p_value": 0.045454545454545456,
+            "chi_square": 5.182040816326531,
+            "chi_square_p_value": 0.022821503671488084
+          }
+        },
+        {
+          "antecedent": 2,
+          "consequent": 3,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 6,
+            "count_b": 5,
+            "count_ab": 4,
+            "support": 0.3333333333333333,
+            "antecedent_support": 0.5,
+            "consequent_support": 0.4166666666666667,
+            "confidence": 0.6666666666666666,
+            "lift": 1.6,
+            "leverage": 0.125,
+            "conviction": 1.75,
+            "fisher_p_value": 0.12121212121212122,
+            "chi_square": 3.085714285714286,
+            "chi_square_p_value": 0.07898257926378298
+          }
+        },
+        {
+          "antecedent": 3,
+          "consequent": 2,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 5,
+            "count_b": 6,
+            "count_ab": 4,
+            "support": 0.3333333333333333,
+            "antecedent_support": 0.4166666666666667,
+            "consequent_support": 0.5,
+            "confidence": 0.8,
+            "lift": 1.6,
+            "leverage": 0.125,
+            "conviction": 2.5,
+            "fisher_p_value": 0.12121212121212122,
+            "chi_square": 3.085714285714286,
+            "chi_square_p_value": 0.07898257926378298
+          }
+        },
+        {
+          "antecedent": 3,
+          "consequent": 4,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 5,
+            "count_b": 4,
+            "count_ab": 2,
+            "support": 0.16666666666666666,
+            "antecedent_support": 0.4166666666666667,
+            "consequent_support": 0.3333333333333333,
+            "confidence": 0.4,
+            "lift": 1.2,
+            "leverage": 0.027777777777777776,
+            "conviction": 1.1111111111111112,
+            "fisher_p_value": 0.5757575757575758,
+            "chi_square": 0.17142857142857143,
+            "chi_square_p_value": 0.6788452994243183
+          }
+        },
+        {
+          "antecedent": 4,
+          "consequent": 3,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 4,
+            "count_b": 5,
+            "count_ab": 2,
+            "support": 0.16666666666666666,
+            "antecedent_support": 0.3333333333333333,
+            "consequent_support": 0.4166666666666667,
+            "confidence": 0.5,
+            "lift": 1.2,
+            "leverage": 0.027777777777777776,
+            "conviction": 1.1666666666666667,
+            "fisher_p_value": 0.5757575757575758,
+            "chi_square": 0.17142857142857143,
+            "chi_square_p_value": 0.6788452994243183
+          }
+        },
+        {
+          "antecedent": 0,
+          "consequent": 2,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 5,
+            "count_b": 6,
+            "count_ab": 2,
+            "support": 0.16666666666666666,
+            "antecedent_support": 0.4166666666666667,
+            "consequent_support": 0.5,
+            "confidence": 0.4,
+            "lift": 0.8,
+            "leverage": -0.041666666666666664,
+            "conviction": 0.8333333333333334,
+            "fisher_p_value": 0.8787878787878788,
+            "chi_square": 0.34285714285714286,
+            "chi_square_p_value": 0.5581846494226573
+          }
+        },
+        {
+          "antecedent": 1,
+          "consequent": 2,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 5,
+            "count_b": 6,
+            "count_ab": 2,
+            "support": 0.16666666666666666,
+            "antecedent_support": 0.4166666666666667,
+            "consequent_support": 0.5,
+            "confidence": 0.4,
+            "lift": 0.8,
+            "leverage": -0.041666666666666664,
+            "conviction": 0.8333333333333334,
+            "fisher_p_value": 0.8787878787878788,
+            "chi_square": 0.34285714285714286,
+            "chi_square_p_value": 0.5581846494226573
+          }
+        },
+        {
+          "antecedent": 2,
+          "consequent": 0,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 6,
+            "count_b": 5,
+            "count_ab": 2,
+            "support": 0.16666666666666666,
+            "antecedent_support": 0.5,
+            "consequent_support": 0.4166666666666667,
+            "confidence": 0.3333333333333333,
+            "lift": 0.8,
+            "leverage": -0.041666666666666664,
+            "conviction": 0.875,
+            "fisher_p_value": 0.8787878787878788,
+            "chi_square": 0.34285714285714286,
+            "chi_square_p_value": 0.5581846494226573
+          }
+        },
+        {
+          "antecedent": 2,
+          "consequent": 1,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 6,
+            "count_b": 5,
+            "count_ab": 2,
+            "support": 0.16666666666666666,
+            "antecedent_support": 0.5,
+            "consequent_support": 0.4166666666666667,
+            "confidence": 0.3333333333333333,
+            "lift": 0.8,
+            "leverage": -0.041666666666666664,
+            "conviction": 0.875,
+            "fisher_p_value": 0.8787878787878788,
+            "chi_square": 0.34285714285714286,
+            "chi_square_p_value": 0.5581846494226573
+          }
+        },
+        {
+          "antecedent": 0,
+          "consequent": 4,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 5,
+            "count_b": 4,
+            "count_ab": 1,
+            "support": 0.08333333333333333,
+            "antecedent_support": 0.4166666666666667,
+            "consequent_support": 0.3333333333333333,
+            "confidence": 0.2,
+            "lift": 0.6,
+            "leverage": -0.05555555555555555,
+            "conviction": 0.8333333333333334,
+            "fisher_p_value": 0.9292929292929293,
+            "chi_square": 0.6857142857142857,
+            "chi_square_p_value": 0.4076259477027808
+          }
+        },
+        {
+          "antecedent": 1,
+          "consequent": 4,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 5,
+            "count_b": 4,
+            "count_ab": 1,
+            "support": 0.08333333333333333,
+            "antecedent_support": 0.4166666666666667,
+            "consequent_support": 0.3333333333333333,
+            "confidence": 0.2,
+            "lift": 0.6,
+            "leverage": -0.05555555555555555,
+            "conviction": 0.8333333333333334,
+            "fisher_p_value": 0.9292929292929293,
+            "chi_square": 0.6857142857142857,
+            "chi_square_p_value": 0.4076259477027808
+          }
+        },
+        {
+          "antecedent": 4,
+          "consequent": 0,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 4,
+            "count_b": 5,
+            "count_ab": 1,
+            "support": 0.08333333333333333,
+            "antecedent_support": 0.3333333333333333,
+            "consequent_support": 0.4166666666666667,
+            "confidence": 0.25,
+            "lift": 0.6,
+            "leverage": -0.05555555555555555,
+            "conviction": 0.7777777777777778,
+            "fisher_p_value": 0.9292929292929293,
+            "chi_square": 0.6857142857142857,
+            "chi_square_p_value": 0.4076259477027808
+          }
+        },
+        {
+          "antecedent": 4,
+          "consequent": 1,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 4,
+            "count_b": 5,
+            "count_ab": 1,
+            "support": 0.08333333333333333,
+            "antecedent_support": 0.3333333333333333,
+            "consequent_support": 0.4166666666666667,
+            "confidence": 0.25,
+            "lift": 0.6,
+            "leverage": -0.05555555555555555,
+            "conviction": 0.7777777777777778,
+            "fisher_p_value": 0.9292929292929293,
+            "chi_square": 0.6857142857142857,
+            "chi_square_p_value": 0.4076259477027808
+          }
+        },
+        {
+          "antecedent": 2,
+          "consequent": 4,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 6,
+            "count_b": 4,
+            "count_ab": 1,
+            "support": 0.08333333333333333,
+            "antecedent_support": 0.5,
+            "consequent_support": 0.3333333333333333,
+            "confidence": 0.16666666666666666,
+            "lift": 0.5,
+            "leverage": -0.08333333333333333,
+            "conviction": 0.8,
+            "fisher_p_value": 0.9696969696969697,
+            "chi_square": 1.5,
+            "chi_square_p_value": 0.2206713619198468
+          }
+        },
+        {
+          "antecedent": 4,
+          "consequent": 2,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 4,
+            "count_b": 6,
+            "count_ab": 1,
+            "support": 0.08333333333333333,
+            "antecedent_support": 0.3333333333333333,
+            "consequent_support": 0.5,
+            "confidence": 0.25,
+            "lift": 0.5,
+            "leverage": -0.08333333333333333,
+            "conviction": 0.6666666666666666,
+            "fisher_p_value": 0.9696969696969697,
+            "chi_square": 1.5,
+            "chi_square_p_value": 0.2206713619198468
+          }
+        },
+        {
+          "antecedent": 0,
+          "consequent": 3,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 5,
+            "count_b": 5,
+            "count_ab": 1,
+            "support": 0.08333333333333333,
+            "antecedent_support": 0.4166666666666667,
+            "consequent_support": 0.4166666666666667,
+            "confidence": 0.2,
+            "lift": 0.48,
+            "leverage": -0.09027777777777778,
+            "conviction": 0.7291666666666666,
+            "fisher_p_value": 0.9734848484848485,
+            "chi_square": 1.6555102040816327,
+            "chi_square_p_value": 0.1982106190388426
+          }
+        },
+        {
+          "antecedent": 3,
+          "consequent": 0,
+          "metrics": {
+            "n_baskets": 12,
+            "count_a": 5,
+            "count_b": 5,
+            "count_ab": 1,
+            "support": 0.08333333333333333,
+            "antecedent_support": 0.4166666666666667,
+            "consequent_support": 0.4166666666666667,
+            "confidence": 0.2,
+            "lift": 0.48,
+            "leverage": -0.09027777777777778,
+            "conviction": 0.7291666666666666,
+            "fisher_p_value": 0.9734848484848485,
+            "chi_square": 1.6555102040816327,
+            "chi_square_p_value": 0.1982106190388426
+          }
+        }
+      ]
+    },
+    {
+      "name": "tie_breaking_symmetric",
+      "n_items": 4,
+      "min_support": 0.0,
+      "min_confidence": 0.0,
+      "min_lift": 0.0,
+      "baskets": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "rules": [
+        {
+          "antecedent": 0,
+          "consequent": 1,
+          "metrics": {
+            "n_baskets": 4,
+            "count_a": 2,
+            "count_b": 2,
+            "count_ab": 1,
+            "support": 0.25,
+            "antecedent_support": 0.5,
+            "consequent_support": 0.5,
+            "confidence": 0.5,
+            "lift": 1.0,
+            "leverage": 0.0,
+            "conviction": 1.0,
+            "fisher_p_value": 0.8333333333333334,
+            "chi_square": 0.0,
+            "chi_square_p_value": 1.0
+          }
+        },
+        {
+          "antecedent": 0,
+          "consequent": 2,
+          "metrics": {
+            "n_baskets": 4,
+            "count_a": 2,
+            "count_b": 2,
+            "count_ab": 1,
+            "support": 0.25,
+            "antecedent_support": 0.5,
+            "consequent_support": 0.5,
+            "confidence": 0.5,
+            "lift": 1.0,
+            "leverage": 0.0,
+            "conviction": 1.0,
+            "fisher_p_value": 0.8333333333333334,
+            "chi_square": 0.0,
+            "chi_square_p_value": 1.0
+          }
+        },
+        {
+          "antecedent": 1,
+          "consequent": 0,
+          "metrics": {
+            "n_baskets": 4,
+            "count_a": 2,
+            "count_b": 2,
+            "count_ab": 1,
+            "support": 0.25,
+            "antecedent_support": 0.5,
+            "consequent_support": 0.5,
+            "confidence": 0.5,
+            "lift": 1.0,
+            "leverage": 0.0,
+            "conviction": 1.0,
+            "fisher_p_value": 0.8333333333333334,
+            "chi_square": 0.0,
+            "chi_square_p_value": 1.0
+          }
+        },
+        {
+          "antecedent": 1,
+          "consequent": 3,
+          "metrics": {
+            "n_baskets": 4,
+            "count_a": 2,
+            "count_b": 2,
+            "count_ab": 1,
+            "support": 0.25,
+            "antecedent_support": 0.5,
+            "consequent_support": 0.5,
+            "confidence": 0.5,
+            "lift": 1.0,
+            "leverage": 0.0,
+            "conviction": 1.0,
+            "fisher_p_value": 0.8333333333333334,
+            "chi_square": 0.0,
+            "chi_square_p_value": 1.0
+          }
+        },
+        {
+          "antecedent": 2,
+          "consequent": 0,
+          "metrics": {
+            "n_baskets": 4,
+            "count_a": 2,
+            "count_b": 2,
+            "count_ab": 1,
+            "support": 0.25,
+            "antecedent_support": 0.5,
+            "consequent_support": 0.5,
+            "confidence": 0.5,
+            "lift": 1.0,
+            "leverage": 0.0,
+            "conviction": 1.0,
+            "fisher_p_value": 0.8333333333333334,
+            "chi_square": 0.0,
+            "chi_square_p_value": 1.0
+          }
+        },
+        {
+          "antecedent": 2,
+          "consequent": 3,
+          "metrics": {
+            "n_baskets": 4,
+            "count_a": 2,
+            "count_b": 2,
+            "count_ab": 1,
+            "support": 0.25,
+            "antecedent_support": 0.5,
+            "consequent_support": 0.5,
+            "confidence": 0.5,
+            "lift": 1.0,
+            "leverage": 0.0,
+            "conviction": 1.0,
+            "fisher_p_value": 0.8333333333333334,
+            "chi_square": 0.0,
+            "chi_square_p_value": 1.0
+          }
+        },
+        {
+          "antecedent": 3,
+          "consequent": 1,
+          "metrics": {
+            "n_baskets": 4,
+            "count_a": 2,
+            "count_b": 2,
+            "count_ab": 1,
+            "support": 0.25,
+            "antecedent_support": 0.5,
+            "consequent_support": 0.5,
+            "confidence": 0.5,
+            "lift": 1.0,
+            "leverage": 0.0,
+            "conviction": 1.0,
+            "fisher_p_value": 0.8333333333333334,
+            "chi_square": 0.0,
+            "chi_square_p_value": 1.0
+          }
+        },
+        {
+          "antecedent": 3,
+          "consequent": 2,
+          "metrics": {
+            "n_baskets": 4,
+            "count_a": 2,
+            "count_b": 2,
+            "count_ab": 1,
+            "support": 0.25,
+            "antecedent_support": 0.5,
+            "consequent_support": 0.5,
+            "confidence": 0.5,
+            "lift": 1.0,
+            "leverage": 0.0,
+            "conviction": 1.0,
+            "fisher_p_value": 0.8333333333333334,
+            "chi_square": 0.0,
+            "chi_square_p_value": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "ubiquitous_anchor_item",
+      "n_items": 4,
+      "min_support": 0.2,
+      "min_confidence": 0.5,
+      "min_lift": 1.0,
+      "baskets": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2,
+          3
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "rules": [
+        {
+          "antecedent": 1,
+          "consequent": 2,
+          "metrics": {
+            "n_baskets": 5,
+            "count_a": 3,
+            "count_b": 3,
+            "count_ab": 2,
+            "support": 0.4,
+            "antecedent_support": 0.6,
+            "consequent_support": 0.6,
+            "confidence": 0.6666666666666666,
+            "lift": 1.1111111111111112,
+            "leverage": 0.04,
+            "conviction": 1.2,
+            "fisher_p_value": 0.7,
+            "chi_square": 0.1388888888888889,
+            "chi_square_p_value": 0.7093881150142264
+          }
+        },
+        {
+          "antecedent": 2,
+          "consequent": 1,
+          "metrics": {
+            "n_baskets": 5,
+            "count_a": 3,
+            "count_b": 3,
+            "count_ab": 2,
+            "support": 0.4,
+            "antecedent_support": 0.6,
+            "consequent_support": 0.6,
+            "confidence": 0.6666666666666666,
+            "lift": 1.1111111111111112,
+            "leverage": 0.04,
+            "conviction": 1.2,
+            "fisher_p_value": 0.7,
+            "chi_square": 0.1388888888888889,
+            "chi_square_p_value": 0.7093881150142264
+          }
+        },
+        {
+          "antecedent": 0,
+          "consequent": 1,
+          "metrics": {
+            "n_baskets": 5,
+            "count_a": 5,
+            "count_b": 3,
+            "count_ab": 3,
+            "support": 0.6,
+            "antecedent_support": 1.0,
+            "consequent_support": 0.6,
+            "confidence": 0.6,
+            "lift": 1.0,
+            "leverage": 0.0,
+            "conviction": 1.0,
+            "fisher_p_value": 1.0,
+            "chi_square": 0.0,
+            "chi_square_p_value": 1.0
+          }
+        },
+        {
+          "antecedent": 0,
+          "consequent": 2,
+          "metrics": {
+            "n_baskets": 5,
+            "count_a": 5,
+            "count_b": 3,
+            "count_ab": 3,
+            "support": 0.6,
+            "antecedent_support": 1.0,
+            "consequent_support": 0.6,
+            "confidence": 0.6,
+            "lift": 1.0,
+            "leverage": 0.0,
+            "conviction": 1.0,
+            "fisher_p_value": 1.0,
+            "chi_square": 0.0,
+            "chi_square_p_value": 1.0
+          }
+        },
+        {
+          "antecedent": 1,
+          "consequent": 0,
+          "metrics": {
+            "n_baskets": 5,
+            "count_a": 3,
+            "count_b": 5,
+            "count_ab": 3,
+            "support": 0.6,
+            "antecedent_support": 0.6,
+            "consequent_support": 1.0,
+            "confidence": 1.0,
+            "lift": 1.0,
+            "leverage": 0.0,
+            "conviction": null,
+            "fisher_p_value": 1.0,
+            "chi_square": 0.0,
+            "chi_square_p_value": 1.0
+          }
+        },
+        {
+          "antecedent": 2,
+          "consequent": 0,
+          "metrics": {
+            "n_baskets": 5,
+            "count_a": 3,
+            "count_b": 5,
+            "count_ab": 3,
+            "support": 0.6,
+            "antecedent_support": 0.6,
+            "consequent_support": 1.0,
+            "confidence": 1.0,
+            "lift": 1.0,
+            "leverage": 0.0,
+            "conviction": null,
+            "fisher_p_value": 1.0,
+            "chi_square": 0.0,
+            "chi_square_p_value": 1.0
+          }
+        },
+        {
+          "antecedent": 3,
+          "consequent": 0,
+          "metrics": {
+            "n_baskets": 5,
+            "count_a": 2,
+            "count_b": 5,
+            "count_ab": 2,
+            "support": 0.4,
+            "antecedent_support": 0.4,
+            "consequent_support": 1.0,
+            "confidence": 1.0,
+            "lift": 1.0,
+            "leverage": 0.0,
+            "conviction": null,
+            "fisher_p_value": 1.0,
+            "chi_square": 0.0,
+            "chi_square_p_value": 1.0
+          }
+        }
+      ]
+    }
+  ],
+  "collaborative_filtering_cases": [
+    {
+      "name": "sparse_jaccard_no_shrink",
+      "n_items": 5,
+      "metric": "Jaccard",
+      "shrinkage": 0.0,
+      "user_ratings": [
+        [
+          [
+            0,
+            5.0
+          ],
+          [
+            1,
+            4.5
+          ],
+          [
+            2,
+            1.0
+          ],
+          [
+            3,
+            2.0
+          ]
+        ],
+        [
+          [
+            0,
+            4.0
+          ],
+          [
+            1,
+            4.0
+          ],
+          [
+            2,
+            1.5
+          ]
+        ],
+        [
+          [
+            0,
+            1.0
+          ],
+          [
+            1,
+            1.5
+          ],
+          [
+            2,
+            5.0
+          ],
+          [
+            3,
+            4.5
+          ]
+        ],
+        [
+          [
+            1,
+            2.0
+          ],
+          [
+            2,
+            4.5
+          ],
+          [
+            3,
+            5.0
+          ]
+        ],
+        [
+          [
+            0,
+            4.5
+          ],
+          [
+            1,
+            5.0
+          ],
+          [
+            3,
+            1.5
+          ]
+        ],
+        [],
+        [
+          [
+            0,
+            2.0
+          ],
+          [
+            2,
+            4.0
+          ],
+          [
+            3,
+            4.0
+          ]
+        ]
+      ],
+      "values": [
+        1.0,
+        0.6666666666666666,
+        0.6666666666666666,
+        0.6666666666666666,
+        0.0,
+        0.6666666666666666,
+        1.0,
+        0.6666666666666666,
+        0.6666666666666666,
+        0.0,
+        0.6666666666666666,
+        0.6666666666666666,
+        1.0,
+        0.6666666666666666,
+        0.0,
+        0.6666666666666666,
+        0.6666666666666666,
+        0.6666666666666666,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "common_counts": [
+        5,
+        4,
+        4,
+        4,
+        0,
+        4,
+        5,
+        4,
+        4,
+        0,
+        4,
+        4,
+        5,
+        4,
+        0,
+        4,
+        4,
+        4,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "queries": [
+        {
+          "name": "unseen_k2",
+          "user_ratings": [
+            [
+              0,
+              5.0
+            ],
+            [
+              2,
+              1.0
+            ]
+          ],
+          "k_neighbors": 2,
+          "exclude_seen": true,
+          "recommendations": [
+            {
+              "item": 1,
+              "score": 3.0,
+              "neighbor_count": 2,
+              "weight_sum": 1.3333333333333333
+            },
+            {
+              "item": 3,
+              "score": 3.0,
+              "neighbor_count": 2,
+              "weight_sum": 1.3333333333333333
+            }
+          ]
+        },
+        {
+          "name": "include_seen_k2",
+          "user_ratings": [
+            [
+              0,
+              5.0
+            ],
+            [
+              2,
+              1.0
+            ]
+          ],
+          "k_neighbors": 2,
+          "exclude_seen": false,
+          "recommendations": [
+            {
+              "item": 2,
+              "score": 5.0,
+              "neighbor_count": 1,
+              "weight_sum": 0.6666666666666666
+            },
+            {
+              "item": 1,
+              "score": 3.0,
+              "neighbor_count": 2,
+              "weight_sum": 1.3333333333333333
+            },
+            {
+              "item": 3,
+              "score": 3.0,
+              "neighbor_count": 2,
+              "weight_sum": 1.3333333333333333
+            },
+            {
+              "item": 0,
+              "score": 1.0,
+              "neighbor_count": 1,
+              "weight_sum": 0.6666666666666666
+            }
+          ]
+        },
+        {
+          "name": "single_neighbor_k1",
+          "user_ratings": [
+            [
+              0,
+              5.0
+            ],
+            [
+              1,
+              4.0
+            ],
+            [
+              2,
+              1.0
+            ]
+          ],
+          "k_neighbors": 1,
+          "exclude_seen": true,
+          "recommendations": [
+            {
+              "item": 3,
+              "score": 5.0,
+              "neighbor_count": 1,
+              "weight_sum": 0.6666666666666666
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sparse_jaccard_shrink_2_5",
+      "n_items": 5,
+      "metric": "Jaccard",
+      "shrinkage": 2.5,
+      "user_ratings": [
+        [
+          [
+            0,
+            5.0
+          ],
+          [
+            1,
+            4.5
+          ],
+          [
+            2,
+            1.0
+          ],
+          [
+            3,
+            2.0
+          ]
+        ],
+        [
+          [
+            0,
+            4.0
+          ],
+          [
+            1,
+            4.0
+          ],
+          [
+            2,
+            1.5
+          ]
+        ],
+        [
+          [
+            0,
+            1.0
+          ],
+          [
+            1,
+            1.5
+          ],
+          [
+            2,
+            5.0
+          ],
+          [
+            3,
+            4.5
+          ]
+        ],
+        [
+          [
+            1,
+            2.0
+          ],
+          [
+            2,
+            4.5
+          ],
+          [
+            3,
+            5.0
+          ]
+        ],
+        [
+          [
+            0,
+            4.5
+          ],
+          [
+            1,
+            5.0
+          ],
+          [
+            3,
+            1.5
+          ]
+        ],
+        [],
+        [
+          [
+            0,
+            2.0
+          ],
+          [
+            2,
+            4.0
+          ],
+          [
+            3,
+            4.0
+          ]
+        ]
+      ],
+      "values": [
+        1.0,
+        0.41025641025641024,
+        0.41025641025641024,
+        0.41025641025641024,
+        0.0,
+        0.41025641025641024,
+        1.0,
+        0.41025641025641024,
+        0.41025641025641024,
+        0.0,
+        0.41025641025641024,
+        0.41025641025641024,
+        1.0,
+        0.41025641025641024,
+        0.0,
+        0.41025641025641024,
+        0.41025641025641024,
+        0.41025641025641024,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "common_counts": [
+        5,
+        4,
+        4,
+        4,
+        0,
+        4,
+        5,
+        4,
+        4,
+        0,
+        4,
+        4,
+        5,
+        4,
+        0,
+        4,
+        4,
+        4,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "queries": [
+        {
+          "name": "unseen_k3",
+          "user_ratings": [
+            [
+              0,
+              4.5
+            ],
+            [
+              3,
+              2.0
+            ]
+          ],
+          "k_neighbors": 3,
+          "exclude_seen": true,
+          "recommendations": [
+            {
+              "item": 1,
+              "score": 3.25,
+              "neighbor_count": 2,
+              "weight_sum": 0.8205128205128205
+            },
+            {
+              "item": 2,
+              "score": 3.25,
+              "neighbor_count": 2,
+              "weight_sum": 0.8205128205128205
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sparse_cosine_no_shrink",
+      "n_items": 5,
+      "metric": "Cosine",
+      "shrinkage": 0.0,
+      "user_ratings": [
+        [
+          [
+            0,
+            5.0
+          ],
+          [
+            1,
+            4.5
+          ],
+          [
+            2,
+            1.0
+          ],
+          [
+            3,
+            2.0
+          ]
+        ],
+        [
+          [
+            0,
+            4.0
+          ],
+          [
+            1,
+            4.0
+          ],
+          [
+            2,
+            1.5
+          ]
+        ],
+        [
+          [
+            0,
+            1.0
+          ],
+          [
+            1,
+            1.5
+          ],
+          [
+            2,
+            5.0
+          ],
+          [
+            3,
+            4.5
+          ]
+        ],
+        [
+          [
+            1,
+            2.0
+          ],
+          [
+            2,
+            4.5
+          ],
+          [
+            3,
+            5.0
+          ]
+        ],
+        [
+          [
+            0,
+            4.5
+          ],
+          [
+            1,
+            5.0
+          ],
+          [
+            3,
+            1.5
+          ]
+        ],
+        [],
+        [
+          [
+            0,
+            2.0
+          ],
+          [
+            2,
+            4.0
+          ],
+          [
+            3,
+            4.0
+          ]
+        ]
+      ],
+      "values": [
+        1.0,
+        0.9346202568200738,
+        0.3671456974305008,
+        0.43740228019179456,
+        0.0,
+        0.9346202568200738,
+        1.0,
+        0.4091966036822841,
+        0.4925925925925926,
+        0.0,
+        0.3671456974305008,
+        0.4091966036822841,
+        1.0,
+        0.9547920752586629,
+        0.0,
+        0.43740228019179456,
+        0.4925925925925926,
+        0.9547920752586629,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "common_counts": [
+        5,
+        4,
+        4,
+        4,
+        0,
+        4,
+        5,
+        4,
+        4,
+        0,
+        4,
+        4,
+        5,
+        4,
+        0,
+        4,
+        4,
+        4,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "queries": [
+        {
+          "name": "unseen_k2",
+          "user_ratings": [
+            [
+              0,
+              5.0
+            ],
+            [
+              2,
+              1.0
+            ]
+          ],
+          "k_neighbors": 2,
+          "exclude_seen": true,
+          "recommendations": [
+            {
+              "item": 1,
+              "score": 3.7819869932892063,
+              "neighbor_count": 2,
+              "weight_sum": 1.343816860502358
+            },
+            {
+              "item": 3,
+              "score": 2.2567276357050563,
+              "neighbor_count": 2,
+              "weight_sum": 1.3921943554504574
+            }
+          ]
+        },
+        {
+          "name": "include_seen_k5",
+          "user_ratings": [
+            [
+              0,
+              5.0
+            ],
+            [
+              1,
+              4.0
+            ],
+            [
+              2,
+              1.0
+            ]
+          ],
+          "k_neighbors": 5,
+          "exclude_seen": false,
+          "recommendations": [
+            {
+              "item": 2,
+              "score": 4.4729172903553565,
+              "neighbor_count": 2,
+              "weight_sum": 0.7763423011127849
+            },
+            {
+              "item": 1,
+              "score": 3.7819869932892063,
+              "neighbor_count": 2,
+              "weight_sum": 1.343816860502358
+            },
+            {
+              "item": 0,
+              "score": 3.1538900762498443,
+              "neighbor_count": 2,
+              "weight_sum": 1.3017659542505746
+            },
+            {
+              "item": 3,
+              "score": 2.712335127265132,
+              "neighbor_count": 3,
+              "weight_sum": 1.88478694804305
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sparse_cosine_shrink_10",
+      "n_items": 5,
+      "metric": "Cosine",
+      "shrinkage": 10.0,
+      "user_ratings": [
+        [
+          [
+            0,
+            5.0
+          ],
+          [
+            1,
+            4.5
+          ],
+          [
+            2,
+            1.0
+          ],
+          [
+            3,
+            2.0
+          ]
+        ],
+        [
+          [
+            0,
+            4.0
+          ],
+          [
+            1,
+            4.0
+          ],
+          [
+            2,
+            1.5
+          ]
+        ],
+        [
+          [
+            0,
+            1.0
+          ],
+          [
+            1,
+            1.5
+          ],
+          [
+            2,
+            5.0
+          ],
+          [
+            3,
+            4.5
+          ]
+        ],
+        [
+          [
+            1,
+            2.0
+          ],
+          [
+            2,
+            4.5
+          ],
+          [
+            3,
+            5.0
+          ]
+        ],
+        [
+          [
+            0,
+            4.5
+          ],
+          [
+            1,
+            5.0
+          ],
+          [
+            3,
+            1.5
+          ]
+        ],
+        [],
+        [
+          [
+            0,
+            2.0
+          ],
+          [
+            2,
+            4.0
+          ],
+          [
+            3,
+            4.0
+          ]
+        ]
+      ],
+      "values": [
+        1.0,
+        0.2670343590914497,
+        0.1048987706944288,
+        0.12497208005479844,
+        0.0,
+        0.2670343590914497,
+        1.0,
+        0.11691331533779546,
+        0.14074074074074075,
+        0.0,
+        0.1048987706944288,
+        0.11691331533779546,
+        1.0,
+        0.2727977357881894,
+        0.0,
+        0.12497208005479844,
+        0.14074074074074075,
+        0.2727977357881894,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "common_counts": [
+        5,
+        4,
+        4,
+        4,
+        0,
+        4,
+        5,
+        4,
+        4,
+        0,
+        4,
+        4,
+        5,
+        4,
+        0,
+        4,
+        4,
+        4,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "queries": [
+        {
+          "name": "unseen_k2",
+          "user_ratings": [
+            [
+              1,
+              4.5
+            ],
+            [
+              3,
+              1.5
+            ]
+          ],
+          "k_neighbors": 2,
+          "exclude_seen": true,
+          "recommendations": [
+            {
+              "item": 0,
+              "score": 3.543596730245232,
+              "neighbor_count": 2,
+              "weight_sum": 0.3920064391462481
+            },
+            {
+              "item": 2,
+              "score": 2.4,
+              "neighbor_count": 2,
+              "weight_sum": 0.38971105112598486
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sparse_adjusted_cosine_no_shrink",
+      "n_items": 5,
+      "metric": "AdjustedCosine",
+      "shrinkage": 0.0,
+      "user_ratings": [
+        [
+          [
+            0,
+            5.0
+          ],
+          [
+            1,
+            4.5
+          ],
+          [
+            2,
+            1.0
+          ],
+          [
+            3,
+            2.0
+          ]
+        ],
+        [
+          [
+            0,
+            4.0
+          ],
+          [
+            1,
+            4.0
+          ],
+          [
+            2,
+            1.5
+          ]
+        ],
+        [
+          [
+            0,
+            1.0
+          ],
+          [
+            1,
+            1.5
+          ],
+          [
+            2,
+            5.0
+          ],
+          [
+            3,
+            4.5
+          ]
+        ],
+        [
+          [
+            1,
+            2.0
+          ],
+          [
+            2,
+            4.5
+          ],
+          [
+            3,
+            5.0
+          ]
+        ],
+        [
+          [
+            0,
+            4.5
+          ],
+          [
+            1,
+            5.0
+          ],
+          [
+            3,
+            1.5
+          ]
+        ],
+        [],
+        [
+          [
+            0,
+            2.0
+          ],
+          [
+            2,
+            4.0
+          ],
+          [
+            3,
+            4.0
+          ]
+        ]
+      ],
+      "values": [
+        1.0,
+        0.9622181549959761,
+        -0.9477816681102655,
+        -0.8393632060085673,
+        0.0,
+        0.9622181549959761,
+        1.0,
+        -0.8699635443675963,
+        -0.9363802794250212,
+        0.0,
+        -0.9477816681102655,
+        -0.8699635443675963,
+        1.0,
+        0.9347948593450857,
+        0.0,
+        -0.8393632060085673,
+        -0.9363802794250212,
+        0.9347948593450857,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "common_counts": [
+        5,
+        4,
+        4,
+        4,
+        0,
+        4,
+        5,
+        4,
+        4,
+        0,
+        4,
+        4,
+        5,
+        4,
+        0,
+        4,
+        4,
+        4,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "queries": [
+        {
+          "name": "unseen_k2",
+          "user_ratings": [
+            [
+              0,
+              5.0
+            ],
+            [
+              2,
+              1.0
+            ]
+          ],
+          "k_neighbors": 2,
+          "exclude_seen": true,
+          "recommendations": [
+            {
+              "item": 1,
+              "score": 2.151056978672626,
+              "neighbor_count": 2,
+              "weight_sum": 1.8321816993635722
+            },
+            {
+              "item": 3,
+              "score": -1.8386305224994222,
+              "neighbor_count": 2,
+              "weight_sum": 1.774158065353653
+            }
+          ]
+        },
+        {
+          "name": "unseen_k1",
+          "user_ratings": [
+            [
+              0,
+              5.0
+            ],
+            [
+              2,
+              1.0
+            ]
+          ],
+          "k_neighbors": 1,
+          "exclude_seen": true,
+          "recommendations": [
+            {
+              "item": 1,
+              "score": 5.0,
+              "neighbor_count": 1,
+              "weight_sum": 0.9622181549959761
+            },
+            {
+              "item": 3,
+              "score": 1.0,
+              "neighbor_count": 1,
+              "weight_sum": 0.9347948593450857
+            }
+          ]
+        },
+        {
+          "name": "include_seen_k2",
+          "user_ratings": [
+            [
+              0,
+              5.0
+            ],
+            [
+              1,
+              4.0
+            ],
+            [
+              2,
+              1.0
+            ]
+          ],
+          "k_neighbors": 2,
+          "exclude_seen": false,
+          "recommendations": [
+            {
+              "item": 1,
+              "score": 2.151056978672626,
+              "neighbor_count": 2,
+              "weight_sum": 1.8321816993635722
+            },
+            {
+              "item": 0,
+              "score": 1.518895926993114,
+              "neighbor_count": 2,
+              "weight_sum": 1.9099998231062416
+            },
+            {
+              "item": 3,
+              "score": -1.8386305224994222,
+              "neighbor_count": 2,
+              "weight_sum": 1.774158065353653
+            },
+            {
+              "item": 2,
+              "score": -4.5214051241088375,
+              "neighbor_count": 2,
+              "weight_sum": 1.817745212477862
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sparse_adjusted_cosine_shrink_3",
+      "n_items": 5,
+      "metric": "AdjustedCosine",
+      "shrinkage": 3.0,
+      "user_ratings": [
+        [
+          [
+            0,
+            5.0
+          ],
+          [
+            1,
+            4.5
+          ],
+          [
+            2,
+            1.0
+          ],
+          [
+            3,
+            2.0
+          ]
+        ],
+        [
+          [
+            0,
+            4.0
+          ],
+          [
+            1,
+            4.0
+          ],
+          [
+            2,
+            1.5
+          ]
+        ],
+        [
+          [
+            0,
+            1.0
+          ],
+          [
+            1,
+            1.5
+          ],
+          [
+            2,
+            5.0
+          ],
+          [
+            3,
+            4.5
+          ]
+        ],
+        [
+          [
+            1,
+            2.0
+          ],
+          [
+            2,
+            4.5
+          ],
+          [
+            3,
+            5.0
+          ]
+        ],
+        [
+          [
+            0,
+            4.5
+          ],
+          [
+            1,
+            5.0
+          ],
+          [
+            3,
+            1.5
+          ]
+        ],
+        [],
+        [
+          [
+            0,
+            2.0
+          ],
+          [
+            2,
+            4.0
+          ],
+          [
+            3,
+            4.0
+          ]
+        ]
+      ],
+      "values": [
+        1.0,
+        0.5498389457119863,
+        -0.5415895246344374,
+        -0.4796361177191813,
+        0.0,
+        0.5498389457119863,
+        1.0,
+        -0.49712202535291217,
+        -0.5350744453857265,
+        0.0,
+        -0.5415895246344374,
+        -0.49712202535291217,
+        1.0,
+        0.5341684910543346,
+        0.0,
+        -0.4796361177191813,
+        -0.5350744453857265,
+        0.5341684910543346,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "common_counts": [
+        5,
+        4,
+        4,
+        4,
+        0,
+        4,
+        5,
+        4,
+        4,
+        0,
+        4,
+        4,
+        5,
+        4,
+        0,
+        4,
+        4,
+        4,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "queries": [
+        {
+          "name": "unseen_k3",
+          "user_ratings": [
+            [
+              0,
+              4.0
+            ],
+            [
+              1,
+              3.5
+            ],
+            [
+              2,
+              2.0
+            ]
+          ],
+          "k_neighbors": 3,
+          "exclude_seen": true,
+          "recommendations": [
+            {
+              "item": 3,
+              "score": -1.758024966704822,
+              "neighbor_count": 3,
+              "weight_sum": 1.5488790541592423
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "constant_and_zero_cosine",
+      "n_items": 4,
+      "metric": "Cosine",
+      "shrinkage": 0.0,
+      "user_ratings": [
+        [
+          [
+            0,
+            3.0
+          ],
+          [
+            1,
+            3.0
+          ],
+          [
+            2,
+            3.0
+          ]
+        ],
+        [
+          [
+            0,
+            0.0
+          ],
+          [
+            3,
+            0.0
+          ]
+        ],
+        [
+          [
+            1,
+            5.0
+          ]
+        ],
+        [
+          [
+            0,
+            4.0
+          ],
+          [
+            1,
+            2.0
+          ],
+          [
+            2,
+            1.0
+          ],
+          [
+            3,
+            5.0
+          ]
+        ]
+      ],
+      "values": [
+        1.0,
+        0.5515528318445926,
+        0.8221921916437787,
+        0.8,
+        0.5515528318445926,
+        1.0,
+        0.5642880936468347,
+        0.3244428422615251,
+        0.8221921916437787,
+        0.5642880936468347,
+        1.0,
+        0.31622776601683794,
+        0.8,
+        0.3244428422615251,
+        0.31622776601683794,
+        1.0
+      ],
+      "common_counts": [
+        3,
+        2,
+        2,
+        2,
+        2,
+        3,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      "queries": [
+        {
+          "name": "unseen_k2",
+          "user_ratings": [
+            [
+              0,
+              4.0
+            ],
+            [
+              2,
+              2.0
+            ]
+          ],
+          "k_neighbors": 2,
+          "exclude_seen": true,
+          "recommendations": [
+            {
+              "item": 3,
+              "score": 3.433399211801962,
+              "neighbor_count": 2,
+              "weight_sum": 1.116227766016838
+            },
+            {
+              "item": 1,
+              "score": 2.9885868482582914,
+              "neighbor_count": 2,
+              "weight_sum": 1.1158409254914274
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "constant_and_zero_adjusted",
+      "n_items": 4,
+      "metric": "AdjustedCosine",
+      "shrinkage": 0.0,
+      "user_ratings": [
+        [
+          [
+            0,
+            3.0
+          ],
+          [
+            1,
+            3.0
+          ],
+          [
+            2,
+            3.0
+          ]
+        ],
+        [
+          [
+            0,
+            0.0
+          ],
+          [
+            3,
+            0.0
+          ]
+        ],
+        [
+          [
+            1,
+            5.0
+          ]
+        ],
+        [
+          [
+            0,
+            4.0
+          ],
+          [
+            1,
+            2.0
+          ],
+          [
+            2,
+            1.0
+          ],
+          [
+            3,
+            5.0
+          ]
+        ]
+      ],
+      "values": [
+        1.0,
+        -1.0,
+        -1.0,
+        1.0,
+        -1.0,
+        1.0,
+        1.0,
+        -1.0,
+        -1.0,
+        1.0,
+        1.0,
+        -1.0,
+        1.0,
+        -1.0,
+        -1.0,
+        1.0
+      ],
+      "common_counts": [
+        3,
+        2,
+        2,
+        2,
+        2,
+        3,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      "queries": [
+        {
+          "name": "unseen_k2",
+          "user_ratings": [
+            [
+              0,
+              4.0
+            ],
+            [
+              2,
+              2.0
+            ]
+          ],
+          "k_neighbors": 2,
+          "exclude_seen": true,
+          "recommendations": [
+            {
+              "item": 3,
+              "score": 1.0,
+              "neighbor_count": 2,
+              "weight_sum": 2.0
+            },
+            {
+              "item": 1,
+              "score": -1.0,
+              "neighbor_count": 2,
+              "weight_sum": 2.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "signed_cosine_and_negative_neighbors",
+      "n_items": 4,
+      "metric": "Cosine",
+      "shrinkage": 0.0,
+      "user_ratings": [
+        [
+          [
+            0,
+            2.5
+          ],
+          [
+            1,
+            -1.5
+          ],
+          [
+            2,
+            3.0
+          ],
+          [
+            3,
+            -2.0
+          ]
+        ],
+        [
+          [
+            0,
+            -1.0
+          ],
+          [
+            1,
+            2.0
+          ],
+          [
+            2,
+            -2.5
+          ],
+          [
+            3,
+            1.5
+          ]
+        ],
+        [
+          [
+            0,
+            1.5
+          ],
+          [
+            1,
+            -0.5
+          ],
+          [
+            2,
+            2.0
+          ]
+        ],
+        [
+          [
+            1,
+            3.0
+          ],
+          [
+            2,
+            -3.0
+          ],
+          [
+            3,
+            2.5
+          ]
+        ]
+      ],
+      "values": [
+        1.0,
+        -0.535655668229714,
+        0.7935463960140713,
+        -0.5964809080634605,
+        -0.535655668229714,
+        1.0,
+        -0.9318790241002816,
+        0.9698686309445844,
+        0.7935463960140713,
+        -0.9318790241002816,
+        1.0,
+        -0.9179623452280803,
+        -0.5964809080634605,
+        0.9698686309445844,
+        -0.9179623452280803,
+        1.0
+      ],
+      "common_counts": [
+        3,
+        3,
+        3,
+        2,
+        3,
+        4,
+        4,
+        3,
+        3,
+        4,
+        4,
+        3,
+        2,
+        3,
+        3,
+        3
+      ],
+      "queries": [
+        {
+          "name": "k1_positive_only",
+          "user_ratings": [
+            [
+              0,
+              3.0
+            ],
+            [
+              1,
+              -2.0
+            ]
+          ],
+          "k_neighbors": 1,
+          "exclude_seen": true,
+          "recommendations": [
+            {
+              "item": 2,
+              "score": 3.0,
+              "neighbor_count": 1,
+              "weight_sum": 0.7935463960140713
+            },
+            {
+              "item": 3,
+              "score": -2.0,
+              "neighbor_count": 1,
+              "weight_sum": 0.9698686309445844
+            }
+          ]
+        },
+        {
+          "name": "k2_includes_negative",
+          "user_ratings": [
+            [
+              0,
+              3.0
+            ],
+            [
+              1,
+              -2.0
+            ]
+          ],
+          "k_neighbors": 2,
+          "exclude_seen": true,
+          "recommendations": [
+            {
+              "item": 2,
+              "score": 2.4599134722157268,
+              "neighbor_count": 2,
+              "weight_sum": 1.7254254201143528
+            },
+            {
+              "item": 3,
+              "score": -2.380809578710769,
+              "neighbor_count": 2,
+              "weight_sum": 1.566349539008045
+            }
+          ]
+        },
+        {
+          "name": "include_seen_k3",
+          "user_ratings": [
+            [
+              0,
+              3.0
+            ],
+            [
+              1,
+              -2.0
+            ],
+            [
+              2,
+              1.0
+            ]
+          ],
+          "k_neighbors": 3,
+          "exclude_seen": false,
+          "recommendations": [
+            {
+              "item": 2,
+              "score": 2.4599134722157268,
+              "neighbor_count": 2,
+              "weight_sum": 1.7254254201143528
+            },
+            {
+              "item": 0,
+              "score": 1.402990397501723,
+              "neighbor_count": 2,
+              "weight_sum": 1.3292020642437852
+            },
+            {
+              "item": 1,
+              "score": -1.7300075030993058,
+              "neighbor_count": 2,
+              "weight_sum": 1.4675346923299954
+            },
+            {
+              "item": 3,
+              "score": -1.8705953792659697,
+              "neighbor_count": 3,
+              "weight_sum": 2.484311884236125
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "signed_adjusted_cosine_shrink_1_5",
+      "n_items": 4,
+      "metric": "AdjustedCosine",
+      "shrinkage": 1.5,
+      "user_ratings": [
+        [
+          [
+            0,
+            2.5
+          ],
+          [
+            1,
+            -1.5
+          ],
+          [
+            2,
+            3.0
+          ],
+          [
+            3,
+            -2.0
+          ]
+        ],
+        [
+          [
+            0,
+            -1.0
+          ],
+          [
+            1,
+            2.0
+          ],
+          [
+            2,
+            -2.5
+          ],
+          [
+            3,
+            1.5
+          ]
+        ],
+        [
+          [
+            0,
+            1.5
+          ],
+          [
+            1,
+            -0.5
+          ],
+          [
+            2,
+            2.0
+          ]
+        ],
+        [
+          [
+            1,
+            3.0
+          ],
+          [
+            2,
+            -3.0
+          ],
+          [
+            3,
+            2.5
+          ]
+        ]
+      ],
+      "values": [
+        1.0,
+        -0.6134383589318972,
+        0.6335081289775986,
+        -0.569745420286618,
+        -0.6134383589318972,
+        1.0,
+        -0.7017180902000983,
+        0.6469398535672998,
+        0.6335081289775986,
+        -0.7017180902000983,
+        1.0,
+        -0.6238876516381496,
+        -0.569745420286618,
+        0.6469398535672998,
+        -0.6238876516381496,
+        1.0
+      ],
+      "common_counts": [
+        3,
+        3,
+        3,
+        2,
+        3,
+        4,
+        4,
+        3,
+        3,
+        4,
+        4,
+        3,
+        2,
+        3,
+        3,
+        3
+      ],
+      "queries": [
+        {
+          "name": "unseen_k2",
+          "user_ratings": [
+            [
+              0,
+              2.0
+            ],
+            [
+              3,
+              -1.0
+            ]
+          ],
+          "k_neighbors": 2,
+          "exclude_seen": true,
+          "recommendations": [
+            {
+              "item": 2,
+              "score": 1.5038255565541734,
+              "neighbor_count": 2,
+              "weight_sum": 1.257395780615748
+            },
+            {
+              "item": 1,
+              "score": -1.4867097454148415,
+              "neighbor_count": 2,
+              "weight_sum": 1.260378212499197
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

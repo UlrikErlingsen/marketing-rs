@@ -159,7 +159,9 @@ fn the_fit_method_follows_the_free_function_on_a_converged_fit() {
     assert!(fitted.is_qualified());
     for h in rows.iter().take(50) {
         let direct = discounted_expected_purchases(fitted.parameters(), *h, 0.05);
-        let method = fitted.discounted_expected_purchases(*h, 0.05);
+        let method = fitted
+            .discounted_expected_purchases(*h, 0.05)
+            .map(|f| f.value);
         assert_eq!(direct.map(f64::to_bits), method.map(f64::to_bits));
     }
 }
@@ -227,7 +229,7 @@ fn the_bound_guard_refuses_with_its_own_message() {
 #[test]
 fn the_fit_method_refuses_where_the_free_function_answers() {
     let rows = fit_rows();
-    let mut flat: Vec<History> = rows
+    let flat: Vec<History> = rows
         .iter()
         .take(40)
         .map(|h| History {
@@ -237,12 +239,17 @@ fn the_fit_method_refuses_where_the_free_function_answers() {
         })
         .collect();
     assert!(fit(&flat).is_err());
-    flat[0] = History {
-        repeat_purchases: 1,
-        last_repeat_age: flat[0].observed_age / 2.,
-        ..flat[0]
-    };
-    let attempt = fit(&flat).unwrap();
+
+    // Extreme-burst dataset drives alpha below exp(-16) with finite purchase and dropout
+    // heterogeneity, ending BoxLimited (unqualified) even though the free function answers.
+    let extreme = [
+        History::new(6, 1e-10, 1.0).with_weight(10.),
+        History::new(4, 1e-9, 1.0).with_weight(10.),
+        History::new(1, 0.2, 1.0).with_weight(10.),
+        History::new(2, 0.8, 1.0).with_weight(10.),
+        History::new(0, 0.0, 1.0).with_weight(30.),
+    ];
+    let attempt = fit(&extreme).unwrap();
     assert!(!attempt.is_qualified(), "{:?}", attempt.status());
     assert!(attempt.predict(rows[0], 1.).is_err());
     let free = discounted_expected_purchases(attempt.parameters(), rows[0], 0.05);

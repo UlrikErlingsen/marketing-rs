@@ -6,7 +6,7 @@ Usage:
     python3 tools/reference/bgbb_limit_forecasts/generate.py generate DIR
     python3 tools/reference/bgbb_limit_forecasts/generate.py seal DIR
 
-The key checks `bgbb::Fit::predict` and `bgbb::Fit::discounted_expected_remaining` at all
+The key checks `bgbb::Fit::predict` and `bgbb::Fit::discounted_expected_purchases` at all
 15 limit models of the BG/BB model (Fader, Hardie and Shang 2010, Marketing Science 29(6),
 1086-1108, DOI 10.1287/mksc.1100.0580).
 
@@ -21,7 +21,7 @@ Two independent routes verify every answered case:
     (with precision scaled above the largest exponent so leakage terms stay well below
     `1e-25`), requiring agreement with Route 1 to better than `1e-22` relative and
     tightening from `c1` to `c2`.
-  - For `discounted_expected_remaining`: direct evaluation of the full BG/BB DERT formula
+  - For the JSON key `discounted_expected_remaining`: direct evaluation of the full BG/BB DERT formula
     (equation 14, `2F1`) along the concentration path at `c1` and `c2`, AND when the
     dropout law is `Beta`, independent evaluation of the posterior discounted sum by
     numerical quadrature over the posterior Beta distribution `Beta(gamma, delta + n + 1)`

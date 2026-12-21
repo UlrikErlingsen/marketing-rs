@@ -28,7 +28,7 @@ fn message(r: Result<bgbb::DiscountedTransactions, marketing::Error>) -> String 
 }
 
 #[test]
-fn every_documented_refusal() {
+fn refusals_for_invalid_input_a_lost_discount_and_the_work_budget() {
     let bad = Parameters { beta: 0., ..P };
     assert_eq!(
         message(bgbb::discounted_expected_purchases(bad, h(6, 4, 2), 0.1)),
@@ -57,19 +57,17 @@ fn every_documented_refusal() {
         "BG/BB forecast exceeds the 1000000-step work budget."
     );
     assert!(bgbb::predict(P, h(500_002, 1, 1), 0).is_err());
-    // A discount small enough that the series needs more than 1,000,000 terms.
+    // Small discounts that exceeded the 1,000,000-term series cap in 0.3.0 now answer via the
+    // Euler Beta-integral evaluator, with an error bound of at most 2e-14 of the value.
     let slow = Parameters {
         gamma: 1e-6,
         delta: 1e6,
         ..P
     };
-    assert_eq!(
-        message(bgbb::discounted_expected_purchases(slow, h(6, 4, 2), 1e-7)),
-        "BG/BB discounted-series precision was not reached within 1000000 terms because the \
-         per-period discount is small; no estimate is shown. Use coarser opportunities (for \
-         example weeks in place of days), whose discount per opportunity is larger, or a \
-         larger discount."
-    );
+    let answered = bgbb::discounted_expected_purchases(slow, h(6, 4, 2), 1e-7).unwrap();
+    assert!(answered.value.is_finite() && answered.value > 0.);
+    assert_eq!(answered.series_terms, 0);
+    assert!(answered.remaining_upper_bound <= 2e-14 * answered.value);
 }
 
 #[test]

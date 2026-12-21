@@ -145,8 +145,8 @@ present. The fit minimizes mean negative concentrated log likelihood. Below,
 "the series being fitted" is the caller's series for the fit as given and the
 centred series for the centred fit (see "Series far from zero"). Its
 observations and initial states are divided by their maximum absolute magnitude
-for solver evaluation. This changes the mean objective by the additive constant
-log(scale), leaving the score unchanged. The final filter recomputes SSE and
+for solver evaluation. In real arithmetic this shifts the mean objective
+by a constant and leaves the score unchanged. The final filter recomputes SSE and
 likelihood in the units of the series being fitted and compares the objective
 with the solver value. For the centred fit, the reported SSE and likelihood are
 then recomputed in the caller's units.
@@ -281,16 +281,16 @@ the score check or the objective check for rounding alone.
   subtracted from every observation and from the level, and everything divided
   by `s`, the largest power of two at or below the largest remaining magnitude
   among the observations, the initial trend and the initial seasonal states.
-  Dividing by a power of two changes only exponents. The solver still divides
+  This division is exact when the result stays in the normal range. The solver still divides
   that series by its largest magnitude, and qualification works in the centred
   units, so the objective check stays independent of the solver as above.
 
 The centred fit returns to the caller's units field by field. Fitted values and
 levels become `initial level + s * x`, with one rounding. Prediction errors,
-trends and seasonal states are multiplied by `s`, which is exact. The sum of
-squares is recomputed from the converted errors and is exactly `s * s` times the
-centred sum; the variance, log likelihood and mean negative log likelihood
-follow from it. The forecast comes from the converted final state. Coordinates,
+trends and seasonal states are multiplied by `s`. The sum of squares is
+recomputed from the converted errors. In real arithmetic it is `s * s` times
+the centred sum. Underflow can break this scaling. The variance, log likelihood
+and mean negative log likelihood follow from the recomputed sum. The forecast comes from the converted final state. Coordinates,
 coefficients, bound flags, score, termination, evaluation count and the
 objective check are those of the centred fit, which made them; the evaluation
 count is the returned fit's own, and the fit not returned used its own budget

@@ -1,0 +1,903 @@
+{
+  "description": "Independent 60-digit answer keys for the BG/CNBD-k customer lifetime model (Reutterer, Platzer, and Schröder, 2021; Platzer and Reutterer, 2016, not opened; Fader, Hardie, and Lee, 2005).",
+  "precision_digits": 60,
+  "formula_cases": [
+    {
+      "name": "k1_synthetic_x0",
+      "k": 1,
+      "r": 0.35,
+      "alpha": 4.2,
+      "a": 0.75,
+      "b": 2.4,
+      "x": 0,
+      "tx": 0.0,
+      "t": 39.0,
+      "horizon": 39.0,
+      "log_likelihood": -0.8157645894862596,
+      "p_alive": 1.0,
+      "expected_if_active": 0.28001959374357677,
+      "expected_purchases": 0.28001959374357677
+    },
+    {
+      "name": "k1_synthetic_x2_mid",
+      "k": 1,
+      "r": 0.35,
+      "alpha": 4.2,
+      "a": 0.75,
+      "b": 2.4,
+      "x": 2,
+      "tx": 20.0,
+      "t": 39.0,
+      "horizon": 39.0,
+      "log_likelihood": -8.947315869814416,
+      "p_alive": 0.5373455762147632,
+      "expected_if_active": 1.77486244532126,
+      "expected_purchases": 0.9537144833830962
+    },
+    {
+      "name": "k1_synthetic_x5_recent",
+      "k": 1,
+      "r": 0.35,
+      "alpha": 4.2,
+      "a": 0.75,
+      "b": 2.4,
+      "x": 5,
+      "tx": 39.0,
+      "t": 39.0,
+      "horizon": 52.0,
+      "log_likelihood": -17.61984499879505,
+      "p_alive": 0.8951048951048951,
+      "expected_if_active": 4.950195713659877,
+      "expected_purchases": 4.430944415024226
+    },
+    {
+      "name": "k1_a_equals_one",
+      "k": 1,
+      "r": 0.8,
+      "alpha": 4.5,
+      "a": 1.0,
+      "b": 2.4,
+      "x": 2,
+      "tx": 8.0,
+      "t": 12.0,
+      "horizon": 15.0,
+      "log_likelihood": -6.392990216645922,
+      "p_alive": 0.6097845246762464,
+      "expected_if_active": 1.9756194874542328,
+      "expected_purchases": 1.204702190098409
+    },
+    {
+      "name": "k1_a_above_one",
+      "k": 1,
+      "r": 1.2,
+      "alpha": 6.0,
+      "a": 2.3,
+      "b": 3.1,
+      "x": 4,
+      "tx": 10.5,
+      "t": 14.0,
+      "horizon": 26.0,
+      "log_likelihood": -10.845470346764703,
+      "p_alive": 0.49376177533398374,
+      "expected_if_active": 3.39923657025843,
+      "expected_purchases": 1.6784130837110045
+    },
+    {
+      "name": "k1_small_b_x1",
+      "k": 1,
+      "r": 0.35,
+      "alpha": 4.2,
+      "a": 0.75,
+      "b": 1e-06,
+      "x": 1,
+      "tx": 20.0,
+      "t": 39.0,
+      "horizon": 13.0,
+      "log_likelihood": -4.8491193189510104,
+      "p_alive": 6.097982274745535e-07,
+      "expected_if_active": 0.3553294650658884,
+      "expected_purchases": 2.1667927796666002e-07
+    },
+    {
+      "name": "k1_zero_horizon",
+      "k": 1,
+      "r": 0.8,
+      "alpha": 4.5,
+      "a": 1.4,
+      "b": 3.2,
+      "x": 3,
+      "tx": 8.0,
+      "t": 12.0,
+      "horizon": 0.0,
+      "log_likelihood": -8.371443923904968,
+      "p_alive": 0.5639443712207439,
+      "expected_if_active": 0.0,
+      "expected_purchases": 0.0
+    },
+    {
+      "name": "k2_x0_standard",
+      "k": 2,
+      "r": 0.5,
+      "alpha": 3.5,
+      "a": 0.8,
+      "b": 2.5,
+      "x": 0,
+      "tx": 0.0,
+      "t": 20.0,
+      "horizon": 20.0,
+      "log_likelihood": -0.5975737086464652,
+      "p_alive": 1.0,
+      "expected_if_active": 0.3058958961973677,
+      "expected_purchases": 0.3058958961973677
+    },
+    {
+      "name": "k2_x1_at_t",
+      "k": 2,
+      "r": 0.5,
+      "alpha": 3.5,
+      "a": 0.8,
+      "b": 2.5,
+      "x": 1,
+      "tx": 20.0,
+      "t": 20.0,
+      "horizon": 10.0,
+      "log_likelihood": -4.558069367525389,
+      "p_alive": 0.7575757575757576,
+      "expected_if_active": 0.32423188056443586,
+      "expected_purchases": 0.24563021254881504
+    },
+    {
+      "name": "k2_x3_overdue",
+      "k": 2,
+      "r": 1.2,
+      "alpha": 4.0,
+      "a": 0.6,
+      "b": 2.2,
+      "x": 3,
+      "tx": 6.0,
+      "t": 20.0,
+      "horizon": 15.0,
+      "log_likelihood": -9.01986598423298,
+      "p_alive": 0.062455721684743816,
+      "expected_if_active": 2.3691353908439328,
+      "expected_purchases": 0.14796606060402542
+    },
+    {
+      "name": "k2_a_equals_one",
+      "k": 2,
+      "r": 0.9,
+      "alpha": 5.0,
+      "a": 1.0,
+      "b": 2.8,
+      "x": 4,
+      "tx": 15.0,
+      "t": 20.0,
+      "horizon": 30.0,
+      "log_likelihood": -12.267940121017444,
+      "p_alive": 0.6887605740579129,
+      "expected_if_active": 4.279505194990557,
+      "expected_purchases": 2.9475544547855166
+    },
+    {
+      "name": "k2_a_near_one",
+      "k": 2,
+      "r": 0.9,
+      "alpha": 5.0,
+      "a": 1.00001,
+      "b": 2.8,
+      "x": 2,
+      "tx": 10.0,
+      "t": 20.0,
+      "horizon": 25.0,
+      "log_likelihood": -7.2667801141881805,
+      "p_alive": 0.4792955408246779,
+      "expected_if_active": 2.3059127475127856,
+      "expected_purchases": 1.1052136974136595
+    },
+    {
+      "name": "k2_long_horizon",
+      "k": 2,
+      "r": 0.8,
+      "alpha": 4.5,
+      "a": 2.3,
+      "b": 2.4,
+      "x": 2,
+      "tx": 8.0,
+      "t": 12.0,
+      "horizon": 2500.0,
+      "log_likelihood": -6.791732736962063,
+      "p_alive": 0.4576080858084543,
+      "expected_if_active": 4.367027976311011,
+      "expected_purchases": 1.9983873129116498
+    },
+    {
+      "name": "k3_x0_standard",
+      "k": 3,
+      "r": 1.5,
+      "alpha": 3.0,
+      "a": 0.8,
+      "b": 3.0,
+      "x": 0,
+      "tx": 0.0,
+      "t": 10.0,
+      "horizon": 10.0,
+      "log_likelihood": -1.0167624794196568,
+      "p_alive": 1.0,
+      "expected_if_active": 0.6435952001442018,
+      "expected_purchases": 0.6435952001442018
+    },
+    {
+      "name": "k3_x1_small_b",
+      "k": 3,
+      "r": 1.5,
+      "alpha": 3.0,
+      "a": 0.8,
+      "b": 1e-06,
+      "x": 1,
+      "tx": 4.0,
+      "t": 10.0,
+      "horizon": 8.0,
+      "log_likelihood": -2.4547176970624003,
+      "p_alive": 4.4052594335578337e-07,
+      "expected_if_active": 1.0512152457883837,
+      "expected_purchases": 4.630875878209094e-07
+    },
+    {
+      "name": "k3_x2_not_overdue",
+      "k": 3,
+      "r": 1.5,
+      "alpha": 3.0,
+      "a": 0.8,
+      "b": 3.0,
+      "x": 2,
+      "tx": 8.5,
+      "t": 10.0,
+      "horizon": 10.0,
+      "log_likelihood": -5.553459514442782,
+      "p_alive": 0.8202976988057797,
+      "expected_if_active": 1.8139768676178878,
+      "expected_purchases": 1.4880010501938699
+    },
+    {
+      "name": "k3_x2_overdue",
+      "k": 3,
+      "r": 1.5,
+      "alpha": 3.0,
+      "a": 0.8,
+      "b": 3.0,
+      "x": 2,
+      "tx": 3.0,
+      "t": 10.0,
+      "horizon": 10.0,
+      "log_likelihood": -6.3604221377764105,
+      "p_alive": 0.1779054033296122,
+      "expected_if_active": 2.201178992560461,
+      "expected_purchases": 0.39160163647213825
+    },
+    {
+      "name": "k3_x5_tiny_horizon",
+      "k": 3,
+      "r": 1.5,
+      "alpha": 3.0,
+      "a": 1.0,
+      "b": 2.5,
+      "x": 5,
+      "tx": 9.0,
+      "t": 10.0,
+      "horizon": 0.0001,
+      "log_likelihood": -11.106454135716543,
+      "p_alive": 0.8442318265579465,
+      "expected_if_active": 3.8922446910310704e-05,
+      "expected_purchases": 3.285956844919631e-05
+    },
+    {
+      "name": "k3_a_above_one_long",
+      "k": 3,
+      "r": 1.5,
+      "alpha": 3.0,
+      "a": 2.5,
+      "b": 3.0,
+      "x": 4,
+      "tx": 7.5,
+      "t": 10.0,
+      "horizon": 1500.0,
+      "log_likelihood": -10.349481102589024,
+      "p_alive": 0.4921232168231514,
+      "expected_if_active": 5.6575935677783,
+      "expected_purchases": 2.784233146053027
+    },
+    {
+      "name": "k4_x0",
+      "k": 4,
+      "r": 1.1,
+      "alpha": 2.2,
+      "a": 0.7,
+      "b": 2.1,
+      "x": 0,
+      "tx": 0.0,
+      "t": 12.0,
+      "horizon": 12.0,
+      "log_likelihood": -0.8057568113056752,
+      "p_alive": 1.0,
+      "expected_if_active": 0.5048317699417899,
+      "expected_purchases": 0.5048317699417899
+    },
+    {
+      "name": "k4_x3_mid",
+      "k": 4,
+      "r": 1.1,
+      "alpha": 2.2,
+      "a": 0.7,
+      "b": 2.1,
+      "x": 3,
+      "tx": 8.0,
+      "t": 12.0,
+      "horizon": 12.0,
+      "log_likelihood": -8.775637185925396,
+      "p_alive": 0.6324927999526544,
+      "expected_if_active": 2.9165851379919556,
+      "expected_purchases": 1.844719100228831
+    },
+    {
+      "name": "k4_x6_at_t",
+      "k": 4,
+      "r": 2.0,
+      "alpha": 4.0,
+      "a": 1.8,
+      "b": 4.2,
+      "x": 6,
+      "tx": 15.0,
+      "t": 15.0,
+      "horizon": 20.0,
+      "log_likelihood": -15.183912925323199,
+      "p_alive": 0.8363636363636363,
+      "expected_if_active": 4.408212776610001,
+      "expected_purchases": 3.686868867710183
+    },
+    {
+      "name": "k4_a_equals_one",
+      "k": 4,
+      "r": 0.6,
+      "alpha": 1.8,
+      "a": 1.0,
+      "b": 1.5,
+      "x": 2,
+      "tx": 5.0,
+      "t": 12.0,
+      "horizon": 18.0,
+      "log_likelihood": -7.2238261726567154,
+      "p_alive": 0.1659773163397267,
+      "expected_if_active": 2.757859876327554,
+      "expected_purchases": 0.457742181113858
+    },
+    {
+      "name": "k5_x0_small_b",
+      "k": 5,
+      "r": 0.25,
+      "alpha": 2.0,
+      "a": 0.8,
+      "b": 0.2,
+      "x": 0,
+      "tx": 0.0,
+      "t": 10.0,
+      "horizon": 50.0,
+      "log_likelihood": -0.089863566498767,
+      "p_alive": 1.0,
+      "expected_if_active": 0.3148258319456761,
+      "expected_purchases": 0.3148258319456761
+    },
+    {
+      "name": "k5_x2_regular",
+      "k": 5,
+      "r": 2.0,
+      "alpha": 3.0,
+      "a": 0.5,
+      "b": 3.5,
+      "x": 2,
+      "tx": 8.0,
+      "t": 10.0,
+      "horizon": 15.0,
+      "log_likelihood": -5.455943527946406,
+      "p_alive": 0.8915730879543009,
+      "expected_if_active": 2.861468681575422,
+      "expected_purchases": 2.551208468516721
+    },
+    {
+      "name": "k5_x8_high_freq",
+      "k": 5,
+      "r": 2.0,
+      "alpha": 3.0,
+      "a": 1.5,
+      "b": 3.5,
+      "x": 8,
+      "tx": 18.0,
+      "t": 20.0,
+      "horizon": 25.0,
+      "log_likelihood": -19.230334936836215,
+      "p_alive": 0.8149108495770636,
+      "expected_if_active": 6.412938162567358,
+      "expected_purchases": 5.225972886342939
+    },
+    {
+      "name": "k5_large_alpha",
+      "k": 5,
+      "r": 1.0,
+      "alpha": 500.0,
+      "a": 1.2,
+      "b": 3.0,
+      "x": 3,
+      "tx": 9.5,
+      "t": 10.0,
+      "horizon": 20.0,
+      "log_likelihood": -63.70240708034208,
+      "p_alive": 0.8064516129010607,
+      "expected_if_active": 0.0008239316509502463,
+      "expected_purchases": 0.0006644610088290598
+    },
+    {
+      "name": "k10_moderate",
+      "k": 10,
+      "r": 1.8,
+      "alpha": 2.5,
+      "a": 1.4,
+      "b": 3.0,
+      "x": 3,
+      "tx": 14.0,
+      "t": 16.0,
+      "horizon": 20.0,
+      "log_likelihood": -10.023943333605645,
+      "p_alive": 0.7795142500263654,
+      "expected_if_active": 2.897356752197356,
+      "expected_purchases": 2.258530875747948
+    },
+    {
+      "name": "k20_max_k",
+      "k": 20,
+      "r": 0.9,
+      "alpha": 1.5,
+      "a": 2.2,
+      "b": 2.8,
+      "x": 2,
+      "tx": 12.0,
+      "t": 15.0,
+      "horizon": 25.0,
+      "log_likelihood": -8.988187550100886,
+      "p_alive": 0.6325161365357999,
+      "expected_if_active": 2.444939073243402,
+      "expected_purchases": 1.5464634166733358
+    },
+    {
+      "name": "r2_k1_small_b_6e6",
+      "k": 1,
+      "r": 200.0,
+      "alpha": 10.0,
+      "a": 0.8,
+      "b": 6.15e-06,
+      "x": 0,
+      "tx": 0.0,
+      "t": 10.0,
+      "horizon": 250.0,
+      "log_likelihood": -138.62943611198907,
+      "p_alive": 1.0,
+      "expected_if_active": 1.000140354749683,
+      "expected_purchases": 1.000140354749683
+    },
+    {
+      "name": "r2_k3_small_b_1e6",
+      "k": 3,
+      "r": 1.5,
+      "alpha": 3.0,
+      "a": 0.8,
+      "b": 1e-06,
+      "x": 0,
+      "tx": 0.0,
+      "t": 10.0,
+      "horizon": 20000.0,
+      "log_likelihood": -1.0167624794196568,
+      "p_alive": 1.0,
+      "expected_if_active": 0.9999961558075038,
+      "expected_purchases": 0.9999961558075038
+    },
+    {
+      "name": "r2_k2_small_b_1e4",
+      "k": 2,
+      "r": 1.5,
+      "alpha": 3.0,
+      "a": 0.8,
+      "b": 0.0001,
+      "x": 0,
+      "tx": 0.0,
+      "t": 10.0,
+      "horizon": 10000.0,
+      "log_likelihood": -1.4322504504764735,
+      "p_alive": 1.0,
+      "expected_if_active": 1.0015476424650445,
+      "expected_purchases": 1.0015476424650445
+    },
+    {
+      "name": "r2_k2_small_b_1e2",
+      "k": 2,
+      "r": 1.5,
+      "alpha": 3.0,
+      "a": 0.8,
+      "b": 0.01,
+      "x": 0,
+      "tx": 0.0,
+      "t": 10.0,
+      "horizon": 10000.0,
+      "log_likelihood": -1.4322504504764735,
+      "p_alive": 1.0,
+      "expected_if_active": 1.1593413277004967,
+      "expected_purchases": 1.1593413277004967
+    },
+    {
+      "name": "r2_k1_conc_40",
+      "k": 1,
+      "r": 1.0,
+      "alpha": 1.0,
+      "a": 40.0,
+      "b": 40.0,
+      "x": 0,
+      "tx": 0.0,
+      "t": 1.0,
+      "horizon": 5000.0,
+      "log_likelihood": -0.6931471805599453,
+      "p_alive": 1.0,
+      "expected_if_active": 2.0239792510447567,
+      "expected_purchases": 2.0239792510447567
+    },
+    {
+      "name": "r2_k3_conc_50",
+      "k": 3,
+      "r": 1.5,
+      "alpha": 3.0,
+      "a": 50.0,
+      "b": 50.0,
+      "x": 0,
+      "tx": 0.0,
+      "t": 10.0,
+      "horizon": 20000.0,
+      "log_likelihood": -1.0167624794196568,
+      "p_alive": 1.0,
+      "expected_if_active": 2.02026455068649,
+      "expected_purchases": 2.02026455068649
+    },
+    {
+      "name": "r2_k1_conc_300",
+      "k": 1,
+      "r": 1.0,
+      "alpha": 1.0,
+      "a": 300.0,
+      "b": 300.0,
+      "x": 0,
+      "tx": 0.0,
+      "t": 1.0,
+      "horizon": 5000.0,
+      "log_likelihood": -0.6931471805599453,
+      "p_alive": 1.0,
+      "expected_if_active": 2.0017377198137143,
+      "expected_purchases": 2.0017377198137143
+    },
+    {
+      "name": "r2_k2_conc_300",
+      "k": 2,
+      "r": 1.5,
+      "alpha": 3.0,
+      "a": 300.0,
+      "b": 300.0,
+      "x": 0,
+      "tx": 0.0,
+      "t": 10.0,
+      "horizon": 20000.0,
+      "log_likelihood": -1.4322504504764735,
+      "p_alive": 1.0,
+      "expected_if_active": 2.0032280238408715,
+      "expected_purchases": 2.0032280238408715
+    },
+    {
+      "name": "r2_low_dropout_corner",
+      "k": 3,
+      "r": 1.5,
+      "alpha": 3.0,
+      "a": 6.15e-06,
+      "b": 8800000.0,
+      "x": 2,
+      "tx": 8.0,
+      "t": 10.0,
+      "horizon": 5000.0,
+      "log_likelihood": -5.336217624964494,
+      "p_alive": 0.9999999999991588,
+      "expected_if_active": 1078.8903926345931,
+      "expected_purchases": 1078.8903926336857
+    },
+    {
+      "name": "r2_k1_horizon_1e12",
+      "k": 1,
+      "r": 1.0,
+      "alpha": 1.0,
+      "a": 2.0,
+      "b": 3.0,
+      "x": 0,
+      "tx": 0.0,
+      "t": 1.0,
+      "horizon": 1000000000000.0,
+      "log_likelihood": -0.6931471805599453,
+      "p_alive": 1.0,
+      "expected_if_active": 3.999999999389491,
+      "expected_purchases": 3.999999999389491
+    },
+    {
+      "name": "r2_k3_horizon_1e12",
+      "k": 3,
+      "r": 1.5,
+      "alpha": 3.0,
+      "a": 0.8,
+      "b": 2.5,
+      "x": 2,
+      "tx": 8.0,
+      "t": 10.0,
+      "horizon": 1000000000000.0,
+      "log_likelihood": -5.576664618504339,
+      "p_alive": 0.7842426552581248,
+      "expected_if_active": 2972.879898430198,
+      "expected_purchases": 2331.4592253084024
+    }
+  ],
+  "cohort_cases": [
+    {
+      "name": "cohort_k1",
+      "k": 1,
+      "r": 0.8,
+      "alpha": 4.5,
+      "a": 0.7,
+      "b": 2.4,
+      "customers": [
+        {
+          "x": 0,
+          "tx": 0.0,
+          "t": 12.0
+        },
+        {
+          "x": 1,
+          "tx": 4.5,
+          "t": 12.0
+        },
+        {
+          "x": 1,
+          "tx": 12.0,
+          "t": 12.0
+        },
+        {
+          "x": 2,
+          "tx": 7.25,
+          "t": 12.0
+        },
+        {
+          "x": 3,
+          "tx": 9.5,
+          "t": 12.0
+        },
+        {
+          "x": 5,
+          "tx": 11.0,
+          "t": 12.0
+        },
+        {
+          "x": 0,
+          "tx": 0.0,
+          "t": 8.0
+        },
+        {
+          "x": 4,
+          "tx": 6.75,
+          "t": 8.0
+        }
+      ],
+      "cohort_log_likelihood": -44.440804937157125
+    },
+    {
+      "name": "cohort_k2",
+      "k": 2,
+      "r": 1.1,
+      "alpha": 3.2,
+      "a": 0.9,
+      "b": 2.8,
+      "customers": [
+        {
+          "x": 0,
+          "tx": 0.0,
+          "t": 12.0
+        },
+        {
+          "x": 1,
+          "tx": 4.5,
+          "t": 12.0
+        },
+        {
+          "x": 1,
+          "tx": 12.0,
+          "t": 12.0
+        },
+        {
+          "x": 2,
+          "tx": 7.25,
+          "t": 12.0
+        },
+        {
+          "x": 3,
+          "tx": 9.5,
+          "t": 12.0
+        },
+        {
+          "x": 5,
+          "tx": 11.0,
+          "t": 12.0
+        },
+        {
+          "x": 0,
+          "tx": 0.0,
+          "t": 8.0
+        },
+        {
+          "x": 4,
+          "tx": 6.75,
+          "t": 8.0
+        }
+      ],
+      "cohort_log_likelihood": -43.70066016457083
+    },
+    {
+      "name": "cohort_k3",
+      "k": 3,
+      "r": 1.5,
+      "alpha": 2.5,
+      "a": 1.0,
+      "b": 3.0,
+      "customers": [
+        {
+          "x": 0,
+          "tx": 0.0,
+          "t": 12.0
+        },
+        {
+          "x": 1,
+          "tx": 4.5,
+          "t": 12.0
+        },
+        {
+          "x": 1,
+          "tx": 12.0,
+          "t": 12.0
+        },
+        {
+          "x": 2,
+          "tx": 7.25,
+          "t": 12.0
+        },
+        {
+          "x": 3,
+          "tx": 9.5,
+          "t": 12.0
+        },
+        {
+          "x": 5,
+          "tx": 11.0,
+          "t": 12.0
+        },
+        {
+          "x": 0,
+          "tx": 0.0,
+          "t": 8.0
+        },
+        {
+          "x": 4,
+          "tx": 6.75,
+          "t": 8.0
+        }
+      ],
+      "cohort_log_likelihood": -43.20640947138183
+    },
+    {
+      "name": "cohort_k4",
+      "k": 4,
+      "r": 1.8,
+      "alpha": 2.1,
+      "a": 1.4,
+      "b": 3.5,
+      "customers": [
+        {
+          "x": 0,
+          "tx": 0.0,
+          "t": 12.0
+        },
+        {
+          "x": 1,
+          "tx": 4.5,
+          "t": 12.0
+        },
+        {
+          "x": 1,
+          "tx": 12.0,
+          "t": 12.0
+        },
+        {
+          "x": 2,
+          "tx": 7.25,
+          "t": 12.0
+        },
+        {
+          "x": 3,
+          "tx": 9.5,
+          "t": 12.0
+        },
+        {
+          "x": 5,
+          "tx": 11.0,
+          "t": 12.0
+        },
+        {
+          "x": 0,
+          "tx": 0.0,
+          "t": 8.0
+        },
+        {
+          "x": 4,
+          "tx": 6.75,
+          "t": 8.0
+        }
+      ],
+      "cohort_log_likelihood": -43.3629468284413
+    },
+    {
+      "name": "cohort_k5",
+      "k": 5,
+      "r": 2.2,
+      "alpha": 1.9,
+      "a": 0.6,
+      "b": 2.0,
+      "customers": [
+        {
+          "x": 0,
+          "tx": 0.0,
+          "t": 12.0
+        },
+        {
+          "x": 1,
+          "tx": 4.5,
+          "t": 12.0
+        },
+        {
+          "x": 1,
+          "tx": 12.0,
+          "t": 12.0
+        },
+        {
+          "x": 2,
+          "tx": 7.25,
+          "t": 12.0
+        },
+        {
+          "x": 3,
+          "tx": 9.5,
+          "t": 12.0
+        },
+        {
+          "x": 5,
+          "tx": 11.0,
+          "t": 12.0
+        },
+        {
+          "x": 0,
+          "tx": 0.0,
+          "t": 8.0
+        },
+        {
+          "x": 4,
+          "tx": 6.75,
+          "t": 8.0
+        }
+      ],
+      "cohort_log_likelihood": -42.830685476085755
+    }
+  ]
+}

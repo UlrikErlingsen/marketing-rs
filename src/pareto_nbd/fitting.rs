@@ -21,14 +21,14 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-use super::{
-    Error, History, Parameters, Prediction, TOTAL_ABOVE_LIMIT, error, finite, log_likelihood,
-    predict,
-};
+use super::derivatives::{self, Jet};
+use super::limit_forecast;
+use super::limits::{self, LimitModel};
+use super::screen::{self, SEARCH_BOX, Screen, WALL_MARGIN};
+use super::{Error, History, Parameters, Prediction, TOTAL_ABOVE_LIMIT, error, finite, predict};
 use crate::optimizer;
-use crate::{FitStatus, StallReason};
+use crate::{FitStatus, ModelLimit, StallReason};
 
-const BOUNDS: (f64, f64) = (-9., 9.);
 const STARTS: [[f64; 4]; 4] = [
     [0.5, 0.2, 0.5, 0.2],
     [1., 1., 1., 1.],
@@ -40,23 +40,13 @@ const MAX_ROW_EVALUATIONS: usize = 100_000_000;
 const NO_REPEAT_PURCHASE: &str = "Pareto/NBD fit needs at least one customer with a repeat purchase: \
      with no repeat purchase the data cannot separate the purchase rate from dropout. \
      Wait until some customers have bought again.";
-/// The total limit `r + x + s <= 10000` met at a point of the central differences around the search's best point,
-/// where the objective itself is finite. See the module documentation.
-const CHECK_PAST_LIMIT: &str = "Pareto/NBD fit cannot check its result: at the best point the search found, \
-     shape r plus shape s plus the largest repeat purchase count x is so close to 10,000, the largest total for \
-     which this crate evaluates the model, that the fit's numerical check of that point goes past it. Either a \
-     customer has nearly 10,000 repeat purchases, or r + s is so large that the fitted purchase rates or dropout \
-     rates barely vary between customers. The Pareto/NBD fit is experimental in this version; another model of \
-     this crate, such as BG/NBD, can be tried.";
-/// The total limit met at the point the fit qualifies itself. That happens only when the search found no point
-/// with a finite objective and returned its first start, where `r = s = 0.5`; a row of positive weight then has
-/// `0.5 + x + 0.5 > 10000`, so `x >= 10000`, and every point of the search region breaks the limit for that row.
+const ALL_REPEAT_AT_ZERO_RECENCY: &str = "Pareto/NBD fit needs at least one positive-weight customer \
+     with a repeat purchase at a positive last_repeat_age: when every repeat purchase occurs at age zero, \
+     the continuous-time purchase-rate scale alpha has no positive maximum.";
 const NO_POINT_WITHIN_LIMIT: &str = "Pareto/NBD fit cannot evaluate the model on these data: a customer with a \
      positive weight has 10,000 or more repeat purchases, so shape r plus that count plus shape s is above 10,000, \
      the largest total for which this crate evaluates the model, at every point the search can try. Check that x \
      counts one customer's repeat purchases.";
-/// The total limit met by a history given to [`Fit::predict`] or [`Fit::discounted_expected_purchases`], whose
-/// shapes the fit chose. A fit's shapes are at least `exp(-9)`, so the two shape limits never refuse there.
 const FITTED_TOTAL_ABOVE_LIMIT: &str = "Pareto/NBD fitted shapes r and s plus this customer's repeat purchase count \
      x exceed 10,000, the largest total for which this crate evaluates the model. Check that x counts one \
      customer's repeat purchases.";
@@ -70,28 +60,44 @@ fn fit_text(e: Error, text: &'static str) -> Error {
     }
 }
 
+/// Checked forecast returned by [`Fit::predict`] and [`Fit::discounted_expected_purchases`].
+///
+/// Under [`FitStatus::InteriorMaximum`], `value` is evaluated from [`Fit::parameters`] and
+/// `warning` is `None`. Under [`FitStatus::AtModelLimit`], `value` is evaluated from
+/// [`Fit::limit_model`] and `warning` names the [`ModelLimit`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
+#[cfg_attr(feature = "serde", derive(serde::Serialize))]
+pub struct FitForecast<T> {
+    /// Forecast value (a [`Prediction`] or discounted expected purchases `f64`).
+    pub value: T,
+    /// `None` at an interior maximum; `Some(limit)` when answered from [`Fit::limit_model`].
+    pub warning: Option<ModelLimit>,
+}
+
 /// The search diagnostics of a Pareto/NBD fit.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct Diagnostics {
-    /// The side of the search box of each log parameter, `ln r`, `ln alpha`, `ln s` and `ln beta`, with the
-    /// rates scaled by the largest observation age; a coordinate less than 1e-3 inside a bound counts as at it.
+    /// The side of the search box of each log parameter, `ln r`, `ln alpha`, `ln s` and `ln beta`,
+    /// with the rates scaled by the largest observation age; a coordinate less than `1e-3` inside
+    /// a bound counts as at it.
     pub bounds: [crate::Bound; 4],
-    /// Maximum absolute derivative of the mean negative log likelihood in the log parameters.
+    /// Maximum absolute analytic derivative of the mean log likelihood in the log parameters at
+    /// the returned full-model search point.
     pub score_max: f64,
-    /// Number of solver objective calls, including the final restart.
+    /// Number of solver objective calls across the search phases.
     ///
     /// This count is a diagnostic of this implementation, not part of the model.
-    /// It depends on the solver's details, for example on how it handles a
-    /// start where every point of the first simplex is outside numerical
-    /// support. Another implementation of the same model can report a different
-    /// count for the same parameters and likelihood.
     pub evaluations: usize,
 }
 
-/// Bounded unpenalized ML candidate. Fields are private so a checked forecast
-/// cannot be manufactured by editing public diagnostics or deserializing a fit.
+/// Bounded maximum-likelihood fit of the continuous-time Pareto/NBD model, with analytic-derivative
+/// Newton screening and five competing limit models.
+///
+/// Fields are private so a checked forecast cannot be manufactured by editing public diagnostics
+/// or deserializing a fit.
 ///
 /// ```compile_fail
 /// let mut fit = marketing::pareto_nbd::fit(&[marketing::pareto_nbd::History::new(1, 2., 4.)])?;
@@ -104,143 +110,219 @@ pub struct Diagnostics {
 pub struct Fit {
     parameters: Parameters,
     log_likelihood: f64,
+    search_log_likelihood: f64,
     status: FitStatus,
+    limit_model: Option<LimitModel>,
     diagnostics: Diagnostics,
 }
+
 impl Fit {
-    /// Parameters in the caller's original time unit.
+    /// Full-model search parameters in the caller's original time unit.
+    ///
+    /// When [`Fit::status`] is [`FitStatus::AtModelLimit`], these are the point where the full-model
+    /// search stopped, not the kept model's estimates; inspect [`Fit::limit_model`] for the kept
+    /// limit model's parameters.
     pub fn parameters(&self) -> Parameters {
         self.parameters
     }
-    /// Total weighted ordered-history log likelihood in the caller's units.
+
+    /// Total frequency-weighted ordered-history log likelihood in caller time units of what the fit
+    /// keeps: the kept [`LimitModel`]'s total log likelihood under [`FitStatus::AtModelLimit`], or
+    /// the full-model total log likelihood at [`Fit::parameters`] otherwise.
     pub fn log_likelihood(&self) -> f64 {
         self.log_likelihood
     }
-    /// How the search ended: [`FitStatus::BoxLimited`] when a log parameter is less than 1e-3 inside a bound,
-    /// otherwise [`FitStatus::Stalled`]`(`[`StallReason::SolverExhausted`]`)` when the solver did not converge,
-    /// otherwise [`FitStatus::Stalled`]`(`[`StallReason::Nonstationary`]`)` when the largest score is above
-    /// 2e-5, otherwise [`FitStatus::InteriorMaximum`].
+
+    /// Total frequency-weighted ordered-history log likelihood at [`Fit::parameters`], the point
+    /// where the full-model search stopped. Equals [`Fit::log_likelihood`] whenever
+    /// [`Fit::limit_model`] is `None`.
+    pub fn search_log_likelihood(&self) -> f64 {
+        self.search_log_likelihood
+    }
+
+    /// How the fit ended: [`FitStatus::AtModelLimit`] when one of the five limit models achieves a
+    /// strictly higher weighted mean log likelihood than the full-model search point; otherwise
+    /// [`FitStatus::InteriorMaximum`] when the analytic-derivative Newton screen passes; otherwise
+    /// [`FitStatus::BoxLimited`] when the wall test accepts a boundary point; otherwise
+    /// [`FitStatus::Stalled`] with the matching [`StallReason`].
     pub fn status(&self) -> FitStatus {
         self.status
     }
-    /// The bound sides, the largest score and the evaluation count.
+
+    /// The kept limit model in caller time units when [`Fit::status`] is
+    /// [`FitStatus::AtModelLimit`], or `None` otherwise.
+    pub fn limit_model(&self) -> Option<LimitModel> {
+        self.limit_model
+    }
+
+    /// The bound sides, the largest exact score magnitude, and the evaluation count.
     pub fn diagnostics(&self) -> &Diagnostics {
         &self.diagnostics
     }
-    /// Whether the status is [`FitStatus::InteriorMaximum`], so that the checked methods answer.
+
+    /// Whether the checked forecast methods ([`Fit::predict`] and
+    /// [`Fit::discounted_expected_purchases`]) answer: `true` for [`FitStatus::InteriorMaximum`]
+    /// and [`FitStatus::AtModelLimit`].
     pub fn is_qualified(&self) -> bool {
         self.status.is_qualified()
     }
+
     /// Whether the search reached an interior maximum ([`FitStatus::InteriorMaximum`]).
     pub fn converged(&self) -> bool {
         self.status == FitStatus::InteriorMaximum
     }
-    /// Predict only when this immutable candidate has qualified as converged.
+
+    /// Checked forecast for one customer history over `horizon` time units.
     ///
-    /// Returns "checked forecast requires a converged interior stationary fit" for
-    /// a candidate that did not qualify, and otherwise every error of
-    /// [`super::predict`] with one change of text: a history whose `r + x + s`
-    /// with the fitted shapes is above 10,000 refuses with "Pareto/NBD fitted
-    /// shapes r and s plus this customer's repeat purchase count x exceed 10,000,
-    /// the largest total for which this crate evaluates the model. Check that x
-    /// counts one customer's repeat purchases." The same inputs refuse and
-    /// answer as in [`super::predict`], with the same bits.
-    pub fn predict(&self, h: History, horizon: f64) -> Result<Prediction, Error> {
-        if !self.is_qualified() {
-            return Err(crate::Error::not_qualified_with(
-                "checked forecast requires a converged interior stationary fit",
+    /// An interior maximum uses [`Fit::parameters`] and carries no warning. At a model
+    /// limit the value comes from [`Fit::limit_model`] and the warning names the limit.
+    ///
+    /// # Errors
+    ///
+    /// - [`FitNotQualified`](crate::ErrorKind::FitNotQualified) before input validation
+    ///   for any other fit status.
+    /// - [`InvalidInput`](crate::ErrorKind::InvalidInput) for an invalid history or
+    ///   a negative or nonfinite horizon.
+    /// - [`InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) if arithmetic
+    ///   is nonfinite or integration fails its accuracy check. At an interior maximum
+    ///   this also covers unsupported time ratios and `(r + repeat_purchases) + s > 10_000`,
+    ///   including every count of 10,000 or more. The limit models have no such count cap.
+    /// - [`WorkLimit`](crate::ErrorKind::WorkLimit) if the interior likelihood integral
+    ///   exhausts its panel budget. Limit forecasts use a different integral.
+    /// - [`BelowNormal`](crate::ErrorKind::BelowNormal) at an interior maximum when
+    ///   the active probability or a positive-horizon purchase mean rounds to zero.
+    pub fn predict(&self, h: History, horizon: f64) -> Result<FitForecast<Prediction>, Error> {
+        match (self.status, self.limit_model) {
+            (FitStatus::InteriorMaximum, None) => {
+                let value = predict(self.parameters, h, horizon)
+                    .map_err(|e| fit_text(e, FITTED_TOTAL_ABOVE_LIMIT))?;
+                Ok(FitForecast {
+                    value,
+                    warning: None,
+                })
+            }
+            (FitStatus::AtModelLimit(limit), Some(model)) => {
+                let value = limit_forecast::predict(model, h, horizon)?;
+                Ok(FitForecast {
+                    value,
+                    warning: Some(limit),
+                })
+            }
+            _ => Err(crate::Error::not_qualified_with(
+                "checked forecast requires a qualified interior or limit-model fit",
                 self.status,
-            ));
+            )),
         }
-        predict(self.parameters, h, horizon).map_err(|e| fit_text(e, FITTED_TOTAL_ABOVE_LIMIT))
     }
-    /// Discounted expected transactions only when this candidate has qualified as converged.
+
+    /// Checked continuous-time discounted expected transactions (DET) for one customer history at
+    /// continuous discount rate `continuous_rate > 0`.
     ///
-    /// Returns "checked forecast requires a converged interior stationary fit" for
-    /// a candidate that did not qualify, and otherwise every error of
-    /// [`super::discounted_expected_purchases`] with one change of text: a
-    /// history whose `r + x + s` with the fitted shapes is above 10,000 refuses
-    /// with "Pareto/NBD fitted shapes r and s plus this customer's repeat purchase
-    /// count x exceed 10,000, the largest total for which this crate evaluates the
-    /// model. Check that x counts one customer's repeat purchases." The same inputs
-    /// refuse and answer as in [`super::discounted_expected_purchases`], with
-    /// the same bits.
+    /// An interior maximum uses [`Fit::parameters`] and carries no warning. At a model
+    /// limit the value comes from [`Fit::limit_model`] and the warning names the limit.
+    ///
+    /// # Errors
+    ///
+    /// - [`FitNotQualified`](crate::ErrorKind::FitNotQualified) before input validation
+    ///   for any other fit status.
+    /// - [`InvalidInput`](crate::ErrorKind::InvalidInput) for an invalid history or
+    ///   a nonpositive or nonfinite continuous rate.
+    /// - [`InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) if arithmetic
+    ///   is nonfinite or integration fails its accuracy check. At an interior maximum
+    ///   this also covers unsupported time ratios and `(r + repeat_purchases) + s > 10_000`,
+    ///   including every count of 10,000 or more. The limit models have no such count cap.
+    /// - [`WorkLimit`](crate::ErrorKind::WorkLimit) if the interior likelihood integral
+    ///   exhausts its panel budget. Limit forecasts use a different integral.
+    /// - [`OutOfRange`](crate::ErrorKind::OutOfRange) for an unsupported exponential
+    ///   integral argument, including a finite `rate * (beta + observed_age)` outside
+    ///   `2^-1000..=2^1000` for a gamma dropout rate. At an interior maximum this
+    ///   also covers overflow of the product and a result outside the positive normal range.
     pub fn discounted_expected_purchases(
         &self,
         h: History,
         continuous_rate: f64,
-    ) -> Result<f64, Error> {
-        if !self.is_qualified() {
-            return Err(crate::Error::not_qualified_with(
-                "checked forecast requires a converged interior stationary fit",
+    ) -> Result<FitForecast<f64>, Error> {
+        match (self.status, self.limit_model) {
+            (FitStatus::InteriorMaximum, None) => {
+                let value =
+                    super::discounted_expected_purchases(self.parameters, h, continuous_rate)
+                        .map_err(|e| fit_text(e, FITTED_TOTAL_ABOVE_LIMIT))?;
+                Ok(FitForecast {
+                    value,
+                    warning: None,
+                })
+            }
+            (FitStatus::AtModelLimit(limit), Some(model)) => {
+                let value =
+                    limit_forecast::discounted_expected_purchases(model, h, continuous_rate)?;
+                Ok(FitForecast {
+                    value,
+                    warning: Some(limit),
+                })
+            }
+            _ => Err(crate::Error::not_qualified_with(
+                "checked forecast requires a qualified interior or limit-model fit",
                 self.status,
-            ));
+            )),
         }
-        super::discounted_expected_purchases(self.parameters, h, continuous_rate)
-            .map_err(|e| fit_text(e, FITTED_TOTAL_ABOVE_LIMIT))
     }
-}
-fn objective(z: [f64; 4], rows: &[History], total: f64) -> Result<f64, Error> {
-    let p = Parameters::from_log(z);
-    let mut sum = 0.;
-    let mut correction = 0.;
-    for &h in rows {
-        if h.weight == 0. {
-            continue;
-        }
-        let term = -(h.weight / total) * log_likelihood(p, h)?;
-        let next = sum + term;
-        correction += if sum.abs() >= term.abs() {
-            (sum - next) + term
-        } else {
-            (term - next) + sum
-        };
-        sum = next;
-    }
-    finite(sum + correction)
-}
-fn qualify(
-    z: [f64; 4],
-    converged: bool,
-    rows: &[History],
-    total: f64,
-) -> Result<(FitStatus, f64, f64), Error> {
-    let cost = objective(z, rows, total).map_err(|e| fit_text(e, NO_POINT_WITHIN_LIMIT))?;
-    let mut score: f64 = 0.;
-    // Two central-difference scales must agree. This is a separate evaluation
-    // of the actual objective, never the solver's nonfinite objective value.
-    for axis in 0..4 {
-        let mut derivatives = [0.; 2];
-        for (j, step) in [1e-4, 5e-5].into_iter().enumerate() {
-            let (mut plus, mut minus) = (z, z);
-            plus[axis] += step;
-            minus[axis] -= step;
-            let check = |z| objective(z, rows, total).map_err(|e| fit_text(e, CHECK_PAST_LIMIT));
-            derivatives[j] = (check(plus)? - check(minus)?) / (2. * step);
-        }
-        if (derivatives[0] - derivatives[1]).abs() > 2e-6 {
-            return Err(crate::Error::precision("fit score accuracy unsupported"));
-        }
-        score = score.max(derivatives[1].abs());
-    }
-    let status = if z
-        .iter()
-        .any(|v| *v < BOUNDS.0 + 1e-3 || *v > BOUNDS.1 - 1e-3)
-    {
-        FitStatus::BoxLimited
-    } else if !converged {
-        FitStatus::Stalled(StallReason::SolverExhausted)
-    } else if score > 2e-5 {
-        FitStatus::Stalled(StallReason::Nonstationary)
-    } else {
-        FitStatus::InteriorMaximum
-    };
-    Ok((status, score, cost))
 }
 
-/// The checks of [`fit`] before its search, in its order, with the total weight, the time scale and the
-/// scaled rows they produce.
-fn admit(rows: &[History]) -> Result<(f64, f64, Vec<History>), Error> {
+/// Pool identical `(repeat_purchases, last_repeat_age, observed_age)` rows with positive weights
+/// in deterministic sorted order, returning `(pooled_scaled_rows, normalized_shares)`.
+///
+/// The stable sort preserves the deterministic order from admission within each
+/// scaled history. Pooling reduces the work but can change rounding.
+fn pool_scaled(scaled: &[History]) -> Result<(Vec<History>, Vec<f64>), Error> {
+    let mut active: Vec<History> = scaled.iter().copied().filter(|h| h.weight > 0.0).collect();
+    active.sort_by(|a, b| {
+        a.repeat_purchases
+            .cmp(&b.repeat_purchases)
+            .then_with(|| a.last_repeat_age.total_cmp(&b.last_repeat_age))
+            .then_with(|| a.observed_age.total_cmp(&b.observed_age))
+    });
+    let mut pooled: Vec<History> = Vec::with_capacity(active.len());
+    for h in active {
+        if let Some(last) = pooled.last_mut()
+            && last.repeat_purchases == h.repeat_purchases
+            && last.last_repeat_age.to_bits() == h.last_repeat_age.to_bits()
+            && last.observed_age.to_bits() == h.observed_age.to_bits()
+        {
+            last.weight += h.weight;
+        } else {
+            pooled.push(h);
+        }
+    }
+    let max_w = pooled.iter().map(|h| h.weight).fold(0.0_f64, f64::max);
+    if !max_w.is_finite() || max_w <= 0.0 {
+        return Err(error("fit weights require finite positive total"));
+    }
+    let ratios: Vec<f64> = pooled.iter().map(|h| h.weight / max_w).collect();
+    let ratio_sum: f64 = ratios.iter().sum();
+    if !ratio_sum.is_finite() || ratio_sum <= 0.0 {
+        return Err(error("fit weights require finite positive total"));
+    }
+    let shares: Vec<f64> = ratios.into_iter().map(|r| r / ratio_sum).collect();
+    Ok((pooled, shares))
+}
+
+fn ordered_histories(rows: &[History]) -> Result<Vec<History>, Error> {
+    let mut rows = rows.to_vec();
+    for h in &rows {
+        h.validate()?;
+    }
+    rows.sort_unstable_by(|a, b| {
+        a.repeat_purchases
+            .cmp(&b.repeat_purchases)
+            .then_with(|| a.last_repeat_age.total_cmp(&b.last_repeat_age))
+            .then_with(|| a.observed_age.total_cmp(&b.observed_age))
+            .then_with(|| a.weight.total_cmp(&b.weight))
+    });
+    Ok(rows)
+}
+
+// Keep the same order for admission, pooling and both caller-unit totals.
+fn admit(rows: &[History]) -> Result<(Vec<History>, f64, Vec<History>), Error> {
     if rows.is_empty() {
         return Err(error("fit requires customers"));
     }
@@ -249,10 +331,10 @@ fn admit(rows: &[History]) -> Result<(f64, f64, Vec<History>), Error> {
             "fit customer resource limit exceeded",
         ));
     }
+    let rows = ordered_histories(rows)?;
     let mut total = 0.;
     let mut scale: f64 = 0.;
-    for &h in rows {
-        h.validate()?;
+    for h in &rows {
         total += h.weight;
         if h.weight > 0. {
             scale = scale.max(h.observed_age);
@@ -274,164 +356,331 @@ fn admit(rows: &[History]) -> Result<(f64, f64, Vec<History>), Error> {
     for h in &scaled {
         h.validate()?;
     }
+    // Check per-customer time-ratio support and 10,000 repeat count limit on positive-weight rows.
+    for &h in &scaled {
+        if h.weight > 0. {
+            if h.repeat_purchases >= 10_000 {
+                return Err(crate::Error::precision(NO_POINT_WITHIN_LIMIT));
+            }
+            if h.observed_age < 1e-150 {
+                return Err(crate::Error::precision(
+                    "time ratios exceed supported numerical accuracy",
+                ));
+            }
+        }
+    }
     // With no repeat purchase the likelihood rises toward one as the purchase rate
     // falls to zero, whatever the dropout parameters, so it has no interior maximum.
     if !rows.iter().any(|h| h.weight > 0. && h.repeat_purchases > 0) {
         return Err(error(NO_REPEAT_PURCHASE));
     }
-    Ok((total, scale, scaled))
+    // When every positive-weight repeat purchase occurs at last_repeat_age == 0,
+    // the ordered-history density grows without bound as alpha -> 0+, so no finite
+    // positive maximum exists.
+    if !scaled
+        .iter()
+        .any(|h| h.weight > 0. && h.repeat_purchases > 0 && h.last_repeat_age > 0.)
+    {
+        return Err(crate::Error::not_identified(ALL_REPEAT_AT_ZERO_RECENCY));
+    }
+    Ok((rows, scale, scaled))
 }
 
-/// Run the checks that [`fit`] runs before its search, in its order: at least one row and at most 20,000
-/// ([`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit) above that), every row valid by
-/// [`History::validate`], a finite positive total weight, every row still valid after the times are divided
-/// by the largest observation age, and a repeat purchase in some row with a positive weight. The other
-/// refusals are [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput).
+/// Check the histories in the order used before [`fit`] starts its search.
+///
+/// # Errors
+///
+/// - [`InvalidInput`](crate::ErrorKind::InvalidInput) for empty input, an invalid row
+///   before or after scaling by the largest positive-weight observation age, a nonfinite
+///   or nonpositive total weight, or no repeat purchase among positive-weight rows.
+/// - [`WorkLimit`](crate::ErrorKind::WorkLimit) for more than 20,000 rows, including zero weights.
+/// - [`InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) if a positive-weight
+///   row has at least 10,000 repeats or a scaled observation age below `1e-150`.
+/// - [`NotIdentified`](crate::ErrorKind::NotIdentified) when positive-weight repeat
+///   purchasers exist but all their scaled last repeat ages are zero.
 pub fn validate_histories(rows: &[History]) -> Result<(), Error> {
     admit(rows).map(|_| ())
 }
 
-/// The total weighted log likelihood of `rows` at `p`, summed as [`fit`] sums [`Fit::log_likelihood`]: the
-/// weight times [`log_likelihood`](super::log_likelihood) for every row with a positive weight, in the order
-/// of the rows. At the parameters of a fit it equals [`Fit::log_likelihood`] bit for bit.
+/// The total weighted log likelihood of `rows` at `p`, summed over every row with a positive
+/// weight, in the same history and weight order as [`fit`].
 ///
-/// It refuses invalid parameters, no rows, a row that [`History::validate`] refuses, and rows of which none
-/// has a positive weight, with [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput); a row whose
-/// likelihood refuses, with that error; and a total that is not finite, with
-/// [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision). It does not run the
-/// further checks of [`validate_histories`], which concern the search.
+/// This function skips the search checks of [`validate_histories`].
+///
+/// # Errors
+///
+/// - [`InvalidInput`](crate::ErrorKind::InvalidInput) for invalid parameters, an empty
+///   slice, any invalid row or no positive weight.
+/// - [`InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) for a nonfinite
+///   total or a positive-weight row outside the shape, time or accuracy limits of [`log_likelihood`](super::log_likelihood).
+/// - [`WorkLimit`](crate::ErrorKind::WorkLimit) if the likelihood integral for a
+///   positive-weight row exhausts its panel budget.
 pub fn total_log_likelihood(p: Parameters, rows: &[History]) -> Result<f64, Error> {
     p.validate()?;
     if rows.is_empty() {
         return Err(error("fit requires customers"));
     }
-    for &h in rows {
-        h.validate()?;
-    }
+    let rows = ordered_histories(rows)?;
     if !rows.iter().any(|h| h.weight > 0.) {
         return Err(error("fit weights require finite positive total"));
     }
-    caller_total(p, rows)
-}
-
-/// The weighted total in the caller's units, as the fit reports it.
-fn caller_total(p: Parameters, rows: &[History]) -> Result<f64, Error> {
+    let max_x = rows
+        .iter()
+        .filter(|h| h.weight > 0.)
+        .map(|h| h.repeat_purchases)
+        .max()
+        .unwrap_or(0);
+    let cache = super::LikelihoodCache::new(p, max_x);
     let mut ll = 0.;
-    for &h in rows {
+    for h in rows {
         if h.weight > 0. {
-            ll += h.weight * log_likelihood(p, h)?;
+            ll += h.weight * super::row_ll_cached(&cache, h)?;
         }
     }
     finite(ll)
 }
 
-/// Four deterministic starts, with max observation age scaled to one. Bounds
-/// exp(-9)..exp(9) apply to shapes and scaled rate parameters. A returned
-/// candidate can fail qualification; only `Fit::predict` accepts qualified fits.
+/// Fit the continuous-time Pareto/NBD model with analytic-derivative trust-region Newton screening
+/// and five competing limit models (`NoDropout`, `CommonPurchaseRate`, `CommonDropout`,
+/// `CommonPurchaseAndNoDropout`, and `CommonPurchaseAndCommonDropout`).
 ///
-/// Identical customer histories (`(x, tx, T)`) can be pooled into one [`History`] whose
-/// [`weight`](History::weight) is their count: in exact arithmetic a weighted row equals
-/// separate unit-weight rows, so pooling changes the fit only by rounding while keeping row
-/// counts within the 20,000-row limit.
+/// Observation ages are scaled by the largest positive-weight `observed_age` during search so
+/// the objective has the same maximizer in rescaled units in exact arithmetic. Identical
+/// scaled histories are pooled before the search. Rows are sorted by history and then by
+/// weight before summing. Customers with the same `(x, tx, T)` history can also share one
+/// [`History`] whose [`weight`](History::weight) is their count: in exact arithmetic a weighted
+/// row equals separate unit-weight rows, so pooling can help meet the 20,000-row limit.
+/// The search box in scaled log parameters is `[-16, 8.5]`, accommodating short-session
+/// (minutes-apart) histories while letting the five limit models handle diverging purchase or
+/// dropout shapes (`r -> infinity`, `s -> infinity`) and zero dropout (`s / beta -> 0`)
+/// analytically.
 ///
-/// This fit is experimental in this version; the module documentation, under
-/// [Status of the fit](super#status-of-the-fit), says what its statuses mean
-/// and how often each occurred on synthetic customer bases.
+/// Checked forecasts ([`Fit::predict`] and [`Fit::discounted_expected_purchases`]) answer at both
+/// [`FitStatus::InteriorMaximum`] and [`FitStatus::AtModelLimit`] (with a warning naming the
+/// limit) and refuse all other statuses.
 ///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput): empty `rows`, any invalid
 ///   row (including zero-weight rows), non-positive or nonfinite total weight, time scaling
-///   underflow, or no positive-weight row with a repeat purchase.
+///   underflow, no positive-weight row with a repeat purchase, or time-rescaled interior parameters
+///   falling outside [`Parameters::validate`] range.
+/// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified): every positive-weight repeat
+///   purchaser has a `last_repeat_age` of zero, as supplied or after the ages are divided by the
+///   largest `observed_age` among the positive-weight rows (a positive subnormal age can scale
+///   to zero).
 /// - [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit): `rows.len() > 20_000` including
 ///   zero-weight rows (returned with `"fit customer resource limit exceeded"`; pool identical
-///   histories to stay within this row limit), evaluation count exceeding
-///   `min(40_000, 100_000_000 / rows.len())`, or the likelihood's quadrature at a checked point
-///   exhausting its work budget.
-/// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange): the likelihood's quadrature
-///   interval or result at a checked point leaves its supported range.
-/// - [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision): the
-///   likelihood at a checked point refuses for precision (for `r + x + s` above 10,000 with
-///   one of the two messages quoted in the [module documentation](super#fitting)),
-///   central-difference score steps disagree beyond `2e-6`, the re-evaluation or the
-///   time-scaling likelihood check disagrees, or the time-rescaled parameters, the total log
-///   likelihood or the time-scaling check value is not finite.
+///   histories to stay within this row limit), or evaluation count exceeding
+///   `min(40_000, 100_000_000 / pooled.len().max(1))`.
+/// - [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision): any
+///   positive-weight row has `repeat_purchases >= 10_000`, scaled `observed_age < 1e-150`, rescaled
+///   `alpha` or `beta` overflows `f64`, or the search derivatives or either total log likelihood in
+///   caller units cannot be evaluated to finite precision.
+/// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange): the time-rescaled winning limit-model
+///   parameters leave positive finite `f64` range.
 pub fn fit(rows: &[History]) -> Result<Fit, Error> {
-    let (total, scale, scaled) = admit(rows)?;
-    let mut evaluations = 0;
-    let mut exhausted = false;
-    // The shared counted search, as in the other fitted models. Its overflow-edge
-    // refusal does not apply: the objective sums `(weight / total) * ll`, so no
-    // weight can make an evaluated value overflow. Scaling every weight by the
-    // same power of two leaves every evaluated value unchanged while each scaled
-    // weight stays a normal number and the total and the reported likelihood
-    // stay finite.
-    let (mut solution, _) =
-        optimizer::minimize_counted(&STARTS.map(|s| s.map(f64::ln)), BOUNDS, |z| {
-            evaluations += 1;
-            if evaluations > MAX_EVALUATIONS || evaluations > MAX_ROW_EVALUATIONS / rows.len() {
-                exhausted = true;
-                return f64::INFINITY;
-            }
-            objective(z, &scaled, total).unwrap_or(f64::INFINITY)
-        });
-    if exhausted {
-        return Err(crate::Error::work_limit(
-            "fit work resource limit exhausted",
-        ));
-    }
-    // Re-start around the best point to escape a collapsed/clipped simplex.
-    // This uses the same immutable bounds and objective, without a regularisation
-    // penalty.
-    let (polish, _) = optimizer::minimize_counted(&[solution.x], BOUNDS, |z| {
-        evaluations += 1;
-        if evaluations > MAX_EVALUATIONS || evaluations > MAX_ROW_EVALUATIONS / rows.len() {
-            exhausted = true;
-            return f64::INFINITY;
+    let (rows, scale, scaled) = admit(rows)?;
+    let (pooled, shares) = pool_scaled(&scaled)?;
+
+    // 1. Fit all five exact limit models on the pooled scaled histories.
+    let limit_fits = limits::fit_all_limits(&pooled, &shares);
+
+    // 2. Build deterministic multi-start seeds: classic starts, data-scaled inter-purchase gap
+    //    starts (covering short-session / minutes-apart bases without crawling across 10+ log
+    //    units), and near-limit warm starts from the five fitted limit models.
+    let mut sum_w_tx = 0.0;
+    let mut sum_w_x = 0.0;
+    for (&h, &w) in pooled.iter().zip(&shares) {
+        if w > 0.0 && h.repeat_purchases > 0 {
+            sum_w_tx += w * h.last_repeat_age;
+            sum_w_x += w * f64::from(h.repeat_purchases);
         }
-        objective(z, &scaled, total).unwrap_or(f64::INFINITY)
-    });
-    if exhausted {
+    }
+    let gap0 = (sum_w_tx / sum_w_x.max(1e-12)).clamp(1e-6, 1.0);
+    let mut newton_seeds: Vec<[f64; 4]> = STARTS.iter().map(|s| s.map(f64::ln)).collect();
+    newton_seeds.push([
+        0.8_f64.ln(),
+        gap0.ln(),
+        0.8_f64.ln(),
+        (gap0 * 3.0).min(1.0).ln(),
+    ]);
+    newton_seeds.push([
+        0.5_f64.ln(),
+        (gap0 * 0.5).max(1e-6).ln(),
+        0.5_f64.ln(),
+        (gap0 * 0.5).max(1e-6).ln(),
+    ]);
+    newton_seeds.extend(limits::near_limit_starts(&limit_fits, SEARCH_BOX));
+
+    let eval_budget = MAX_EVALUATIONS.min(MAX_ROW_EVALUATIONS / pooled.len().max(1));
+    let evaluations = std::cell::Cell::new(0usize);
+    let exhausted = std::cell::Cell::new(false);
+    let bump_eval = || -> bool {
+        let next = evaluations.get().saturating_add(1);
+        evaluations.set(next);
+        if next > eval_budget {
+            exhausted.set(true);
+            false
+        } else {
+            true
+        }
+    };
+
+    let eval_val = |z: [f64; 4]| -> Option<f64> {
+        if !bump_eval() {
+            return None;
+        }
+        derivatives::eval_full_mean_ll(&pooled, &shares, z)
+    };
+    let eval_jet = |z: [f64; 4]| -> Option<Jet<4>> {
+        if !bump_eval() {
+            return None;
+        }
+        let (v, d) = derivatives::eval_full_mean_jet(&pooled, &shares, z)?;
+        Some(Jet {
+            v,
+            g: d.score,
+            h: d.hessian,
+        })
+    };
+
+    let mut best_z = newton_seeds[0];
+    let mut best_mean = f64::NEG_INFINITY;
+    for seed in newton_seeds {
+        if exhausted.get() {
+            break;
+        }
+        if let Some((z_pol, mean_pol)) =
+            limits::newton_maximize(seed, SEARCH_BOX, 35, &eval_val, &eval_jet)
+            && mean_pol.is_finite()
+            && mean_pol > best_mean
+        {
+            best_z = z_pol;
+            best_mean = mean_pol;
+        }
+    }
+    if exhausted.get() {
         return Err(crate::Error::work_limit(
             "fit work resource limit exhausted",
         ));
     }
-    if polish.cost < solution.cost {
-        solution = polish;
+
+    // 3. If Newton did not reach either a limit-model winner or a strictly interior stationary
+    //    point, run a bounded Nelder-Mead fallback from the best point and polish once more.
+    let needs_nm = if best_mean.is_finite() {
+        let lim_wins = limits::choose_limit(&limit_fits, best_mean).is_some();
+        if lim_wins {
+            false
+        } else if let Some((_, d_chk)) = derivatives::eval_full_mean_jet(&pooled, &shares, best_z) {
+            let on_wall = screen::on_a_wall(best_z, &d_chk);
+            let scr = screen::newton(best_z, &d_chk, &[0, 1, 2, 3]);
+            on_wall || scr != Screen::Pass
+        } else {
+            true
+        }
+    } else {
+        true
+    };
+
+    if needs_nm {
+        let nm_starts = [best_z, [0.8_f64.ln(), gap0.ln(), 0.8_f64.ln(), gap0.ln()]];
+        let (solution, _) = optimizer::minimize_counted(&nm_starts, SEARCH_BOX, |z| {
+            eval_val(z).map_or(f64::INFINITY, |ll| -ll)
+        });
+        if exhausted.get() {
+            return Err(crate::Error::work_limit(
+                "fit work resource limit exhausted",
+            ));
+        }
+        let polish = limits::newton_maximize(solution.x, SEARCH_BOX, 25, &eval_val, &eval_jet);
+        if exhausted.get() {
+            return Err(crate::Error::work_limit(
+                "fit work resource limit exhausted",
+            ));
+        }
+        if let Some((z_pol, mean_pol)) = polish
+            && mean_pol.is_finite()
+            && mean_pol > best_mean
+        {
+            best_z = z_pol;
+        } else if let Some(nm_mean) = derivatives::eval_full_mean_ll(&pooled, &shares, solution.x)
+            && nm_mean.is_finite()
+            && nm_mean > best_mean
+        {
+            best_z = solution.x;
+        }
     }
-    let (status, score_max, cost) = qualify(solution.x, solution.converged, &scaled, total)?;
-    let bounds = crate::Bound::of(solution.x, BOUNDS, 1e-3, false);
-    if (cost - solution.cost).abs() > 1e-10 * (1. + cost.abs()) {
-        return Err(crate::Error::precision(
-            "solver objective re-evaluation disagrees",
-        ));
-    }
-    let scaled_p = Parameters::from_log(solution.x);
+    let evaluations = evaluations.get();
+
+    // 4. Evaluate exact derivatives at the winning full-model point.
+    let (best_mean, derivs) = derivatives::eval_full_mean_jet(&pooled, &shares, best_z)
+        .ok_or_else(|| {
+            crate::Error::precision(
+                "Pareto/NBD exact derivatives could not be evaluated at fit point",
+            )
+        })?;
+
+    let score_max = derivs.score.iter().map(|g| g.abs()).fold(0.0_f64, f64::max);
+    let bounds = crate::Bound::of(best_z, SEARCH_BOX, WALL_MARGIN, false);
+
+    // 5. Compete the best full-model point against all five fitted limit models.
+    let kept_limit = limits::choose_limit(&limit_fits, best_mean);
+
+    let scaled_p = Parameters::from_log(best_z);
     let parameters = Parameters {
         alpha: finite(scaled_p.alpha * scale)?,
         beta: finite(scaled_p.beta * scale)?,
         ..scaled_p
     };
     parameters.validate()?;
-    // Re-evaluate in caller units and retain the density Jacobian. Do not
-    // substitute the optimizer's normalized objective for total likelihood.
-    let ll = caller_total(parameters, rows)?;
-    let expected = finite(
-        -total * cost
-            - rows
-                .iter()
-                .map(|h| h.weight * f64::from(h.repeat_purchases) * scale.ln())
-                .sum::<f64>(),
-    )?;
-    if (ll - expected).abs() > 1e-9 * (1. + ll.abs()) {
-        return Err(crate::Error::precision(
-            "fit likelihood time scaling disagrees",
-        ));
-    }
+
+    let search_log_likelihood = derivatives::caller_total_ll(parameters, &rows)?;
+
+    let (status, limit_model, log_likelihood) = if let Some(lf) = kept_limit {
+        let unscaled = lf.model.unscale(scale);
+        if !unscaled.is_finite_valid() {
+            return Err(crate::Error::out_of_range(
+                "Pareto/NBD limit model parameters overflowed finite binary64 in caller units",
+            ));
+        }
+        let lim_ll = limits::caller_total_limit_ll(unscaled, &rows).ok_or_else(|| {
+            crate::Error::precision("Pareto/NBD limit model log likelihood could not be evaluated")
+        })?;
+        (
+            FitStatus::AtModelLimit(unscaled.limit()),
+            Some(unscaled),
+            lim_ll,
+        )
+    } else {
+        // 6. Screen the full-model point with the shared exact Newton screen and wall test.
+        let status = match screen::newton(best_z, &derivs, &[0, 1, 2, 3]) {
+            Screen::Pass => FitStatus::InteriorMaximum,
+            Screen::NotFinite => FitStatus::Stalled(StallReason::NonfiniteObjective),
+            Screen::Unreliable => {
+                if screen::on_a_wall(best_z, &derivs) {
+                    FitStatus::BoxLimited
+                } else {
+                    FitStatus::Stalled(StallReason::UnstableScore)
+                }
+            }
+            Screen::Indefinite | Screen::Moves => {
+                if screen::on_a_wall(best_z, &derivs) {
+                    FitStatus::BoxLimited
+                } else {
+                    FitStatus::Stalled(StallReason::Nonstationary)
+                }
+            }
+        };
+        (status, None, search_log_likelihood)
+    };
+
     Ok(Fit {
         parameters,
-        log_likelihood: ll,
+        log_likelihood,
+        search_log_likelihood,
         status,
+        limit_model,
         diagnostics: Diagnostics {
             bounds,
             score_max,

@@ -152,7 +152,7 @@ STUDY/after STUDY/cohorts.tsv time c00000 c00001 c00002 c00003 c00005 c00007 c00
 
 ## Recorded run, 2026-12-05
 
-Linux x86-64, rustc 1.100.1, release builds. "Before" is the library whose checked forecasts refuse every fit at a
+Linux x86-64, rustc 1.100.1, release builds. "Before" is a set of checked forecasts that refuse every fit at a
 model limit; "after" answers from the kept limit model with a warning. The 3,000 cohorts of seed 20261205, twelve
 forecasts each (survival at periods 1, 12 and 120, retention at 1, 2 and 12, the expected lifetime, the duration
 probability at 1 and 12, the discounted lifetime at `d = 0.01`, the residual value at `d = 0.01` before renewal 12, and
@@ -167,7 +167,8 @@ probability at 1 and 12, the discounted lifetime at `d = 0.01`, the residual val
 | refusal in both (2 `Stalled(Nonstationary)` fits) | 24 |
 | answer -> refusal | 0 |
 
-Every status kept its value; the refusals that now answer belong to the 791 fits at a model limit.
+Every status kept its value; the forecasts that "before" refuses and "after" answers belong to the 791 fits at a
+model limit.
 
 Times of a checked forecast (`time` mode, median of five runs, two rounds with the two programs alternating, other
 work running), in nanoseconds per call, before and after:
@@ -179,8 +180,8 @@ work running), in nanoseconds per call, before and after:
 | `Stalled(Nonstationary)` (c01246) | 1.4 to 1.5, 2.1 to 2.3 | 1.7 to 1.8, 1.7 to 1.8 | 1.7 to 1.8, 1.7 to 1.8 | 1.7 to 1.8, 1.9 to 2.0 |
 | `InteriorMaximum` (c00001, c00002, c00003) | 139.5 to 299.1, 139.0 to 147.4 | 12.0 to 25.0, 11.7 to 12.9 | 4.8 to 16.0, 4.7 to 8.2 | 2.43 to 4.19 ms, 2.53 to 4.41 ms |
 
-Before, a fit at a limit refused in about 2 ns; after, it answers in 2 to 22 ns. At an interior maximum the
-forecast is the same call as before; the spread comes from the first round, which ran while other work was starting.
+Before, a forecast of a fit at a limit refuses in about 2 ns; after, it answers in 2 to 22 ns. At an interior
+maximum the forecast is the same call in both; the spread comes from the first round, which ran while other work was starting.
 
 These are observations on this sample and this machine.
 

@@ -109,7 +109,7 @@ fn log1p_ratio(t: f64, alpha: f64) -> f64 {
 
 /// The first and second derivatives of `ln G(x, t)` in `(ln r, ln alpha)`, as `(g_r, g_alpha, h_rr, h_ralpha,
 /// h_alphaalpha)`, from the sums `r1 = sum r / (r + j)` and `r2 = sum r j / (r + j)^2` over `j < x`.
-fn purchase(x: f64, t: f64, r: f64, alpha: f64, r1: f64, r2: f64) -> [f64; 5] {
+pub(super) fn purchase(x: f64, t: f64, r: f64, alpha: f64, r1: f64, r2: f64) -> [f64; 5] {
     let log = log1p_ratio(t, alpha);
     let at = alpha + t;
     [

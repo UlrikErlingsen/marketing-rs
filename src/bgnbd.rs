@@ -34,10 +34,9 @@
 //! - Elsewhere, the ordinary forecast described below, which returns a value only
 //!   when an enclosure shows it within 1e-9 of the model's exact value.
 //!
-//! Each series stops at 100,000 terms. The number of terms grows with the
-//! ratio `horizon / (alpha + T)`, which does not depend on the time unit: in
-//! days, `alpha` and `T` are seven times their values in weeks, and so is the
-//! horizon at which a series reaches its cap. A measured case, with `r = 0.243`,
+//! The forecast series have a 100,000-term cap. The ratio `horizon / (alpha + T)`
+//! helps determine the work. It is independent of the time unit in the model, but
+//! rounding can change the term count. A measured case, with `r = 0.243`,
 //! `alpha = 4.414`, `a = 2.3`, `b = 2.426`, `x = 0` and `T = 39` weeks: the
 //! Euler series uses all 100,000 terms at a horizon of 168,254 weeks, 3,876 times
 //! `alpha + T`, about 3,200 years. Beyond it the untransformed series answers,
@@ -489,7 +488,11 @@
 //! projected onto its coordinates (`ln mu = ln r - ln alpha`, log odds
 //! `ln a - ln b`): the kept search's point, and the second and third of the
 //! fixed starts of the full search from the plain median observation age. These
-//! choices are this crate's own.
+//! choices are this crate's own. For gamma purchase rates without dropout
+//! and at most 512 repeats per counted history, a final Newton step refines
+//! the two log parameters. It uses the purchase score and Hessian. The step
+//! must stay inside the search box, move each coordinate by less than 1e-4
+//! and preserve the mean log likelihood within rounding.
 //!
 //! The comparison. The totals compared are over the relative weights (each
 //! weight divided by the largest) and in the caller's time unit: a model's
@@ -791,10 +794,9 @@
 //! (full citation in the README Sources).
 //! The Newton screen that an `InteriorMaximum` needs asks the same solver about
 //! the same matrix, so at every `InteriorMaximum` the solver accepts it, and
-//! only an entry that overflows leaves such a fit without a covariance. Both
-//! tests read the weights only through their ratios: multiplying every weight
-//! by a factor leaves the decision unchanged (bit for bit when the factor is a
-//! power of two) and divides every entry by the factor.
+//! the final division by the weight scale can still overflow. In real arithmetic
+//! multiplying all weights by a positive factor divides the covariance by that
+//! factor. Rounded weight ratios can also change the fit and the covariance test.
 //!
 //! The accuracy, derived here. Let `I*` be the exact information at the point
 //! and `C*` its inverse, `S*` the matrix `-H` would be without rounding, scaled
@@ -892,33 +894,14 @@
 //! given. The fit keeps the search on the times as given only when
 //! `u > l + 1e-10 (1 + |l|)`, evaluated in binary64, and otherwise the search
 //! on the divided times; a search on the divided times that found no usable
-//! value loses to any finite `u`. Why this margin (derived here): a search
-//! stops when the mean costs of its simplex differ by less than
-//! `1e-10 (1 + |m|)`, where the cost `m` is the weighted mean negative log
-//! likelihood, the total over the weight ratios divided by their total `W`,
-//! with `W >= 1`. So the search on the times as given resolves its total over
-//! the ratios only to about `1e-10 (W + |u|)`, which is at least the margin
-//! when `u` is near `l`: two ends closer than the margin are the same end as
-//! far as that search can tell, and the fit keeps the search on the divided
-//! times. (The search on the divided times stops by the same rule on its own
-//! cost, which differs from the caller's mean by `sum(w x) ln c / W`; in a fine
-//! unit that term is large and its resolution in the caller's total is finer
-//! than the margin. The margin is therefore set by the search on the times as
-//! given.) The totals over the ratios, and so
-//! the choice, do not change when every weight is multiplied by a power of
-//! two. It follows from the rule that the total over the ratios of a fit is
-//! never lower than that of the search on the times as given by more than the
-//! margin.
+//! value loses to any finite `u`. The margin uses the cost part of the simplex
+//! convergence test. Convergence also requires coordinate spread below `1e-6`.
+//! A start can exhaust 3,000 iterations without convergence. The margin is
+//! applied to the computed totals and gives no bound on optimization error.
 //!
-//! What this does and does not make independent of the time unit. Multiplying
-//! every time by a power of two multiplies `c` by the same power exactly and
-//! leaves the divided times, and so the search on them, the same bit for bit:
-//! when that search is kept in both units, the fits have the same bits of `r`,
-//! `a`, `b`, the status and the covariance, and `alpha` times that power
-//! exactly. Any other factor changes the divided times by rounding in their
-//! last place. The search on the times as given is not independent of the
-//! unit, and where it wins, it wins in some units and not in others, so the
-//! fit is not exactly independent of the time unit. On 2,000 small bases of 2
+//! Changing time units can affect the pooled gap, its clamps and the scaled
+//! observations, even for a power of two. The search on unscaled times can
+//! also finish at a different point or win in only one unit. On 2,000 small bases of 2
 //! to 30 customers with unequal weights, drawn by
 //! `tools/reference/bgnbd_two_starts` in the crate's repository from seed
 //! 20261202, read as weeks and fitted in weeks, days, seconds and milliseconds
@@ -927,11 +910,8 @@
 //! (the same `converged`, totals within 1e-10 (1 + |l|), log parameters within
 //! 1e-4). On 46 the totals differed by more than 1e-10 (1 + |l|), on 5 by more
 //! than 1e-3, by at most 0.586; on each of those 5 one unit's fit ended higher
-//! than the other three. `converged` differed between units on 13 bases. The
-//! fits reported `converged = true` on 204, 207, 206 and 204 of the bases in
-//! weeks, days, seconds and milliseconds; the earlier search alone, on the
-//! times as given, did so on 200, 194, 186 and 0. These are observations on
-//! that sample.
+//! than the other three. `converged` differed between units on 13 bases.
+//! These are observations on that sample.
 //!
 //! The second search costs a second run when `c` is not 1, about twice the
 //! time of one; "Cost" below gives measured times.
@@ -953,44 +933,29 @@
 //! plain median. When every positive weight is the same, or when the two medians
 //! are the same number, the run does one search; otherwise it does up to twice
 //! the work. On a likelihood with a ridge or several maxima the two searches can
-//! end at different points. The measurements in the rest of this paragraph were
-//! made before the fit divided the times by the pooled gap, with one run on the
-//! times as given. On 20,000 small bases of 2 to 30 customers with
+//! end at different points. The measurements in the rest of this paragraph
+//! compare one run of the two searches on the times as given, without the
+//! division by the pooled gap, with the search from the weighted median alone.
+//! On 20,000 small bases of 2 to 30 customers with
 //! unequal weights, drawn by `tools/reference/bgnbd_two_starts` in the crate's
 //! repository and fitted on macOS arm64, the search from the weighted median
-//! alone ended more than 1e-3 below the fit on 22 bases, by up to 3.41 in the
+//! alone ended more than 1e-3 below the run on 22 bases, by up to 3.41 in the
 //! total log likelihood. On bases of 1,000 to 1,000,000 customers drawn the
-//! same way, a fit took 1.9 to 2.1 times as long as that one search, 120 ms for
-//! 1,000 customers and 115 s for 1,000,000. These are observations on that
+//! same way, the run took 1.9 to 2.1 times as long as that one search, 120 ms
+//! for 1,000 customers and 115 s for 1,000,000. These are observations on that
 //! sample; that a run never ends lower than either of its searches alone
 //! follows from the rule.
 //!
-//! Three properties hold exactly, and tests in `tests/weighted_fits.rs` of the
-//! crate's repository pin them bit for bit (the third on macOS arm64 and Linux
-//! x86_64, where the bits of version 0.2.2 are recorded):
+//! The weight checks in `tests/weighted_fits.rs` use these properties:
 //!
-//! - A history of weight zero changes nothing: the fit is the fit without it. It
-//!   must still pass [`History::validate`].
-//! - Multiplying every weight by a power of two gives the same fit, as long as no
-//!   weight overflows or is rounded in the subnormal range: the same parameters
-//!   status and `converged`, the total log likelihood times that power and the
-//!   covariance divided by it, as long as its entries stay normal numbers. The
-//!   rule that decides whether a covariance is returned reads only the weight
-//!   ratios, so the factor does not change it; an entry that overflows, with
-//!   the largest weight far below one, leaves the fit without a covariance. The
-//!   end of this section gives the cases in the tests.
-//! - Equal weights of any size give the fit of unit weights. Unit weights give
-//!   the parameters, total log likelihood and `converged` of version 0.2.2 on
-//!   macOS arm64 and Linux x86_64 when the fit runs or keeps the search on the
-//!   times as given, apart from the stricter `converged` of "The status of a
-//!   fit"; a fit that keeps the search on the divided times ("The time unit of
-//!   the search") differs from version 0.2.2 in its last digits or more. The
-//!   bits of a fit can differ on another platform, whose maths library can
-//!   round in other last bits.
+//! - A valid zero-weight history contributes nothing to the objective.
+//! - Equal positive weights yield unit ratios. More generally, common scaling
+//!   leaves the search inputs unchanged when the computed ratios and starts
+//!   are unchanged. Even a power of two can round a subnormal weight.
+//! - The reported total and covariance use the caller's scale. Rounding or
+//!   overflow there can change a result or its availability.
 //!
-//! Other changes of the weights hold only within a tolerance. A factor that is
-//! not a power of two changes the objective in its last digits, and the search
-//! may stop at a slightly different point. On 88 customer bases, 44 simulated
+//! A rounded ratio can move the solution. On 88 customer bases, 44 simulated
 //! from this model and 44 from the BG/BB model, pooled into integer counts up to
 //! 1e9 (`tools/reference/weighted_fits/study` in the crate's repository, run on
 //! macOS arm64), the factors 0.1, 7.3, 1/sqrt(2), 1e-150, 3.3e200 and 1e-300
@@ -1017,23 +982,21 @@
 //! [`Fit::log_likelihood`] is on the caller's scale: the weighted mean times the
 //! total of the ratios times the largest weight. The fit returns an error when
 //! that total is not finite, for example with a weight of 1e308 and a mean log
-//! likelihood of size above about 1.8; the same histories with every weight
-//! divided by a common power of two give the same parameters and a finite total.
+//! likelihood of magnitude above about 1.8. Reducing the weights can make the
+//! total representable.
 //! When the second search ("The status of a fit") finds a higher maximum whose
 //! total overflows on the caller's weight scale where a lower limit model stayed
 //! finite, the fit likewise refuses with that error rather than returning the
-//! lower model, keeping power-of-two weight-scale invariance (for example the
+//! lower model (for example the
 //! relative weights of base 4556 of seed 20261124 times `2^1023`, where common
 //! dropout has total about `1.506 * 2^1023` and the interior maximum has total
 //! about `2.233 * 2^1023 > f64::MAX`).
 //! [`Fit::log_covariance`] is the inverse of the total observed information
-//! over the caller's weights ("The covariance of a fit"). Whether it is
-//! returned does not depend on the scale of the weights, but its entries are
-//! that inverse and grow as the weights shrink: in the tests, the pooled
+//! over the caller's weights ("The covariance of a fit"). Shrinking the
+//! weights can make its entries overflow. In the tests, the pooled
 //! counts of one answer-key case times a factor that makes the largest weight
 //! subnormal give entries beyond the largest binary64 number, and no
-//! covariance. The same weights times a common factor give the covariance of
-//! the larger total, divided by that factor. Integer weights and the same rows
+//! covariance. In real arithmetic, integer weights and the same rows
 //! repeated as often as their weight give, at the same point, the covariance of
 //! the same data; the fits of the two can stop at slightly different points.
 //!
@@ -1226,9 +1189,8 @@ impl History {
     /// `last_repeat_age` (zero when there is none), observed up to age `observed_age`. Both ages are
     /// measured from acquisition, in the time unit of the forecast horizon.
     ///
-    /// `last_repeat_age` is not the time since the last purchase. A history built with that time
-    /// in its place, `observed_age - last_repeat_age` where the age belongs, is still valid input
-    /// and returns a different, wrong answer without an error.
+    /// Measure `last_repeat_age` from acquisition. Substituting time since the last purchase
+    /// can pass validation and silently change the forecast.
     pub fn new(repeat_purchases: u32, last_repeat_age: f64, observed_age: f64) -> Self {
         Self {
             repeat_purchases,
@@ -1416,14 +1378,177 @@ fn logadd(a: f64, b: f64) -> f64 {
     let m = a.max(b);
     m + ((a - m).exp() + (b - m).exp()).ln()
 }
+// ln(1 + numerator/denominator), including ratios too large to divide first.
+fn log_one_plus_ratio(numerator: f64, denominator: f64) -> f64 {
+    let ratio = numerator / denominator;
+    if ratio.is_finite() {
+        ratio.ln_1p()
+    } else {
+        numerator.ln() - denominator.ln()
+    }
+}
+
+// Stirling correction on the positive axis. At t >= 16 the first
+// omitted term bounds the remainder, 691/(360360*16^11) < 1.1e-16.
+fn stirling_tail(t: f64) -> f64 {
+    let u = 1. / (t * t);
+    (1. / 12. + u * (-1. / 360. + u * (1. / 1260. + u * (-1. / 1680. + u / 1188.)))) / t
+}
+
+// ln((z)_n / scale^n), evaluated without forming either product. In
+// particular, a common purchase rate close to one can make the two powers
+// almost equal even when their logs are large.
+fn log_rising_scaled(z: f64, n: u32, scale: f64) -> f64 {
+    let log_ratio = |v: f64| {
+        let diff = v - scale;
+        if diff.abs() <= 0.5 * scale {
+            (diff / scale).ln_1p()
+        } else {
+            v.ln() - scale.ln()
+        }
+    };
+    if n <= 512 {
+        return (0..n).map(|j| log_ratio(z + f64::from(j))).sum();
+    }
+    let x = f64::from(n);
+    if z < 16. {
+        // Only the upper gamma argument is large here. Shift a small lower
+        // argument before taking ln Gamma so reflection cannot round pi*z
+        // to a handful of subnormal units. Keep x ln((z+x)/(e scale))
+        // together when the two large powers almost cancel.
+        let log_gamma = if z < 0.5 {
+            ln_gamma(1. + z) - z.ln()
+        } else {
+            ln_gamma(z)
+        };
+        let t = z + x;
+        let ratio = t / scale;
+        let centered = if (2.0..4.0).contains(&ratio) {
+            // Leading and trailing parts of exp(1), rounded to binary64.
+            const E: f64 = std::f64::consts::E;
+            const E_LO: f64 = 1.4456468917292502e-16;
+            let difference = (-E).mul_add(scale, x) + (-E_LO).mul_add(scale, z);
+            (difference / (E * scale)).ln_1p()
+        } else {
+            log_ratio(t) - 1.
+        };
+        return x * centered + (z - 0.5) * t.ln() - z
+            + 0.5 * std::f64::consts::TAU.ln()
+            + stirling_tail(t)
+            - log_gamma;
+    }
+    // Subtract the Stirling expansions symbolically.
+    let u = x / z;
+    let residual = if u < 0.001 {
+        // ((1+u) ln(1+u) - u)/u through u^5. Next term <= u^6/42.
+        let series = u * (0.5 + u * (-1. / 6. + u * (1. / 12. + u * (-1. / 20. + u / 30.))));
+        x * series - 0.5 * u.ln_1p()
+    } else {
+        (z + x - 0.5) * u.ln_1p() - x
+    };
+    x * log_ratio(z) + residual + (stirling_tail(z + x) - stirling_tail(z))
+}
+
+// The purchase shape can bring a subnormal (or rounded-to-zero) time
+// ratio back into range. There ln(1 + u) differs from u by at most
+// u^2/2. Multiply before dividing if that gives a normal product.
+// If the product is tiny too, t > 0 implies alpha > 2^-52 and the
+// product bound makes shape / alpha finite.
+fn scaled_log_time(shape: f64, t: f64, alpha: f64) -> f64 {
+    let log_time = log_one_plus_ratio(t, alpha);
+    if t > 0. && log_time < f64::MIN_POSITIVE {
+        let product = shape * t;
+        if product.is_normal() {
+            product / alpha
+        } else {
+            (shape / alpha) * t
+        }
+    } else {
+        shape * log_time
+    }
+}
+
+// ln((b)_n / (a+b)_n). Subtracting the logs of the two rising
+// products can discard the whole dropout effect when a is small.
+// For b >= 16 collect the four Stirling expansions by their coefficients
+// b-1/2, a and n. The first ratio is
+// (b+n)(b+a)/(b*(b+a+n)) = 1 + (n/b) * a/(b+a+n).
+fn log_repeat_survival(a: f64, b: f64, n: u32) -> f64 {
+    let head = if n < 512 {
+        n
+    } else if b < 16. {
+        16
+    } else {
+        0
+    };
+    let prefix = (0..head)
+        .map(|j| -log_one_plus_ratio(a, b + f64::from(j)))
+        .sum::<f64>();
+    if n == head {
+        return prefix;
+    }
+    let b = b + f64::from(head);
+    let m = f64::from(n - head);
+    let share = a / (a + b + m);
+    // If a/(a+b+m) underflows, m*a is safe because a must be small.
+    let weighted = if share.is_normal() {
+        m * share
+    } else {
+        (m * a) / (a + b + m)
+    };
+    let tail = (stirling_tail(b + m) - stirling_tail(b))
+        - (stirling_tail(a + b + m) - stirling_tail(a + b));
+    prefix
+        + (scaled_log_time(b - 0.5, weighted, b)
+            - scaled_log_time(a, m, a + b)
+            - scaled_log_time(m, a, b + m))
+        + tail
+}
+
+// The beta terms are products of conditional survival probabilities. The
+// final repeat contributes either survival or dropout. Computing the latter
+// directly also avoids dividing by a rounded (b + 1) - 1.
+fn concentrated_likelihood(p: Parameters, h: History) -> f64 {
+    let n = h.repeat_purchases;
+    if n == 0 {
+        return -scaled_log_time(p.r, h.observed_age, p.alpha);
+    }
+    let x = f64::from(n);
+    let preceding = log_repeat_survival(p.a, p.b, n - 1);
+    let purchase = |t: f64| {
+        let scale = p.alpha + t;
+        // If adding t loses it, keep the n powers of (1 + t/alpha)
+        // in the time term, along with the r powers already there.
+        let shape = if scale == p.alpha { p.r + x } else { p.r };
+        log_rising_scaled(p.r, n, scale) - scaled_log_time(shape, t, p.alpha)
+    };
+    // At the observation boundary the two final paths have identical
+    // timing. Their probabilities sum to one, even for very short times.
+    if h.last_repeat_age == h.observed_age {
+        return preceding + purchase(h.observed_age);
+    }
+    let last = p.b + (x - 1.);
+    preceding
+        + logadd(
+            purchase(h.observed_age) - log_one_plus_ratio(p.a, last),
+            purchase(h.last_repeat_age) - log_one_plus_ratio(last, p.a),
+        )
+}
+
 /// Log likelihood for one history, ignoring its frequency weight.
+///
+/// For concentrated shapes (`r > 1024` or `a + b > 1024`) use log products
+/// and ratios. At 1024 the individual log gamma values are already above
+/// 6000, with spacing near 1e-12. Differencing them loses increasing precision
+/// as a fit approaches a common rate. The ratio form also covers a tiny `b`
+/// at the first repeat purchase.
 ///
 /// # Errors
 ///
 /// - The errors of [`Parameters::validate`] and [`History::validate`].
 /// - `"The BG/NBD time combination exceeds the finite numerical range."` when `alpha + T` is not finite.
-/// - `"The BG/NBD likelihood exceeds the finite numerical range."` when the log likelihood is not finite
-///   (including when `x = 1` and `b` is small enough—about `1e-16` or less—that `(b + x) - 1.0` rounds to `0.0`).
+/// - `"The BG/NBD likelihood exceeds the finite numerical range."` when the log likelihood
+///   or the log gamma normalizer of the purchase or dropout terms is not finite.
 pub fn log_likelihood(p: Parameters, h: History) -> Result<f64, crate::Error> {
     p.validate()?;
     h.validate()?;
@@ -1432,16 +1557,30 @@ pub fn log_likelihood(p: Parameters, h: History) -> Result<f64, crate::Error> {
             "The BG/NBD time combination exceeds the finite numerical range.",
         ));
     }
-    let x = f64::from(h.repeat_purchases);
-    let a1 = ln_gamma(p.r + x) - ln_gamma(p.r) + p.r * p.alpha.ln();
-    let a2 = ln_gamma(p.a + p.b) + ln_gamma(p.b + x) - ln_gamma(p.b) - ln_gamma(p.a + p.b + x);
-    let a3 = -(p.r + x) * (p.alpha + h.observed_age).ln();
-    let a4 = if h.repeat_purchases > 0 {
-        p.a.ln() - (p.b + x - 1.).ln() - (p.r + x) * (p.alpha + h.last_repeat_age).ln()
+    // Scaled products avoid subtracting the log gamma normalizers. Preserve
+    // the finite range of those terms even when their ratio would fit.
+    // For z >= 2, ln Gamma(z) <= z ln z, and ln(f64::MAX) < 1024.
+    // The largest shape covers both gamma factors and the beta denominator.
+    let largest = p.r.max(p.a + p.b);
+    if largest > f64::MAX / 1024. && !ln_gamma(largest).is_finite() {
+        return Err(crate::Error::out_of_range(
+            "The BG/NBD likelihood exceeds the finite numerical range.",
+        ));
+    }
+    let value = if p.r > 1024. || p.a + p.b > 1024. || (h.repeat_purchases == 1 && p.b < 1e-4) {
+        concentrated_likelihood(p, h)
     } else {
-        f64::NEG_INFINITY
+        let x = f64::from(h.repeat_purchases);
+        let a1 = ln_gamma(p.r + x) - ln_gamma(p.r) + p.r * p.alpha.ln();
+        let a2 = ln_gamma(p.a + p.b) + ln_gamma(p.b + x) - ln_gamma(p.b) - ln_gamma(p.a + p.b + x);
+        let a3 = -(p.r + x) * (p.alpha + h.observed_age).ln();
+        let a4 = if h.repeat_purchases > 0 {
+            p.a.ln() - (p.b + x - 1.).ln() - (p.r + x) * (p.alpha + h.last_repeat_age).ln()
+        } else {
+            f64::NEG_INFINITY
+        };
+        a1 + a2 + logadd(a3, a4)
     };
-    let value = a1 + a2 + logadd(a3, a4);
     if value.is_finite() {
         Ok(value)
     } else {
@@ -1547,6 +1686,9 @@ struct Formation {
     cached: bool,
     /// From this index on every exact factor is at least one and grows by one per index (see [`Formation::total`]).
     start: Option<usize>,
+    /// Horizon-independent closed-form tail constants `(d, first / (1 - first))` for [`Formation::total`] once
+    /// `start < n`, precomputed so repeated horizons do not recompute them.
+    tail_terms: Option<[(f64, f64); 3]>,
 }
 impl Formation {
     fn new(p: Parameters, h: History, shape: Shape, cached: bool) -> Self {
@@ -1587,12 +1729,26 @@ impl Formation {
             .iter()
             .all(|&(x, e)| x.abs() <= 1e100 && e <= 1e-6 * (1. + x.abs()));
         let start = (small && (0. ..=100_000.).contains(&start)).then_some(start as usize);
+        let tail_terms = start.and_then(|start| {
+            let mut terms = [(0., 0.); 3];
+            for (i, &(x, e)) in factors.iter().enumerate() {
+                let shift = if i == 2 { offset } else { 0. };
+                let d = x + shift + start as f64 - e;
+                let first = e / d;
+                if !(d >= 1. && first <= 0.01) {
+                    return None;
+                }
+                terms[i] = (d, first / (1. - first));
+            }
+            Some(terms)
+        });
         Self {
             factors,
             offset,
             prefix: Vec::new(),
             cached,
             start,
+            tail_terms,
         }
     }
     /// Ratio j: three formed factors, five products, quotients and term updates, and the three roundings of
@@ -1614,20 +1770,16 @@ impl Formation {
     /// ratio are normal. The factor 1+1e-6 covers the rounding of this bound. Callers with any `n` get the same
     /// value, so cached and scalar forecasts agree.
     fn total(&mut self, n: usize) -> f64 {
-        if let Some(start) = self.start.filter(|&j| j < n) {
+        if let Some(start) = self.start.filter(|&j| j < n)
+            && let Some(terms) = self.tail_terms
+        {
             let head = self.explicit(start);
             let t = (n - 1 - start) as f64;
             // Eleven roundings per ratio: the three factor additions, five products, quotients and term updates,
             // and the three of z.
             let mut tail = 11. * UNIT_LOG * (n - start) as f64;
-            for (i, &(x, e)) in self.factors.iter().enumerate() {
-                let shift = if i == 2 { self.offset } else { 0. };
-                let d = x + shift + start as f64 - e;
-                let first = e / d;
-                if !(d >= 1. && first <= 0.01) {
-                    return self.explicit(n);
-                }
-                tail += first / (1. - first) * (1. + d * (t / d).ln_1p());
+            for &(d, coeff) in &terms {
+                tail += coeff * (1. + d * (t / d).ln_1p());
             }
             return head + tail * (1. + 1e-6);
         }
@@ -1653,11 +1805,147 @@ impl Formation {
         self.prefix[n]
     }
 }
-/// Work shared by every horizon of one history: the formation errors of both series and the active posterior.
+/// Horizon-independent enclosures and checks of one history, shared across every horizon and lane of [`Predictor`].
+/// Every field is formed with the exact same interval operations and order as the scalar frame, ratio bound, and
+/// pole check, so sharing it across horizons changes no bit.
+#[derive(Clone, Copy)]
+struct QuickBase {
+    k: Enclosure,
+    beta: Enclosure,
+    s: Enclosure,
+    q: Enclosure,
+    base: Enclosure,
+    prefactor: Enclosure,
+    prefactor_ok: bool,
+    ab_minus_r: Enclosure,
+    d: Enclosure,
+    e: Enclosure,
+    pole: bool,
+}
+impl QuickBase {
+    fn new(p: Parameters, h: History) -> Self {
+        let f = Enclosure::point;
+        let x = f(f64::from(h.repeat_purchases));
+        let k = f(p.r).add(x);
+        let beta = f(p.b).add(x);
+        let s = f(p.a).add(beta);
+        let c = s.sub(f(1.));
+        let q = f(p.a).sub(f(1.));
+        let base = f(p.alpha).add(f(h.observed_age));
+        let prefactor = c.div(q);
+        let prefactor_ok = prefactor.finite() && c.finite() && (c.lo > 0. || c.hi < 0.);
+        let ab_minus_r = f(p.a).add(f(p.b)).sub(f(p.r));
+        let a0 = ab_minus_r.sub(f(1.));
+        let d = k.sub(f(p.a)).add(f(2.));
+        let e = c.sub(a0.mul(q));
+        Self {
+            k,
+            beta,
+            s,
+            q,
+            base,
+            prefactor,
+            prefactor_ok,
+            ab_minus_r,
+            d,
+            e,
+            pole: pole(p, h),
+        }
+    }
+    fn euler_frame(&self, horizon: f64) -> Option<EulerFrame> {
+        if !self.prefactor_ok {
+            return None;
+        }
+        let f = Enclosure::point;
+        let u = f(horizon).div(self.base);
+        let z = f(horizon).div(self.base.add(f(horizon)));
+        if !z.finite() || z.lo <= 0. || z.hi >= 1. {
+            return None;
+        }
+        let log_weight = self.q.mul(u.log1p()?).neg();
+        let weight = log_weight.exp();
+        log_weight.finite().then_some(EulerFrame {
+            prefactor: self.prefactor,
+            z,
+            log_weight,
+            weight,
+        })
+    }
+    fn direct_frame(&self, horizon: f64) -> Option<DirectFrame> {
+        if !self.prefactor_ok {
+            return None;
+        }
+        let f = Enclosure::point;
+        let u = f(horizon).div(self.base);
+        let z = f(horizon).div(self.base.add(f(horizon)));
+        if !z.finite() || z.lo <= 0. || z.hi >= 1. {
+            return None;
+        }
+        let log_weight = self.k.mul(u.log1p()?).neg();
+        log_weight.finite().then_some(DirectFrame {
+            prefactor: self.prefactor,
+            z,
+            log_weight,
+        })
+    }
+    /// Ratio bound for the Euler series after its term m >= 1, from the original parameters as in [`enclosed_euler`]:
+    /// every later ratio z(A+j)(B+j)/((C+j)(j+1)), j >= m, has positive factors and is at most rho. It is at most z
+    /// when (C+1-A-B)j + C-AB >= 0 from j = m on; otherwise each of (A+j)/(C+j) and (B+j)/(j+1) is monotone in j and
+    /// tends to one, so its supremum is the larger of one and its value at j = m.
+    fn euler_rho(&self, p: Parameters, z: Enclosure, m: f64) -> Option<f64> {
+        let f = Enclosure::point;
+        let back = f(m - 1.);
+        let aa = self.ab_minus_r.add(back);
+        let bb = f(p.a).add(back);
+        let cc = self.s.add(back);
+        if !aa.finite() || !bb.finite() || !cc.finite() || cc.lo <= 0. || bb.lo <= 0. {
+            return None;
+        }
+        if aa.lo <= 0. {
+            // Before A+j turns positive the ratios change sign. While A+j < 0, |A+j| falls and C+j rises, so
+            // |A+j|/(C+j) falls; once A+j >= 0 it is below one, because C-A = r+x > 0. So every later |A+j|/(C+j) is
+            // at most the larger of one and its value at j = m, and (B+j)/(j+1) is monotone as below.
+            let r1 = f(aa.magnitude()).div(cc);
+            let r2 = bb.div(f(m + 1.));
+            if !r1.finite() || !r2.finite() {
+                return None;
+            }
+            let rho = z.mul(f(r1.hi.max(1.))).mul(f(r2.hi.max(1.)));
+            return (rho.finite() && rho.lo >= 0. && rho.hi < 1.).then_some(rho.hi);
+        }
+        let rho = if self.d.lo >= 0. && self.d.mul(f(m)).add(self.e).lo >= 0. {
+            z
+        } else {
+            let (r1, r2) = (aa.div(cc), bb.div(f(m + 1.)));
+            if !r1.finite() || !r2.finite() {
+                return None;
+            }
+            z.mul(f(r1.hi.max(1.))).mul(f(r2.hi.max(1.)))
+        };
+        (rho.finite() && rho.lo >= 0. && rho.hi < 1.).then_some(rho.hi)
+    }
+    /// Ratio bound for the direct series after its term m >= 1, as in [`enclosed_direct_until`]: every later ratio
+    /// z(k+j)(beta+j)/((s+j-1)(j+1)) has positive factors, and (k+j)/(j+1) and (beta+j)/(s+j-1) are monotone in j and
+    /// tend to one, so each is at most the larger of one and its value at j = m.
+    fn direct_rho(&self, z: Enclosure, m: f64) -> Option<f64> {
+        let f = Enclosure::point;
+        let r1 = self.k.add(f(m)).div(f(m + 1.));
+        let r2 = self.beta.add(f(m)).div(self.s.add(f(m - 1.)));
+        if !r1.finite() || !r2.finite() || r1.lo <= 0. || r2.lo <= 0. {
+            return None;
+        }
+        let rho = z.mul(f(r1.hi.max(1.))).mul(f(r2.hi.max(1.)));
+        (rho.finite() && rho.lo >= 0. && rho.hi < 1.).then_some(rho.hi)
+    }
+}
+/// Work shared by every horizon of one history: the formation errors of both series, the horizon-independent
+/// intervals of the one-pass bound, and the active posterior.
 struct Shared {
     euler: Formation,
     direct: Formation,
+    quick: Option<QuickBase>,
     active: Option<Option<Scaled>>,
+    active_admitted: Option<(u64, bool)>,
 }
 impl Shared {
     /// `cached` keeps the formation sums for later horizons; the scalar forecast passes false and allocates nothing.
@@ -1666,11 +1954,27 @@ impl Shared {
         Self {
             euler,
             direct: Formation::new(p, h, Shape::Direct, cached),
+            quick: None,
             active: None,
+            active_admitted: None,
         }
+    }
+    fn quick(&mut self, p: Parameters, h: History) -> QuickBase {
+        *self.quick.get_or_insert_with(|| QuickBase::new(p, h))
     }
     fn active(&mut self, p: Parameters, h: History) -> Option<Scaled> {
         *self.active.get_or_insert_with(|| enclosed_active(p, h))
+    }
+    fn admits_active(&mut self, active: Scaled, alive: f64) -> bool {
+        let bits = alive.to_bits();
+        if let Some((cached_bits, ok)) = self.active_admitted
+            && cached_bits == bits
+        {
+            return ok;
+        }
+        let ok = admits(active, alive);
+        self.active_admitted = Some((bits, ok));
+        ok
     }
 }
 /// Enclosure of an infinite series from its computed partial sum t'_0 + ... + t'_n, where t'_0 = 1 is exact and
@@ -1695,69 +1999,13 @@ fn running_enclosure(s: &SeriesSum, lambda: f64, tail: f64) -> Option<Enclosure>
     };
     out.finite().then_some(out)
 }
-/// Ratio bound for the Euler series after its term m >= 1, from the original parameters as in [`enclosed_euler`]:
-/// every later ratio z(A+j)(B+j)/((C+j)(j+1)), j >= m, has positive factors and is at most rho. It is at most z when
-/// (C+1-A-B)j + C-AB >= 0 from j = m on; otherwise each of (A+j)/(C+j) and (B+j)/(j+1) is monotone in j and tends
-/// to one, so its supremum is the larger of one and its value at j = m.
+#[cfg(test)]
 fn euler_rho(p: Parameters, h: History, z: Enclosure, m: f64) -> Option<f64> {
-    let f = Enclosure::point;
-    let x = f(f64::from(h.repeat_purchases));
-    let k = f(p.r).add(x);
-    let s = f(p.a).add(f(p.b).add(x));
-    let c = s.sub(f(1.));
-    let q = f(p.a).sub(f(1.));
-    let a0 = f(p.a).add(f(p.b)).sub(f(p.r)).sub(f(1.));
-    let back = f(m - 1.);
-    let aa = f(p.a).add(f(p.b)).sub(f(p.r)).add(back);
-    let bb = f(p.a).add(back);
-    let cc = s.add(back);
-    if !aa.finite() || !bb.finite() || !cc.finite() || cc.lo <= 0. {
-        return None;
-    }
-    if bb.lo <= 0. {
-        return None;
-    }
-    if aa.lo <= 0. {
-        // Before A+j turns positive the ratios change sign. While A+j < 0, |A+j| falls and C+j rises, so
-        // |A+j|/(C+j) falls; once A+j >= 0 it is below one, because C-A = r+x > 0. So every later |A+j|/(C+j) is
-        // at most the larger of one and its value at j = m, and (B+j)/(j+1) is monotone as below.
-        let r1 = f(aa.magnitude()).div(cc);
-        let r2 = bb.div(f(m + 1.));
-        if !r1.finite() || !r2.finite() {
-            return None;
-        }
-        let rho = z.mul(f(r1.hi.max(1.))).mul(f(r2.hi.max(1.)));
-        return (rho.finite() && rho.lo >= 0. && rho.hi < 1.).then_some(rho.hi);
-    }
-    let d = k.sub(f(p.a)).add(f(2.));
-    let e = c.sub(a0.mul(q));
-    let rho = if d.lo >= 0. && d.mul(f(m)).add(e).lo >= 0. {
-        z
-    } else {
-        let (r1, r2) = (aa.div(cc), bb.div(f(m + 1.)));
-        if !r1.finite() || !r2.finite() {
-            return None;
-        }
-        z.mul(f(r1.hi.max(1.))).mul(f(r2.hi.max(1.)))
-    };
-    (rho.finite() && rho.lo >= 0. && rho.hi < 1.).then_some(rho.hi)
+    QuickBase::new(p, h).euler_rho(p, z, m)
 }
-/// Ratio bound for the direct series after its term m >= 1, as in [`enclosed_direct_until`]: every later ratio
-/// z(k+j)(beta+j)/((s+j-1)(j+1)) has positive factors, and (k+j)/(j+1) and (beta+j)/(s+j-1) are monotone in j and
-/// tend to one, so each is at most the larger of one and its value at j = m.
+#[cfg(test)]
 fn direct_rho(p: Parameters, h: History, z: Enclosure, m: f64) -> Option<f64> {
-    let f = Enclosure::point;
-    let x = f(f64::from(h.repeat_purchases));
-    let k = f(p.r).add(x);
-    let beta = f(p.b).add(x);
-    let s = f(p.a).add(beta);
-    let r1 = k.add(f(m)).div(f(m + 1.));
-    let r2 = beta.add(f(m)).div(s.add(f(m - 1.)));
-    if !r1.finite() || !r2.finite() || r1.lo <= 0. || r2.lo <= 0. {
-        return None;
-    }
-    let rho = z.mul(f(r1.hi.max(1.))).mul(f(r2.hi.max(1.)));
-    (rho.finite() && rho.lo >= 0. && rho.hi < 1.).then_some(rho.hi)
+    QuickBase::new(p, h).direct_rho(z, m)
 }
 /// The geometric remainder after a term whose exact magnitude is at most |t'| exp(lambda) <= |t'|/(1-lambda).
 fn remainder(term: f64, lambda: f64, rho: f64) -> f64 {
@@ -1765,9 +2013,27 @@ fn remainder(term: f64, lambda: f64, rho: f64) -> f64 {
     let magnitude = (term.abs() / (1. - lambda) * (1. + 1e-6)).next_up();
     f(magnitude).mul(f(rho)).div(f(1.).sub(f(rho))).hi
 }
-/// The conditional mean from the computed Euler sum, enclosed in one pass: the running bound of
-/// [`running_enclosure`] replaces the term-by-term interval recurrence of [`enclosed_euler`], whose weight and
-/// prefactor it shares. `lambda` is the formation error of ratios 0..n-1; the three roundings of z add 3u per ratio.
+/// The conditional mean from the computed Euler sum, enclosed in one pass using the shared horizon-independent
+/// intervals of `base`: the running bound of [`running_enclosure`] replaces the term-by-term interval recurrence of
+/// [`enclosed_euler`], whose weight and prefactor it shares. `formation` is the formation error of ratios 0..n-1; the
+/// three roundings of z add 3u per ratio.
+fn quick_euler_with(
+    base: &QuickBase,
+    p: Parameters,
+    horizon: f64,
+    s: &SeriesSum,
+    formation: f64,
+) -> Option<Enclosure> {
+    let frame = base.euler_frame(horizon)?;
+    let lambda = formation;
+    let tail = remainder(s.term, lambda, base.euler_rho(p, frame.z, s.index)?);
+    let hyper = running_enclosure(s, lambda, tail)?;
+    let out = frame
+        .prefactor
+        .mul(Enclosure::point(1.).sub(frame.weighted(hyper)?));
+    out.finite().then_some(out)
+}
+#[cfg(test)]
 fn quick_euler(
     p: Parameters,
     h: History,
@@ -1775,17 +2041,30 @@ fn quick_euler(
     s: &SeriesSum,
     formation: f64,
 ) -> Option<Enclosure> {
-    let frame = euler_frame(p, h, horizon)?;
-    let lambda = formation;
-    let tail = remainder(s.term, lambda, euler_rho(p, h, frame.z, s.index)?);
-    let hyper = running_enclosure(s, lambda, tail)?;
-    let out = frame
-        .prefactor
-        .mul(Enclosure::point(1.).sub(frame.weighted(hyper)?));
-    out.finite().then_some(out)
+    quick_euler_with(&QuickBase::new(p, h), p, horizon, s, formation)
 }
 /// The same for the direct series. Its terms are rescaled by exact powers of two, which change no relative error,
 /// and its weight carries the scale as in [`enclosed_direct_until`].
+fn quick_direct_with(
+    base: &QuickBase,
+    horizon: f64,
+    d: &DirectSum,
+    formation: f64,
+) -> Option<Enclosure> {
+    let frame = base.direct_frame(horizon)?;
+    let lambda = formation;
+    let tail = remainder(
+        d.series.term,
+        lambda,
+        base.direct_rho(frame.z, d.series.index)?,
+    );
+    let hyper = running_enclosure(&d.series, lambda, tail)?;
+    let out = frame
+        .prefactor
+        .mul(Enclosure::point(1.).sub(frame.weighted(d.rescales, hyper)?));
+    out.finite().then_some(out)
+}
+#[cfg(test)]
 fn quick_direct(
     p: Parameters,
     h: History,
@@ -1793,18 +2072,7 @@ fn quick_direct(
     d: &DirectSum,
     formation: f64,
 ) -> Option<Enclosure> {
-    let frame = direct_frame(p, h, horizon)?;
-    let lambda = formation;
-    let tail = remainder(
-        d.series.term,
-        lambda,
-        direct_rho(p, h, frame.z, d.series.index)?,
-    );
-    let hyper = running_enclosure(&d.series, lambda, tail)?;
-    let out = frame
-        .prefactor
-        .mul(Enclosure::point(1.).sub(frame.weighted(d.rescales, hyper)?));
-    out.finite().then_some(out)
+    quick_direct_with(&QuickBase::new(p, h), horizon, d, formation)
 }
 /// Alternating posterior expansion for an otherwise unqualified short ordinary forecast. It is the candidate only for
 /// a zero-repeat history that both earlier series refuse.
@@ -1868,9 +2136,79 @@ enum Source {
 }
 /// The direct series at the shapes of version 0.2.2.
 fn direct_of(p: Parameters, h: History, horizon: f64, z: f64) -> Option<DirectSum> {
+    direct_of_capped(p, h, horizon, z, DIRECT_TERMS)
+}
+/// The direct series stopped after `limit` terms (`<= DIRECT_TERMS`). Callers pass a smaller `limit` only when a
+/// valid enclosure already proves no index `k >= limit` can certify a candidate that the enclosure fails to prove
+/// wrong.
+fn direct_of_capped(
+    p: Parameters,
+    h: History,
+    horizon: f64,
+    z: f64,
+    limit: u32,
+) -> Option<DirectSum> {
+    if limit == 0 {
+        return None;
+    }
     let x = f64::from(h.repeat_purchases);
     let log_weight = -(p.r + x) * (horizon / (p.alpha + h.observed_age)).ln_1p();
-    direct_evaluation(p.r + x, p.b + x, p.a + p.b + x, z, log_weight)
+    direct_evaluation_capped(p.r + x, p.b + x, p.a + p.b + x, z, log_weight, limit)
+}
+/// Upper bound on the iteration count `k + 1` at which [`direct_evaluation`] could still return a certified bracket
+/// that `interval` does not prove wrong at [`SERIES_TOLERANCE`].
+///
+/// Proof:
+/// Let `scale = c / (a - 1)` be the binary64 prefactor of [`from_bracket`], with `scale` normal, and let
+/// `interval = [lo1, hi1]` be a valid outward enclosure of the exact conditional mean (`lo1 > 0`, `hi1` normal).
+/// If `second = from_bracket(..., bracket)` is not proved wrong by `interval`, then `conditional = scale * bracket`
+/// satisfies `0 < conditional <= hi1 * (1 + 2 * SERIES_TOLERANCE)`. A subnormal `conditional` cannot satisfy
+/// [`Enclosure::qualifies`], so any qualifiable candidate has normal `conditional`, giving
+/// `|bracket| <= (hi1 / |scale|) * (1 + 1e-5) <= b_max` via outward interval arithmetic.
+/// When `b_max < 0.5`, `bracket = 1 - weighted` implies `|weighted| >= 1 - b_max - 1e-6 = w_min > 0`.
+/// In [`direct_evaluation`], for every `0 <= k < DIRECT_TERMS` with finite nonzero `sum`, outward accumulation of
+/// `absolute` against `sum` satisfies `absolute / |sum| >= (1 - u)^k / (1 + u)^k > 0.999`, and `exponent >= 0`, so
+/// `rounding >= ROUNDING * (0.999 * (k + 2) + |log_weight| + 1)`.
+/// Certification `rounding * |weighted| <= SERIES_TOLERANCE * |bracket|` therefore requires
+/// `0.999 * (k + 2) + |log_weight| + 1 <= (SERIES_TOLERANCE * b_max) / (ROUNDING * w_min) * (1 + 1e-5)`.
+/// No larger `k` can certify a candidate that `interval` fails to prove wrong, so capping at `limit` (and skipping
+/// `direct_evaluation` when `limit == 0`) preserves every returned bit and error identically.
+fn direct_term_cap(p: Parameters, h: History, horizon: f64, interval: Enclosure) -> u32 {
+    if !interval.finite() || interval.lo <= 0. || !interval.hi.is_normal() {
+        return DIRECT_TERMS;
+    }
+    let x = f64::from(h.repeat_purchases);
+    let c = p.a + p.b + x - 1.;
+    let scale = c / (p.a - 1.);
+    if !scale.is_normal() {
+        return DIRECT_TERMS;
+    }
+    let b_max = Enclosure::point(interval.hi)
+        .div(Enclosure::point(scale.abs()))
+        .mul(Enclosure::point(1. + 1e-5))
+        .hi;
+    if !b_max.is_finite() || b_max >= 0.5 {
+        return DIRECT_TERMS;
+    }
+    let w_min = 1. - b_max - 1e-6;
+    let log_weight = -(p.r + x) * (horizon / (p.alpha + h.observed_age)).ln_1p();
+    if !log_weight.is_finite() {
+        return DIRECT_TERMS;
+    }
+    let budget = (SERIES_TOLERANCE * b_max) / (ROUNDING * w_min) * (1. + 1e-5);
+    let max_k = (budget - (log_weight.abs() + 1.)) / 0.999 - 2.;
+    if !max_k.is_finite() {
+        return DIRECT_TERMS;
+    }
+    if max_k < 0. {
+        return 0;
+    }
+    let cap = max_k.floor();
+    if cap >= f64::from(DIRECT_TERMS) {
+        DIRECT_TERMS
+    } else {
+        (cap as u32).saturating_add(1).min(DIRECT_TERMS)
+    }
 }
 /// The forecast of eq. 10 from a bracket, with the checks and clamps of version 0.2.2.
 fn from_bracket(
@@ -2183,6 +2521,14 @@ fn posterior_until(
     }
     let mut term = k.mul(u);
     let mut sum = term;
+    // Every valid enclosure of the exact conditional mean y satisfies lo <= y <= upper, where `upper` starts at
+    // (k * u).hi >= y (see `mean_cap`) and tightens with each finite enclosure `out.hi >= y`. Every acceptance
+    // (`qualifies` at SERIES_TOLERANCE, `midpoint` at MIDPOINT_TOLERANCE, or `disproves` with midpoint at 1e-11)
+    // requires out.hi - out.lo <= 2 * SERIES_TOLERANCE * out.lo <= 2 * SERIES_TOLERANCE * upper. Outward interval
+    // addition never narrows `sum`, so every later `out` is at least `sum.hi - sum.lo` wide; once that width
+    // exceeds `beyond_reach` (or overflows to infinity), no later iteration can accept and the loop exits early
+    // with the same `None`.
+    let mut upper = term.hi;
     for n in 1..=256 {
         let nf = f64::from(n);
         let nm = f(nf - 1.);
@@ -2205,9 +2551,23 @@ fn posterior_until(
         {
             return Some(out);
         }
+        // When `disproves` is false, the only caller (`ordinary_checked`) accepts solely `out.qualifies(target,
+        // SERIES_TOLERANCE)`. Once a valid outward enclosure `out` proves `target` wrong at `SERIES_TOLERANCE`, no
+        // later valid outward enclosure can ever qualify `target` (same lemma as in `disproved`), so returning `None`
+        // here avoids running the remaining iterations to 256 with the exact same result.
+        if !disproves && out.proves_wrong(target, SERIES_TOLERANCE) {
+            return None;
+        }
+        if out.finite() && out.hi > 0. {
+            upper = upper.min(out.hi);
+        }
         term = next;
         sum = sum.add(term);
         if !sum.finite() {
+            return None;
+        }
+        let width = sum.hi - sum.lo;
+        if !width.is_finite() || beyond_reach(width, 0., upper) {
             return None;
         }
     }
@@ -2265,29 +2625,7 @@ impl DirectFrame {
     }
 }
 fn direct_frame(p: Parameters, h: History, horizon: f64) -> Option<DirectFrame> {
-    let f = Enclosure::point;
-    let x = f(f64::from(h.repeat_purchases));
-    let k = f(p.r).add(x);
-    let beta = f(p.b).add(x);
-    let s = f(p.a).add(beta);
-    let c = s.sub(f(1.));
-    let q = f(p.a).sub(f(1.));
-    let prefactor = c.div(q);
-    if !prefactor.finite() || !(c.lo > 0. || c.hi < 0.) {
-        return None;
-    }
-    let base = f(p.alpha).add(f(h.observed_age));
-    let u = f(horizon).div(base);
-    let z = f(horizon).div(base.add(f(horizon)));
-    if !z.finite() || z.lo <= 0. || z.hi >= 1. {
-        return None;
-    }
-    let log_weight = k.mul(u.log1p()?).neg();
-    log_weight.finite().then_some(DirectFrame {
-        prefactor,
-        z,
-        log_weight,
-    })
+    QuickBase::new(p, h).direct_frame(horizon)
 }
 /// Direct equation-10 enclosure, formed from original inputs. This avoids using
 /// rounded Euler A/B/C as if they were exact model parameters.
@@ -2400,26 +2738,7 @@ impl EulerFrame {
     }
 }
 fn euler_frame(p: Parameters, h: History, horizon: f64) -> Option<EulerFrame> {
-    let f = Enclosure::point;
-    let x = f(f64::from(h.repeat_purchases));
-    let s = f(p.a).add(f(p.b).add(x));
-    let c = s.sub(f(1.));
-    let q = f(p.a).sub(f(1.));
-    let base = f(p.alpha).add(f(h.observed_age));
-    let u = f(horizon).div(base);
-    let z = f(horizon).div(base.add(f(horizon)));
-    if !z.finite() || z.lo <= 0. || z.hi >= 1. || !c.finite() || (c.lo <= 0. && c.hi >= 0.) {
-        return None;
-    }
-    let log_weight = q.mul(u.log1p()?).neg();
-    let weight = log_weight.exp();
-    let prefactor = c.div(q);
-    (prefactor.finite() && log_weight.finite()).then_some(EulerFrame {
-        prefactor,
-        z,
-        log_weight,
-        weight,
-    })
+    QuickBase::new(p, h).euler_frame(horizon)
 }
 /// Euler enclosure with original-parameter recurrence factors. In particular,
 /// B+j=a+(j-1) and C+j=a+b+x+(j-1), rather than adding j to rounded B/C.
@@ -2703,7 +3022,7 @@ fn completed(
     let active = shared.active(p, h).ok_or(crate::Error::precision(
         "unqualified BG/NBD active-posterior enclosure",
     ))?;
-    if admits(active, old.probability_active) {
+    if shared.admits_active(active, old.probability_active) {
         if whole(active, interval, old) {
             return Ok(old);
         }
@@ -2736,14 +3055,16 @@ fn quick_interval(
     shared: &mut Shared,
 ) -> Option<Enclosure> {
     let quick = match source {
-        Source::Euler(s) => quick_euler(p, h, horizon, s, shared.euler.total(s.index as usize)),
-        Source::Direct(d) => quick_direct(
-            p,
-            h,
-            horizon,
-            d,
-            shared.direct.total(d.series.index as usize),
-        ),
+        Source::Euler(s) => {
+            let base = shared.quick(p, h);
+            let formation = shared.euler.total(s.index as usize);
+            quick_euler_with(&base, p, horizon, s, formation)
+        }
+        Source::Direct(d) => {
+            let base = shared.quick(p, h);
+            let formation = shared.direct.total(d.series.index as usize);
+            quick_direct_with(&base, horizon, d, formation)
+        }
         Source::Short => None,
     };
     quick.filter(|out| out.qualifies(old.expected_if_active, SERIES_TOLERANCE))
@@ -2869,7 +3190,8 @@ fn ordinary_checked(
     // refused unless the direct candidate qualified: not for a zero-repeat history at zero recency, whose midpoint
     // must come from the routes in their usual order. Anything else falls through to those routes.
     let quick = quick_interval(p, h, horizon, old, &source, shared);
-    if quick.is_none() && !pole(p, h) && posterior_settles(p, h, horizon) {
+    let is_pole = shared.quick(p, h).pole;
+    if quick.is_none() && !is_pole && posterior_settles(p, h, horizon) {
         let disproves = h.repeat_purchases != 0 || h.last_repeat_age != 0.;
         let qualifies = |out: Enclosure| out.qualifies(target, SERIES_TOLERANCE);
         if let Some(out) = posterior_until(p, h, horizon, target, false, disproves, qualifies) {
@@ -2884,14 +3206,14 @@ fn ordinary_checked(
     }
     // An interval that only the posterior series without a gate finds, appended last, keeps the refusal text of
     // a missing interval if the forecast still refuses.
-    let routes = if pole(p, h) {
+    let routes = if is_pole {
         None
     } else {
         quick.or_else(|| enclosed_routes(p, h, horizon, target))
     };
     let (interval, late) = match routes {
         Some(interval) => (interval, false),
-        None if pole(p, h) => return Err(original()),
+        None if is_pole => return Err(original()),
         None => (
             enclosed_posterior(p, h, horizon, target).ok_or_else(original)?,
             true,
@@ -2918,9 +3240,23 @@ fn disproved(
 ) -> Result<Prediction, crate::Error> {
     let original = || crate::Error::precision("unqualified BG/NBD original-parameter enclosure");
     // The direct series, the other route of version 0.2.2, is the next candidate, with the same proof required.
+    //
+    // Lemma (skipping impossible direct-candidate interval retries):
+    // `interval` = [lo1, hi1] is a valid outward enclosure of the exact conditional mean y (lo1 <= y <= hi1).
+    // Suppose `interval.proves_wrong(v, tau)` holds for v = second.expected_if_active and tau = SERIES_TOLERANCE < 1.
+    // Then lo1 > 0, and one of three cases holds in exact real arithmetic (from outward rounding in `proves_wrong`):
+    //   (a) v <= 0, which no enclosure can qualify because `qualifies` requires v > 0;
+    //   (b) 0 < v < lo1 with lo1 - v > tau * lo1, giving y - v >= lo1 - v > tau * lo1 > tau * v; or
+    //   (c) v > hi1 with v - hi1 > tau * hi1, giving v - y >= v - hi1 > tau * hi1 >= tau * y.
+    // If any valid outward enclosure `out` = [lo2, hi2] of y (lo2 <= y <= hi2) qualified v at tolerance tau,
+    // then v > 0, lo2 > 0, and |v - y| <= max(|v - lo2|, |hi2 - v|) <= tau * min(lo2, v) <= tau * min(y, v),
+    // contradicting (a), (b), and (c). Thus `out.qualifies(v, tau)` is necessarily false, `completed` would always
+    // refuse `second`, and skipping `conditional_interval` preserves every returned bit and error identically.
     if let Source::Euler(_) = source
-        && let Some(d) = direct_of(p, h, horizon, z)
+        && let Some(d) =
+            direct_of_capped(p, h, horizon, z, direct_term_cap(p, h, horizon, interval))
         && let Ok(second) = from_bracket(p, h, alive, d.bracket)
+        && !interval.proves_wrong(second.expected_if_active, SERIES_TOLERANCE)
         && let Some(out) = conditional_interval(p, h, horizon, second, &Source::Direct(d), shared)
         && let Ok(v) = completed(p, h, horizon, second, out, shared)
     {
@@ -2955,10 +3291,21 @@ struct DirectSum {
 ///
 /// The third argument is s = c+1, and the series forms c+k as s+(k-1). With x = 0 and a tiny a+b, c is close to -1
 /// and c+1 would keep only the rounding of a+b, in the denominator of every term after the first.
+#[cfg(test)]
 fn direct_evaluation(a: f64, b: f64, s: f64, z: f64, log_weight: f64) -> Option<DirectSum> {
+    direct_evaluation_capped(a, b, s, z, log_weight, DIRECT_TERMS)
+}
+fn direct_evaluation_capped(
+    a: f64,
+    b: f64,
+    s: f64,
+    z: f64,
+    log_weight: f64,
+    limit: u32,
+) -> Option<DirectSum> {
     let (mut term, mut sum, mut absolute, mut rescales, mut normal) =
         (1.0_f64, 1.0_f64, 1.0_f64, 0.0_f64, true);
-    for k in 0..DIRECT_TERMS {
+    for k in 0..limit {
         let k = f64::from(k);
         let denominator = (s + (k - 1.)) * (k + 1.);
         if denominator == 0. {
@@ -3037,6 +3384,10 @@ fn direct_bracket(a: f64, b: f64, s: f64, z: f64, log_weight: f64) -> Option<f64
 /// - `"unqualified BG/NBD original-parameter enclosure"` (also returned for `x = 0` within roughly `1e-7` of `a + b = 1`
 ///   near the preserved pole) and `"unqualified BG/NBD active-posterior enclosure"`,
 ///   when no enclosure shows the forecast within 1e-9 of the exact value; see the module documentation.
+///
+/// Invalid arguments give `InvalidInput`. Overflow in the time sum or a nonfinite
+/// activity probability gives `OutOfRange`. The series and enclosure failures above
+/// give `InsufficientPrecision`.
 pub fn predict(p: Parameters, h: History, horizon: f64) -> Result<Prediction, crate::Error> {
     forecast(p, h, horizon, true)
 }
@@ -3728,12 +4079,19 @@ fn mean_cost_with_caches(
     r_cache: &mut [f64],
     beta_cache: &mut [f64],
 ) -> f64 {
-    r_cache[0] = 0.;
+    let r_ln_alpha = p.r * p.alpha.ln();
+    let ln_a = p.a.ln();
+    let mut r_acc = 0.;
+    let mut beta_acc = 0.;
+    r_cache[0] = (0. + r_ln_alpha) + 0.;
     beta_cache[0] = 0.;
     for k in 1..=max_x {
+        let x = k as f64;
         let j = (k - 1) as f64;
-        r_cache[k] = r_cache[k - 1] + (p.r + j).ln();
-        beta_cache[k] = beta_cache[k - 1] + (p.b + j).ln() - (p.a + p.b + j).ln();
+        r_acc += (p.r + j).ln();
+        beta_acc = (beta_acc + (p.b + j).ln()) - (p.a + p.b + j).ln();
+        r_cache[k] = (r_acc + r_ln_alpha) + beta_acc;
+        beta_cache[k] = ln_a - (p.b + x - 1.).ln();
     }
     // A history whose relative weight is zero adds nothing and is skipped, so that its likelihood, even one
     // that cannot be calculated, cannot reach the sum.
@@ -3742,18 +4100,20 @@ fn mean_cost_with_caches(
         .zip(relative)
         .filter(|(_, w)| **w > 0.)
         .map(|(&h, &w)| {
-            let x = f64::from(h.repeat_purchases);
-            let ll = if h.repeat_purchases as usize <= max_x {
-                let a3 = -(p.r + x) * (p.alpha + h.observed_age).ln();
-                let a4 = if h.repeat_purchases > 0 {
-                    p.a.ln() - (p.b + x - 1.).ln() - (p.r + x) * (p.alpha + h.last_repeat_age).ln()
+            let x_idx = h.repeat_purchases as usize;
+            let ll = if x_idx == 0 {
+                let a3 = -p.r * (p.alpha + h.observed_age).ln();
+                let tail = if a3.is_finite() {
+                    a3 + 0.
                 } else {
-                    f64::NEG_INFINITY
+                    logadd(a3, f64::NEG_INFINITY)
                 };
-                r_cache[h.repeat_purchases as usize]
-                    + p.r * p.alpha.ln()
-                    + beta_cache[h.repeat_purchases as usize]
-                    + logadd(a3, a4)
+                r_cache[0] + tail
+            } else if x_idx <= max_x {
+                let rx = p.r + f64::from(h.repeat_purchases);
+                let a3 = -rx * (p.alpha + h.observed_age).ln();
+                let a4 = beta_cache[x_idx] - rx * (p.alpha + h.last_repeat_age).ln();
+                r_cache[x_idx] + logadd(a3, a4)
             } else {
                 log_likelihood(p, h).unwrap_or(f64::NEG_INFINITY)
             };
@@ -3775,19 +4135,160 @@ fn objective<'a>(
         .filter(|h| h.weight > 0.)
         .map(|h| h.repeat_purchases as usize)
         .max()
-        .unwrap()
+        .unwrap_or(0)
         .min(512);
-    let (mut r_cache, mut beta_cache) = (vec![0.; max_x + 1], vec![0.; max_x + 1]);
+    let mut r_cache = vec![0.; max_x + 1];
+    let mut beta_cache = vec![0.; max_x + 1];
+
+    let active_len = relative.iter().filter(|&&w| w > 0.).count();
+    let has_zero_weights = active_len < histories.len();
+    let mut w_active = Vec::new();
+    let mut h_active = Vec::new();
+    let mut group_of = Vec::new();
+    let mut zero_t = Vec::new();
+    let mut zero_idx = Vec::new();
+    let mut nz_x = Vec::new();
+    let mut nz_tx = Vec::new();
+    let mut nz_t = Vec::new();
+    let mut nz_idx = Vec::new();
+    let mut tail_h = Vec::new();
+    let mut tail_idx = Vec::new();
+    let mut eval_ll = Vec::new();
+    let mut use_groups = false;
+
+    if active_len >= 16_384 {
+        w_active.reserve(active_len);
+        let mut keyed: Vec<(u32, u64, u64, usize)> = Vec::with_capacity(active_len);
+        for (&h, &w) in histories.iter().zip(relative) {
+            if w > 0. {
+                let pos = w_active.len();
+                w_active.push(w);
+                let txb = if h.repeat_purchases == 0 {
+                    0u64
+                } else {
+                    h.last_repeat_age.to_bits()
+                };
+                keyed.push((h.repeat_purchases, txb, h.observed_age.to_bits(), pos));
+            }
+        }
+        keyed.sort_unstable();
+        let mut u_count = 0usize;
+        let mut i = 0;
+        while i < keyed.len() {
+            let (x, txb, tb, _) = keyed[i];
+            u_count += 1;
+            i += 1;
+            while i < keyed.len() && keyed[i].0 == x && keyed[i].1 == txb && keyed[i].2 == tb {
+                i += 1;
+            }
+        }
+        use_groups = u_count * 2 <= active_len;
+        if use_groups {
+            group_of.resize(active_len, 0usize);
+            let mut uid = 0usize;
+            let mut k = 0;
+            while k < keyed.len() {
+                let (x, txb, tb, first_pos) = keyed[k];
+                if x == 0 {
+                    zero_t.push(f64::from_bits(tb));
+                    zero_idx.push(uid);
+                } else if x as usize <= max_x {
+                    nz_x.push(x);
+                    nz_tx.push(f64::from_bits(txb));
+                    nz_t.push(f64::from_bits(tb));
+                    nz_idx.push(uid);
+                } else {
+                    tail_h.push(History {
+                        repeat_purchases: x,
+                        last_repeat_age: f64::from_bits(txb),
+                        observed_age: f64::from_bits(tb),
+                        weight: 1.,
+                    });
+                    tail_idx.push(uid);
+                }
+                group_of[first_pos] = uid;
+                k += 1;
+                while k < keyed.len() && keyed[k].0 == x && keyed[k].1 == txb && keyed[k].2 == tb {
+                    group_of[keyed[k].3] = uid;
+                    k += 1;
+                }
+                uid += 1;
+            }
+            eval_ll.resize(u_count, 0.);
+        } else {
+            w_active = Vec::new();
+        }
+    }
+
+    if !use_groups && has_zero_weights {
+        w_active.reserve(active_len);
+        h_active.reserve(active_len);
+        for (&h, &w) in histories.iter().zip(relative) {
+            if w > 0. {
+                h_active.push(h);
+                w_active.push(w);
+            }
+        }
+    }
+
     move |z: [f64; 4]| {
-        mean_cost_with_caches(
-            histories,
-            relative,
-            total,
-            Parameters::from_log(z),
-            max_x,
-            &mut r_cache,
-            &mut beta_cache,
-        )
+        if !use_groups {
+            let (hs, rs) = if has_zero_weights {
+                (&h_active[..], &w_active[..])
+            } else {
+                (histories, relative)
+            };
+            return mean_cost_with_caches(
+                hs,
+                rs,
+                total,
+                Parameters::from_log(z),
+                max_x,
+                &mut r_cache,
+                &mut beta_cache,
+            );
+        }
+        let p = Parameters::from_log(z);
+        let r_ln_alpha = p.r * p.alpha.ln();
+        let ln_a = p.a.ln();
+        let mut r_acc = 0.;
+        let mut beta_acc = 0.;
+        r_cache[0] = (0. + r_ln_alpha) + 0.;
+        beta_cache[0] = 0.;
+        for k in 1..=max_x {
+            let x = k as f64;
+            let j = (k - 1) as f64;
+            r_acc += (p.r + j).ln();
+            beta_acc = (beta_acc + (p.b + j).ln()) - (p.a + p.b + j).ln();
+            r_cache[k] = (r_acc + r_ln_alpha) + beta_acc;
+            beta_cache[k] = ln_a - (p.b + x - 1.).ln();
+        }
+        let r_c0 = r_cache[0];
+        for (&t, &slot) in zero_t.iter().zip(&zero_idx) {
+            let a3 = -p.r * (p.alpha + t).ln();
+            let tail = if a3.is_finite() {
+                a3 + 0.
+            } else {
+                logadd(a3, f64::NEG_INFINITY)
+            };
+            eval_ll[slot] = r_c0 + tail;
+        }
+        for (((&x, &tx), &t), &slot) in nz_x.iter().zip(&nz_tx).zip(&nz_t).zip(&nz_idx) {
+            let xi = x as usize;
+            let rx = p.r + f64::from(x);
+            let a3 = -rx * (p.alpha + t).ln();
+            let a4 = beta_cache[xi] - rx * (p.alpha + tx).ln();
+            eval_ll[slot] = r_cache[xi] + logadd(a3, a4);
+        }
+        for (&h, &slot) in tail_h.iter().zip(&tail_idx) {
+            eval_ll[slot] = log_likelihood(p, h).unwrap_or(f64::NEG_INFINITY);
+        }
+        let sum: f64 = w_active
+            .iter()
+            .zip(&group_of)
+            .map(|(&w, &gid)| w * eval_ll[gid])
+            .sum();
+        -sum / total
     }
 }
 
@@ -3843,6 +4344,18 @@ struct Run {
     total: f64,
 }
 
+/// Clamps starting points to [`SEARCH_BOX`] and drops any later duplicate that clamps to the exact same coordinates.
+fn dedup_clamped_starts(starts: &[[f64; 4]]) -> Vec<[f64; 4]> {
+    let mut unique = Vec::with_capacity(starts.len());
+    for &s in starts {
+        let clamped = s.map(|v| v.clamp(SEARCH_BOX.0, SEARCH_BOX.1));
+        if !unique.contains(&clamped) {
+            unique.push(clamped);
+        }
+    }
+    unique
+}
+
 /// The run of the search on `histories` with every time divided by `scale`. `repeats` is `sum(w x)` over the
 /// relative weights `w`.
 fn run(
@@ -3864,9 +4377,12 @@ fn run(
     // maxima or a ridge the two searches can end at different points. Both run, and the run keeps the one with
     // the lower mean negative log likelihood, which is the higher total. A tie keeps the search from the plain
     // median. Equal weights give one median and one search.
-    let (first, _) = optimizer::minimize_counted(&starts(plain), SEARCH_BOX, &mut counted);
-    let second = (weighted != plain)
-        .then(|| optimizer::minimize_counted(&starts(weighted), SEARCH_BOX, &mut counted).0);
+    let plain_starts = dedup_clamped_starts(&starts(plain));
+    let (first, _) = optimizer::minimize_counted(&plain_starts, SEARCH_BOX, &mut counted);
+    let second = (weighted != plain).then(|| {
+        let weighted_starts = dedup_clamped_starts(&starts(weighted));
+        optimizer::minimize_counted(&weighted_starts, SEARCH_BOX, &mut counted).0
+    });
     let kept = keep(first, second);
     let total = caller_total(kept.cost, total, repeats, scale);
     Run {
@@ -4005,7 +4521,7 @@ fn fit_with(histories: &[History], mut seen: impl FnMut(&Searches)) -> Result<Fi
     // Replaces the search's end only when its mean cost is lower by more than KEEP_MARGIN (1 + |m|) and, where
     // the fit keeps a limit model, the comparison with the limit models at the new end changes the outcome.
     // Not run on data that are NotIdentified, whose status no point can change.
-    let starts = second_search_starts(identified, &fitted);
+    let starts = dedup_clamped_starts(&second_search_starts(identified, &fitted));
     if !starts.is_empty() {
         let mut base = objective(&unit, &relative, total);
         let (other, _) = optimizer::minimize_counted(&starts, SEARCH_BOX, |z| {
@@ -6414,6 +6930,119 @@ mod tests {
         let out = quick_euler(p, h, horizon, &s, shared.euler.total(s.index as usize)).unwrap();
         let key = 1.103_448_069_338_087;
         assert!(out.lo <= key && key <= out.hi, "{out:?}");
+    }
+    #[test]
+    fn direct_term_cap_skips_impossible_corner_retries_and_never_clips_certifying_terms() {
+        // Corner fit (ln a < -9, ln b > 13): the direct bracket is tiny (~1e-8..1e-5), so direct_evaluation
+        // cannot certify at month 1..600 and direct_term_cap returns 0 or a small cap while matching uncapped
+        // direct_of identically.
+        let corner = Parameters {
+            r: 1.2838525894071249,
+            alpha: 39.16728682077722,
+            a: 6.459333634743313e-6,
+            b: 8816587.779812155,
+        };
+        let h = History::new(1, 18.3, 32.0);
+        let month = 365.25 / 12. / 7.;
+        for m in [1u32, 12, 120, 600, 1200] {
+            let horizon = f64::from(m) * month;
+            let z = horizon / (corner.alpha + h.observed_age + horizon);
+            let out = posterior_until(corner, h, horizon, 0., false, true, |_| false).unwrap();
+            let cap = direct_term_cap(corner, h, horizon, out);
+            assert!(cap < 100, "month {m}: expected tight cap, got {cap}");
+            let uncapped = direct_of(corner, h, horizon, z);
+            let capped = direct_of_capped(corner, h, horizon, z, cap);
+            assert_eq!(uncapped.is_some(), capped.is_some(), "month {m}");
+        }
+        // Ordinary interior parameters: direct_evaluation certifies, and direct_term_cap never clips it.
+        let ordinary = Parameters {
+            r: 0.243,
+            alpha: 4.414,
+            a: 0.793,
+            b: 2.426,
+        };
+        let h3 = History::new(3, 20., 39.);
+        for horizon in [4., 13., 52., 104.] {
+            let z = horizon / (ordinary.alpha + h3.observed_age + horizon);
+            let pred = predict(ordinary, h3, horizon).unwrap();
+            let interval = Enclosure {
+                lo: pred.expected_if_active * (1. - 1e-10),
+                hi: pred.expected_if_active * (1. + 1e-10),
+            };
+            let cap = direct_term_cap(ordinary, h3, horizon, interval);
+            let uncapped = direct_of(ordinary, h3, horizon, z).unwrap();
+            let capped = direct_of_capped(ordinary, h3, horizon, z, cap).unwrap();
+            assert_eq!(uncapped.bracket.to_bits(), capped.bracket.to_bits());
+        }
+    }
+    #[test]
+    fn posterior_early_exit_matches_full_loop_on_divergent_and_disproved_cases() {
+        // Large u with moderate k causes the alternating posterior series terms to grow and widen `sum` beyond
+        // any acceptance width; early exit returns None just as the full 256-term loop does.
+        let p = Parameters {
+            r: 5.0,
+            alpha: 2.0,
+            a: 0.8,
+            b: 1.5,
+        };
+        let h = History::new(10, 1.0, 2.0);
+        let target = 1.0;
+        assert!(
+            posterior_until(p, h, 5000.0, target, false, true, |out| {
+                out.qualifies(target, SERIES_TOLERANCE)
+            })
+            .is_none()
+        );
+        // Zero-repeat corner history with disproves = false stops as soon as `out` proves the wrong target false.
+        let corner = Parameters {
+            r: 1.25,
+            alpha: 35.0,
+            a: (-10.5_f64).exp(),
+            b: (14.0_f64).exp(),
+        };
+        let h0 = History::new(0, 0.0, 32.0);
+        let wrong_target = 100.0;
+        assert!(
+            posterior_until(corner, h0, 52.0, wrong_target, false, false, |out| {
+                out.qualifies(wrong_target, SERIES_TOLERANCE)
+            })
+            .is_none()
+        );
+    }
+    #[test]
+    fn shared_quick_base_matches_uncached_one_pass_bits() {
+        let p = Parameters {
+            r: 0.243,
+            alpha: 4.414,
+            a: 0.793,
+            b: 2.426,
+        };
+        let h = History::new(3, 20., 39.);
+        let mut cached_shared = Shared::new(p, h, true);
+        let base = QuickBase::new(p, h);
+        for horizon in [1., 4., 13., 52., 260., 1040.] {
+            let z = horizon / (p.alpha + h.observed_age + horizon);
+            let s = euler_sum(p.a + p.b - p.r - 1., p.a - 1., p.a + p.b + 3. - 1., z).unwrap();
+            let mut fresh_shared = Shared::new(p, h, false);
+            let a = quick_euler_with(
+                &base,
+                p,
+                horizon,
+                &s,
+                cached_shared.euler.total(s.index as usize),
+            )
+            .unwrap();
+            let b = quick_euler(
+                p,
+                h,
+                horizon,
+                &s,
+                fresh_shared.euler.total(s.index as usize),
+            )
+            .unwrap();
+            assert_eq!(a.lo.to_bits(), b.lo.to_bits());
+            assert_eq!(a.hi.to_bits(), b.hi.to_bits());
+        }
     }
 }
 

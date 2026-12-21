@@ -318,7 +318,7 @@ fn independently_qualified_synthetic_local_optimum() {
     }
     for key in expected["fitted_predictions"].as_array().unwrap() {
         let row = rows[key["row"].as_u64().unwrap() as usize];
-        let q = result.predict(row, number(&key["h"])).unwrap();
+        let q = result.predict(row, number(&key["h"])).unwrap().value;
         for (name, actual) in [
             ("probability_active", q.probability_active),
             ("expected_purchases", q.expected_purchases),

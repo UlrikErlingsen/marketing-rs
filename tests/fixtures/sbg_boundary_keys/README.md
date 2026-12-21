@@ -9,11 +9,7 @@ held in the `parameters` and named in the `id` of the twelve cases
 `series-0.704-1.182-*`, are the Regular segment's estimates first reported in
 Fader and Hardie (2007), "How to Project Customer Retention", Journal of
 Interactive Marketing 21(1), 76-90, DOI 10.1002/dir.20074 (p. 9 of the May 2006 working paper, page 11 of the
-PDF file), and restated in
-Table 2, p. 3, of Fader, Hardie, Liu, Davin and Steenburgh (2018), "'How to
-Project Customer Retention' Revisited: The Role of Duration Dependence",
-Journal of Interactive Marketing 43, 1-16, DOI 10.1016/j.intmar.2018.01.002
-(which writes the shapes gamma and delta).
+PDF file).
 The other inputs were made up for this key.
 
 `tools/reference/sbg_boundary_keys/generate.py` writes every file here and states the two routes

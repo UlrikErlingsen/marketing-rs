@@ -25,17 +25,33 @@ LOGISTIC_DESIGNS="$OUT/designs.txt" LOGISTIC_EXPORT="$OUT/export.jsonl" LOGISTIC
 python3 -B reference.py "$OUT/export.jsonl" "$OUT/record.jsonl" "$OUT/record.jsonl" --all --condition
 ```
 
-## Result
+## Version 0.4.0 on Linux x86_64
 
-On the run of 2026-11-24 on Linux x86_64, 142 of the 185 designs answer. Every coefficient is within 2.2e-12
-standard errors (3.4e-12 on macOS arm64) of the 50-digit fit (two predictors with correlation 0.999999 on 10,000 rows), and every standard
-error within 2.6e-9 relative (a year beside its square on 200 rows). The largest condition number of the
-standardised information scaled to a unit diagonal is 1.1e7, for that year beside its square. With `kappa` that
-condition number, `n` the rows and `u = 2^-53`, the largest ratio of the error of a standard error to
-`(kappa + n) u` is 5.8 (two predictors correlated 0.9999 on 10,000 rows); this ratio holds for this sample only. Of
-the 43 refusals, 41 get the separation message: rare levels with one outcome only, complete and quasi separation
-and one-row dummies. The other 2 are a flag that is 0 on every row of 200 and 1,000 rows, which is collinear with
-the intercept; they get the solver's message. These numbers hold for this sample only.
+The optimized build used Rust 1.100.0. The comparison used mpmath 1.3.0 at 50 digits.
+The table gives rounded maxima over distinct designs that returned a fit. The coefficient
+column divides each absolute difference by the corresponding reference standard error.
+The last column measures the relative error of the standard error itself.
+
+| Sample | Calls | Distinct designs | Distinct fits | Largest coefficient error (SE) | Largest relative SE error |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Generated designs | 185 | 185 | 142 | 1.133e-12 | 2.113e-8 |
+| Search near refusal | 62 | 59 | 27 | 4.037e-11 | 3.067e-6 |
+
+In the first sample, `year_year2_n10000` produced both maxima. A separate 78-digit decimal
+fit starting at zero, using the year centred at 2020 and its square, gave the same rounded
+errors after transforming the estimates and covariance back to the original coordinates.
+Of the 43 refusals, 41 reported separation and two reported a precision problem.
+
+Let `kappa` be the condition number of the standardized information scaled to a unit
+diagonal, `n` the row count and `u = 2^-53`. In the first sample the maximum `kappa` was
+about `1.11e7`. The largest ratio of the relative SE error to `(kappa + n) u` was about
+18.7. The second sample reached about `8.62e9` among fits. Its largest ratio to `kappa u`
+was about 4.26. In both samples the relative SE errors stayed below `0.1 kappa n u`.
+These ratios describe the observed designs only.
+
+The search below revisited one design four times. Its inputs and output bits were identical
+on all four visits. The 62 rows therefore contain 30 successful calls and 27 distinct fits.
+The reference script indexes results by design identifier.
 
 ## The designs at the edge of the solver's refusal
 
@@ -50,7 +66,5 @@ LOGISTIC_EXPORT="$OUT/edge-export.jsonl" LOGISTIC_RECORD="$OUT/edge-record.jsonl
 python3 -B reference.py "$OUT/edge-export.jsonl" "$OUT/edge-record.jsonl" "$OUT/edge-record.jsonl" --all --condition
 ```
 
-On the run of 2026-11-24 the fit answers 27. Every coefficient is within 4.0e-11 standard errors. 26 have a
-condition number from 1.8e9 to 8.6e9, and their standard errors are within 4.9e-6 relative, within
-`5.2 kappa u`: near the refusal the error of a standard error is the rounding that the conditioning magnifies.
-These numbers hold for this sample only.
+The row "Search near refusal" of the table above, and the paragraph on `kappa` below it, give the result of
+this search for version 0.4.0.

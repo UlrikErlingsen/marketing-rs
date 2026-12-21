@@ -14,7 +14,7 @@ use marketing::{ErrorKind, FitStatus};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-const SEAL: &str = "9ce83895dff9600a1891f46fde80e18f853195b08832776748f98206f8d7093b";
+const SEAL: &str = "7f5a31b85dc67194310a6022fcfbc86aaba630401c155d668f172fdf2de745d8";
 
 fn fixture(name: &str) -> Vec<u8> {
     let root =
@@ -257,6 +257,7 @@ fn assert_keyed_bases(indices: std::ops::Range<usize>) {
         assert_eq!(fitted.status(), FitStatus::InteriorMaximum, "{id}");
         assert!(fitted.converged(), "{id}");
         let d = fitted.diagnostics();
+        eprintln!("{id} {} {}", d.work_steps, d.evaluations);
         assert!(d.evaluations > 0, "{id}");
         assert!(d.work_steps > 0 && d.work_steps <= default_limit, "{id}");
         assert!(d.work_steps <= per_eval * (d.evaluations as u64), "{id}");
@@ -297,7 +298,17 @@ fn large_daily_bases_stay_admitted_and_match_high_precision_key() {
 #[test]
 #[ignore = "opt-in in release: cargo test --release --test bgbb_fit_budget -- --ignored"]
 fn two_row_long_gap_input_refuses_under_default_budget() {
-    let long_gap_rows = [History::new(347_124, 0, 0), History::new(3, 2, 1)];
+    // Per-evaluation recurrence work is 10,000,001 steps (well below the 4B ceiling so
+    // optimization starts normally, then exceeds the 4,000,000,000 default budget after 400 evals).
+    let long_gap_rows = [History::new(10_000_000, 0, 0), History::new(3, 2, 1)];
+    let err = bgbb::fit(&long_gap_rows).unwrap_err();
+    assert_eq!(err.kind(), ErrorKind::WorkLimit);
+}
+
+#[test]
+#[ignore = "opt-in in release: cargo test --release --test bgbb_fit_budget -- --ignored"]
+fn two_long_histories_exhaust_the_default_fit_budget() {
+    let long_gap_rows = [History::new(999_999, 0, 0), History::new(999_999, 1, 1)];
     let err = bgbb::fit(&long_gap_rows).unwrap_err();
     assert_eq!(err.kind(), ErrorKind::WorkLimit);
 }

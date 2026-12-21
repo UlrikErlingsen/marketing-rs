@@ -1,0 +1,597 @@
+{
+  "payload_sha256": "658c53d45f3e68836b8181fad205c344df54f7620d02da9406818b6d1b710ec4",
+  "schema_version": 1,
+  "generator": "tools/reference/tracking/generate_keys.py",
+  "method": "Exact Fraction algebraic identities + high-precision Normal/Chi2/Student-t special functions",
+  "kish_cases": [
+    {
+      "name": "equal_weights",
+      "weights": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "expected": {
+        "n_raw": 5,
+        "n_positive": 5,
+        "sum_weights": 5.0,
+        "effective_sample_size": 5.0,
+        "design_effect": 1.0,
+        "weight_cv": 0.0,
+        "min_positive_weight": 1.0,
+        "max_weight": 1.0
+      }
+    },
+    {
+      "name": "unequal_with_zeros",
+      "weights": [
+        0.0,
+        0.5,
+        1.0,
+        2.0,
+        4.5,
+        0.0
+      ],
+      "expected": {
+        "n_raw": 6,
+        "n_positive": 4,
+        "sum_weights": 8.0,
+        "effective_sample_size": 2.5098039215686274,
+        "design_effect": 1.59375,
+        "weight_cv": 0.770551750371122,
+        "min_positive_weight": 0.5,
+        "max_weight": 4.5
+      }
+    },
+    {
+      "name": "scaled_weights_invariance",
+      "weights": [
+        50.0,
+        100.0,
+        200.0,
+        450.0
+      ],
+      "expected": {
+        "n_raw": 4,
+        "n_positive": 4,
+        "sum_weights": 800.0,
+        "effective_sample_size": 2.5098039215686274,
+        "design_effect": 1.59375,
+        "weight_cv": 0.770551750371122,
+        "min_positive_weight": 50.0,
+        "max_weight": 450.0
+      }
+    },
+    {
+      "name": "skewed_design_weights",
+      "weights": [
+        0.25,
+        0.5,
+        0.75,
+        1.0,
+        1.5,
+        3.0,
+        5.0
+      ],
+      "expected": {
+        "n_raw": 7,
+        "n_positive": 7,
+        "sum_weights": 12.0,
+        "effective_sample_size": 3.777049180327869,
+        "design_effect": 1.8532986111111112,
+        "weight_cv": 0.9237416365581402,
+        "min_positive_weight": 0.25,
+        "max_weight": 5.0
+      }
+    }
+  ],
+  "weighted_proportion_cases": [
+    {
+      "name": "unweighted_mixed",
+      "indicators": [
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        false,
+        true
+      ],
+      "weights": null,
+      "confidence_level": 0.95,
+      "expected": {
+        "proportion": 0.625,
+        "n_positive": 8,
+        "effective_sample_size": 8.0,
+        "design_effect": 1.0,
+        "se_kish": 0.1711632992203644,
+        "se_linearized": 0.18298126367784998,
+        "ci_lower": 0.3057423946026274,
+        "ci_upper": 0.8631557141764026
+      }
+    },
+    {
+      "name": "weighted_with_zero_entries",
+      "indicators": [
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        true
+      ],
+      "weights": [
+        2.0,
+        0.5,
+        1.5,
+        0.0,
+        3.0,
+        1.0,
+        2.0
+      ],
+      "confidence_level": 0.95,
+      "expected": {
+        "proportion": 0.75,
+        "n_positive": 6,
+        "effective_sample_size": 4.878048780487805,
+        "design_effect": 1.23,
+        "se_kish": 0.19605483926697653,
+        "se_linearized": 0.18674849396983098,
+        "ci_lower": 0.3320687055413409,
+        "ci_upper": 0.9476517215517317
+      }
+    },
+    {
+      "name": "all_true_boundary_90ci",
+      "indicators": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "weights": [
+        1.0,
+        2.0,
+        3.0,
+        4.0
+      ],
+      "confidence_level": 0.9,
+      "expected": {
+        "proportion": 1.0,
+        "n_positive": 4,
+        "effective_sample_size": 3.3333333333333335,
+        "design_effect": 1.2,
+        "se_kish": 0.0,
+        "se_linearized": 0.0,
+        "ci_lower": 0.5519790270058834,
+        "ci_upper": 1.0
+      }
+    }
+  ],
+  "weighted_mean_cases": [
+    {
+      "name": "unweighted_ratings",
+      "values": [
+        4.0,
+        5.0,
+        3.0,
+        4.0,
+        2.0,
+        5.0,
+        4.0,
+        3.0
+      ],
+      "weights": null,
+      "confidence_level": 0.95,
+      "expected": {
+        "mean": 3.75,
+        "std_dev": 1.0350983390135313,
+        "standard_error": 0.36596252735569995,
+        "n_positive": 8,
+        "effective_sample_size": 8.0,
+        "design_effect": 1.0,
+        "df": 7.0,
+        "ci_lower": 2.8846361326405243,
+        "ci_upper": 4.615363867359476
+      }
+    },
+    {
+      "name": "weighted_spend_with_zero",
+      "values": [
+        10.0,
+        25.0,
+        40.0,
+        999.0,
+        15.0,
+        30.0
+      ],
+      "weights": [
+        1.5,
+        2.5,
+        1.0,
+        0.0,
+        3.0,
+        2.0
+      ],
+      "confidence_level": 0.95,
+      "expected": {
+        "mean": 22.25,
+        "std_dev": 10.391528808011934,
+        "standard_error": 4.20309595714873,
+        "n_positive": 5,
+        "effective_sample_size": 4.444444444444445,
+        "design_effect": 1.125,
+        "df": 3.4444444444444446,
+        "ci_lower": 9.799197478255472,
+        "ci_upper": 34.70080252174453
+      }
+    },
+    {
+      "name": "weighted_90ci",
+      "values": [
+        6.0,
+        7.5,
+        8.0,
+        5.5,
+        9.0
+      ],
+      "weights": [
+        0.5,
+        1.0,
+        2.0,
+        1.5,
+        1.0
+      ],
+      "confidence_level": 0.9,
+      "expected": {
+        "mean": 7.291666666666667,
+        "std_dev": 1.4483532969297486,
+        "standard_error": 0.6616610763944273,
+        "n_positive": 5,
+        "effective_sample_size": 4.235294117647059,
+        "design_effect": 1.1805555555555556,
+        "df": 3.235294117647059,
+        "ci_lower": 5.779638050044236,
+        "ci_upper": 8.803695283289098
+      }
+    }
+  ],
+  "wave_proportion_cases": [
+    {
+      "name": "independent_awareness_lift",
+      "wave1_p": 0.42,
+      "wave1_n_eff": 400.0,
+      "wave2_p": 0.5,
+      "wave2_n_eff": 450.0,
+      "overlap_fraction": 0.0,
+      "overlap_correlation": 0.0,
+      "confidence_level": 0.95,
+      "expected": {
+        "difference": 0.08000000000000002,
+        "standard_error": 0.034125585058069785,
+        "z_statistic": 2.3442821526390847,
+        "p_value": 0.01906374357949776,
+        "ci_lower": 0.013115082334825057,
+        "ci_upper": 0.14688491766517497
+      }
+    },
+    {
+      "name": "overlapping_panel_positive_corr",
+      "wave1_p": 0.42,
+      "wave1_n_eff": 400.0,
+      "wave2_p": 0.5,
+      "wave2_n_eff": 450.0,
+      "overlap_fraction": 0.6,
+      "overlap_correlation": 0.55,
+      "confidence_level": 0.95,
+      "expected": {
+        "difference": 0.08000000000000002,
+        "standard_error": 0.027940242151599588,
+        "z_statistic": 2.8632536384592497,
+        "p_value": 0.004193147548010878,
+        "ci_lower": 0.025238131663536938,
+        "ci_upper": 0.1347618683364631
+      }
+    },
+    {
+      "name": "full_panel_90ci",
+      "wave1_p": 0.3,
+      "wave1_n_eff": 250.0,
+      "wave2_p": 0.25,
+      "wave2_n_eff": 250.0,
+      "overlap_fraction": 1.0,
+      "overlap_correlation": 0.4,
+      "confidence_level": 0.9,
+      "expected": {
+        "difference": -0.04999999999999999,
+        "standard_error": 0.030903392780477972,
+        "z_statistic": -1.6179453290185524,
+        "p_value": 0.10567438026636401,
+        "ci_lower": -0.1008315577000751,
+        "ci_upper": 0.0008315577000751265
+      }
+    }
+  ],
+  "wave_mean_cases": [
+    {
+      "name": "independent_brand_score",
+      "wave1_mean": 6.2,
+      "wave1_sd": 1.8,
+      "wave1_n_eff": 300.0,
+      "wave2_mean": 6.7,
+      "wave2_sd": 1.7,
+      "wave2_n_eff": 320.0,
+      "overlap_fraction": 0.0,
+      "overlap_correlation": 0.0,
+      "confidence_level": 0.95,
+      "expected": {
+        "difference": 0.5,
+        "standard_error": 0.14082347105507662,
+        "z_statistic": 3.5505444955581873,
+        "p_value": 0.00038443514478232006,
+        "ci_lower": 0.2239910685541312,
+        "ci_upper": 0.7760089314458688
+      }
+    },
+    {
+      "name": "overlapping_panel_brand_score",
+      "wave1_mean": 6.2,
+      "wave1_sd": 1.8,
+      "wave1_n_eff": 300.0,
+      "wave2_mean": 6.7,
+      "wave2_sd": 1.7,
+      "wave2_n_eff": 320.0,
+      "overlap_fraction": 0.5,
+      "overlap_correlation": 0.65,
+      "confidence_level": 0.95,
+      "expected": {
+        "difference": 0.5,
+        "standard_error": 0.11580924014801758,
+        "z_statistic": 4.317444785588285,
+        "p_value": 1.5784587666994908e-05,
+        "ci_lower": 0.27301806023293557,
+        "ci_upper": 0.7269819397670645
+      }
+    }
+  ],
+  "cochran_armitage_cases": [
+    {
+      "name": "upward_linear_4_waves",
+      "waves": [
+        {
+          "score": 1.0,
+          "successes": 40.0,
+          "total": 200.0
+        },
+        {
+          "score": 2.0,
+          "successes": 56.0,
+          "total": 200.0
+        },
+        {
+          "score": 3.0,
+          "successes": 72.0,
+          "total": 200.0
+        },
+        {
+          "score": 4.0,
+          "successes": 88.0,
+          "total": 200.0
+        }
+      ],
+      "expected": {
+        "n_waves": 4,
+        "pooled_proportion": 0.32,
+        "linear_slope": 0.08,
+        "z_statistic": 5.423261445466404,
+        "chi_square_trend": 29.41176470588235,
+        "p_value": 5.8521299539474276e-08,
+        "chi_square_pearson": 29.41176470588235,
+        "chi_square_departure": 0.0,
+        "departure_df": 2,
+        "departure_p_value": 1.0
+      }
+    },
+    {
+      "name": "nonlinear_u_shape_4_waves",
+      "waves": [
+        {
+          "score": 0.0,
+          "successes": 80.0,
+          "total": 200.0
+        },
+        {
+          "score": 1.0,
+          "successes": 40.0,
+          "total": 200.0
+        },
+        {
+          "score": 2.0,
+          "successes": 45.0,
+          "total": 200.0
+        },
+        {
+          "score": 3.0,
+          "successes": 95.0,
+          "total": 200.0
+        }
+      ],
+      "expected": {
+        "n_waves": 4,
+        "pooled_proportion": 0.325,
+        "linear_slope": 0.025,
+        "z_statistic": 1.6878989451394444,
+        "chi_square_trend": 2.849002849002849,
+        "p_value": 0.09143062918196614,
+        "chi_square_pearson": 49.002849002849004,
+        "chi_square_departure": 46.15384615384615,
+        "departure_df": 2,
+        "departure_p_value": 9.502101132668301e-11
+      }
+    },
+    {
+      "name": "irregular_scores_downward_5_waves",
+      "waves": [
+        {
+          "score": 0.0,
+          "successes": 110.0,
+          "total": 250.0
+        },
+        {
+          "score": 4.0,
+          "successes": 95.0,
+          "total": 240.0
+        },
+        {
+          "score": 10.0,
+          "successes": 80.0,
+          "total": 260.0
+        },
+        {
+          "score": 16.0,
+          "successes": 62.0,
+          "total": 250.0
+        },
+        {
+          "score": 26.0,
+          "successes": 50.0,
+          "total": 250.0
+        }
+      ],
+      "expected": {
+        "n_waves": 5,
+        "pooled_proportion": 0.3176,
+        "linear_slope": -0.009489219539927743,
+        "z_statistic": -6.595227937732185,
+        "chi_square_trend": 43.49703155064312,
+        "p_value": 4.246029990498117e-11,
+        "chi_square_pearson": 45.71743787138925,
+        "chi_square_departure": 2.2204063207461315,
+        "departure_df": 3,
+        "departure_p_value": 0.5279401549318632
+      }
+    }
+  ],
+  "nps_count_cases": [
+    {
+      "name": "positive_nps_95",
+      "promoters": 220.0,
+      "passives": 120.0,
+      "detractors": 60.0,
+      "confidence_level": 0.95,
+      "expected": {
+        "nps": 40.0,
+        "promoter_share": 0.55,
+        "passive_share": 0.3,
+        "detractor_share": 0.15,
+        "effective_sample_size": 400.0,
+        "standard_error": 3.6742346141747673,
+        "ci_lower": 32.79863248546704,
+        "ci_upper": 47.20136751453296
+      }
+    },
+    {
+      "name": "negative_nps_90",
+      "promoters": 50.0,
+      "passives": 100.0,
+      "detractors": 150.0,
+      "confidence_level": 0.9,
+      "expected": {
+        "nps": -33.333333333333336,
+        "promoter_share": 0.16666666666666666,
+        "passive_share": 0.3333333333333333,
+        "detractor_share": 0.5,
+        "effective_sample_size": 300.0,
+        "standard_error": 4.303314829119352,
+        "ci_lower": -40.411656337924356,
+        "ci_upper": -26.255010328742316
+      }
+    },
+    {
+      "name": "all_promoters_boundary",
+      "promoters": 100.0,
+      "passives": 0.0,
+      "detractors": 0.0,
+      "confidence_level": 0.95,
+      "expected": {
+        "nps": 100.0,
+        "promoter_share": 1.0,
+        "passive_share": 0.0,
+        "detractor_share": 0.0,
+        "effective_sample_size": 100.0,
+        "standard_error": 0.0,
+        "ci_lower": 100.0,
+        "ci_upper": 100.0
+      }
+    }
+  ],
+  "nps_score_cases": [
+    {
+      "name": "weighted_11_point_scores",
+      "scores": [
+        10,
+        9,
+        8,
+        7,
+        6,
+        3,
+        0,
+        10,
+        9,
+        5
+      ],
+      "weights": [
+        1.5,
+        2.0,
+        1.0,
+        1.0,
+        0.5,
+        2.5,
+        1.0,
+        1.5,
+        2.0,
+        1.0
+      ],
+      "confidence_level": 0.95,
+      "expected": {
+        "nps": 14.285714285714286,
+        "promoter_share": 0.5,
+        "passive_share": 0.14285714285714285,
+        "detractor_share": 0.35714285714285715,
+        "effective_sample_size": 8.521739130434783,
+        "standard_error": 31.335005168947117,
+        "ci_lower": -47.12976730079847,
+        "ci_upper": 75.70119587222705
+      }
+    },
+    {
+      "name": "unweighted_scores",
+      "scores": [
+        10,
+        10,
+        9,
+        8,
+        7,
+        6,
+        4,
+        2
+      ],
+      "weights": null,
+      "confidence_level": 0.95,
+      "expected": {
+        "nps": 0.0,
+        "promoter_share": 0.375,
+        "passive_share": 0.25,
+        "detractor_share": 0.375,
+        "effective_sample_size": 8.0,
+        "standard_error": 30.618621784789724,
+        "ci_lower": -60.01139595444134,
+        "ci_upper": 60.01139595444134
+      }
+    }
+  ]
+}

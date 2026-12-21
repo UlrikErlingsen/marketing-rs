@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Ulrik Øhrn Erlingsen
-"""Compare gamma-gamma checked means before and after fit status, and measure the distance between limit-model means
-and search-point means on the unseen sample.
+"""Compare the gamma-gamma checked means of a fit without a status and of a fit with one, and measure the distance
+between limit-model means and search-point means on the unseen sample.
 
     python3 tools/reference/gamma_gamma_limit_forecasts/distance.py BEFORE AFTER
 
-BEFORE and AFTER are outputs of `study.rs fit` on the same TSV input (BEFORE built against a checkout before fit
-status, AFTER against this checkout). Prints:
+BEFORE and AFTER are outputs of `study.rs fit` on the same TSV input (BEFORE built against a checkout whose
+gamma-gamma fit reports no status, AFTER against this checkout). Prints:
 - status counts across all bases (total and per family),
 - before -> after transitions for population means and conditional means,
 - distance between limit-model means and search-point means (`population_mean(parameters)` and

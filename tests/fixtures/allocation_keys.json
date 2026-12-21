@@ -1,0 +1,1739 @@
+{
+  "schema_version": 1,
+  "curve_cases": [
+    {
+      "name": "adbudg_concave",
+      "curve": {
+        "kind": "adbudg",
+        "min": 20.0,
+        "max": 200.0,
+        "shape": 0.6,
+        "half_saturation": 15.0
+      },
+      "points": [
+        {
+          "effort": 0.0,
+          "response": 20.0,
+          "derivative": null,
+          "elasticity": 0.0
+        },
+        {
+          "effort": 0.5,
+          "response": 27.583497946895417,
+          "derivative": 8.716801262204052,
+          "elasticity": 0.15800753912694288
+        },
+        {
+          "effort": 5.0,
+          "response": 46.82178872883638,
+          "derivative": 2.739009080384143,
+          "elasticity": 0.2924929989589713
+        },
+        {
+          "effort": 50.0,
+          "response": 93.93628028557306,
+          "derivative": 0.5227971272624221,
+          "elasticity": 0.27827221052030227
+        },
+        {
+          "effort": 500.0,
+          "response": 152.32012090285951,
+          "derivative": 0.04206004911178236,
+          "elasticity": 0.13806465246507288
+        }
+      ]
+    },
+    {
+      "name": "adbudg_hyperbolic",
+      "curve": {
+        "kind": "adbudg",
+        "min": 0.0,
+        "max": 120.0,
+        "shape": 1.0,
+        "half_saturation": 25.0
+      },
+      "points": [
+        {
+          "effort": 0.0,
+          "response": 0.0,
+          "derivative": 4.8,
+          "elasticity": null
+        },
+        {
+          "effort": 1.0,
+          "response": 4.615384615384615,
+          "derivative": 4.437869822485207,
+          "elasticity": 0.9615384615384616
+        },
+        {
+          "effort": 25.0,
+          "response": 60.0,
+          "derivative": 1.2,
+          "elasticity": 0.5
+        },
+        {
+          "effort": 100.0,
+          "response": 96.0,
+          "derivative": 0.192,
+          "elasticity": 0.2
+        }
+      ]
+    },
+    {
+      "name": "adbudg_s_shaped",
+      "curve": {
+        "kind": "adbudg",
+        "min": 50.0,
+        "max": 500.0,
+        "shape": 2.5,
+        "half_saturation": 1000.0
+      },
+      "points": [
+        {
+          "effort": 0.0,
+          "response": 50.0,
+          "derivative": 0.0,
+          "elasticity": 0.0
+        },
+        {
+          "effort": 2.0,
+          "response": 52.53126541276478,
+          "derivative": 3.14628369765081,
+          "elasticity": 0.11978708957147192
+        },
+        {
+          "effort": 10.0,
+          "response": 158.11388300841898,
+          "derivative": 20.534797585905796,
+          "elasticity": 1.2987346332397893
+        },
+        {
+          "effort": 15.848931924611133,
+          "response": 274.99999999999994,
+          "derivative": 17.745675313505437,
+          "elasticity": 1.022727272727273
+        },
+        {
+          "effort": 40.0,
+          "response": 459.529784707668,
+          "derivative": 2.301910910519681,
+          "elasticity": 0.20037098678894577
+        },
+        {
+          "effort": 200.0,
+          "response": 499.2059086396296,
+          "derivative": 0.009908625863279176,
+          "elasticity": 0.003969755041674431
+        }
+      ]
+    },
+    {
+      "name": "adbudg_steep_s",
+      "curve": {
+        "kind": "adbudg",
+        "min": 10.0,
+        "max": 110.0,
+        "shape": 4.0,
+        "half_saturation": 16.0
+      },
+      "points": [
+        {
+          "effort": 0.0,
+          "response": 10.0,
+          "derivative": 0.0,
+          "elasticity": 0.0
+        },
+        {
+          "effort": 1.0,
+          "response": 15.882352941176471,
+          "derivative": 22.14532871972318,
+          "elasticity": 1.3943355119825709
+        },
+        {
+          "effort": 2.0,
+          "response": 60.0,
+          "derivative": 50.0,
+          "elasticity": 1.6666666666666667
+        },
+        {
+          "effort": 5.0,
+          "response": 107.50390015600624,
+          "derivative": 1.9470357597455223,
+          "elasticity": 0.09055651734123349
+        }
+      ]
+    },
+    {
+      "name": "adbudg_flat",
+      "curve": {
+        "kind": "adbudg",
+        "min": 42.0,
+        "max": 42.0,
+        "shape": 1.5,
+        "half_saturation": 10.0
+      },
+      "points": [
+        {
+          "effort": 0.0,
+          "response": 42.0,
+          "derivative": 0.0,
+          "elasticity": 0.0
+        },
+        {
+          "effort": 3.0,
+          "response": 42.0,
+          "derivative": 0.0,
+          "elasticity": 0.0
+        }
+      ]
+    },
+    {
+      "name": "exponential_standard",
+      "curve": {
+        "kind": "exponential",
+        "min": 15.0,
+        "max": 165.0,
+        "rate": 0.08
+      },
+      "points": [
+        {
+          "effort": 0.0,
+          "response": 15.0,
+          "derivative": 12.0,
+          "elasticity": 0.0
+        },
+        {
+          "effort": 1.0,
+          "response": 26.53254804200463,
+          "derivative": 11.07739615663963,
+          "elasticity": 0.4175021614623143
+        },
+        {
+          "effort": 10.0,
+          "response": 97.60065538241676,
+          "derivative": 5.391947569406659,
+          "elasticity": 0.5524499347140701
+        },
+        {
+          "effort": 50.0,
+          "response": 162.25265416668987,
+          "derivative": 0.21978766666481017,
+          "elasticity": 0.06773006820554438
+        }
+      ]
+    },
+    {
+      "name": "exponential_zero_min",
+      "curve": {
+        "kind": "exponential",
+        "min": 0.0,
+        "max": 80.0,
+        "rate": 0.5
+      },
+      "points": [
+        {
+          "effort": 0.0,
+          "response": 0.0,
+          "derivative": 40.0,
+          "elasticity": null
+        },
+        {
+          "effort": 0.1,
+          "response": 3.901646039942879,
+          "derivative": 38.04917698002856,
+          "elasticity": 0.9752083246532944
+        },
+        {
+          "effort": 2.0,
+          "response": 50.56964470628461,
+          "derivative": 14.715177646857693,
+          "elasticity": 0.5819767068693265
+        },
+        {
+          "effort": 12.0,
+          "response": 79.80169982586669,
+          "derivative": 0.09915008706665433,
+          "elasticity": 0.014909469941067514
+        }
+      ]
+    },
+    {
+      "name": "exponential_small_rate",
+      "curve": {
+        "kind": "exponential",
+        "min": 100.0,
+        "max": 1000.0,
+        "rate": 0.0001
+      },
+      "points": [
+        {
+          "effort": 0.0,
+          "response": 100.0,
+          "derivative": 0.09,
+          "elasticity": 0.0
+        },
+        {
+          "effort": 1.0,
+          "response": 100.08999550015,
+          "derivative": 0.089991000449985,
+          "elasticity": 0.0008991008541892695
+        },
+        {
+          "effort": 5000.0,
+          "response": 454.1224062586299,
+          "derivative": 0.054587759374137006,
+          "elasticity": 0.6010247305772489
+        }
+      ]
+    },
+    {
+      "name": "logistic_standard",
+      "curve": {
+        "kind": "logistic",
+        "min": 20.0,
+        "max": 220.0,
+        "steepness": 0.4,
+        "midpoint": 10.0
+      },
+      "points": [
+        {
+          "effort": -5.0,
+          "response": 20.494524631326954,
+          "derivative": 0.19732074330880384,
+          "elasticity": -0.04813986829613719
+        },
+        {
+          "effort": 0.0,
+          "response": 23.59724199241831,
+          "derivative": 1.4130164970632892,
+          "elasticity": 0.0
+        },
+        {
+          "effort": 5.0,
+          "response": 43.84058440442351,
+          "derivative": 8.399486832280521,
+          "elasticity": 0.9579578997848639
+        },
+        {
+          "effort": 10.0,
+          "response": 120.0,
+          "derivative": 20.0,
+          "elasticity": 1.6666666666666667
+        },
+        {
+          "effort": 15.0,
+          "response": 196.1594155955765,
+          "derivative": 8.399486832280521,
+          "elasticity": 0.6422954620948056
+        },
+        {
+          "effort": 30.0,
+          "response": 219.9329299739067,
+          "derivative": 0.026819013660517938,
+          "elasticity": 0.0036582534953314813
+        }
+      ]
+    },
+    {
+      "name": "logistic_negative_midpoint",
+      "curve": {
+        "kind": "logistic",
+        "min": 0.0,
+        "max": 100.0,
+        "steepness": 1.2,
+        "midpoint": -2.0
+      },
+      "points": [
+        {
+          "effort": 0.0,
+          "response": 91.68273035060777,
+          "derivative": 9.150599886222269,
+          "elasticity": 0.0
+        },
+        {
+          "effort": 1.0,
+          "response": 97.34030064231341,
+          "derivative": 3.1067512211445614,
+          "elasticity": 0.031916392292239026
+        },
+        {
+          "effort": 4.0,
+          "response": 99.92539711661632,
+          "derivative": 0.08945667297789377,
+          "elasticity": 0.003580938402416146
+        }
+      ]
+    },
+    {
+      "name": "logistic_steep",
+      "curve": {
+        "kind": "logistic",
+        "min": 5.0,
+        "max": 55.0,
+        "steepness": 2.5,
+        "midpoint": 4.0
+      },
+      "points": [
+        {
+          "effort": 0.0,
+          "response": 5.0022698934351215,
+          "derivative": 0.005674475966993959,
+          "elasticity": 0.0
+        },
+        {
+          "effort": 3.0,
+          "response": 8.792909001062178,
+          "derivative": 8.76296456813852,
+          "elasticity": 2.98978343813633
+        },
+        {
+          "effort": 4.0,
+          "response": 30.0,
+          "derivative": 31.25,
+          "elasticity": 4.166666666666667
+        },
+        {
+          "effort": 5.0,
+          "response": 51.20709099893782,
+          "derivative": 8.76296456813852,
+          "elasticity": 0.8556397558611841
+        },
+        {
+          "effort": 10.0,
+          "response": 54.999984704888654,
+          "derivative": 3.8237766668681536e-05,
+          "elasticity": 6.952323145879491e-06
+        }
+      ]
+    }
+  ],
+  "calibration_adbudg_cases": [
+    {
+      "name": "concave_unit_ref",
+      "zero_sales": 20.0,
+      "ref_effort": 1.0,
+      "ref_sales": 65.0,
+      "high_effort": 1.5,
+      "high_sales": 76.0,
+      "saturation_sales": 110.0,
+      "expected": {
+        "kind": "adbudg",
+        "min": 20.0,
+        "max": 110.0,
+        "shape": 1.2306636406945128,
+        "half_saturation": 1.0
+      }
+    },
+    {
+      "name": "s_shaped_unit_ref",
+      "zero_sales": 10.0,
+      "ref_effort": 1.0,
+      "ref_sales": 50.0,
+      "high_effort": 1.5,
+      "high_sales": 75.0,
+      "saturation_sales": 100.0,
+      "expected": {
+        "kind": "adbudg",
+        "min": 10.0,
+        "max": 100.0,
+        "shape": 2.906920898424682,
+        "half_saturation": 1.25
+      }
+    },
+    {
+      "name": "s_shaped_scaled_effort",
+      "zero_sales": 100.0,
+      "ref_effort": 10.0,
+      "ref_sales": 260.0,
+      "high_effort": 25.0,
+      "high_sales": 480.0,
+      "saturation_sales": 600.0,
+      "expected": {
+        "kind": "adbudg",
+        "min": 100.0,
+        "max": 600.0,
+        "shape": 2.080618351792519,
+        "half_saturation": 255.84520750683956
+      }
+    },
+    {
+      "name": "steep_zero_base",
+      "zero_sales": 0.0,
+      "ref_effort": 2.0,
+      "ref_sales": 15.0,
+      "high_effort": 4.0,
+      "high_sales": 75.0,
+      "saturation_sales": 100.0,
+      "expected": {
+        "kind": "adbudg",
+        "min": 0.0,
+        "max": 100.0,
+        "shape": 4.087462841250339,
+        "half_saturation": 96.33333333333333
+      }
+    }
+  ],
+  "calibration_exponential_cases": [
+    {
+      "name": "standard",
+      "zero_sales": 10.0,
+      "ref_effort": 5.0,
+      "ref_sales": 55.0,
+      "saturation_sales": 110.0,
+      "expected": {
+        "kind": "exponential",
+        "min": 10.0,
+        "max": 110.0,
+        "rate": 0.11956740015112409
+      }
+    },
+    {
+      "name": "zero_baseline",
+      "zero_sales": 0.0,
+      "ref_effort": 2.0,
+      "ref_sales": 40.0,
+      "saturation_sales": 100.0,
+      "expected": {
+        "kind": "exponential",
+        "min": 0.0,
+        "max": 100.0,
+        "rate": 0.25541281188299536
+      }
+    },
+    {
+      "name": "near_min",
+      "zero_sales": 50.0,
+      "ref_effort": 1.0,
+      "ref_sales": 50.01,
+      "saturation_sales": 150.0,
+      "expected": {
+        "kind": "exponential",
+        "min": 50.0,
+        "max": 150.0,
+        "rate": 0.00010000500033335833
+      }
+    },
+    {
+      "name": "near_saturation",
+      "zero_sales": 10.0,
+      "ref_effort": 20.0,
+      "ref_sales": 109.9,
+      "saturation_sales": 110.0,
+      "expected": {
+        "kind": "exponential",
+        "min": 10.0,
+        "max": 110.0,
+        "rate": 0.34538776394910686
+      }
+    }
+  ],
+  "calibration_adbudg_ls_cases": [
+    {
+      "name": "exact_concave_6pts",
+      "points": [
+        [
+          0.0,
+          25.0
+        ],
+        [
+          2.0,
+          49.58439257693474
+        ],
+        [
+          8.0,
+          81.7748064183238
+        ],
+        [
+          20.0,
+          113.15055876578997
+        ],
+        [
+          60.0,
+          153.48255690521344
+        ],
+        [
+          180.0,
+          185.74722596563538
+        ]
+      ],
+      "expected": {
+        "kind": "adbudg",
+        "min": 25.0,
+        "max": 225.0,
+        "shape": 0.75,
+        "half_saturation": 12.0,
+        "rss": 0.0
+      }
+    },
+    {
+      "name": "exact_s_shaped_7pts",
+      "points": [
+        [
+          0.0,
+          15.0
+        ],
+        [
+          3.0,
+          22.936577749262717
+        ],
+        [
+          6.0,
+          49.157793785500836
+        ],
+        [
+          10.0,
+          90.1778736161326
+        ],
+        [
+          16.0,
+          128.45196242402196
+        ],
+        [
+          28.0,
+          153.36449107861276
+        ],
+        [
+          60.0,
+          163.00177707222352
+        ]
+      ],
+      "expected": {
+        "kind": "adbudg",
+        "min": 15.0,
+        "max": 165.0,
+        "shape": 2.4,
+        "half_saturation": 250.0,
+        "rss": 0.0
+      }
+    },
+    {
+      "name": "noisy_s_shaped_8pts",
+      "points": [
+        [
+          0.0,
+          19.2
+        ],
+        [
+          2.0,
+          24.8
+        ],
+        [
+          5.0,
+          46.5
+        ],
+        [
+          8.0,
+          74.1
+        ],
+        [
+          12.0,
+          99.4
+        ],
+        [
+          18.0,
+          114.2
+        ],
+        [
+          28.0,
+          121.0
+        ],
+        [
+          45.0,
+          124.1
+        ]
+      ],
+      "expected": {
+        "kind": "adbudg",
+        "min": 20.16844914284274,
+        "max": 125.49224874511862,
+        "shape": 2.4893932368815115,
+        "half_saturation": 164.72798209758966,
+        "rss": 3.213946100237435
+      }
+    }
+  ],
+  "profit_optimization_cases": [
+    {
+      "name": "single_concave_adbudg",
+      "channels": [
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 10.0,
+            "max": 310.0,
+            "shape": 0.65,
+            "half_saturation": 8.0
+          },
+          "unit_cost": 4.0,
+          "unit_margin": 1.5,
+          "min_effort": 0.0,
+          "max_effort": null
+        }
+      ],
+      "expected": {
+        "efforts": [
+          18.105176494231795
+        ],
+        "responses": [
+          145.27906751414253
+        ],
+        "gross_margins": [
+          217.9186012712138
+        ],
+        "costs": [
+          72.42070597692718
+        ],
+        "net_profits": [
+          145.49789529428662
+        ],
+        "total_cost": 72.42070597692718,
+        "total_gross_margin": 217.9186012712138,
+        "total_net_profit": 145.49789529428662,
+        "marginal_returns": [
+          1.0
+        ],
+        "elasticities": [
+          0.33232916123022893
+        ]
+      }
+    },
+    {
+      "name": "single_s_shaped_profitable",
+      "channels": [
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 20.0,
+            "max": 420.0,
+            "shape": 2.5,
+            "half_saturation": 500.0
+          },
+          "unit_cost": 8.0,
+          "unit_margin": 1.2,
+          "min_effort": 0.0,
+          "max_effort": null
+        }
+      ],
+      "expected": {
+        "efforts": [
+          22.07190253524384
+        ],
+        "responses": [
+          348.28342564704104
+        ],
+        "gross_margins": [
+          417.9401107764492
+        ],
+        "costs": [
+          176.57522028195072
+        ],
+        "net_profits": [
+          241.3648904944985
+        ],
+        "total_cost": 176.57522028195072,
+        "total_gross_margin": 417.9401107764492,
+        "total_net_profit": 241.3648904944985,
+        "marginal_returns": [
+          1.0
+        ],
+        "elasticities": [
+          0.4224892890847668
+        ]
+      }
+    },
+    {
+      "name": "single_s_shaped_unprofitable_hump",
+      "channels": [
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 20.0,
+            "max": 120.0,
+            "shape": 3.0,
+            "half_saturation": 1000.0
+          },
+          "unit_cost": 12.0,
+          "unit_margin": 1.0,
+          "min_effort": 0.0,
+          "max_effort": null
+        }
+      ],
+      "expected": {
+        "efforts": [
+          0.0
+        ],
+        "responses": [
+          20.0
+        ],
+        "gross_margins": [
+          20.0
+        ],
+        "costs": [
+          0.0
+        ],
+        "net_profits": [
+          20.0
+        ],
+        "total_cost": 0.0,
+        "total_gross_margin": 20.0,
+        "total_net_profit": 20.0,
+        "marginal_returns": [
+          0.0
+        ],
+        "elasticities": [
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "mixed_4channel_with_bounds",
+      "channels": [
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 15.0,
+            "max": 265.0,
+            "shape": 0.7,
+            "half_saturation": 10.0
+          },
+          "unit_cost": 3.0,
+          "unit_margin": 1.8,
+          "min_effort": 2.0,
+          "max_effort": 25.0
+        },
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 30.0,
+            "max": 430.0,
+            "shape": 2.2,
+            "half_saturation": 300.0
+          },
+          "unit_cost": 5.0,
+          "unit_margin": 1.0,
+          "min_effort": 0.0,
+          "max_effort": null
+        },
+        {
+          "curve": {
+            "kind": "exponential",
+            "min": 10.0,
+            "max": 210.0,
+            "rate": 0.12
+          },
+          "unit_cost": 2.5,
+          "unit_margin": 0.8,
+          "min_effort": 1.0,
+          "max_effort": 10.0
+        },
+        {
+          "curve": {
+            "kind": "logistic",
+            "min": 0.0,
+            "max": 300.0,
+            "steepness": 0.5,
+            "midpoint": 8.0
+          },
+          "unit_cost": 6.0,
+          "unit_margin": 0.9,
+          "min_effort": 0.0,
+          "max_effort": 40.0
+        }
+      ],
+      "expected": {
+        "efforts": [
+          25.0,
+          26.353792575345185,
+          10.0,
+          14.03607362334565
+        ],
+        "responses": [
+          136.9148756909336,
+          356.65704382183486,
+          149.76115761755958,
+          286.01470508735446
+        ],
+        "gross_margins": [
+          246.44677624368046,
+          356.65704382183486,
+          119.80892609404766,
+          257.413234578619
+        ],
+        "costs": [
+          75.0,
+          131.7689628767259,
+          25.0,
+          84.2164417400739
+        ],
+        "net_profits": [
+          171.44677624368046,
+          224.88808094510895,
+          94.80892609404766,
+          173.1967928385451
+        ],
+        "total_cost": 315.9854046167998,
+        "total_gross_margin": 980.325980738182,
+        "total_net_profit": 664.3405761213821,
+        "marginal_returns": [
+          1.0493603909374392,
+          1.0,
+          2.313171547485712,
+          1.0
+        ],
+        "elasticities": [
+          0.31934696213063596,
+          0.3694556581996178,
+          0.4826793008873808,
+          0.3271643817301576
+        ]
+      }
+    }
+  ],
+  "fixed_budget_cases": [
+    {
+      "name": "concave_3ch_binding",
+      "total_budget": 100.0,
+      "channels": [
+        {
+          "curve": {
+            "kind": "exponential",
+            "min": 10.0,
+            "max": 210.0,
+            "rate": 0.15
+          },
+          "unit_cost": 4.0,
+          "unit_margin": 2.0,
+          "min_effort": 0.0,
+          "max_effort": null
+        },
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 20.0,
+            "max": 320.0,
+            "shape": 0.7,
+            "half_saturation": 12.0
+          },
+          "unit_cost": 5.0,
+          "unit_margin": 1.8,
+          "min_effort": 0.0,
+          "max_effort": null
+        },
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 0.0,
+            "max": 250.0,
+            "shape": 1.0,
+            "half_saturation": 20.0
+          },
+          "unit_cost": 3.0,
+          "unit_margin": 1.5,
+          "min_effort": 0.0,
+          "max_effort": null
+        }
+      ],
+      "expected": {
+        "efforts": [
+          11.536237566358828,
+          4.370284347502782,
+          10.667875999016925
+        ],
+        "responses": [
+          174.5585608991984,
+          76.8838889933679,
+          86.96295106448592
+        ],
+        "gross_margins": [
+          349.1171217983968,
+          138.39100018806224,
+          130.44442659672887
+        ],
+        "costs": [
+          46.14495026543531,
+          21.85142173751391,
+          32.00362799705078
+        ],
+        "net_profits": [
+          302.97217153296145,
+          116.53957845054832,
+          98.44079859967812
+        ],
+        "total_cost": 100.0,
+        "total_gross_margin": 617.9525485831879,
+        "total_net_profit": 517.9525485831879,
+        "marginal_returns": [
+          2.658107932560121,
+          2.658107932560121,
+          2.658107932560121
+        ],
+        "elasticities": [
+          0.3513384210900342,
+          0.4197053087214607,
+          0.6521481957420563
+        ],
+        "lambda": 1.6581079325601211
+      }
+    },
+    {
+      "name": "concave_4ch_box_bounds",
+      "total_budget": 75.0,
+      "channels": [
+        {
+          "curve": {
+            "kind": "exponential",
+            "min": 5.0,
+            "max": 185.0,
+            "rate": 0.25
+          },
+          "unit_cost": 2.0,
+          "unit_margin": 2.5,
+          "min_effort": 1.0,
+          "max_effort": 6.0
+        },
+        {
+          "curve": {
+            "kind": "exponential",
+            "min": 0.0,
+            "max": 60.0,
+            "rate": 0.05
+          },
+          "unit_cost": 10.0,
+          "unit_margin": 1.0,
+          "min_effort": 2.0,
+          "max_effort": 20.0
+        },
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 10.0,
+            "max": 260.0,
+            "shape": 0.8,
+            "half_saturation": 10.0
+          },
+          "unit_cost": 3.0,
+          "unit_margin": 2.0,
+          "min_effort": 0.0,
+          "max_effort": 30.0
+        },
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 0.0,
+            "max": 200.0,
+            "shape": 1.0,
+            "half_saturation": 15.0
+          },
+          "unit_cost": 4.0,
+          "unit_margin": 2.2,
+          "min_effort": 0.5,
+          "max_effort": null
+        }
+      ],
+      "expected": {
+        "efforts": [
+          6.0,
+          2.0,
+          7.327021369012554,
+          5.254733973240585
+        ],
+        "responses": [
+          144.83657117328264,
+          5.709754917842425,
+          92.43673472893528,
+          51.88647730632102
+        ],
+        "gross_margins": [
+          362.0914279332066,
+          5.709754917842425,
+          184.87346945787056,
+          114.15025007390624
+        ],
+        "costs": [
+          12.0,
+          20.0,
+          21.98106410703766,
+          21.01893589296234
+        ],
+        "net_profits": [
+          350.0914279332066,
+          -14.290245082157574,
+          162.8924053508329,
+          93.1313141809439
+        ],
+        "total_cost": 75.0,
+        "total_gross_margin": 666.8249023828258,
+        "total_net_profit": 591.8249023828258,
+        "marginal_returns": [
+          12.551071508349178,
+          0.27145122541078787,
+          4.021896194200676,
+          4.021896194200676
+        ],
+        "elasticities": [
+          0.41595256468753805,
+          0.9508331944775049,
+          0.4781949423885396,
+          0.740567613468395
+        ],
+        "lambda": 3.021896194200676
+      }
+    },
+    {
+      "name": "concave_3ch_non_binding",
+      "total_budget": 1000.0,
+      "channels": [
+        {
+          "curve": {
+            "kind": "exponential",
+            "min": 10.0,
+            "max": 210.0,
+            "rate": 0.15
+          },
+          "unit_cost": 4.0,
+          "unit_margin": 2.0,
+          "min_effort": 0.0,
+          "max_effort": null
+        },
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 20.0,
+            "max": 320.0,
+            "shape": 0.7,
+            "half_saturation": 12.0
+          },
+          "unit_cost": 5.0,
+          "unit_margin": 1.8,
+          "min_effort": 0.0,
+          "max_effort": null
+        },
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 0.0,
+            "max": 250.0,
+            "shape": 1.0,
+            "half_saturation": 20.0
+          },
+          "unit_cost": 3.0,
+          "unit_margin": 1.5,
+          "min_effort": 0.0,
+          "max_effort": null
+        }
+      ],
+      "expected": {
+        "efforts": [
+          18.05366800734807,
+          17.9140747175959,
+          30.0
+        ],
+        "responses": [
+          196.66666666666666,
+          135.74039442301475,
+          150.0
+        ],
+        "gross_margins": [
+          393.3333333333333,
+          244.33270996142656,
+          225.0
+        ],
+        "costs": [
+          72.21467202939228,
+          89.57037358797949,
+          90.0
+        ],
+        "net_profits": [
+          321.11866130394105,
+          154.76233637344706,
+          135.0
+        ],
+        "total_cost": 251.78504561737176,
+        "total_gross_margin": 862.6660432947599,
+        "total_net_profit": 610.8809976773881,
+        "marginal_returns": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "elasticities": [
+          0.18359662380353967,
+          0.3665918231010502,
+          0.4
+        ],
+        "lambda": 0.0
+      }
+    },
+    {
+      "name": "s_shaped_3ch_tight_concentrated",
+      "total_budget": 95.0,
+      "channels": [
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 0.0,
+            "max": 300.0,
+            "shape": 2.8,
+            "half_saturation": 800.0
+          },
+          "unit_cost": 4.0,
+          "unit_margin": 1.2,
+          "min_effort": 0.0,
+          "max_effort": null
+        },
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 10.0,
+            "max": 260.0,
+            "shape": 2.5,
+            "half_saturation": 400.0
+          },
+          "unit_cost": 5.0,
+          "unit_margin": 1.4,
+          "min_effort": 0.0,
+          "max_effort": null
+        },
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 5.0,
+            "max": 240.0,
+            "shape": 3.0,
+            "half_saturation": 1200.0
+          },
+          "unit_cost": 4.5,
+          "unit_margin": 1.1,
+          "min_effort": 0.0,
+          "max_effort": null
+        }
+      ],
+      "expected": {
+        "efforts": [
+          12.886320808535483,
+          8.690943353171614,
+          0.0
+        ],
+        "responses": [
+          184.80352195697668,
+          99.40202708667701,
+          5.0
+        ],
+        "gross_margins": [
+          221.764226348372,
+          139.1628379213478,
+          5.5
+        ],
+        "costs": [
+          51.545283234141934,
+          43.454716765858066,
+          0.0
+        ],
+        "net_profits": [
+          170.21894311423006,
+          95.70812115548974,
+          5.5
+        ],
+        "total_cost": 95.0,
+        "total_gross_margin": 366.42706426971984,
+        "total_net_profit": 271.42706426971984,
+        "marginal_returns": [
+          4.625711441764666,
+          4.625711441764666,
+          0.0
+        ],
+        "elasticities": [
+          1.0751671284015512,
+          1.4444156467697142,
+          0.0
+        ],
+        "lambda": 3.6257114417646656
+      }
+    },
+    {
+      "name": "s_shaped_3ch_medium",
+      "total_budget": 190.0,
+      "channels": [
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 0.0,
+            "max": 300.0,
+            "shape": 2.8,
+            "half_saturation": 800.0
+          },
+          "unit_cost": 4.0,
+          "unit_margin": 1.2,
+          "min_effort": 0.0,
+          "max_effort": null
+        },
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 10.0,
+            "max": 260.0,
+            "shape": 2.5,
+            "half_saturation": 400.0
+          },
+          "unit_cost": 5.0,
+          "unit_margin": 1.4,
+          "min_effort": 0.0,
+          "max_effort": null
+        },
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 5.0,
+            "max": 240.0,
+            "shape": 3.0,
+            "half_saturation": 1200.0
+          },
+          "unit_cost": 4.5,
+          "unit_margin": 1.1,
+          "min_effort": 0.0,
+          "max_effort": null
+        }
+      ],
+      "expected": {
+        "efforts": [
+          15.919051868595053,
+          13.544212447334166,
+          13.022828953099769
+        ],
+        "responses": [
+          223.06113953891727,
+          166.98758687076756,
+          157.26795593614258
+        ],
+        "gross_margins": [
+          267.6733674467007,
+          233.7826216190746,
+          172.99475152975683
+        ],
+        "costs": [
+          63.67620747438021,
+          67.72106223667083,
+          58.60273028894896
+        ],
+        "net_profits": [
+          203.9971599723205,
+          166.06155938240377,
+          114.39202124080788
+        ],
+        "total_cost": 190.0,
+        "total_gross_margin": 674.4507405955321,
+        "total_net_profit": 484.4507405955321,
+        "marginal_returns": [
+          3.0186342809002125,
+          3.0186342809002125,
+          3.0186342809002125
+        ],
+        "elasticities": [
+          0.7180960309701055,
+          0.8744239353243359,
+          1.0225755928447455
+        ],
+        "lambda": 2.0186342809002125
+      }
+    },
+    {
+      "name": "mixed_4ch_s_and_concave",
+      "total_budget": 140.0,
+      "channels": [
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 10.0,
+            "max": 310.0,
+            "shape": 2.4,
+            "half_saturation": 350.0
+          },
+          "unit_cost": 4.0,
+          "unit_margin": 1.3,
+          "min_effort": 0.0,
+          "max_effort": 40.0
+        },
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 0.0,
+            "max": 220.0,
+            "shape": 2.6,
+            "half_saturation": 600.0
+          },
+          "unit_cost": 4.5,
+          "unit_margin": 1.1,
+          "min_effort": 0.0,
+          "max_effort": 40.0
+        },
+        {
+          "curve": {
+            "kind": "logistic",
+            "min": 15.0,
+            "max": 295.0,
+            "steepness": 0.55,
+            "midpoint": 9.0
+          },
+          "unit_cost": 5.0,
+          "unit_margin": 1.5,
+          "min_effort": 0.0,
+          "max_effort": 30.0
+        },
+        {
+          "curve": {
+            "kind": "exponential",
+            "min": 20.0,
+            "max": 180.0,
+            "rate": 0.12
+          },
+          "unit_cost": 3.5,
+          "unit_margin": 1.4,
+          "min_effort": 0.0,
+          "max_effort": null
+        }
+      ],
+      "expected": {
+        "efforts": [
+          13.889319723449061,
+          0.0,
+          13.082748375323849,
+          5.436851208452715
+        ],
+        "responses": [
+          193.6732467527099,
+          0.0,
+          268.1935480757755,
+          96.67474618952218
+        ],
+        "gross_margins": [
+          251.77522077852285,
+          0.0,
+          402.29032211366325,
+          135.34464466533106
+        ],
+        "costs": [
+          55.557278893796244,
+          0.0,
+          65.41374187661926,
+          19.028979229584504
+        ],
+        "net_profits": [
+          196.2179418847266,
+          0.0,
+          336.876580237044,
+          116.31566543574655
+        ],
+        "total_cost": 140.0,
+        "total_gross_margin": 789.4101875575171,
+        "total_net_profit": 649.4101875575171,
+        "marginal_returns": [
+          3.999612182902935,
+          0.0,
+          3.999612182902935,
+          3.999612182902935
+        ],
+        "elasticities": [
+          0.8825632992216942,
+          0.0,
+          0.6503502186291057,
+          0.5623313529918227
+        ],
+        "lambda": 2.999612182902935
+      }
+    },
+    {
+      "name": "convex_bridge_tight_budget",
+      "total_budget": 9.0,
+      "channels": [
+        {
+          "curve": {
+            "kind": "exponential",
+            "min": 0.0,
+            "max": 40.0,
+            "rate": 0.4
+          },
+          "unit_cost": 1.0,
+          "unit_margin": 1.0,
+          "min_effort": 0.0,
+          "max_effort": null
+        },
+        {
+          "curve": {
+            "kind": "logistic",
+            "min": 0.0,
+            "max": 200.0,
+            "steepness": 0.35,
+            "midpoint": 12.0
+          },
+          "unit_cost": 1.0,
+          "unit_margin": 1.0,
+          "min_effort": 0.0,
+          "max_effort": null
+        }
+      ],
+      "expected": {
+        "efforts": [
+          0.8173982417033574,
+          8.182601758296643
+        ],
+        "responses": [
+          11.155476234987306,
+          41.630778688007325
+        ],
+        "gross_margins": [
+          11.155476234987306,
+          41.630778688007325
+        ],
+        "costs": [
+          0.8173982417033574,
+          8.182601758296643
+        ],
+        "net_profits": [
+          10.338077993283948,
+          33.448176929710684
+        ],
+        "total_cost": 9.0,
+        "total_gross_margin": 52.78625492299464,
+        "total_net_profit": 43.78625492299464,
+        "marginal_returns": [
+          11.537809506005077,
+          11.537809506005337
+        ],
+        "elasticities": [
+          0.8454130513709588,
+          2.2677764703432675
+        ],
+        "lambda": 10.537809506005077
+      }
+    },
+    {
+      "name": "capped_s_shaped_5ch",
+      "total_budget": 18.0,
+      "channels": [
+        {
+          "curve": {
+            "kind": "exponential",
+            "min": 0.0,
+            "max": 90.0,
+            "rate": 0.12
+          },
+          "unit_cost": 1.0,
+          "unit_margin": 1.0,
+          "min_effort": 0.0,
+          "max_effort": null
+        },
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 0.0,
+            "max": 150.0,
+            "shape": 3.0,
+            "half_saturation": 250.0
+          },
+          "unit_cost": 1.0,
+          "unit_margin": 1.0,
+          "min_effort": 0.0,
+          "max_effort": 4.5
+        },
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 0.0,
+            "max": 150.0,
+            "shape": 3.0,
+            "half_saturation": 250.0
+          },
+          "unit_cost": 1.0,
+          "unit_margin": 1.0,
+          "min_effort": 0.0,
+          "max_effort": 4.5
+        },
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 0.0,
+            "max": 150.0,
+            "shape": 3.0,
+            "half_saturation": 250.0
+          },
+          "unit_cost": 1.0,
+          "unit_margin": 1.0,
+          "min_effort": 0.0,
+          "max_effort": 4.5
+        },
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 0.0,
+            "max": 150.0,
+            "shape": 3.0,
+            "half_saturation": 250.0
+          },
+          "unit_cost": 1.0,
+          "unit_margin": 1.0,
+          "min_effort": 0.0,
+          "max_effort": 4.5
+        }
+      ],
+      "expected": {
+        "efforts": [
+          0.0,
+          4.5,
+          4.5,
+          4.5,
+          4.5
+        ],
+        "responses": [
+          0.0,
+          40.06962257237083,
+          40.06962257237083,
+          40.06962257237083,
+          40.06962257237083
+        ],
+        "gross_margins": [
+          0.0,
+          40.06962257237083,
+          40.06962257237083,
+          40.06962257237083,
+          40.06962257237083
+        ],
+        "costs": [
+          0.0,
+          4.5,
+          4.5,
+          4.5,
+          4.5
+        ],
+        "net_profits": [
+          0.0,
+          35.56962257237083,
+          35.56962257237083,
+          35.56962257237083,
+          35.56962257237083
+        ],
+        "total_cost": 18.0,
+        "total_gross_margin": 160.27849028948333,
+        "total_net_profit": 142.27849028948333,
+        "marginal_returns": [
+          10.8,
+          19.577194367837222,
+          19.577194367837222,
+          19.577194367837222,
+          19.577194367837222
+        ],
+        "elasticities": [
+          0.0,
+          2.1986075485525833,
+          2.1986075485525833,
+          2.1986075485525833,
+          2.1986075485525833
+        ],
+        "lambda": 0.0
+      }
+    },
+    {
+      "name": "exact_min_budget",
+      "total_budget": 24.0,
+      "channels": [
+        {
+          "curve": {
+            "kind": "exponential",
+            "min": 5.0,
+            "max": 185.0,
+            "rate": 0.25
+          },
+          "unit_cost": 2.0,
+          "unit_margin": 2.5,
+          "min_effort": 1.0,
+          "max_effort": 6.0
+        },
+        {
+          "curve": {
+            "kind": "exponential",
+            "min": 0.0,
+            "max": 60.0,
+            "rate": 0.05
+          },
+          "unit_cost": 10.0,
+          "unit_margin": 1.0,
+          "min_effort": 2.0,
+          "max_effort": 20.0
+        },
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 10.0,
+            "max": 260.0,
+            "shape": 0.8,
+            "half_saturation": 10.0
+          },
+          "unit_cost": 3.0,
+          "unit_margin": 2.0,
+          "min_effort": 0.0,
+          "max_effort": 30.0
+        },
+        {
+          "curve": {
+            "kind": "adbudg",
+            "min": 0.0,
+            "max": 200.0,
+            "shape": 1.0,
+            "half_saturation": 15.0
+          },
+          "unit_cost": 4.0,
+          "unit_margin": 2.2,
+          "min_effort": 0.5,
+          "max_effort": null
+        }
+      ],
+      "expected": {
+        "efforts": [
+          1.0,
+          2.0,
+          0.0,
+          0.5
+        ],
+        "responses": [
+          44.81585904714712,
+          5.709754917842425,
+          10.0,
+          6.451612903225806
+        ],
+        "gross_margins": [
+          112.03964761786781,
+          5.709754917842425,
+          20.0,
+          14.193548387096774
+        ],
+        "costs": [
+          2.0,
+          20.0,
+          0.0,
+          2.0
+        ],
+        "net_profits": [
+          110.03964761786781,
+          -14.290245082157574,
+          20.0,
+          12.193548387096774
+        ],
+        "total_cost": 24.0,
+        "total_gross_margin": 151.942950922807,
+        "total_net_profit": 127.94295092280701,
+        "marginal_returns": [
+          43.80754404776653,
+          0.27145122541078787,
+          null,
+          6.867845993756504
+        ],
+        "elasticities": [
+          0.7820007466853226,
+          0.9508331944775049,
+          0.0,
+          0.967741935483871
+        ],
+        "lambda": 0.0
+      }
+    }
+  ]
+}

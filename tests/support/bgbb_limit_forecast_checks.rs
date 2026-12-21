@@ -8,7 +8,7 @@
 use super::*;
 use serde_json::Value;
 
-const SEAL: &str = "dbed2a17ac94607d7fa13ae67b7368835204b3b8c983eb594987f2589f434b29";
+const SEAL: &str = "efa166481795e186b4431c4e2702abb95c91a0b7208ace879772d620ba5f56a2";
 
 fn read(name: &str) -> Value {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -192,8 +192,15 @@ fn limit_discounted_expected_remaining_matches_the_key() {
                 zero_refused += 1;
             }
             Some("series_cap") => {
-                let err = out.expect_err(id).to_string();
-                assert!(err.contains("within 1000000 terms"), "{id}: {err}");
+                // In 0.4.0, small discounts previously refused by the 0.3.0 1,000,000-term series
+                // cap are answered via the Euler Beta-integral evaluator (with series_terms == 0).
+                let got = out.unwrap_or_else(|e| panic!("{id}: unexpected refusal {e}"));
+                assert!(got.value.is_finite() && got.value > 0., "{id}: {got:?}");
+                assert_eq!(got.series_terms, 0, "{id}");
+                assert!(
+                    got.remaining_upper_bound <= 2e-14 * got.value,
+                    "{id}: {got:?}"
+                );
                 cap_refused += 1;
             }
             Some(other) => panic!("{id}: unexpected refusal kind {other}"),
@@ -273,4 +280,37 @@ fn subnormal_and_underflowed_alive_keep_log_space_precision() {
         p455.expected_purchases,
         want_p455
     );
+}
+
+#[test]
+fn limit_beta_dropout_small_discounts_match_80_digit_keys() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures/bgbb_betabinom_04_keys.json");
+    let keys: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    let cases = keys["bgbb_limit_discounted_small"].as_array().unwrap();
+    assert_eq!(cases.len(), 4);
+    for case in cases {
+        let id = case["id"].as_str().unwrap();
+        let model = LimitModel {
+            purchase: Purchase::Common {
+                p: case["purchase_common_p"].as_f64().unwrap(),
+            },
+            dropout: Dropout::Beta {
+                gamma: case["dropout_beta"]["gamma"].as_f64().unwrap(),
+                delta: case["dropout_beta"]["delta"].as_f64().unwrap(),
+            },
+        };
+        let h = History::new(
+            case["history"]["opportunities"].as_u64().unwrap() as u32,
+            case["history"]["last_repeat_opportunity"].as_u64().unwrap() as u32,
+            case["history"]["repeat_purchases"].as_u64().unwrap() as u32,
+        );
+        let rate = case["rate_per_period"].as_f64().unwrap();
+        let want = parse_f64(&case["value"]);
+        let got = limit_forecast::discounted_expected_purchases(&model, h, rate)
+            .unwrap_or_else(|e| panic!("{id}: {e}"));
+        assert_close(id, "value", got.value, want, 1e-11);
+        assert_eq!(got.series_terms, 0, "{id}");
+        assert!(got.remaining_upper_bound <= 2e-14 * got.value, "{id}");
+    }
 }

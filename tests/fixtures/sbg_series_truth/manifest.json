@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "data_origin": "Exact binary64 parameter inputs copied from tests/fixtures/sbg_series_bits/keys.json.",
+  "model": "Fader and Hardie (2007), Journal of Interactive Marketing 21(1), 76-90; Fader and Hardie (2010), Marketing Science 29(1), 85-93.",
+  "precision_digits": 200,
+  "cross_check_digits": 300,
+  "cases": 203,
+  "answers": 200,
+  "refusals": 3,
+  "python": "3.12.16",
+  "python_implementation": "CPython",
+  "packages": {
+    "mpmath": "1.4.1"
+  },
+  "files": {
+    "keys.json": {
+      "bytes": 85686,
+      "sha256": "53cd209dd5267d30e8d25898694744b7e669cf5fac20d79a370315c0de4cdb23"
+    }
+  },
+  "generator": {
+    "path": "tools/reference/sbg_series_truth/generate_truth.py",
+    "sha256": "52f574f01574ac6b9ef4bf1cc77a8cf511fe902b75f4413dcb9f789445c950b6"
+  }
+}
