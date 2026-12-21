@@ -5,7 +5,7 @@ and `examples/` carries the MIT copyright and permission notice. The software is
 available under MIT OR Apache-2.0; both complete licence texts are included at
 the package root.
 
-The 43 dependencies locked for 0.4.0 are listed below. [Additional notices](dependencies.txt)
+The 43 dependencies locked for 0.4.1 are listed below. [Additional notices](dependencies.txt)
 collect the MIT notices, the Rand copyright statements and the Unicode License v3
 required alongside the licence of `unicode-ident`. Identical notices are grouped.
 For `approx`, `ryu` and `r-efi` the applicable text is [Apache 2.0](../LICENSE-APACHE).

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.1
+
+The first release of the 0.4 line on crates.io. Version 0.4.0 was not published
+there. The library code is unchanged from 0.4.0, so the 0.4.0 section below
+applies in full, including its notes on upgrading from 0.3.0.
+
+- One test in `tests/pareto_nbd_fit_status.rs` compares a Pareto/NBD forecast
+  in which `alpha + last_repeat_age` and `alpha + observed_age` both overflow
+  with the same forecast in a time unit 2^1000 times larger, where neither sum
+  overflows. It allowed a difference of about 2e-12 in the activity
+  probability. When the sums overflow, the forecast writes its logarithm terms
+  in a second form that gives the same probability in exact arithmetic, and
+  the two forms round differently: over 200,000 parameter sets close to the
+  fit the probabilities were equal for about half and differed by at most
+  1.7e-11 relative for the rest. The test passed on Linux x86_64 and macOS
+  arm64 and failed on Windows x86_64, where the fitted parameters differ from
+  those on Linux by about two parts in a billion and the difference was
+  8.4e-12 relative. The test now allows about 1e-10.
+
 ## 0.4.0
 
 ### Upgrading from 0.3.0

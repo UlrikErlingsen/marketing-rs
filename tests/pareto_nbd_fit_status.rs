@@ -1102,12 +1102,18 @@ fn common_dropout_keeps_activity_when_alpha_plus_age_overflows_with_tx_less_than
         .unwrap()
         .value;
     assert!(pred_both.probability_active > 0.9);
+    // When both sums overflow, the forecast writes its logarithm terms as
+    // `-(r + x) * ln(1 + u / alpha)` instead of `-r * ln(1 + u / alpha) - x * ln(alpha + u)`. The
+    // two forms differ by a constant that cancels, and they round differently from each other.
+    // Over 200,000 parameter sets within one part in 10,000 of this fit, the two activity
+    // probabilities were equal for about half and differed by at most 1.7e-11 relative for the
+    // rest.
     assert_close(
         "both overflow p_active vs base",
         pred_both.probability_active,
         pred_both_base.probability_active,
         1e-12,
-        1e-12,
+        1e-10,
     );
     assert_close(
         "both overflow expected_purchases vs base",

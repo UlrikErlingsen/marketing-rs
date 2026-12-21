@@ -10,7 +10,7 @@ Marketing analytics, customer lifetime value, and econometric methods in Rust, t
 Written with AI assistance. The tests include independently computed answer keys. [Checks](docs/CHECKS.md) lists the comparisons for the new methods.
 
 ```sh
-cargo add marketing@0.4.0
+cargo add marketing@0.4.1
 ```
 
 ```rust
