@@ -41,9 +41,8 @@ fn loss(own: f64, other: f64) -> Option<(f64, f64)> {
             // |x - q| <= 2^-1075, the half spacing of subnormal numbers, and
             // the exact loss log1p(x) lies in [x - x^2 / 2, x]. So
             // |log1p(x) - q| <= 2^-1075 + x^2 / 2, with x < 2^-1021. A count of
-            // one multiplies exactly; a larger count c adds at most one more
-            // rounding of 2^-1075 to c * (2^-1075 + x^2 / 2), which is below
-            // c * 2^-1074. Keep q and add one subnormal unit per count to the
+            // one multiplies exactly; a larger count c adds one rounding of
+            // the product. Keep q and add one subnormal unit per count to the
             // omitted bound, as for a zero ratio; the total must resolve it.
             return Some((ratio, f64::from_bits(1)));
         }

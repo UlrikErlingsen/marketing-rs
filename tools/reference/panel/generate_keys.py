@@ -217,9 +217,11 @@ def fit_random_effects(entity_ids: list[int], y: np.ndarray, x: np.ndarray) -> d
 
     # Step 2: Weighted between regression, as src/panel.rs defines it
     # Solve in weighted-mean-centered coordinates for full accuracy on large-offset predictors.
+    # A predictor with the same mean in every entity has no between slope.
+    between = [j for j in range(k) if np.ptp(x_means[:, j]) > 1e-9 * np.ptp(x[:, j])]
     x_wmean = (counts @ x_means) / n_obs
     x_means_c = x_means - x_wmean
-    z_bar_c = np.column_stack([np.ones(n_entities, dtype=np.float64), x_means_c])
+    z_bar_c = np.column_stack([np.ones(n_entities, dtype=np.float64), x_means_c[:, between]])
     sqrt_t = np.sqrt(counts)
     gamma_b_c, zpz_c_inv = _ols_qr(sqrt_t[:, None] * z_bar_c, sqrt_t * y_means)
     resid_b = y_means - z_bar_c @ gamma_b_c
@@ -227,7 +229,7 @@ def fit_random_effects(entity_ids: list[int], y: np.ndarray, x: np.ndarray) -> d
 
     m2_c = z_bar_c.T @ ((counts**2)[:, None] * z_bar_c)
     c_denom = float(n_obs - np.trace(zpz_c_inv @ m2_c))
-    df_between = n_entities - p
+    df_between = n_entities - len(between) - 1
     sigma_u2 = max(0.0, (q2 - df_between * sigma_e2) / c_denom)
     sigma_u = float(np.sqrt(sigma_u2))
 
@@ -275,27 +277,49 @@ def fit_random_effects(entity_ids: list[int], y: np.ndarray, x: np.ndarray) -> d
     }
 
 
-def compute_hausman(fe: dict, re: dict) -> dict | None:
+def compute_hausman(entity_ids: list[int], y: np.ndarray, x: np.ndarray, fe: dict, re: dict) -> dict | None:
+    """Both covariances use the residual variance of fixed effects. The predictors with the same mean in every
+    entity are left out of the test. The statistic has a second route that never subtracts two covariances: the
+    entity means of the other predictors are added to the random-effects regression (Hausman 1978 tests such added
+    terms), and their coefficients are tested against zero with the same variance."""
     k = fe["n_predictors"]
     p = k + 1
     b_fe = np.array(fe["coefficients"], dtype=np.float64)
     b_re = np.array(re["coefficients"][1:], dtype=np.float64)
     v_fe = np.array(fe["covariance"], dtype=np.float64).reshape((k, k))
     v_re_full = np.array(re["covariance"], dtype=np.float64).reshape((p, p))
-    v_re = v_re_full[1:, 1:]
+    v_re = v_re_full[1:, 1:] * (fe["residual_variance"] / re["residual_variance"])
 
     diff = b_fe - b_re
     v_diff = 0.5 * ((v_fe - v_re) + (v_fe - v_re).T)
-    eigvals = np.linalg.eigvalsh(v_diff)
-    if np.min(eigvals) <= 0.0:
-        return None
 
-    stat = float(diff @ np.linalg.solve(v_diff, diff))
-    p_val = float(chi2.sf(stat, df=k))
+    _, inverse = np.unique(np.array(entity_ids), return_inverse=True)
+    counts = np.bincount(inverse).astype(np.float64)
+    means = np.column_stack([np.bincount(inverse, weights=x[:, j]) / counts for j in range(k)])
+    compared = [j for j in range(k) if np.ptp(means[:, j]) > 1e-9 * np.ptp(x[:, j])]
+    if not compared:
+        return None
+    part = np.ix_(compared, compared)
+    if np.min(np.linalg.eigvalsh(v_diff[part])) <= 0.0:
+        return None
+    stat = float(diff[compared] @ np.linalg.solve(v_diff[part], diff[compared]))
+
+    theta = np.array(re["thetas"], dtype=np.float64)[inverse][:, None]
+    ones = np.ones((len(y), 1))
+    y_mean = (np.bincount(inverse, weights=y) / counts)[inverse]
+    centred = means[inverse] - means[inverse].mean(axis=0)
+    z = np.hstack([(1.0 - theta) * ones, x - theta * means[inverse], (1.0 - theta) * centred[:, compared]])
+    y_star = y - theta[:, 0] * y_mean
+    added, *_ = np.linalg.lstsq(z, y_star, rcond=None)
+    bread = np.linalg.inv(z.T @ z)[p:, p:]
+    second = float(added[p:] @ np.linalg.solve(bread, added[p:]) / fe["residual_variance"])
+    assert abs(stat - second) <= 1e-8 * max(1.0, stat), (stat, second)
+
+    df = len(compared)
     return {
         "statistic": stat,
-        "df": k,
-        "p_value": p_val,
+        "df": df,
+        "p_value": float(chi2.sf(stat, df=df)),
         "diff": diff.tolist(),
         "diff_covariance": v_diff.ravel().tolist(),
     }
@@ -311,7 +335,7 @@ def make_case(
     ols = fit_pooled_ols(entity_ids, y, x)
     fe = fit_fixed_effects(entity_ids, y, x)
     re = fit_random_effects(entity_ids, y, x)
-    hausman = compute_hausman(fe, re)
+    hausman = compute_hausman(entity_ids, y, x, fe, re)
     observations = [
         {"entity_id": int(eid), "y": float(yi), "x": [float(v) for v in xi]}
         for eid, yi, xi in zip(entity_ids, y, x)
@@ -515,19 +539,43 @@ def generate_all() -> dict:
             ys.append(yi)
             xs.append([x1, x2, x3])
     case8 = make_case(
-        "balanced_non_pd_hausman",
-        "Balanced 18x5 panel where finite-sample V_fe - V_re is indefinite (Hausman test must refuse).",
+        "balanced_two_scales_non_pd",
+        "Balanced 18x5 panel where V_fe - V_re is indefinite when each has a residual variance of its own.",
         eids,
         np.array(ys),
         np.array(xs),
     )
-    assert case8["hausman"] is None, "Expected non-PD V_fe - V_re in balanced_non_pd_hausman."
+    own = np.array(case8["fixed_effects"]["covariance"]).reshape(3, 3) - np.array(
+        case8["random_effects"]["covariance"]
+    ).reshape(4, 4)[1:, 1:]
+    assert np.min(np.linalg.eigvalsh(own)) < 0.0, "Expected an indefinite difference with two scales."
     cases.append(case8)
 
-    # Sanity-check Hausman PD status across cases.
+    # Case 9: a campaign that all stores run in the same weeks, and a price of their own.
+    n_ent, t_len = 14, 8
+    eids, ys, xs = [], [], []
+    for i in range(n_ent):
+        level = rng.normal(0.0, 1.5)
+        for t in range(t_len):
+            campaign = 1.0 if t in (2, 3, 6) else 0.0
+            price = round(3.0 + 0.2 * level + 0.4 * rng.normal(), 2)
+            eids.append(200 + i)
+            ys.append(20.0 + level + 2.5 * campaign - 1.4 * price + rng.normal(0.0, 0.7))
+            xs.append([campaign, price])
+    cases.append(
+        make_case(
+            "balanced_common_campaign",
+            "Balanced 14x8 panel with one predictor that has the same mean in every entity.",
+            eids,
+            np.array(ys),
+            np.array(xs),
+        )
+    )
+    assert cases[-1]["hausman"]["df"] == 1
+
+    # With one scale every case has a test.
     for c in cases:
-        if c["name"] not in ("zero_sigma_u_boundary", "balanced_non_pd_hausman"):
-            assert c["hausman"] is not None, f"Case {c['name']} unexpectedly had non-PD Hausman."
+        assert c["hausman"] is not None, f"Case {c['name']} has no Hausman test."
 
     return {
         "schema_version": 1,

@@ -22,7 +22,7 @@
 // SOFTWARE.
 
 //! BG/NBD with Customer Complaints (Van Oest & Knox 2011) and Modified BG/NBD
-//! (Batislam, Denizel, & Filiztekin 2007, not opened; Wagner & Hoppe 2008, not opened).
+//! (Batislam, Denizel, & Filiztekin 2007; Wagner & Hoppe 2008).
 //!
 //! Run with: `cargo run --example bgnbd_complaints`
 
@@ -73,14 +73,24 @@ fn main() -> Result<(), marketing::Error> {
     );
 
     println!("\n=== 3. Synthetic Cohort MLE Fit ===");
+    // The fit needs customers who show more than one occasion of each kind: two purchases without a complaint, two
+    // complaints, and a repeat purchase. Without them it returns an error. With a few hundred customers a parameter can
+    // still end at a limit of the search, where it is no estimate.
     let cohort = vec![
-        ComplaintHistory::new(0, 0, 0, false, 0.0, 52.0)?.with_weight(45.0)?,
-        ComplaintHistory::new(0, 1, 0, true, 0.0, 52.0)?.with_weight(5.0)?,
-        ComplaintHistory::new(1, 0, 0, false, 12.0, 52.0)?.with_weight(22.0)?,
+        ComplaintHistory::new(0, 0, 0, false, 0.0, 52.0)?.with_weight(120.0)?,
+        ComplaintHistory::new(0, 1, 0, true, 0.0, 52.0)?.with_weight(8.0)?,
+        ComplaintHistory::new(0, 0, 1, true, 9.0, 52.0)?.with_weight(4.0)?,
+        ComplaintHistory::new(1, 0, 0, false, 11.0, 52.0)?.with_weight(34.0)?,
         ComplaintHistory::new(1, 1, 0, true, 14.0, 52.0)?.with_weight(4.0)?,
-        ComplaintHistory::new(2, 0, 0, false, 28.0, 52.0)?.with_weight(18.0)?,
-        ComplaintHistory::new(3, 0, 1, true, 35.0, 52.0)?.with_weight(6.0)?,
-        ComplaintHistory::new(4, 1, 0, false, 46.0, 52.0)?.with_weight(8.0)?,
+        ComplaintHistory::new(2, 0, 0, false, 24.0, 52.0)?.with_weight(18.0)?,
+        ComplaintHistory::new(2, 0, 2, false, 30.0, 52.0)?.with_weight(3.0)?,
+        ComplaintHistory::new(3, 0, 0, false, 31.0, 52.0)?.with_weight(11.0)?,
+        ComplaintHistory::new(3, 1, 1, false, 35.0, 52.0)?.with_weight(3.0)?,
+        ComplaintHistory::new(5, 0, 0, false, 40.0, 52.0)?.with_weight(8.0)?,
+        ComplaintHistory::new(5, 1, 0, false, 42.0, 52.0)?.with_weight(3.0)?,
+        ComplaintHistory::new(8, 0, 0, false, 46.0, 52.0)?.with_weight(5.0)?,
+        ComplaintHistory::new(8, 2, 1, false, 47.0, 52.0)?.with_weight(2.0)?,
+        ComplaintHistory::new(13, 0, 0, false, 49.0, 52.0)?.with_weight(3.0)?,
     ];
     let fitted = fit(&cohort)?;
     println!(

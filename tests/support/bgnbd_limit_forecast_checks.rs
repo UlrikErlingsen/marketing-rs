@@ -529,6 +529,33 @@ fn a_subnormal_probability_keeps_the_relative_accuracy_of_a_normal_product() {
     );
 }
 
+/// The same where the probability itself is below the smallest number and rounds to zero.
+#[test]
+fn a_probability_that_rounds_to_zero_keeps_the_product() {
+    let m = LimitModel {
+        purchase: PurchaseRates::Common { rate: 1. },
+        dropout: Dropout::Polarized { share: 0.5 },
+    };
+    let h = |observed_age| History {
+        repeat_purchases: 1,
+        last_repeat_age: 0.,
+        observed_age,
+        weight: 1.,
+    };
+    let got = limit_forecast::forecast(&m, h(746.), 1e18).unwrap();
+    assert_eq!(got.probability_active, 0.);
+    let want = (-746. + 1e18_f64.ln()).exp();
+    assert!(want >= f64::MIN_POSITIVE);
+    assert!((got.expected_purchases - want).abs() <= 1e-11 * want);
+    // Where the product is below the smallest number too, it is zero.
+    let got = limit_forecast::forecast(&m, h(1e4), 1e18).unwrap();
+    assert_eq!(got.expected_purchases, 0.);
+
+    let fit = fit(&[History::new(1, 1., 10.), History::new(3, 10., 10.)]).unwrap();
+    let got = fit.predict(History::new(1, 1., 2126.), 1e18).unwrap();
+    assert!((got.prediction.expected_purchases / 5.698e-307 - 1.).abs() < 1e-3);
+}
+
 /// The refusals of a forecast that is not finite and of a limit model with a parameter outside its range, which a fit
 /// does not return. The limit models are built here by hand.
 #[test]

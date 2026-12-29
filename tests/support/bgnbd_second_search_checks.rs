@@ -219,9 +219,9 @@ fn second_search_keeps_first_search_bits_when_limit_outcome_is_unchanged() {
         .map(|(h, w)| w * f64::from(h.repeat_purchases))
         .sum();
     let unit = in_unit(&rows, kept.scale);
-    let mut kernel = limits::Kernel::new(&unit, &relative, total);
+    let kernel = limits::Kernel::new(&unit, &relative, total);
     let fitted = fit_limits(
-        &mut kernel,
+        &kernel,
         &unit,
         &relative,
         total,
@@ -232,8 +232,9 @@ fn second_search_keeps_first_search_bits_when_limit_outcome_is_unchanged() {
     let starts = limit_starts(&fitted);
     assert!(second_search_starts(false, &fitted).is_empty());
     assert_eq!(second_search_starts(true, &fitted), starts);
-    let mut obj = objective(&unit, &relative, total);
-    let (other, _) = optimizer::minimize_counted(&starts, SEARCH_BOX, &mut obj);
+    let obj = objective(&unit, &relative, total);
+    let mut scratch = Scratch::default();
+    let (other, _) = optimizer::minimize_counted(&starts, SEARCH_BOX, |z| obj(&mut scratch, z));
     assert!(second_wins(other.cost, kept.kept.cost));
 }
 
@@ -276,9 +277,9 @@ fn second_search_does_not_search_unidentified_data_or_move_unchanged_interior_fi
     assert_eq!(f.status, FitStatus::NotIdentified);
     let kept = seen.unwrap().kept;
     let unit = in_unit(&rows, kept.scale);
-    let mut kernel = limits::Kernel::new(&unit, &relative, total);
+    let kernel = limits::Kernel::new(&unit, &relative, total);
     let fitted = fit_limits(
-        &mut kernel,
+        &kernel,
         &unit,
         &relative,
         total,
@@ -289,8 +290,9 @@ fn second_search_does_not_search_unidentified_data_or_move_unchanged_interior_fi
     let starts = limit_starts(&fitted);
     assert!(second_search_starts(false, &fitted).is_empty());
     assert_eq!(second_search_starts(true, &fitted), starts);
-    let mut obj = objective(&unit, &relative, total);
-    let (other, _) = optimizer::minimize_counted(&starts, SEARCH_BOX, &mut obj);
+    let obj = objective(&unit, &relative, total);
+    let mut scratch = Scratch::default();
+    let (other, _) = optimizer::minimize_counted(&starts, SEARCH_BOX, |z| obj(&mut scratch, z));
     assert!(second_wins(other.cost, kept.kept.cost));
 }
 

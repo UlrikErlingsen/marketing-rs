@@ -262,10 +262,10 @@ fn infinite_multiple_refusals_have_three_kinds() {
             .kind(),
         ErrorKind::InsufficientPrecision
     );
-    // The message of each refusal is unchanged from 0.2.2.
+    // The message names the sum that diverges.
     assert_eq!(
         infinite_multiple(1.0, 0.0).unwrap_err().to_string(),
-        "The infinite-horizon CLV does not converge for these inputs."
+        "The infinite-horizon retention multiple does not converge for these inputs."
     );
 }
 

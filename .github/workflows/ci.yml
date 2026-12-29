@@ -34,6 +34,8 @@ jobs:
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Documentation
         run: RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps
+      - name: Public method rules
+        run: python3 tests/rules/record.py
 
   test:
     name: Tests (${{ matrix.os }}, Rust ${{ matrix.toolchain }})

@@ -14,7 +14,7 @@ Primary sources:
     Regularity for Predicting Customer Behavior the Easy Way", International
     Journal of Research in Marketing 38(1), 194-215.
     https://doi.org/10.1016/j.ijresmar.2020.09.002
-  - M. Platzer and T. Reutterer (2016, not opened), "Ticking Away the Moments: Timing
+  - M. Platzer and T. Reutterer (2016), "Ticking Away the Moments: Timing
     Regularity Helps to Better Predict Customer Activity", Marketing Science
     35(5), 779-799. https://doi.org/10.1287/mksc.2015.0963
   - P. S. Fader, B. G. S. Hardie, and K. L. Lee (2005), "'Counting Your
@@ -546,7 +546,7 @@ def main() -> None:
     payload = {
         "description": (
             "Independent 60-digit answer keys for the BG/CNBD-k customer lifetime model "
-            "(Reutterer, Platzer, and Schröder, 2021; Platzer and Reutterer, 2016, not opened; "
+            "(Reutterer, Platzer, and Schröder, 2021; Platzer and Reutterer, 2016; "
             "Fader, Hardie, and Lee, 2005)."
         ),
         "precision_digits": 60,

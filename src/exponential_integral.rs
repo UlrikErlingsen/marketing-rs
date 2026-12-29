@@ -5,7 +5,7 @@
 //! with the confluent hypergeometric function `U` (DLMF 8.19.16), and `F = E[1 / (z + S)]` for `S` gamma with shape `r`
 //! and scale one (from DLMF 8.19.4 with `s = z t`), so `1 / (z + r) <= F <= 1 / z` (derived here by Jensen's inequality
 //! for `S >= 0`). The scaled function `z exp(z) E_r(z) = z F` lies between 0 and 1. This
-//! module returns `F` rather than `z F`, because `z F` falls below the normal range when `z / r < 2^-1022`
+//! module returns `F` rather than `z F`, because `z F` can fall below the normal range
 //! while `F` stays normal on the whole admitted range.
 //!
 //! Error bounds below are derived here for this implementation.

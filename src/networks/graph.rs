@@ -22,6 +22,7 @@
 // SOFTWARE.
 
 use super::{Error, fail};
+use crate::exact_sum::ExactSum;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Admission budgets, checked before the work they bound. No operation silently samples or
@@ -123,15 +124,15 @@ impl Graph {
             return Err(fail("duplicate undirected edge"));
         }
         canonical.retain(|e| e.weight > 0.);
-        let mut total = 0.;
-        let mut degrees = vec![0.; nodes.len()];
+        let mut total = ExactSum::new();
+        let mut degrees = vec![ExactSum::new(); nodes.len()];
         let mut neighbors = vec![Vec::new(); nodes.len()];
         for e in &canonical {
-            total += e.weight;
+            total.add(e.weight);
             let u = nodes.binary_search(&e.u).unwrap();
             let v = nodes.binary_search(&e.v).unwrap();
-            degrees[u] += e.weight;
-            degrees[v] += e.weight;
+            degrees[u].add(e.weight);
+            degrees[v].add(e.weight);
             neighbors[u].push(Neighbor {
                 node: e.v,
                 weight: e.weight,
@@ -141,11 +142,12 @@ impl Graph {
                 weight: e.weight,
             });
         }
-        if !total.is_finite() || degrees.iter().any(|x| !x.is_finite()) {
-            return Err(crate::Error::out_of_range(
-                "total weight or degree overflow",
-            ));
-        }
+        let overflow = "total weight or degree overflow";
+        let total = total.sum(overflow)?;
+        let degrees = degrees
+            .iter()
+            .map(|s| s.sum(overflow))
+            .collect::<Result<Vec<_>, _>>()?;
         if canonical.iter().any(|e| e.weight / total < 1e-150) {
             return Err(crate::Error::out_of_range(
                 "edge weight range is unsafe for normalized arithmetic",
@@ -170,11 +172,11 @@ impl Graph {
     pub fn edges(&self) -> &[Edge] {
         &self.edges
     }
-    /// Degrees in node-ID order.
+    /// Degrees in node-ID order, each rounded once from the sum of its incident weights.
     pub fn degrees(&self) -> &[f64] {
         &self.degrees
     }
-    /// Return the sum of edge weights, counting each undirected edge once.
+    /// Sum the stored weights exactly and round once, counting each undirected edge once.
     pub fn total_weight(&self) -> f64 {
         self.total_weight
     }
@@ -300,9 +302,8 @@ impl Network {
 ///
 /// [`MAX_EDGES`] (`1,000,000`) counts distinct observed token pairs during post scanning before
 /// [`BuildSettings::min_term_posts`] or [`BuildSettings::min_pair_posts`] filtering applies.
-/// In synthetic hashtag tests, 50,000 posts built at `731,989` observed pairs while 100,000
-/// posts refused at thresholds `1`, `5`, and `20`; pass fewer tags per post or fewer posts per
-/// call.
+/// So higher thresholds do not help a call that is over the limit; pass fewer tags per post or
+/// fewer posts per call.
 ///
 /// # Errors
 ///

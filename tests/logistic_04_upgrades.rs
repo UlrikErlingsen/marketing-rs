@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Ulrik Øhrn Erlingsen
 //! Integration and golden-key tests for the logistic regression 0.4.0 upgrades:
-//! - Hardened internal column centering and RMS scaling with exact back-transformation;
+//! - Internal column centering and RMS scaling, with answers mapped back to the caller's units;
 //! - Event-count, EPV, and binary 2x2 sparse-cell diagnostics;
 //! - Firth-type Jeffreys-prior penalized logistic regression and profile penalized
 //!   likelihood-ratio tests, as `marketing::logistic` defines them.
@@ -514,7 +514,7 @@ fn firth_solves_separated_designs_where_mle_refuses_and_avoids_hauck_donner() {
     let keys = load_keys();
     for target in [
         "complete_separation_1d",
-        "quasi_separation_2x2_zero_cell",
+        "quasi_separation_all_flagged_rows_succeed",
         "quasi_separation_flag_plus_continuous",
         "shifted_1e6_complete_separation",
     ] {

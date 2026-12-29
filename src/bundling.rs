@@ -28,8 +28,8 @@
 //!
 //! - **Two-good commodity bundling and welfare analysis** (Adams & Yellen 1976):
 //!   - [`evaluate_bundling`]: evaluates consumer choice, producer profit, consumer surplus, total
-//!     social welfare, first-best benchmark welfare, deadweight loss, and Adams-Yellen exclusion
-//!     and inclusion inefficiencies for any price menu `(p1, p2, p_bundle)`.
+//!     social welfare, first-best benchmark welfare, deadweight loss, and two counts of buyers who are
+//!     served wastefully for any price menu `(p1, p2, p_bundle)`.
 //!   - [`optimize_pure_components`] searches for standalone prices with two single-good
 //!     sweeps when values and costs use the additive defaults, or a vertex search otherwise.
 //!   - [`optimize_pure_bundling`] sweeps bundle values in `O(n log n)` time.
@@ -54,8 +54,9 @@
 //! - W. J. Adams and J. L. Yellen (1976), "Commodity Bundling and the Burden of Monopoly",
 //!   *Quarterly Journal of Economics* 90(3), 475-498. <https://doi.org/10.2307/1886045>.
 //!   Introduces the two-good reservation-price model of Pure Components, Pure Bundling, and Mixed
-//!   Bundling, and analyzes monopoly profit, consumer surplus, deadweight loss, exclusion of
-//!   positive-surplus buyers, and inefficient inclusion of goods valued below marginal cost.
+//!   Bundling, and analyzes monopoly profit, consumer surplus and deadweight loss. Two of its conditions
+//!   (p. 481) are Exclusion, that nobody consumes a good that costs more than they value it at, and
+//!   Inclusion, that everybody who values a good above its cost consumes it.
 //! - R. H. Thaler (1985, not opened), "Mental Accounting and Consumer Choice", *Marketing Science* 4(3),
 //!   199-214. <https://doi.org/10.1287/mksc.4.3.199>.
 //! - R. H. Thaler (2008, not opened), "Mental Accounting and Consumer Choice", *Marketing Science* 27(1),
@@ -73,11 +74,16 @@
 //!
 //! - **Consumer choice.** Starting with no purchase, the buyer considers Good 1, Good 2,
 //!   both bought separately, then the explicit bundle. An option qualifies only when its price
-//!   (the rounded sum `p1 + p2` for separate purchases) is at most its reservation value.
-//!   The buyer compares each option with the current choice. Higher surplus wins unless the
-//!   difference is at most `64 * f64::EPSILON` times the larger reservation value. In that
-//!   case higher seller profit wins, with a tie within `1e-12` times the larger absolute profit.
-//!   Remaining ties favor `Bundle > Good1 > Good2 > None`, keeping the earlier option at equal rank.
+//!   (`p1 + p2` for separate purchases) is at most its reservation value.
+//!   The buyer compares each option with the current choice. Higher surplus wins, and at equal
+//!   surplus higher seller profit wins. Remaining ties favor `Bundle > Good1 > Good2 > None`,
+//!   keeping the earlier option at equal rank. When the amounts in a comparison are all typed
+//!   decimals, prices and surpluses are compared exactly, with one exception at very large whole
+//!   amounts. Beside a value from `2^52` a surplus of 1 over buying nothing counts as zero, and
+//!   beside one of `2^53`, about 9 quadrillion, a surplus of up to 3. Above `2^53` the sum of two
+//!   goods is rounded too. With a calculated amount in it, surpluses are equal
+//!   within `64 * f64::EPSILON` times the larger reservation value. Profits are equal within
+//!   `1e-12` times the larger absolute profit, or when typed amounts make them equal on paper.
 //! - **Search limits.** The optimizers return the score [`evaluate_bundling`] gives the chosen
 //!   menu. The mixed search starts from the higher pure profit and scores later menus with
 //!   pooled weights, which can change rounding. Within a sweep or vertex search a candidate
@@ -109,13 +115,14 @@
 //!     reference_price_utility,
 //! };
 //!
-//! // Negatively correlated valuations favor bundling (Adams & Yellen 1976).
+//! // Negatively correlated valuations can favor bundling (Adams & Yellen 1976).
+//! // Here the middle buyer has the highest value for the pair.
 //! let profiles = [
-//!     ReservationProfile::additive(10.0, 1.0),
-//!     ReservationProfile::additive(6.0, 6.0),
-//!     ReservationProfile::additive(1.0, 10.0),
+//!     ReservationProfile::additive(14.375, 1.125),
+//!     ReservationProfile::additive(8.625, 9.25),
+//!     ReservationProfile::additive(1.875, 13.375),
 //! ];
-//! let costs = UnitCosts::additive(2.0, 2.0);
+//! let costs = UnitCosts::additive(2.875, 3.125);
 //! let cmp = compare_bundling_strategies(&profiles, costs)?;
 //! assert!(cmp.mixed_bundling.profit >= cmp.pure_components.profit);
 //! assert!(cmp.mixed_bundling.profit >= cmp.pure_bundling.profit);
@@ -131,6 +138,9 @@
 //! ```
 
 use crate::Error;
+use crate::exact_sum::ExactSum;
+use crate::experiment::typed::{step_scale, whole_steps};
+use std::cmp::Ordering;
 
 /// Maximum number of unique consumer reservation profiles admitted by the vertex search
 /// [`optimize_mixed_bundling`].
@@ -368,13 +378,14 @@ pub struct BundlingEvaluation {
     pub total_cost: f64,
     /// Total consumer surplus across all buyers.
     pub consumer_surplus: f64,
-    /// Total social welfare (`profit + consumer_surplus`).
+    /// Total value of the goods bought less their cost, summed over buyers.
+    /// The separately rounded profit and consumer surplus can add to a different last digit.
     pub total_welfare: f64,
     /// Sum of each buyer's weighted maximum value less cost across no purchase, either
     /// good, and both goods supplied at the lower of the bundle and combined component costs.
     pub first_best_welfare: f64,
-    /// Deadweight loss: `first_best_welfare - total_welfare`, or `0.0` when rounding makes that
-    /// difference negative.
+    /// Sum of the losses of individual buyers. The two welfare totals can round
+    /// to the same number even when a buyer loses a small amount.
     pub deadweight_loss: f64,
     /// Total weight of consumers buying Good 1 only.
     pub weight_good1: f64,
@@ -384,14 +395,17 @@ pub struct BundlingEvaluation {
     pub weight_bundle: f64,
     /// Total weight of consumers buying neither good.
     pub weight_none: f64,
-    /// Adams & Yellen (1976) exclusion inefficiency: total weight of consumers who buy neither
-    /// good despite having a strictly positive social surplus (`max(v1-c1, v2-c2, vB-min(cB, c1+c2)) > 0`).
+    /// Total weight of consumers who buy neither good despite having a strictly positive social surplus
+    /// (`max(v1-c1, v2-c2, vB-min(cB, c1+c2)) > 0`). With additive values and costs they break the Inclusion
+    /// condition of Adams & Yellen (1976, p. 481), but they are only a part of those who do: a buyer of one good
+    /// who values the other above its cost breaks it too and is not counted. [`Self::deadweight_loss`] has them all.
     /// The differences are compared in binary64 without a tolerance, so amounts typed as decimals
     /// can count a buyer whose decimal surplus is zero (`0.1 + 0.2` is above `0.3`).
     pub excluded_positive_surplus_weight: f64,
-    /// Adams & Yellen (1976) inclusion inefficiency: total weight of buyers of both goods for whom
-    /// at least one component is valued strictly below its standalone marginal cost (`v1 < c1` or
-    /// `v2 < c2`) when the effective bundle value and cost equal their component sums. The sums
+    /// Total weight of buyers of both goods for whom at least one component is valued strictly below its
+    /// standalone marginal cost (`v1 < c1` or `v2 < c2`) when the effective bundle value and cost equal their
+    /// component sums. They break the Exclusion condition of Adams & Yellen (1976, p. 481). A buyer of a single
+    /// good priced below its cost can break it too and is not counted. The sums
     /// are compared in binary64 without a tolerance, so an explicit bundle value typed as a
     /// decimal can differ from the rounded sum and leave its buyer out (`0.3` is not `0.1 + 0.2`).
     pub inefficient_inclusion_weight: f64,
@@ -542,32 +556,11 @@ struct CompactProfile {
     v1: f64,
     v2: f64,
     vb: f64,
+    values: Values,
     weight: f64,
 }
 
-// Neumaier summation keeps contributions smaller than one unit in the running total's
-// last place. In particular, a price sweep can encounter the heaviest buyer first.
-#[derive(Default, Clone, Copy)]
-struct Sum {
-    value: f64,
-    correction: f64,
-}
-
-impl Sum {
-    fn add(&mut self, term: f64) {
-        let next = self.value + term;
-        self.correction += if self.value.abs() >= term.abs() {
-            (self.value - next) + term
-        } else {
-            (term - next) + self.value
-        };
-        self.value = next;
-    }
-
-    fn total(self) -> f64 {
-        self.value + self.correction
-    }
-}
+use crate::products::RowSum as Sum;
 
 fn validate_profiles_and_costs(
     profiles: &[ReservationProfile],
@@ -596,87 +589,351 @@ fn clearly_exceeds(a: f64, b: f64) -> bool {
     a - b > TIE_TOL * a.max(b)
 }
 
-/// Decide one consumer's choice `(choice, surplus, profit, revenue, cost)`.
-#[inline]
-fn decide_consumer(
-    v1: f64,
-    v2: f64,
-    vb: f64,
-    c1: f64,
-    c2: f64,
-    cb: f64,
-    menu: PriceMenu,
-) -> (ConsumerChoice, f64, f64, f64, f64) {
-    // Priority order on exact (surplus, profit) ties: Bundle(3) > Good1(2) > Good2(1) > None(0).
-    let mut best_choice = ConsumerChoice::None;
-    let mut best_surplus = 0.0;
-    let mut best_profit = 0.0_f64;
-    let mut best_rev = 0.0;
-    let mut best_cost = 0.0;
-    let mut best_rank: u8 = 0;
-    let mut best_value = 0.0_f64;
+/// A value, a price or a cost: one amount, or the sum of two.
+#[derive(Debug, Clone, Copy)]
+struct Amount {
+    /// The amounts it is the sum of. A zero fills the other place.
+    parts: [f64; 2],
+    /// Their sum, rounded once.
+    total: f64,
+    /// False rules out typed decimals. True leaves the check to the comparison.
+    may_be_typed: bool,
+}
 
-    let mut consider = |choice: ConsumerChoice, value: f64, rev: f64, cost: f64, rank: u8| {
-        let surplus = value - rev;
+impl Amount {
+    const ZERO: Self = Self {
+        parts: [0.0; 2],
+        total: 0.0,
+        may_be_typed: true,
+    };
+
+    fn one(value: f64) -> Self {
+        Self {
+            parts: [value, 0.0],
+            total: value,
+            may_be_typed: step_scale([&[value]]).is_some(),
+        }
+    }
+
+    fn sum(a: Self, b: Self) -> Self {
+        Self {
+            parts: [a.total, b.total],
+            total: a.total + b.total,
+            may_be_typed: a.may_be_typed && b.may_be_typed,
+        }
+    }
+}
+
+/// What each option is worth to a buyer.
+#[derive(Debug, Clone, Copy)]
+struct Values {
+    good1: Amount,
+    good2: Amount,
+    bundle: Amount,
+}
+
+impl Values {
+    fn of(p: &ReservationProfile, repeated: bool) -> Self {
+        // In a search, rule out calculated amounts once for many menus.
+        // For one menu defer the check to the comparisons that need it.
+        let amount = |v: f64| {
+            if repeated {
+                Amount::one(v.abs())
+            } else {
+                Amount {
+                    parts: [v.abs(), 0.],
+                    total: v.abs(),
+                    may_be_typed: true,
+                }
+            }
+        };
+        let [good1, good2] = [p.v1, p.v2].map(amount);
+        Self {
+            good1,
+            good2,
+            bundle: match p.bundle_value {
+                Some(v) => amount(v),
+                None => Amount::sum(good1, good2),
+            },
+        }
+    }
+}
+
+/// The price and the cost of each option that a menu offers, `None` for the others.
+#[derive(Clone, Copy)]
+struct Offers {
+    good1: Option<[Amount; 2]>,
+    good2: Option<[Amount; 2]>,
+    separate: Option<[Amount; 2]>,
+    bundle: Option<[Amount; 2]>,
+}
+
+impl Offers {
+    fn new(costs: &UnitCosts, menu: PriceMenu) -> Self {
+        let [c1, c2] = [costs.c1, costs.c2].map(Amount::one);
+        let both = Amount::sum(c1, c2);
+        let good1 = menu.p1.map(|p| [Amount::one(p), c1]);
+        let good2 = menu.p2.map(|p| [Amount::one(p), c2]);
+        Self {
+            good1,
+            good2,
+            separate: (good1.zip(good2)).map(|(a, b)| [Amount::sum(a[0], b[0]), both]),
+            bundle: menu
+                .p_bundle
+                .map(|p| [Amount::one(p), costs.bundle_cost.map_or(both, Amount::one)]),
+        }
+    }
+}
+
+/// Whether two amounts add up to more than, the same as or less than two others, for amounts that are all typed:
+/// exactly, in whole steps of their last decimal. `None` when one of them is calculated.
+#[inline]
+fn compare_on_paper(plus: [&Amount; 2], minus: [&Amount; 2]) -> Option<Ordering> {
+    #[cold]
+    #[inline(never)]
+    fn in_steps(lists: [[&Amount; 2]; 2]) -> Option<Ordering> {
+        let [plus, minus] = lists.map(|[a, b]| [a.parts, b.parts]);
+        let steps = whole_steps([plus.as_flattened(), minus.as_flattened()])?;
+        let [plus, minus] = (steps.lists).map(|list| list.iter().map(|&k| k as i64).sum::<i64>());
+        Some(plus.cmp(&minus))
+    }
+    let typed = [plus, minus].as_flattened().iter().all(|a| a.may_be_typed);
+    typed.then(|| in_steps([plus, minus])).flatten()
+}
+
+/// Decide one consumer's choice `(choice, surplus, profit, revenue, cost)`.
+///
+/// This is the one place that compares amounts for a buyer, and it makes three comparisons: whether the value of an
+/// option reaches its price, which of two options leaves the larger surplus, and, on equal surplus, which one earns
+/// the seller more. When the amounts in a comparison are all typed, whole steps decide it. Otherwise the numbers decide
+/// as they are stored, with the allowances below. A clear difference needs no steps, because a sum of a few amounts is
+/// rounded by less than the allowance, and neither does a stored difference of zero, because one step is at least four
+/// last digits of the largest amount. Whole amounts from `2^51` have less room.
+#[inline]
+fn decide_consumer<'a>(
+    values: &'a Values,
+    offers: &'a Offers,
+) -> (ConsumerChoice, f64, f64, f64, &'a Amount) {
+    let zero: &'a Amount = &Amount::ZERO;
+    // Value, price and cost of the best option. On equal surplus and profit the higher rank wins.
+    let mut best = [zero; 3];
+    let (mut choice, mut best_rank) = (ConsumerChoice::None, 0_u8);
+    let (mut best_surplus, mut best_profit) = (0.0_f64, 0.0_f64);
+
+    let mut consider = |option: ConsumerChoice,
+                        rank: u8,
+                        value: &'a Amount,
+                        offer: &'a [Amount; 2]| {
+        let [price, cost] = offer;
+        let mut surplus = value.total - price.total;
+        let near = SURPLUS_TIE * value.total.max(price.total);
         // An unaffordable option must neither win nor set the tolerance for other options.
+        if surplus < -near {
+            return;
+        }
+        // One stored value against one stored price needs no steps: the same decimal is the same number.
+        if surplus != 0.0 && surplus <= near && (value.parts[1] != 0.0 || price.parts[1] != 0.0) {
+            surplus = match compare_on_paper([value, zero], [price, zero]) {
+                Some(Ordering::Less) => return,
+                Some(Ordering::Equal) => 0.0,
+                Some(Ordering::Greater) => surplus.max(0.0),
+                None => surplus,
+            };
+        }
         if surplus < 0.0 {
             return;
         }
-        let profit = rev - cost;
+        let [best_value, best_price, best_cost] = best;
         // Two surpluses tie when they differ by no more than `SURPLUS_TIE` times the larger of
         // the two reservation values. A surplus `value - price` is known only to the rounding of
         // the value and the price, so a tolerance tied to the surplus itself would let a
         // difference in the last place of a price decide the choice. An affordable price is at
         // most its value, so a prohibitive price of an unused option never widens the tolerance.
-        let tol = SURPLUS_TIE * value.max(best_value);
-        let profit_tol = TIE_TOL * profit.abs().max(best_profit.abs());
-        let better = if surplus - best_surplus > tol {
-            true
-        } else if (surplus - best_surplus).abs() <= tol {
-            if profit - best_profit > profit_tol {
-                true
-            } else if (profit - best_profit).abs() <= profit_tol {
-                rank > best_rank
-            } else {
-                false
-            }
+        let more = surplus - best_surplus;
+        // Typed decimals that differ do so by at least four last digits of the largest, two of a sum of two.
+        // Whole amounts from `2^52` can differ by less, and then count as equal here: by 1, and beside
+        // `2^53` by up to 3.
+        let is_rounding = best_rank == 0 && more < 2.0 * (value.total.next_up() - value.total);
+        let order = if more == 0.0 || is_rounding {
+            Ordering::Equal
+        } else if more.abs() <= SURPLUS_TIE * value.total.max(best_value.total) {
+            compare_on_paper([value, best_price], [best_value, price]).unwrap_or(Ordering::Equal)
+        } else if more > 0.0 {
+            Ordering::Greater
         } else {
-            false
+            return;
         };
-        if better {
-            best_choice = choice;
-            best_surplus = surplus;
-            best_profit = profit;
-            best_rev = rev;
-            best_cost = cost;
-            best_rank = rank;
-            best_value = value;
+        let profit = price.total - cost.total;
+        let order = order.then_with(|| {
+            let more = profit - best_profit;
+            let amounts = [price, cost, best_price, best_cost];
+            let largest = amounts.iter().fold(0.0_f64, |m, a| m.max(a.total));
+            let tie = more.abs() <= TIE_TOL * profit.abs().max(best_profit.abs())
+                || more.abs() <= SURPLUS_TIE * largest
+                    && compare_on_paper([price, best_cost], [best_price, cost])
+                        == Some(Ordering::Equal);
+            if tie {
+                Ordering::Equal
+            } else if more > 0.0 {
+                Ordering::Greater
+            } else {
+                Ordering::Less
+            }
+        });
+        if order.then(rank.cmp(&best_rank)) == Ordering::Greater {
+            (choice, best_rank) = (option, rank);
+            best = [value, price, cost];
+            (best_surplus, best_profit) = (surplus, profit);
         }
     };
 
-    if let Some(p1) = menu.p1 {
-        consider(ConsumerChoice::Good1, v1, p1, c1, 2);
+    if let Some(offer) = &offers.good1 {
+        consider(ConsumerChoice::Good1, 2, &values.good1, offer);
     }
-    if let Some(p2) = menu.p2 {
-        consider(ConsumerChoice::Good2, v2, p2, c2, 1);
+    if let Some(offer) = &offers.good2 {
+        consider(ConsumerChoice::Good2, 1, &values.good2, offer);
     }
-    if let (Some(p1), Some(p2)) = (menu.p1, menu.p2) {
-        consider(ConsumerChoice::Bundle, vb, p1 + p2, c1 + c2, 3);
+    if let Some(offer) = &offers.separate {
+        consider(ConsumerChoice::Bundle, 3, &values.bundle, offer);
     }
-    if let Some(pb) = menu.p_bundle {
-        consider(ConsumerChoice::Bundle, vb, pb, cb, 3);
+    if let Some(offer) = &offers.bundle {
+        consider(ConsumerChoice::Bundle, 3, &values.bundle, offer);
     }
 
-    (best_choice, best_surplus, best_profit, best_rev, best_cost)
+    (choice, best_surplus, best_profit, best[1].total, best[2])
+}
+
+/// Best welfare, actual welfare and their difference for one buyer.
+/// The price only transfers value between buyer and seller. Keep the two
+/// costs separate even when their sum rounds to the explicit bundle cost.
+fn welfare(
+    p: &ReservationProfile,
+    costs: UnitCosts,
+    choice: ConsumerChoice,
+    paid: &Amount,
+) -> Result<[f64; 3], Error> {
+    let amounts = [
+        p.v1,
+        p.v2,
+        p.bundle_value.unwrap_or(0.),
+        costs.c1,
+        costs.c2,
+        costs.bundle_cost.unwrap_or(0.),
+    ];
+    if let Some(scale) = step_scale([&amounts]) {
+        // At most eight 53-bit terms enter a difference.
+        let steps = |x: f64| (x * scale).round() as i64;
+        let [v1, v2, vb, c1, c2, cb] = amounts.map(steps);
+        let both = if p.bundle_value.is_some() {
+            vb
+        } else {
+            v1 + v2
+        };
+        let cost = if costs.bundle_cost.is_some() {
+            cb.min(c1 + c2)
+        } else {
+            c1 + c2
+        };
+        let best = 0.max(v1 - c1).max(v2 - c2).max(both - cost);
+        let actual = match choice {
+            ConsumerChoice::None => 0,
+            ConsumerChoice::Good1 => v1 - c1,
+            ConsumerChoice::Good2 => v2 - c2,
+            ConsumerChoice::Bundle => both - steps(paid.parts[0]) - steps(paid.parts[1]),
+        };
+        return Ok([best, actual, best - actual].map(|n| n as f64 / scale));
+    }
+    stored_welfare(p, costs, choice, paid)
+}
+
+fn stored_welfare(
+    p: &ReservationProfile,
+    costs: UnitCosts,
+    choice: ConsumerChoice,
+    paid: &Amount,
+) -> Result<[f64; 3], Error> {
+    let msg = "bundling welfare overflowed";
+    if p.bundle_value.is_none() && costs.bundle_cost.is_none() {
+        // Each good contributes independently. Only a good given to
+        // the wrong side of its cost contributes to the loss.
+        let take = match choice {
+            ConsumerChoice::None => [false, false],
+            ConsumerChoice::Good1 => [true, false],
+            ConsumerChoice::Good2 => [false, true],
+            ConsumerChoice::Bundle => [true, true],
+        };
+        let mut best = ExactSum::new();
+        let mut actual = ExactSum::new();
+        let mut loss = ExactSum::new();
+        for ((v, c), got) in [(p.v1, costs.c1), (p.v2, costs.c2)].into_iter().zip(take) {
+            if v > c {
+                best.add(v);
+                best.add(-c);
+            }
+            if got {
+                actual.add(v);
+                actual.add(-c);
+            }
+            if (v > c) != got {
+                loss.add(v.max(c));
+                loss.add(-v.min(c));
+            }
+        }
+        return Ok([best.sum(msg)?, actual.sum(msg)?, loss.sum(msg)?]);
+    }
+    let separate = [costs.c1, costs.c2];
+    let mut both = [p.v1, p.v2];
+    if let Some(v) = p.bundle_value {
+        both = [v, 0.];
+    }
+    let net = |[a, b]: [f64; 2], [c, d]: [f64; 2]| ExactSum::from_finite([a, -c, b, -d]);
+    let first = net([p.v1, 0.], [costs.c1, 0.]);
+    let second = net([p.v2, 0.], [costs.c2, 0.]);
+    let together = net(both, separate);
+    let bundle = costs.bundle_cost.map(|c| net(both, [c, 0.]));
+    let zero = ExactSum::new();
+    let mut best = &zero;
+    for option in [&first, &second, &together]
+        .into_iter()
+        .chain(bundle.as_ref())
+    {
+        if option.is_above(best) {
+            best = option;
+        }
+    }
+    let bought;
+    let actual = match choice {
+        ConsumerChoice::None => &zero,
+        ConsumerChoice::Good1 => &first,
+        ConsumerChoice::Good2 => &second,
+        ConsumerChoice::Bundle => {
+            bought = net(both, paid.parts);
+            &bought
+        }
+    };
+    let mut loss = best.clone();
+    loss.sub_assign(actual);
+    Ok([best.sum(msg)?, actual.sum(msg)?, loss.sum(msg)?])
 }
 
 /// Evaluate profit, consumer surplus, deadweight loss, and choice regions for a two-good
 /// [`PriceMenu`] (Adams & Yellen 1976).
 ///
+/// For each buyer the calculation compares value less cost with the best
+/// available combination, including buying nothing. When all the buyer's values
+/// and costs have a common decimal step it uses whole steps. Otherwise it sums
+/// the stored amounts exactly. Equally good combinations give exactly zero loss.
+/// The amount for each buyer rounds before weighting and adding it to the total.
+///
+/// Values, prices and costs that are typed decimals are compared as on paper, also where a buyer adds two of them:
+/// values of 0.70 and 0.10 reach a price of 0.80, and prices of 0.10 and 0.20 are within a value of 0.30. Calculated
+/// amounts are [compared as stored](crate#numbers-as-stored). Whole amounts near 9 quadrillion can lose a surplus of up
+/// to 3 over buying nothing ("Consumer choice" in the documentation of this module).
+///
 /// # Errors
 ///
 /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `profiles` is empty or
-/// any reservation price, weight, cost, or menu price is negative or nonfinite, or
+/// any reservation price, cost, or menu price is negative or nonfinite, a weight is not positive and finite, or
 /// [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) on overflow.
 pub fn evaluate_bundling(
     profiles: &[ReservationProfile],
@@ -695,6 +952,8 @@ pub fn evaluate_bundling(
     let mut total_cost = Sum::default();
     let mut consumer_surplus = Sum::default();
     let mut first_best_welfare = Sum::default();
+    let mut total_welfare = Sum::default();
+    let mut loss = Sum::default();
     let mut weight_good1 = Sum::default();
     let mut weight_good2 = Sum::default();
     let mut weight_bundle = Sum::default();
@@ -702,37 +961,37 @@ pub fn evaluate_bundling(
     let mut excluded_positive_surplus_weight = Sum::default();
     let mut inefficient_inclusion_weight = Sum::default();
     let mut choices = Vec::with_capacity(profiles.len());
+    let offers = Offers::new(&costs, menu);
 
     for p in profiles {
         let vb = p.effective_bundle_value();
         let w = p.weight;
-        // Both goods can be supplied together or as two separate purchases.
-        let fb = 0.0_f64
-            .max(p.v1 - c1)
-            .max(p.v2 - c2)
-            .max(vb - cb.min(c1 + c2));
-        first_best_welfare.add(w * fb);
-
-        let (choice, surplus, prof, rev, cost) = decide_consumer(p.v1, p.v2, vb, c1, c2, cb, menu);
+        let values = Values::of(p, false);
+        let (choice, surplus, prof, rev, cost) = decide_consumer(&values, &offers);
         choices.push(choice);
         profit.add(w * prof);
         revenue.add(w * rev);
-        total_cost.add(w * cost);
+        total_cost.add(w * cost.total);
         consumer_surplus.add(w * surplus);
+        let [best, actual, gap] = welfare(p, costs, choice, cost)?;
+        first_best_welfare.add(w * best);
+        total_welfare.add(w * actual);
+        loss.add(w * gap);
 
         match choice {
             ConsumerChoice::Good1 => weight_good1.add(w),
             ConsumerChoice::Good2 => weight_good2.add(w),
             ConsumerChoice::Bundle => {
                 weight_bundle.add(w);
-                // Under additive valuation & cost, check Adams & Yellen inclusion inefficiency.
+                // Under additive valuation & cost, count buyers who break the Exclusion condition of Adams & Yellen.
                 if vb == p.v1 + p.v2 && cb == c1 + c2 && (p.v1 < c1 || p.v2 < c2) {
                     inefficient_inclusion_weight.add(w);
                 }
             }
             ConsumerChoice::None => {
                 weight_none.add(w);
-                if fb > 0.0 {
+                // This count uses the documented comparisons of rounded amounts.
+                if p.v1 > c1 || p.v2 > c2 || vb > cb.min(c1 + c2) {
                     excluded_positive_surplus_weight.add(w);
                 }
             }
@@ -750,8 +1009,8 @@ pub fn evaluate_bundling(
     let weight_none = weight_none.total();
     let excluded_positive_surplus_weight = excluded_positive_surplus_weight.total();
     let inefficient_inclusion_weight = inefficient_inclusion_weight.total();
-    let total_welfare = profit + consumer_surplus;
-    let deadweight_loss = (first_best_welfare - total_welfare).max(0.0);
+    let total_welfare = total_welfare.total();
+    let deadweight_loss = loss.total();
     if !profit.is_finite()
         || !revenue.is_finite()
         || !total_cost.is_finite()
@@ -848,8 +1107,9 @@ pub fn optimize_pure_components(
 
     // Non-additive valuations or bundle costs: buying both goods separately has price p1 + p2
     // and incurs standalone seller cost c1 + c2 (no bundle is offered).
-    // Every profit-maximizing vertex of the piecewise-affine 2D profit surface lies either on a
-    // single-good menu or at the intersection of two indifference lines from:
+    // With exact comparisons every profit-maximizing vertex of the piecewise-affine 2D profit
+    // surface lies either on a single-good menu or at the intersection of two indifference lines
+    // from:
     //   - Vertical:   p1 = a   (a in {0, v1_k, max(0, vb_k - v2_k)})
     //   - Horizontal: p2 = b   (b in {0, v2_k, max(0, vb_k - v1_k)})
     //   - Sum:        p1 + p2 = s   (s in {vb_k})
@@ -888,7 +1148,6 @@ pub fn optimize_pure_components(
     };
     let mut best_profit = 0.0_f64;
 
-    let cb = costs.effective_bundle_cost();
     let mut try_menu = |p1: Option<f64>, p2: Option<f64>| {
         if let Some(v) = p1
             && (!v.is_finite() || v < 0.0)
@@ -901,7 +1160,7 @@ pub fn optimize_pure_components(
             return;
         }
         let mut evaluate = |menu: PriceMenu| {
-            let prof = fast_profit(&compact, costs.c1, costs.c2, cb, menu);
+            let prof = fast_profit(&compact, &costs, menu);
             if prof - best_profit > TIE_TOL * best_profit.abs() {
                 best_profit = prof;
                 best_menu = menu;
@@ -912,7 +1171,7 @@ pub fn optimize_pure_components(
             p2,
             p_bundle: None,
         });
-        // A buyer takes both goods only while `p1 + p2 <= vb`, and the test is exact. A vertex on
+        // A buyer takes both goods only while `p1 + p2 <= vb`, with calculated prices as stored. A vertex on
         // such a line is computed as a difference (`vb - v1`, `s - a`), so with inputs like `0.6`
         // and `1.8` the rounded prices can add up to one unit in the last place above `vb` and
         // lose that buyer. Where the sum lands just above a bundle value, also try the largest
@@ -1061,6 +1320,7 @@ fn aggregate_profiles(profiles: &[ReservationProfile]) -> Vec<CompactProfile> {
             v1: p.v1.abs(),
             v2: p.v2.abs(),
             vb: p.effective_bundle_value().abs(),
+            values: Values::of(p, true),
             weight: p.weight,
         })
         .collect();
@@ -1068,9 +1328,15 @@ fn aggregate_profiles(profiles: &[ReservationProfile]) -> Vec<CompactProfile> {
         a.v1.total_cmp(&b.v1)
             .then_with(|| a.v2.total_cmp(&b.v2))
             .then_with(|| a.vb.total_cmp(&b.vb))
+            .then_with(|| a.values.bundle.parts[1].total_cmp(&b.values.bundle.parts[1]))
     });
     let mut out: Vec<CompactProfile> = Vec::with_capacity(raw.len());
-    for group in raw.chunk_by(|a, b| a.v1 == b.v1 && a.v2 == b.v2 && a.vb == b.vb) {
+    for group in raw.chunk_by(|a, b| {
+        a.v1 == b.v1
+            && a.v2 == b.v2
+            && a.vb == b.vb
+            && a.values.bundle.parts == b.values.bundle.parts
+    }) {
         let mut weight = Sum::default();
         for p in group {
             weight.add(p.weight);
@@ -1084,10 +1350,11 @@ fn aggregate_profiles(profiles: &[ReservationProfile]) -> Vec<CompactProfile> {
 }
 
 #[inline]
-fn fast_profit(compact: &[CompactProfile], c1: f64, c2: f64, cb: f64, menu: PriceMenu) -> f64 {
+fn fast_profit(compact: &[CompactProfile], costs: &UnitCosts, menu: PriceMenu) -> f64 {
+    let offers = Offers::new(costs, menu);
     let mut prof = Sum::default();
     for p in compact {
-        let (_, _, pr, _, _) = decide_consumer(p.v1, p.v2, p.vb, c1, c2, cb, menu);
+        let (_, _, pr, _, _) = decide_consumer(&p.values, &offers);
         prof.add(p.weight * pr);
     }
     prof.total()
@@ -1112,6 +1379,7 @@ fn third_price_candidates(
 ) -> impl Iterator<Item = Option<f64>> + use<> {
     let (c1, c2, cb) = (costs.c1, costs.c2, costs.effective_bundle_cost());
     events_buf.clear();
+    let offers = Offers::new(&costs, base_menu);
     let mut base_prof = Sum::default();
     let c3 = match axis {
         SweepAxis::Bundle => cb,
@@ -1120,8 +1388,7 @@ fn third_price_candidates(
     };
 
     for p in compact {
-        let (_, alt_surplus, alt_prof, _, _) =
-            decide_consumer(p.v1, p.v2, p.vb, c1, c2, cb, base_menu);
+        let (_, alt_surplus, alt_prof, _, _) = decide_consumer(&p.values, &offers);
         base_prof.add(p.weight * alt_prof);
 
         let v3 = match axis {
@@ -1203,6 +1470,9 @@ fn sweep(
 /// Duplicate `(v1, v2, effective bundle value)` profiles are aggregated automatically before checking the
 /// work limit [`MAX_EXACT_MIXED_BUNDLING_PROFILES`] (`200`).
 ///
+/// When a bundle earns exactly as much as the goods alone, the last digit of the two sums can decide between
+/// the menus.
+///
 /// # Errors
 ///
 /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `profiles` is empty or
@@ -1220,10 +1490,6 @@ pub fn optimize_mixed_bundling(
             "number of unique reservation profiles exceeds MAX_EXACT_MIXED_BUNDLING_PROFILES",
         ));
     }
-
-    let c1 = costs.c1;
-    let c2 = costs.c2;
-    let cb = costs.effective_bundle_cost();
 
     // Start with the higher profit returned by the two pure searches.
     let pc = optimize_pure_components(profiles, costs)?;
@@ -1277,7 +1543,7 @@ pub fn optimize_mixed_bundling(
                 menu.p_bundle = None;
             }
             // Estimates rank switches within a sweep. Only actual choices rank menus.
-            let profit = fast_profit(&compact, c1, c2, cb, menu);
+            let profit = fast_profit(&compact, &costs, menu);
             if profit - best_profit > TIE_TOL * best_profit.abs() {
                 best_profit = profit;
                 best_menu = menu;
@@ -1396,6 +1662,9 @@ pub fn optimize_mixed_bundling(
 
 /// Optimize and compare Pure Components, Pure Bundling, and Mixed Bundling on the same market
 /// (Adams & Yellen 1976).
+///
+/// With few buyers, a bundle can look best by chance: see
+/// [A method that picks always picks something](crate#a-method-that-picks-always-picks-something).
 ///
 /// # Errors
 ///

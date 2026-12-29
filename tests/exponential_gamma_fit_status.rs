@@ -467,7 +467,7 @@ fn ridge_fits_keep_the_common_dropout_model() {
         assert!(fit.search_log_likelihood() < fit.log_likelihood(), "{id}");
     }
 }
-const RIDGE_SEAL: &str = "3a6bf1bfd70d1d9e6c78aa85f29165539a425034ed0fb02d37db1743b66e6ecc";
+const RIDGE_SEAL: &str = "9e7611ec502401a8d122f482c4a7d018277594f37ea832cb61042dd00db50f4e";
 
 /// Data without a counted cancellation keep the no-dropout model whatever the search finds: zero weights on the
 /// cancellations, and a cancellation whose weight's share rounds to zero against the others.

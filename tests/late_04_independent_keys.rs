@@ -126,8 +126,8 @@ fn customer_equity_matches_independent_python_keys() {
     let data = verify_fixture_seal(
         "customer_equity_keys.json",
         include_str!("fixtures/customer_equity_keys.json"),
-        "1c16b5e20cc39cbf4489028b9b9040b12ca77ea3e0e146bdb722515682ef6c5c",
-        "71d0346d4b897894c20c094d5da3bd48cc77f08ddc112a88b1aadae2a3c38e19",
+        "7a88c9643fe079fbd20e802d80ce7322b5d1ced2d0bb9c6feb476833a9376c07",
+        "51554c652b0a8a6dd30605404867a459a2ce789d34ad6b05c95bea29c38df1a6",
     );
 
     for c in data["curve_cases"].as_array().unwrap() {
@@ -348,8 +348,8 @@ fn bundling_matches_independent_python_keys() {
     let data = verify_fixture_seal(
         "bundling_keys.json",
         include_str!("fixtures/bundling_keys.json"),
-        "e61f8ab5b8248785077dd204abfa0105c58837e982eb033a427ded3b6da49202",
-        "f3cf932ddeec0adc70f10c46330b87519e1bc915c7c4ec2d4debc8556416ae49",
+        "9e4d0c616ba9bf9f7da881b1bcd27acc9247576e941e420a6a826ef930aba8ef",
+        "15ee49beda82c5d8619fa3149d8cd38e0348719379c5d3ee788487563970f0fc",
     );
 
     for c in data["bundling_cases"].as_array().unwrap() {
@@ -900,8 +900,8 @@ fn tracking_matches_independent_python_keys() {
     let data = verify_fixture_seal(
         "tracking_keys.json",
         include_str!("fixtures/tracking_keys.json"),
-        "3b656f45889063318583ef6c5594a5a5184b544b2205896d6794b38d8a2bd067",
-        "658c53d45f3e68836b8181fad205c344df54f7620d02da9406818b6d1b710ec4",
+        "932e8ce832cfefe3f5a55597927770e2d9e86643fa4fc047f16455638762c86d",
+        "bfcd0e597939a90e01909c1a03478ca6b6a30e3c64f40278e57c87d7d08bcf1d",
     );
 
     for c in data["kish_cases"].as_array().unwrap() {
@@ -1175,14 +1175,22 @@ fn tracking_matches_independent_python_keys() {
 
     for c in data["nps_count_cases"].as_array().unwrap() {
         let name = c["name"].as_str().unwrap();
-        let r = tracking::nps_from_counts(
+        let answer = tracking::nps_from_counts(
             c["promoters"].as_f64().unwrap(),
             c["passives"].as_f64().unwrap(),
             c["detractors"].as_f64().unwrap(),
             c["confidence_level"].as_f64().unwrap(),
-        )
-        .unwrap();
+        );
         let exp = &c["expected"];
+        // The key works out the formula. Where that gives an error of zero, the function refuses and names the score.
+        if exp["standard_error"].as_f64() == Some(0.0) {
+            let refused = answer.unwrap_err();
+            assert_eq!(refused.kind(), marketing::ErrorKind::NotIdentified);
+            let score = refused.value().map(|v| 100.0 * v);
+            assert_eq!(score, exp["nps"].as_f64(), "{name}");
+            continue;
+        }
+        let r = answer.unwrap();
         assert_close(
             &format!("{name}.nps"),
             r.nps_points,
@@ -1253,8 +1261,8 @@ fn late_04_extensions_match_independent_python_keys() {
     let data = verify_fixture_seal(
         "late_04_extensions_keys.json",
         include_str!("fixtures/late_04_extensions_keys.json"),
-        "b5cafbbb1a5e17a8a8184861fe6226e126f5fcbd2fee5cb99b2d6b9689928620",
-        "8f34219b0fdb9e873456f2cfc3d5a757db24b26243704a83760c6efc3c823ca2",
+        "8483e5d4939516e3646bec8b63f99b90792f81ef136b92461adcfd178a06936b",
+        "3990ec5cf5d1461e7df176303b739927548eb61c0b2d5ee8271b45ea9f6a06cb",
     );
 
     // 1. ANOVA & Welch ANOVA

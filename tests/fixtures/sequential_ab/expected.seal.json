@@ -1,0 +1,5 @@
+{
+  "file": "tests/fixtures/sequential_ab/expected.json",
+  "payload_sha256": "4d47cd0c78054928629e6a89f0160cacd4af46663e4c8448f2b25a2248cc3d7e",
+  "raw_sha256": "bffd3e8545f8a57b1266ee5c1dc84d09187bf8e9d8e8480b5b360ec50643960c"
+}

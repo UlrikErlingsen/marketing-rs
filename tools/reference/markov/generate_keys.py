@@ -381,10 +381,11 @@ def stationary_dec(p: list[list[Decimal]]) -> list[Decimal]:
 def build_clv_cases() -> list[dict]:
     specs = [
         {
-            "name": "two_state_retention",
-            "p": [["0.8", "0.2"], ["0", "1"]],
-            "rewards": ["100", "0"],
-            "discount_rate": "0.10",
+            # Compare both payment timings with the geometric sum at each horizon.
+            "name": "two_state_margin_before_and_after_renewal",
+            "p": [["0.763", "0.237"], ["0", "1"]],
+            "rewards": ["47.36", "0"],
+            "discount_rate": "0.083",
             "horizons": [0, 1, 2, 5, 10, 50],
         },
         {
@@ -395,16 +396,17 @@ def build_clv_cases() -> list[dict]:
             "horizons": [0, 1, 4, 12, 40],
         },
         {
-            "name": "recency_five_state_absorbing",
+            # A purchase resets recency. Four consecutive misses stop all rewards and costs.
+            "name": "recency_exit_after_four_misses",
             "p": [
-                ["0.55", "0.45", "0", "0", "0"],
-                ["0.30", "0", "0.70", "0", "0"],
-                ["0.15", "0", "0", "0.85", "0"],
-                ["0.05", "0", "0", "0", "0.95"],
+                ["0.613", "0.387", "0", "0", "0"],
+                ["0.284", "0", "0.716", "0", "0"],
+                ["0.137", "0", "0", "0.863", "0"],
+                ["0.046", "0", "0", "0", "0.954"],
                 ["0", "0", "0", "0", "1"],
             ],
-            "rewards": ["45", "-2.5", "-2.5", "-2.5", "0"],
-            "discount_rate": "0.12",
+            "rewards": ["43.27", "-2.63", "-2.63", "-2.63", "0"],
+            "discount_rate": "0.117",
             "horizons": [0, 1, 2, 5, 15, 60],
         },
         {
@@ -758,10 +760,11 @@ def build_equity_cases() -> list[dict]:
     # 2-4. Markov Customer Equity cases (infinite, finite, and zero-discount).
     markov_specs = [
         {
-            "name": "two_state_gupta_lehmann_infinite_end",
-            "p": [["0.8", "0.2"], ["0", "1"]],
-            "rewards": ["100", "0"],
-            "discount_rate": "0.12",
+            # Each cohort earns 119.525 per active customer before acquisition costs and delay.
+            "name": "two_state_infinite_end_with_delayed_acquisitions",
+            "p": [["0.683", "0.317"], ["0", "1"]],
+            "rewards": ["72.45", "0"],
+            "discount_rate": "0.097",
             "horizon": None,
             "timing": "EndOfPeriod",
             "cohorts": [
@@ -771,15 +774,16 @@ def build_equity_cases() -> list[dict]:
             ],
         },
         {
-            "name": "recency_markov_finite_beg_mixed",
+            # Beginning-of-period payments with a mixture of states and a direct CLV.
+            "name": "recency_mixed_cohorts_paid_at_start",
             "p": [
-                ["0.55", "0.45", "0", "0"],
-                ["0.30", "0", "0.70", "0"],
-                ["0.15", "0", "0", "0.85"],
+                ["0.537", "0.463", "0", "0"],
+                ["0.263", "0", "0.737", "0"],
+                ["0.091", "0", "0", "0.909"],
                 ["0", "0", "0", "1"],
             ],
-            "rewards": ["60", "-5", "-5", "0"],
-            "discount_rate": "0.10",
+            "rewards": ["57.31", "-4.13", "-4.13", "0"],
+            "discount_rate": "0.093",
             "horizon": 6,
             "timing": "BeginningOfPeriod",
             "cohorts": [
@@ -788,22 +792,23 @@ def build_equity_cases() -> list[dict]:
                     "count": "500",
                     "acquisition_cost": "0",
                     "kind": "dist",
-                    "dist": ["0.6", "0.3", "0.1", "0"],
+                    "dist": ["0.572", "0.311", "0.117", "0"],
                 },
                 {"period": 1, "count": "150", "acquisition_cost": "20", "kind": "state", "state": 0},
                 {"period": 2, "count": "100", "acquisition_cost": "15", "kind": "direct", "clv": "110"},
             ],
         },
         {
-            "name": "recency_markov_finite_end",
+            # The same chain pays after the transition, including the last period.
+            "name": "recency_active_cohorts_paid_at_end",
             "p": [
-                ["0.55", "0.45", "0", "0"],
-                ["0.30", "0", "0.70", "0"],
-                ["0.15", "0", "0", "0.85"],
+                ["0.537", "0.463", "0", "0"],
+                ["0.263", "0", "0.737", "0"],
+                ["0.091", "0", "0", "0.909"],
                 ["0", "0", "0", "1"],
             ],
-            "rewards": ["60", "-5", "-5", "0"],
-            "discount_rate": "0.10",
+            "rewards": ["57.31", "-4.13", "-4.13", "0"],
+            "discount_rate": "0.093",
             "horizon": 6,
             "timing": "EndOfPeriod",
             "cohorts": [

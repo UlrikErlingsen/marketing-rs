@@ -1,6 +1,6 @@
 //! Extended discounted customer lifetime value (CLV) analytics beyond constant margins, and
-//! unified discounted expected residual transactions (DERT) and residual CLV across every
-//! lifetime model in this crate.
+//! discounted expected residual transactions (DERT) and residual CLV for the lifetime models
+//! listed below.
 //!
 //! This module implements:
 //!
@@ -107,19 +107,20 @@
 //! assert!(monthly_d > 0.009 && monthly_d < 0.01);
 //!
 //! let spec = GrowingMarginSpec {
-//!     initial_margin: 100.0,
-//!     retention: 0.80,
-//!     growth_rate: 0.05,
-//!     discount_rate: 0.10,
+//!     initial_margin: 69.22,
+//!     retention: 0.725,
+//!     growth_rate: 0.044,
+//!     discount_rate: 0.103,
 //!     retention_cost: 0.0,
-//!     acquisition_cost: 50.0,
+//!     acquisition_cost: 43.71,
 //!     timing: Timing::EndOfPeriod,
 //!     horizon: None,
 //! };
 //! let res = growing_margin_clv(&spec)?;
-//! // End-of-period infinite CLV: 100 * (0.80 * 1.05) / (1.10 - 0.80 * 1.05) = 84 / 0.26
-//! assert!((res.gross_clv - 84.0 / 0.26).abs() < 1e-12);
-//! assert!((res.net_clv - (84.0 / 0.26 - 50.0)).abs() < 1e-12);
+//! // Each period, 0.725 × 1.044 = 0.7569 of the previous expected margin remains.
+//! // The end-of-period sum is 69.22 × 0.7569 / (1.103 - 0.7569) = 151.38.
+//! assert!((res.gross_clv - 151.38).abs() < 1e-12);
+//! assert!((res.net_clv - (151.38 - 43.71)).abs() < 1e-12);
 //!
 //! let elast = clv_elasticities(&spec)?;
 //! assert!(elast.retention_elasticity > 0.0);
@@ -152,6 +153,7 @@
 
 use std::f64::consts::FRAC_PI_2;
 
+use crate::close_fit::{EndlessSum, Own};
 use crate::{Error, bgbb, bgcnbdk, bgnbd, clv, gamma_gamma, pareto_nbd, sbg};
 
 /// Largest admitted number of explicit periods in [`schedule_clv`] and [`sbg_cohort_cashflows`].
@@ -173,6 +175,12 @@ const QUADRATURE_TAIL_CUTOFF: f64 = 1e-18;
 
 /// Relative rounding-loss guard for infinite-horizon denominators `1 + d - r * (1 + g)`.
 const DENOM_ROUNDING_LIMIT: f64 = 1e-9;
+const DIVERGENT_SUM: Error = Error::not_convergent(
+    "clv_extended: infinite-horizon geometric series diverges (require r * (1 + g) < 1 + d)",
+);
+const UNRESOLVED_DENOMINATOR: Error = Error::precision(
+    "clv_extended: infinite-horizon denominator 1 + d - r * (1 + g) is too small for reliable precision",
+);
 
 // ---------------------------------------------------------------------------
 // Internal numerical helpers
@@ -232,6 +240,20 @@ fn exact_infinite_denominator(r: f64, g: f64, d: f64) -> (f64, f64) {
     let mag_sum = eps2 * s_1r.abs() + eps2 * d.abs() + eps2 * rg.abs();
     let bound = err_sum + mag_sum;
     (denom, bound)
+}
+
+/// The denominator of an endless sum that has an end, known well enough to divide by.
+fn infinite_denominator(r: f64, g: f64, d: f64) -> Result<f64, Error> {
+    let (denom, bound) = exact_infinite_denominator(r, g, d);
+    // The stored numbers refuse first, so the numbers on paper only stop an answer.
+    let unresolved = bound > DENOM_ROUNDING_LIMIT * denom.abs();
+    match EndlessSum::of(r, g, d) {
+        _ if denom <= 0.0 => Err(DIVERGENT_SUM),
+        _ if unresolved => Err(UNRESOLVED_DENOMINATOR),
+        EndlessSum::Diverges => Err(DIVERGENT_SUM),
+        EndlessSum::Unknown => Err(UNRESOLVED_DENOMINATOR),
+        EndlessSum::Decided => Ok(denom),
+    }
 }
 
 /// Computes `ln(r * (1 + g) / (1 + d))` without cancellation when `r * (1 + g) / (1 + d)` is
@@ -336,23 +358,7 @@ fn geometric_factor_only(
 ) -> Result<f64, Error> {
     match horizon {
         None => {
-            let (denom, bound) = exact_infinite_denominator(r, g, d);
-            if bound > DENOM_ROUNDING_LIMIT * denom.abs() {
-                return Err(if denom > 0.0 {
-                    Error::precision(
-                        "clv_extended: infinite-horizon denominator 1 + d - r * (1 + g) is too small for reliable precision",
-                    )
-                } else {
-                    Error::not_convergent(
-                        "clv_extended: infinite-horizon geometric series diverges (require r * (1 + g) < 1 + d)",
-                    )
-                });
-            }
-            if denom <= 0.0 {
-                return Err(Error::not_convergent(
-                    "clv_extended: infinite-horizon geometric series diverges (require r * (1 + g) < 1 + d)",
-                ));
-            }
+            let denom = infinite_denominator(r, g, d)?;
             let one_plus_d = 1.0 + d;
             let f_val = match timing {
                 Timing::BeginningOfPeriod => one_plus_d / denom,
@@ -382,23 +388,7 @@ fn geometric_factor_and_derivative(
 ) -> Result<(f64, f64), Error> {
     match horizon {
         None => {
-            let (denom, bound) = exact_infinite_denominator(r, g, d);
-            if bound > DENOM_ROUNDING_LIMIT * denom.abs() {
-                return Err(if denom > 0.0 {
-                    Error::precision(
-                        "clv_extended: infinite-horizon denominator 1 + d - r * (1 + g) is too small for reliable precision",
-                    )
-                } else {
-                    Error::not_convergent(
-                        "clv_extended: infinite-horizon geometric series diverges (require r * (1 + g) < 1 + d)",
-                    )
-                });
-            }
-            if denom <= 0.0 {
-                return Err(Error::not_convergent(
-                    "clv_extended: infinite-horizon geometric series diverges (require r * (1 + g) < 1 + d)",
-                ));
-            }
+            let denom = infinite_denominator(r, g, d)?;
             let one_plus_d = 1.0 + d;
             let one_minus_q = denom / one_plus_d;
             let f_val = match timing {
@@ -726,6 +716,8 @@ pub struct ScheduleClvResult {
 /// Accumulates survival probabilities `S_t = prod_{k < t} r_k`, discount factors
 /// `DF_t = prod_{k < t} (1 + d_k)^{-1}`, period expected net cash flows, discounted cash flows,
 /// and cumulative gross CLV using Neumaier compensated summation.
+///
+/// A retention rate is [compared as stored](crate#numbers-as-stored) with 1.
 ///
 /// # Errors
 ///
@@ -1096,9 +1088,15 @@ pub fn clv_elasticities(spec: &GrowingMarginSpec) -> Result<ClvElasticities, Err
             "clv_extended: CLV overflows binary64 range",
         ));
     }
-    if net_clv == 0.0 {
+    // An acquisition cost that equals the value leaves nothing that a change could be a share of. The rounding of
+    // the rate `q` moves the factor by at most as many last digits as there are periods, or as `1 / (1 - q)`.
+    let periods = spec.horizon.map_or(f64::INFINITY, f64::from);
+    let value = |amount: f64, factor: f64| Own::after(4.0 + 6.0 * factor.min(periods), amount);
+    let own =
+        value(margin_pv, f_m) - value(retention_cost_pv, f_c) - Own::of(spec.acquisition_cost);
+    if own.is_nothing() {
         return Err(Error::not_identified(
-            "clv_extended: elasticities are undefined when net_clv is zero",
+            "clv_extended: elasticities are undefined when net_clv is zero within rounding",
         ));
     }
 
@@ -1196,7 +1194,8 @@ pub enum ZeroRepeatFallback {
     /// [`crate::gamma_gamma::population_mean`] (requires `q > 1`).
     PriorMean,
     /// Use a caller-supplied nonnegative fallback expected spend per transaction (for example,
-    /// acquisition-order spend or a tenure/cohort average).
+    /// acquisition-order spend or a tenure/cohort average). For [`bgbb_clv`] it is the spend per opportunity with
+    /// a purchase.
     FixedSpend(f64),
 }
 
@@ -1505,6 +1504,8 @@ pub fn bgnbd_discounted_transactions_horizon(
 /// [`crate::bgnbd::Predictor`]. If a long-horizon prediction loses precision, the
 /// integral can instead use the discounted purchase intensity directly. Both
 /// forms apply when `a <= 1` and undiscounted lifetime purchases diverge.
+///
+/// A probability of being active that rounds to zero gives zero.
 ///
 /// # Errors
 ///
@@ -2075,6 +2076,9 @@ pub fn bgbb_discounted_transactions_horizon(
 /// Combined BG/BB + Gamma-Gamma discounted residual CLV (Fader, Hardie & Shang 2010; Fader,
 /// Hardie & Lee 2005), with explicit zero-repeat spend fallback when `h.repeat_purchases == 0`.
 ///
+/// BG/BB counts the opportunities with a purchase, not the orders. Both spends in `spend` must be the amount per
+/// opportunity with a purchase: two orders of 50 in one week are 100.
+///
 /// When `future_periods` is `None`, uses the infinite-horizon DERT from
 /// [`crate::bgbb::discounted_expected_purchases`] (requiring `rate_per_period > 0`). When
 /// `future_periods` is `Some(H)`, uses [`bgbb_discounted_transactions_horizon`] (allowing
@@ -2144,6 +2148,9 @@ pub struct SbgClvResult {
 ///
 /// Uses [`crate::sbg::discounted_lifetime`] and [`crate::sbg::discounted_remaining_lifetime`] for
 /// certified precision across all four valuation points in [`SbgValuationPoint`].
+///
+/// `acquisition_cost` is subtracted at every valuation point. For a customer who is already there it is spent: give
+/// 0.
 ///
 /// # Errors
 ///

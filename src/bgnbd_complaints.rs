@@ -22,7 +22,7 @@
 // SOFTWARE.
 
 //! BG/NBD with customer complaints (Van Oest and Knox 2011) and the Modified BG/NBD
-//! (Batislam, Denizel, and Filiztekin 2007, not opened; Wagner and Hoppe 2008, not opened).
+//! (Batislam, Denizel, and Filiztekin 2007; Wagner and Hoppe 2008).
 //!
 //! This module implements two continuous-time noncontractual buy-till-you-die models that allow
 //! permanent customer dropout immediately after the initial purchase:
@@ -41,8 +41,8 @@
 //!   - Expected future purchases ([`expected_purchases`]) and continuously discounted expected
 //!     residual purchases over finite or infinite horizons ([`discounted_expected_purchases`]).
 //!   - Bounded multi-start maximum-likelihood estimation ([`fit`]).
-//! - **Modified BG/NBD (MBG/NBD)** (Batislam, Denizel, and Filiztekin 2007, not opened; Wagner and Hoppe
-//!   2008, not opened): the four-parameter complaint-free special case (`r, alpha, u_p, v_p`) allowing
+//! - **Modified BG/NBD (MBG/NBD)** (Batislam, Denizel, and Filiztekin 2007; Wagner and Hoppe
+//!   2008): the four-parameter complaint-free special case (`r, alpha, u_p, v_p`) allowing
 //!   dropout immediately after the initial purchase at `t = 0`:
 //!   [`mbgnbd_log_likelihood`], [`mbgnbd_total_log_likelihood`], [`mbgnbd_probability_active`],
 //!   [`mbgnbd_expected_purchases`], [`mbgnbd_discounted_expected_purchases`], [`mbgnbd_predict`],
@@ -58,11 +58,19 @@
 //!   (Eqs. (A.1)–(A.2), p. 36); MBG/NBD special case Eq. (2), p. 31; `P(active at T + t)` Eq. (3),
 //!   p. 31 (Appendix B and Eqs. (A.4)–(A.5), pp. 36–37); active posterior Eq. (4), p. 32 (Eq. (A.6),
 //!   p. 37); discounted expected purchases Eq. (5), p. 32 (Eqs. (A.7)–(A.8), p. 37).
-//! - E. P. Batislam, M. Denizel, and A. Filiztekin (2007, not opened), "Empirical validation and comparison
+//! - E. P. Batislam, M. Denizel, and A. Filiztekin (2007), "Empirical validation and comparison
 //!   of models for customer base analysis," *International Journal of Research in Marketing*
-//!   24(3), 201–209. <https://doi.org/10.1016/j.ijresmar.2006.12.005>.
-//! - U. Wagner and D. Hoppe (2008, not opened), "Erratum on the MBG/NBD model," *International Journal of
-//!   Research in Marketing* 25(3), 225–226. <https://doi.org/10.1016/j.ijresmar.2008.06.003>.
+//!   24(3), 201–209. <https://doi.org/10.1016/j.ijresmar.2006.12.005>. Dropout at time zero and
+//!   the individual likelihood Eq. (1), p. 204; likelihood of a random customer, Appendix A, p. 208;
+//!   activity probability Eq. (5), p. 209. Its `a` and `b` are `u_p` and `v_p` here. The conditional
+//!   expected purchases printed last on p. 209 are wrong and are not used.
+//! - U. Wagner and D. Hoppe (2008), "Erratum on the MBG/NBD model," *International Journal of
+//!   Research in Marketing* 25(3), 225–226. <https://doi.org/10.1016/j.ijresmar.2008.06.003>. The
+//!   corrected conditional expected purchases are Eq. (2), p. 225. [`mbgnbd_expected_purchases`]
+//!   computes the same quantity by quadrature.
+//! - E. P. Batislam, M. Denizel, and A. Filiztekin (2008), "Formal response to 'Erratum on the MBG/NBD
+//!   Model'," *International Journal of Research in Marketing* 25(3), 227.
+//!   <https://doi.org/10.1016/j.ijresmar.2008.06.004>. The authors confirm the correction.
 //! - G. H. Golub and J. H. Welsch (1969, not opened), "Calculation of Gauss Quadrature Rules," *Mathematics
 //!   of Computation* 23(106), 221–230. <https://doi.org/10.1090/S0025-5718-69-99647-1>.
 //! - H. Takahasi and M. Mori (1973/1974, not opened), "Double Exponential Formulas for Numerical Integration,"
@@ -75,9 +83,23 @@
 //!   Eq. (4), p. 32, used in their Eqs. (3) and (5)), this module integrates the independent Gamma
 //!   rates `lambda_p` and `lambda_c` analytically via their Laplace transforms and evaluates the
 //!   remaining bounded integrals over `(q_p, q_c, mu)` using Golub–Welsch Gauss–Jacobi quadrature
-//!   with log-mapped boundary resolution for large horizons, combined with Gauss–Legendre
-//!   quadrature (finite horizons) or Takahasi–Mori exp-sinh quadrature (infinite discounted
-//!   horizons). Forecasts are deterministic and bit-reproducible.
+//!   for short horizons and the trapezoidal rule over the log odds for long ones, combined with
+//!   Gauss–Legendre quadrature (finite horizons) or Takahasi–Mori exp-sinh quadrature (infinite
+//!   discounted horizons). The step of the trapezoidal rule follows the spread of each law, and the
+//!   rule checks itself: its two interleaved halves must agree within `2^-44`. The expectation over
+//!   `q_p`, which a long horizon needs at hundreds of thousands of places, comes from polynomials
+//!   whose interpolation error is bounded by `2^-55` relative to the value. Where that bound does
+//!   not hold it is integrated for each place. The same call gives the same bits on the same
+//!   platform.
+//! - The answer key of the complaints forecasts holds 67 cases, in which two calculations agree
+//!   to 18 digits: shapes from 0.05
+//!   to 100,000 for `q_p` and to 1,000 for `mu` and `q_c`, second shapes of `1e-25`, 0 to 250 repeat
+//!   purchases, and horizons from `1e-15` time units to infinity. The forecasts and both
+//!   activity probabilities are within `1e-14` of it, relative to the value. That is a measured error
+//!   and not a bound for every input.
+//! - A complaints forecast is refused when its shapes, purchases or horizon are so extreme that the
+//!   arithmetic would overflow, or that it would need more than about a billion points, or more than about
+//!   a million for one of its beta laws. Close to the first limit it takes a long time.
 //! - Sufficient statistics for a customer observed over `(0, T]` since acquisition are
 //!   `repeat_purchases` (`x_p`), `same_day_complaints` (`x_{c|p} <= x_p + 1`),
 //!   `lagged_complaints` (`x_c`), `last_event_had_complaint` (`z_c`), `last_event_age` (`t_x`),
@@ -108,13 +130,22 @@
 //! ```
 
 use crate::Error;
-use crate::optimizer::minimize_counted;
+use crate::optimizer::Solution;
+use crate::parallel;
 use statrs::function::gamma::ln_gamma;
 use std::f64::consts::FRAC_PI_2;
+
+mod log_odds_rule;
+mod power_table;
+use log_odds_rule::{Rule, Steepness, log_odds_rule};
+use power_table::PowerTable;
 
 /// Maximum number of customer histories admitted by [`fit`] and [`fit_mbgnbd`].
 pub const MAX_FIT_ROWS: usize = 200_000;
 
+const KEEP_MARGIN: f64 = 1e-10;
+/// The same margin where only one of the two ends meets the stopping rule.
+const EDGE_ROUNDING: f64 = 1e-8;
 const LOG_PARAM_MIN: f64 = -12.0;
 const LOG_PARAM_MAX: f64 = 12.0;
 
@@ -375,11 +406,19 @@ pub struct ComplaintFit {
     /// Total optimizer objective evaluations performed.
     pub evaluations: usize,
     /// Whether the best multi-start Nelder-Mead run satisfied its convergence criterion.
+    ///
+    /// It does not say that the data identify every parameter. The search ends at `exp(-12)`, about 0.000006, and `exp(12)`, about 163,000
+    /// (`alpha` and `beta` in units of the mean observed age), and a parameter there is no estimate. That is common
+    /// with a few hundred customers, and three customers with three repeat purchases and two complaints each can also give `true`.
+    /// The likelihood hardly changes there, and this field can change with the order of the rows, the unit of time or the operating system.
+    ///
+    /// Fit [`bgnbd::fit`](crate::bgnbd::fit) first and read its [`status`](crate::bgnbd::Fit::status). Without an
+    /// interior maximum there, this larger model has less to go on.
     pub converged: bool,
 }
 
 /// Four-parameter specification for the Modified BG/NBD (MBG/NBD) model
-/// (Batislam, Denizel, and Filiztekin 2007, not opened; Wagner and Hoppe 2008, not opened; Van Oest and Knox 2011).
+/// (Batislam, Denizel, and Filiztekin 2007; Wagner and Hoppe 2008; Van Oest and Knox 2011).
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(deny_unknown_fields))]
@@ -537,6 +576,14 @@ pub struct MbgNbdFit {
     /// Total optimizer objective evaluations performed.
     pub evaluations: usize,
     /// Whether the best multi-start Nelder-Mead run satisfied its convergence criterion.
+    ///
+    /// It does not say that the data identify every parameter. The search ends at `exp(-12)`, about 0.000006, and `exp(12)`, about 163,000
+    /// (`alpha` in units of the mean observed age), and a parameter there is no estimate. That is common
+    /// with a few hundred customers, and three customers with one repeat purchase each can also give `true`. The likelihood
+    /// hardly changes there, and this field can change with the order of the rows, the unit of time or the operating system.
+    ///
+    /// Fit [`bgnbd::fit`](crate::bgnbd::fit) first and read its [`status`](crate::bgnbd::Fit::status). Without an
+    /// interior maximum there, this larger model has less to go on.
     pub converged: bool,
 }
 
@@ -558,40 +605,121 @@ fn log_sum_exp(a: f64, b: f64) -> f64 {
     m + ((a - m).exp() + (b - m).exp()).ln()
 }
 
+/// The parts of the Van Oest and Knox (2011) likelihood that depend on the parameters alone.
+struct ComplaintConstants {
+    ln_b_ab: f64,
+    ln_b_upvp: f64,
+    ln_b_ucvc: f64,
+    ln_gamma_r: f64,
+    r_ln_alpha: f64,
+    ln_gamma_s: f64,
+    s_ln_beta: f64,
+}
+
+impl ComplaintConstants {
+    fn new(p: &ComplaintParams) -> Self {
+        Self {
+            ln_b_ab: ln_beta(p.a, p.b),
+            ln_b_upvp: ln_beta(p.u_p, p.v_p),
+            ln_b_ucvc: ln_beta(p.u_c, p.v_c),
+            ln_gamma_r: ln_gamma(p.r),
+            r_ln_alpha: p.r * p.alpha.ln(),
+            ln_gamma_s: ln_gamma(p.s),
+            s_ln_beta: p.s * p.beta.ln(),
+        }
+    }
+}
+
+/// The parts of the likelihood of one history that depend on its counts and not on its times. Histories with the
+/// same counts share them.
+struct ComplaintCountTerms {
+    common: f64,
+    inactive_p: f64,
+    inactive_c: f64,
+    active_p: f64,
+    active_c: f64,
+}
+
+impl ComplaintCountTerms {
+    fn new(p: &ComplaintParams, k: &ComplaintConstants, h: &ComplaintHistory) -> Self {
+        let xp = f64::from(h.repeat_purchases);
+        let xcp = f64::from(h.same_day_complaints);
+        let xc = f64::from(h.lagged_complaints);
+        let zc = if h.last_event_had_complaint { 1.0 } else { 0.0 };
+        Self {
+            common: ln_gamma(p.r + xp) - k.ln_gamma_r + k.r_ln_alpha + ln_gamma(p.s + xc)
+                - k.ln_gamma_s
+                + k.s_ln_beta
+                + ln_beta(p.a + xcp, p.b + (xp - xcp + 1.0))
+                - k.ln_b_ab,
+            inactive_p: ln_beta(p.u_p + (1.0 - zc), p.v_p + (xp - xcp + zc)),
+            inactive_c: ln_beta(p.u_c + zc, p.v_c + (xcp + xc - zc)),
+            active_p: ln_beta(p.u_p, p.v_p + (xp - xcp + 1.0)),
+            active_c: ln_beta(p.u_c, p.v_c + xcp + xc),
+        }
+    }
+}
+
+/// ln of the odds of having left at the observed age: of the ratio of the two terms of Van Oest and Knox (2011),
+/// Eq. (1), p. 31. The gamma functions of the two terms cancel but for one ratio of a shape of the last
+/// event's dropout probability to the count that goes with it, so the ratio is formed without them.
+fn log_odds_left(p: &ComplaintParams, h: &ComplaintHistory) -> Result<f64, Error> {
+    // The likelihood itself must be a number.
+    complaint_log_components(p, h)?;
+    let xp = f64::from(h.repeat_purchases);
+    let xcp = f64::from(h.same_day_complaints);
+    let xc = f64::from(h.lagged_complaints);
+    let (tx, gap) = (h.last_event_age, h.observed_age - h.last_event_age);
+    let dropout = if h.last_event_had_complaint {
+        p.u_c.ln() - (p.v_c + (xcp + xc - 1.0)).ln()
+    } else {
+        p.u_p.ln() - (p.v_p + (xp - xcp)).ln()
+    };
+    // ln of `(start + gap) / start`.
+    let grown = |start: f64| {
+        let ratio = gap / start;
+        if ratio.is_finite() {
+            ratio.ln_1p()
+        } else {
+            (start + gap).ln() - start.ln()
+        }
+    };
+    Ok(dropout + (p.r + xp) * grown(p.alpha + tx) + (p.s + xc) * grown(p.beta + tx))
+}
+
 /// Computes `(ln_inactive, ln_active)` for the Van Oest and Knox (2011) model: the two terms of
 /// their Eq. (1), p. 31 (Eq. (A.2), p. 36).
 fn complaint_log_components(
     p: &ComplaintParams,
     h: &ComplaintHistory,
 ) -> Result<(f64, f64), Error> {
+    let k = ComplaintConstants::new(p);
+    complaint_log_components_at(p, &k, &ComplaintCountTerms::new(p, &k, h), h)
+}
+
+/// [`complaint_log_components`] from the terms of the history's counts.
+fn complaint_log_components_at(
+    p: &ComplaintParams,
+    k: &ComplaintConstants,
+    c: &ComplaintCountTerms,
+    h: &ComplaintHistory,
+) -> Result<(f64, f64), Error> {
     let xp = f64::from(h.repeat_purchases);
-    let xcp = f64::from(h.same_day_complaints);
     let xc = f64::from(h.lagged_complaints);
-    let zc = if h.last_event_had_complaint { 1.0 } else { 0.0 };
     let tx = h.last_event_age;
     let t = h.observed_age;
 
-    let ln_b_ab = ln_beta(p.a, p.b);
-    let ln_b_upvp = ln_beta(p.u_p, p.v_p);
-    let ln_b_ucvc = ln_beta(p.u_c, p.v_c);
+    let ln_inactive = c.common - (p.r + xp) * (p.alpha + tx).ln() - (p.s + xc) * (p.beta + tx).ln()
+        + c.inactive_p
+        - k.ln_b_upvp
+        + c.inactive_c
+        - k.ln_b_ucvc;
 
-    let common = ln_gamma(p.r + xp) - ln_gamma(p.r) + p.r * p.alpha.ln() + ln_gamma(p.s + xc)
-        - ln_gamma(p.s)
-        + p.s * p.beta.ln()
-        + ln_beta(p.a + xcp, p.b + (xp - xcp + 1.0))
-        - ln_b_ab;
-
-    let ln_inactive = common - (p.r + xp) * (p.alpha + tx).ln() - (p.s + xc) * (p.beta + tx).ln()
-        + ln_beta(p.u_p + (1.0 - zc), p.v_p + (xp - xcp + zc))
-        - ln_b_upvp
-        + ln_beta(p.u_c + zc, p.v_c + (xcp + xc - zc))
-        - ln_b_ucvc;
-
-    let ln_active = common - (p.r + xp) * (p.alpha + t).ln() - (p.s + xc) * (p.beta + t).ln()
-        + ln_beta(p.u_p, p.v_p + (xp - xcp + 1.0))
-        - ln_b_upvp
-        + ln_beta(p.u_c, p.v_c + xcp + xc)
-        - ln_b_ucvc;
+    let ln_active = c.common - (p.r + xp) * (p.alpha + t).ln() - (p.s + xc) * (p.beta + t).ln()
+        + c.active_p
+        - k.ln_b_upvp
+        + c.active_c
+        - k.ln_b_ucvc;
 
     if !ln_inactive.is_finite() || !ln_active.is_finite() {
         return Err(Error::out_of_range(
@@ -601,18 +729,60 @@ fn complaint_log_components(
     Ok((ln_inactive, ln_active))
 }
 
-/// Computes `(ln_inactive, ln_active)` for MBG/NBD (Batislam et al. 2007, not opened; Van Oest & Knox 2011).
+/// The parts of the MBG/NBD likelihood that depend on the parameters alone.
+struct MbgNbdConstants {
+    ln_gamma_r: f64,
+    r_ln_alpha: f64,
+    ln_b_upvp: f64,
+}
+
+impl MbgNbdConstants {
+    fn new(p: &MbgNbdParams) -> Self {
+        Self {
+            ln_gamma_r: ln_gamma(p.r),
+            r_ln_alpha: p.r * p.alpha.ln(),
+            ln_b_upvp: ln_beta(p.u_p, p.v_p),
+        }
+    }
+}
+
+/// The parts of the MBG/NBD likelihood of one history that depend on its repeat count and not on its times.
+struct MbgNbdCountTerms {
+    common: f64,
+    inactive: f64,
+    active: f64,
+}
+
+impl MbgNbdCountTerms {
+    fn new(p: &MbgNbdParams, k: &MbgNbdConstants, repeat_purchases: u32) -> Self {
+        let xp = f64::from(repeat_purchases);
+        Self {
+            common: ln_gamma(p.r + xp) - k.ln_gamma_r + k.r_ln_alpha - k.ln_b_upvp,
+            inactive: ln_beta(p.u_p + 1.0, p.v_p + xp),
+            active: ln_beta(p.u_p, p.v_p + xp + 1.0),
+        }
+    }
+}
+
+/// Computes `(ln_inactive, ln_active)` for MBG/NBD (Batislam et al. 2007, Appendix A, p. 208; Van Oest & Knox 2011).
 /// The two terms of Van Oest and Knox's Eq. (2), p. 31, whose printed `a + t_x` stands for `alpha + t_x`.
 fn mbgnbd_log_components(p: &MbgNbdParams, h: &MbgNbdHistory) -> Result<(f64, f64), Error> {
+    let k = MbgNbdConstants::new(p);
+    mbgnbd_log_components_at(p, &MbgNbdCountTerms::new(p, &k, h.repeat_purchases), h)
+}
+
+/// [`mbgnbd_log_components`] from the terms of the history's repeat count.
+fn mbgnbd_log_components_at(
+    p: &MbgNbdParams,
+    c: &MbgNbdCountTerms,
+    h: &MbgNbdHistory,
+) -> Result<(f64, f64), Error> {
     let xp = f64::from(h.repeat_purchases);
     let tx = h.last_repeat_age;
     let t = h.observed_age;
 
-    let ln_b_upvp = ln_beta(p.u_p, p.v_p);
-    let common = ln_gamma(p.r + xp) - ln_gamma(p.r) + p.r * p.alpha.ln() - ln_b_upvp;
-
-    let ln_inactive = common - (p.r + xp) * (p.alpha + tx).ln() + ln_beta(p.u_p + 1.0, p.v_p + xp);
-    let ln_active = common - (p.r + xp) * (p.alpha + t).ln() + ln_beta(p.u_p, p.v_p + xp + 1.0);
+    let ln_inactive = c.common - (p.r + xp) * (p.alpha + tx).ln() + c.inactive;
+    let ln_active = c.common - (p.r + xp) * (p.alpha + t).ln() + c.active;
 
     if !ln_inactive.is_finite() || !ln_active.is_finite() {
         return Err(Error::out_of_range(
@@ -622,17 +792,189 @@ fn mbgnbd_log_components(p: &MbgNbdParams, h: &MbgNbdHistory) -> Result<(f64, f6
     Ok((ln_inactive, ln_active))
 }
 
-/// Computes `1 / (1 + exp(ln_inactive - ln_active))` without overflow.
+/// Rough times in nanoseconds of the terms of one set of counts and of the rest of one history's likelihood. They
+/// only decide how many threads a sum starts.
+const COUNT_COST: u64 = 600;
+const ROW_COST: u64 = 60;
+
+/// The distinct keys of `rows` in the order of their first row, and the place of each row's key among them.
+fn distinct<T, K: std::hash::Hash + Eq>(
+    rows: &[T],
+    key: impl Fn(&T) -> K,
+) -> (Vec<&T>, Vec<usize>) {
+    let mut places = std::collections::HashMap::new();
+    let mut first = Vec::new();
+    let place = rows
+        .iter()
+        .map(|row| {
+            *places.entry(key(row)).or_insert_with(|| {
+                first.push(row);
+                first.len() - 1
+            })
+        })
+        .collect();
+    (first, place)
+}
+
+/// Minus the weighted sum of the log likelihoods of the histories, from the two terms `components(i)` of each, or
+/// infinity when one of them is not finite.
+fn mean_nll(
+    rows: usize,
+    components: impl Fn(usize) -> Result<(f64, f64), Error> + Sync,
+    weight: impl Fn(usize) -> f64,
+) -> f64 {
+    let mut nll = 0.0;
+    let finite = parallel::try_fold(
+        rows,
+        ROW_COST,
+        |i| {
+            let (li, la) = components(i).map_err(|_| ())?;
+            let ll = log_sum_exp(li, la);
+            if ll.is_finite() { Ok(ll) } else { Err(()) }
+        },
+        |i, ll| nll -= weight(i) * ll,
+    );
+    if finite.is_ok() && nll.is_finite() {
+        nll
+    } else {
+        f64::INFINITY
+    }
+}
+
+/// The search of both fits: from the starts, and once more from the point that search ends at, which wins a tie. Also
+/// returns the number of evaluations.
+fn search_twice<const N: usize>(
+    starts: &[[f64; N]],
+    rows: usize,
+    objective: impl Fn([f64; N]) -> f64 + Sync,
+) -> (Solution<N>, usize) {
+    let search = |starts: &[[f64; N]]| {
+        parallel::minimize(
+            starts,
+            (LOG_PARAM_MIN, LOG_PARAM_MAX),
+            ROW_COST.saturating_mul(500 * rows as u64),
+            || (),
+            |(), theta| objective(theta),
+        )
+    };
+    let first = search(starts);
+    let second = search(&[first.solution.x]);
+    let solution = if second.solution.cost <= first.solution.cost {
+        second.solution
+    } else {
+        first.solution
+    };
+    (solution, first.evaluations + second.evaluations)
+}
+
+/// The better end of two of these searches: from `starts` and from `limits`. The second counts only when its mean log
+/// likelihood is higher by more than [`KEEP_MARGIN`], relative to one plus its size, so an equal end changes no answer.
+/// Where only one end meets the stopping rule, the margin is [`EDGE_ROUNDING`] in favour of that end.
+fn search_limits<const N: usize>(
+    starts: &[[f64; N]],
+    limits: &[[f64; N]],
+    rows: usize,
+    objective: impl Fn([f64; N]) -> f64 + Sync,
+) -> (Solution<N>, usize) {
+    let (first, first_evaluations) = search_twice(starts, rows, &objective);
+    if limits.is_empty() {
+        return (first, first_evaluations);
+    }
+    let (second, second_evaluations) = search_twice(limits, rows, &objective);
+    // With shapes near the edge of the box the likelihood rounds by more than the stopping rule allows, so a search
+    // can miss the rule by chance. Where two ends are equal within that rounding, one that meets the rule is kept.
+    let margin = match (first.converged, second.converged) {
+        (true, false) => EDGE_ROUNDING,
+        (false, true) => -EDGE_ROUNDING,
+        _ => KEEP_MARGIN,
+    };
+    let solution = if second.cost < first.cost - margin * (1.0 + first.cost.abs()) {
+        second
+    } else {
+        first
+    };
+    (solution, first_evaluations + second_evaluations)
+}
+
+/// The probability of being active, `1 / (1 + e^left)`, from ln of the odds of having left.
 #[inline]
-fn logistic_active(ln_inactive: f64, ln_active: f64) -> f64 {
-    let diff = ln_inactive - ln_active;
-    if diff > 745.0 {
-        0.0
-    } else if diff < -745.0 {
+fn active(left: f64) -> f64 {
+    if left > 700.0 {
+        // `e^left` overflows from 710, where the probability is still a subnormal number.
+        (-left).exp()
+    } else if left < -745.0 {
         1.0
     } else {
-        1.0 / (1.0 + diff.exp())
+        1.0 / (1.0 + left.exp())
     }
+}
+
+/// `active(left) (shape / scale) length` for a positive shape and scale, also where the probability, the rate or a product on
+/// the way is no normal number.
+fn active_purchases(left: f64, (shape, scale): (f64, f64), length: f64) -> f64 {
+    let rate = shape / scale;
+    if left <= 700.0 {
+        let first = active(left) * rate;
+        if rate.is_normal() && first.is_normal() {
+            return first * length;
+        }
+    } else {
+        let part = (-0.25 * left).exp();
+        let first = rate * length;
+        let before = first * part * part * part;
+        if rate.is_normal() && first.is_normal() && before.is_normal() {
+            return before * part;
+        }
+    }
+    if length == 0.0 || !length.is_finite() {
+        return length;
+    }
+    // Significands and exponents apart. The other three factors are below `e^2200`, so nothing is left beyond 5600.
+    if left > 5600.0 {
+        return 0.0;
+    }
+    let ((shape, a), (scale, b), (length, c)) = (parts(shape), parts(scale), parts(length));
+    let mut value = shape / scale * length;
+    let mut exponent = a - b + c;
+    let (part, count) = if left <= 700.0 {
+        (active(left), 1)
+    } else {
+        ((-0.125 * left).exp(), 8)
+    };
+    for _ in 0..count {
+        let (factor, d) = parts(part);
+        value *= factor;
+        exponent += d;
+    }
+    let (value, d) = parts(value);
+    exponent += d;
+    let power = |exponent: i32| f64::from_bits(((1023 + exponent) as u64) << 52);
+    if exponent > 1023 {
+        f64::INFINITY
+    } else if exponent >= -1022 {
+        value * power(exponent)
+    } else {
+        // Exact but for the last product, which rounds to a subnormal number.
+        value * power(-1022) * power((exponent + 1022).max(-1022))
+    }
+}
+
+/// A positive number as a significand in `[1, 2)` and the exponent of a power of two.
+fn parts(x: f64) -> (f64, i32) {
+    let (x, lift) = if x.is_normal() {
+        (x, 0)
+    } else {
+        (x * (1_u64 << 60) as f64, 60)
+    };
+    let bits = x.to_bits();
+    let significand = f64::from_bits((bits % (1 << 52)) | 1.0_f64.to_bits());
+    (significand, (bits >> 52) as i32 - 1023 - lift)
+}
+
+/// Whether the probability of being active rounds to zero, and still does times the purchases at `rate = shape / scale` over
+/// the time `length`. The smallest binary64 number is `e^(-744.4)`.
+fn nothing_left(left: f64, (shape, scale): (f64, f64), length: f64) -> bool {
+    active(left) == 0.0 && shape.ln() - scale.ln() + length.ln() - left < -746.0
 }
 
 /// Golub-Welsch (1969, not opened) Gauss-Jacobi quadrature nodes in `(0, 1)` and normalized probability
@@ -805,12 +1147,26 @@ fn logit_beta_log_integrand(p_beta: f64, q_beta: f64, m: f64, z: f64, y: f64) ->
     p_beta * log_x + q_beta * log_omx - m * (z * x).ln_1p()
 }
 
+/// Whether `(1 + z x)^(-m)` changes so little over `[0, 1]` that a 32-point Gauss-Jacobi rule integrates it.
+fn near(m: f64, z: f64) -> bool {
+    z <= 4.0 && m * z <= 8.0
+}
+
+/// The integral of `(1 + z x)^(-m)` by a rule for a beta law.
+fn power_at_rule(m: f64, z: f64, (nodes, weights): (&[f64], &[f64])) -> f64 {
+    let mut acc = 0.0;
+    for (&x, &w) in nodes.iter().zip(weights) {
+        acc += w * (-m * (z * x).ln_1p()).exp();
+    }
+    acc
+}
+
 /// Evaluates `E_{X ~ Beta(p_beta, q_beta)}[(1 + z * X)^(-m)]` for `z >= 0` by quadrature.
 ///
 /// For `z <= 4.0` and `m * z <= 8.0`, the precomputed 32-point Gauss-Jacobi rule is used directly.
 /// Otherwise, the exact unique mode of the logit-transformed log-integrand is solved in closed form
 /// from the quadratic stationarity condition and integrated outward in both directions with
-/// drop-controlled dyadic-panel 16-point Gauss-Legendre quadrature. Its relative error grows
+/// drop-controlled panels of 16-point Gauss-Legendre quadrature. Its relative error grows
 /// with `z` when `p_beta` is small.
 fn eval_beta_power_expectation(
     p_beta: f64,
@@ -820,27 +1176,15 @@ fn eval_beta_power_expectation(
     u_nodes: &[f64],
     u_weights: &[f64],
 ) -> f64 {
-    beta_power_at_nodes(p_beta, q_beta, m, z, u_nodes, u_weights, &mut None)
-}
-
-fn beta_power_at_nodes(
-    p_beta: f64,
-    q_beta: f64,
-    m: f64,
-    z: f64,
-    u_nodes: &[f64],
-    u_weights: &[f64],
-    normalizer: &mut Option<f64>,
-) -> f64 {
-    if z <= 0.0 {
+    // For `q_beta >= 1`, which every caller has, the expectation lies below 1 by at most
+    // `p (1 + ln(1 + m z))`: the density is at most `p / x`, and `1 - (1 + z x)^(-m)` at most
+    // `min(1, m z x)`. Under half a last digit the answer is 1, and the walk outward from the mode
+    // could not reach the weight, which lies as far as `1 / p` away.
+    if z <= 0.0 || (q_beta >= 1.0 && p_beta * (1.0 + (m * z).ln_1p()) <= 0.25 * f64::EPSILON) {
         return 1.0;
     }
-    if z <= 4.0 && m * z <= 8.0 {
-        let mut acc = 0.0;
-        for (&x, &w) in u_nodes.iter().zip(u_weights.iter()) {
-            acc += w * (-m * (z * x).ln_1p()).exp();
-        }
-        return acc;
+    if near(m, z) {
+        return power_at_rule(m, z, (u_nodes, u_weights));
     }
     // Exact unique mode in x = sigmoid(y) from:
     //   phi'(y) = 0  <=>  z*(m - p - q)*x^2 + (p*z - p - q - m*z)*x + p = 0.
@@ -880,7 +1224,7 @@ fn beta_power_at_nodes(
         + m * z * x_omx * (u_mode - x_mode - z * x_mode * x_mode) / (denom * denom);
     let sigma = (1.0 / curv.max(1e-12).sqrt()).clamp(1e-4, 8.0);
 
-    let log_b = *normalizer.get_or_insert_with(|| ln_beta(p_beta, q_beta));
+    let log_b = ln_beta(p_beta, q_beta);
     let mut acc = 0.0;
     for sign in [-1.0_f64, 1.0_f64] {
         let mut dist = 0.0_f64;
@@ -924,117 +1268,132 @@ fn beta_power_at_nodes(
     acc
 }
 
-/// Geometric-panel 16-point Gauss-Legendre quadrature in logit space `y = ln(u / (1 - u))` for
-/// `u ~ Beta(p, q)`, expanding geometrically outward from the mode `ln(p / q)` in both tails.
-/// Resolves steep kernels concentrated near `u = 0` or `u = 1` (such as `(1 + z * u)^(-m)` for
-/// large `z`) as well as small Beta shapes `p < 1` or `q < 1` without polynomial endpoint loss.
-fn beta_logit_quadrature(p: f64, q: f64) -> (Vec<f64>, Vec<f64>) {
-    let center = (p / q).ln();
-    let sigma = (1.0 / p + 1.0 / q).sqrt();
-    let left_span = (34.0 / p).max(8.0);
-    let right_span = (34.0 / q).max(8.0);
+/// The 32-point Gauss-Jacobi rule for `X ~ Beta(p, q)` as a [`Rule`].
+fn polynomial_rule(p: f64, q: f64) -> Result<Rule, Error> {
+    let (x, weights) = gauss_beta_rule(p, q, 32)?;
+    let rest = x.iter().map(|x| 1.0 - x).collect();
+    Ok(Rule { x, rest, weights })
+}
 
-    let mut panels = Vec::with_capacity(16);
-    let mut cur = center;
-    let mut d = (2.5 * sigma).clamp(1.5, 4.0);
-    let d_max_l = (left_span / 4.0).max(16.0);
-    let left_bound = center - left_span;
-    while cur > left_bound {
-        let next = (cur - d).max(left_bound);
-        panels.push((next, cur));
-        cur = next;
-        d = (d * 2.0).min(d_max_l);
+/// The rule for `X ~ Beta(p, q)` that a long horizon needs. A law with a shape below `1e-290` or shapes that differ by more
+/// than a factor of `1e290` is held by the Gauss-Jacobi rule: it is a point mass at 0 or 1, or one at both, to rounding.
+///
+/// # Errors
+///
+/// Those of the rules, and [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) when `f` can be so
+/// much larger away from a point mass that what is left there counts.
+fn steep_rule(p: f64, q: f64, f: Steepness, least: f64) -> Result<Rule, Error> {
+    let (small, large) = (p.min(q), p.max(q));
+    if small >= 1e-290 && small / large >= 1e-290 {
+        return log_odds_rule(p, q, f, least);
     }
-    panels.reverse();
-
-    let mut cur = center;
-    let mut d = (2.5 * sigma).clamp(1.5, 4.0);
-    let d_max_r = (right_span / 4.0).max(16.0);
-    let right_bound = center + right_span;
-    while cur < right_bound {
-        let next = (cur + d).min(right_bound);
-        panels.push((cur, next));
-        cur = next;
-        d = (d * 2.0).min(d_max_r);
+    if small.ln() - large.max(1.0).ln() + f.fall > -40.0 {
+        return Err(Error::precision(
+            "The shapes and the horizon are too extreme for this forecast.",
+        ));
     }
+    polynomial_rule(p, q)
+}
 
-    let log_b = ln_beta(p, q);
-    let mut nodes = Vec::with_capacity(panels.len() * 16);
-    let mut weights = Vec::with_capacity(panels.len() * 16);
-    for (pa, pb) in panels {
-        let mid = 0.5 * (pa + pb);
-        let half = 0.5 * (pb - pa);
-        for (&gx, &gw) in GL16_NODES.iter().zip(GL16_WEIGHTS.iter()) {
-            let y = mid + half * gx;
-            let (u, log_u, log_om) = if y >= 0.0 {
-                let ey = (-y).exp();
-                let l1p = ey.ln_1p();
-                (1.0 / (1.0 + ey), -l1p, -y - l1p)
-            } else {
-                let ey = y.exp();
-                let l1p = ey.ln_1p();
-                (ey / (1.0 + ey), y - l1p, -l1p)
-            };
-            let wt = half * gw * (p * log_u + q * log_om - log_b).exp();
-            if wt > 1e-14 {
-                nodes.push(u);
-                weights.push(wt);
-            }
+/// How `(1 + ((1 - mu) q_p + mu q_c) t)^(-m)` depends on `mu`.
+fn mu_steepness(m: f64, t: f64) -> Steepness {
+    Steepness {
+        left: m,
+        right: m,
+        z: t,
+        fall: m * t.ln_1p(),
+    }
+}
+
+/// How `(1 + ((1 - mu) q_p + mu q_c) t_p)^(-m) (1 + q_c t_c)^(-sc)` depends on `q_c`.
+fn qc_steepness(m: f64, t_p: f64, sc: f64, t_c: f64) -> Steepness {
+    Steepness {
+        left: m + sc,
+        right: 0.0,
+        z: t_p.max(t_c),
+        fall: m * t_p.ln_1p() + sc * t_c.ln_1p(),
+    }
+}
+
+/// The table of the expectation over `q_p` for the exponent `m`, from which about `calls` values are needed, at
+/// `z = (1 - mu) t / (1 + mu q_c t)` with the `mu` of the given rules and `first <= t <= last`.
+fn power_table<'a>(
+    law: (f64, f64, f64),
+    qp_rule: &'a Rule,
+    mu_rules: &[&Rule],
+    (first, last): (f64, f64),
+    calls: usize,
+) -> Result<PowerTable<'a>, Error> {
+    let rests = mu_rules.iter().flat_map(|rule| &rule.rest);
+    let least = rests.fold(1.0, |least: f64, &rest| least.min(rest));
+    PowerTable::new(
+        law,
+        (&qp_rule.x, &qp_rule.weights),
+        (least * first / (1.0 + first), last),
+        calls,
+    )
+}
+
+/// The most pairs of nodes over `mu` and `q_c`, counted for every age, of one forecast.
+const MOST_PAIRS: u64 = 1 << 30;
+
+/// The number of pairs of nodes over `mu` and `q_c` that `rules` need together.
+///
+/// # Errors
+///
+/// [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit) above [`MOST_PAIRS`].
+fn count_pairs<'a>(rules: impl Iterator<Item = (&'a Rule, &'a Rule)>) -> Result<usize, Error> {
+    let mut pairs = 0_u64;
+    for (mu, qc) in rules {
+        pairs = pairs.saturating_add((mu.x.len() as u64).saturating_mul(qc.x.len() as u64));
+        if pairs > MOST_PAIRS {
+            return Err(Error::work_limit(
+                "The forecast needs too many points for laws this narrow.",
+            ));
         }
     }
-    (nodes, weights)
+    Ok(usize::try_from(pairs).unwrap_or(usize::MAX))
 }
+
+/// A rough time of the integrand at one pair of nodes in nanoseconds. It only decides how many threads are started.
+const NODE_COST: u64 = 60;
+
+/// A term that is at most this part of the sum so far is left out where it would take long. It is `2^-90`, and there are at
+/// most `2^30` of them.
+const NEGLIGIBLE: f64 = 1.0 / (1_u128 << 90) as f64;
 
 /// Evaluates the conditional expectation
 /// `E_{q_p, mu, q_c}[(1 + ((1 - mu) q_p + mu q_c) * tau / ap)^(-m) * (1 + q_c * tau / bc)^(-sc)]`
-/// given precomputed quadrature rules for `(q_p, mu, q_c)`.
-#[allow(clippy::too_many_arguments)]
+/// with quadrature rules for `mu` and `q_c`. The expectation over `q_p` for the exponent `m` comes from `table`.
 fn eval_complaint_inner_integral(
-    p_qp: f64,
-    q_qp: f64,
     m: f64,
     ap: f64,
-    sc: f64,
-    bc: f64,
+    (sc, bc): (f64, f64),
     tau: f64,
-    qp_nodes: &[f64],
-    qp_weights: &[f64],
-    mu_nodes: &[f64],
-    mu_weights: &[f64],
-    qc_nodes: &[f64],
-    qc_weights: &[f64],
+    mu_rule: &Rule,
+    qc_rule: &Rule,
+    table: &PowerTable,
 ) -> f64 {
-    // A tiny product can leave 1 + mu * qc * tau / ap exactly equal to 1 at
-    // many nodes. Reuse a result only for the identical floating-point argument.
-    // The beta shapes, exponent and quadrature nodes are constant in this call.
-    let mut normalizer = None;
-    let mut previous = vec![(f64::NAN, 0.0); mu_nodes.len()];
     let mut inner = 0.0;
-    for (&qc, &wc) in qc_nodes.iter().zip(qc_weights.iter()) {
+    for (&qc, &wc) in qc_rule.x.iter().zip(&qc_rule.weights) {
         let term_c = (-sc * (qc * tau / bc).ln_1p()).exp();
         if term_c == 0.0 {
             continue;
         }
+        // The sum so far, on the scale of the inner sum.
+        let before = inner / (wc * term_c);
         let mut sub = 0.0;
-        let mut last = (f64::NAN, 0.0);
-        for ((&mu, &wmu), saved) in mu_nodes.iter().zip(mu_weights).zip(&mut previous) {
+        let shares = mu_rule.x.iter().zip(&mu_rule.rest);
+        for ((&mu, &rest), &wmu) in shares.zip(&mu_rule.weights) {
             let c0_minus_1 = (mu * qc * tau) / ap;
             let c0 = 1.0 + c0_minus_1;
             let c0_pow = (-m * c0_minus_1.ln_1p()).exp();
             if c0_pow == 0.0 {
                 continue;
             }
-            let z_qp = ((1.0 - mu) * tau / ap) / c0;
-            let e_qp = if z_qp == saved.0 {
-                saved.1
-            } else if z_qp == last.0 {
-                last.1
-            } else {
-                beta_power_at_nodes(p_qp, q_qp, m, z_qp, qp_nodes, qp_weights, &mut normalizer)
-            };
-            last = (z_qp, e_qp);
-            *saved = last;
-            sub += wmu * c0_pow * e_qp;
+            let weight = wmu * c0_pow;
+            let negligible = || (before + sub) * NEGLIGIBLE / weight;
+            sub += weight * table.at((rest * tau / ap) / c0, negligible);
         }
         inner += wc * term_c * sub;
     }
@@ -1067,6 +1426,9 @@ pub fn log_likelihood(params: &ComplaintParams, history: &ComplaintHistory) -> R
 }
 
 /// Weighted total log-likelihood across a slice of customer histories.
+///
+/// The last event is [compared as stored](crate#numbers-as-stored) with the end of the
+/// observation.
 ///
 /// # Errors
 ///
@@ -1103,8 +1465,9 @@ pub fn total_log_likelihood(
 ///
 /// At `horizon == 0.0`, returns the closed-form probability `P(active at T | history)`, the
 /// inverse of the denominator of Eq. (3).
-/// For `horizon > 0.0`, integrates the three Beta posteriors with 32-point Gauss-Jacobi and
-/// geometric logit panels. The quadrature carries no stated error bound.
+/// For `horizon > 0.0`, integrates the three Beta posteriors with 32-point Gauss-Jacobi rules or, for
+/// a long horizon, with trapezoidal rules over the log odds. The quadrature as a whole carries no
+/// stated error bound; its measured error is in the module documentation.
 ///
 /// # Errors
 ///
@@ -1112,7 +1475,10 @@ pub fn total_log_likelihood(
 /// is invalid or `horizon` is negative or nonfinite;
 /// [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) or
 /// [`ErrorKind::NotConvergent`](crate::ErrorKind::NotConvergent) if Beta quadrature construction
-/// fails; or [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) on overflow.
+/// fails; [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit) when shapes and a horizon are so large
+/// that the quadrature would need more than about a billion points, or more than about a million
+/// for one of its beta laws; or
+/// [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) on overflow.
 pub fn probability_active(
     params: &ComplaintParams,
     history: &ComplaintHistory,
@@ -1123,8 +1489,7 @@ pub fn probability_active(
     if !horizon.is_finite() || horizon < 0.0 {
         return Err(Error::invalid("horizon must be finite and nonnegative."));
     }
-    let (ln_inactive, ln_active) = complaint_log_components(params, history)?;
-    let p_t = logistic_active(ln_inactive, ln_active);
+    let p_t = active(log_odds_left(params, history)?);
     if horizon == 0.0 || p_t == 0.0 {
         return Ok(p_t);
     }
@@ -1149,23 +1514,146 @@ pub fn probability_active(
         || horizon / bc > 2.0
         || rp * (horizon / ap) > 8.0
         || sc * (horizon / bc) > 8.0;
-    let (qp_n, qp_w) = gauss_beta_rule(p_qp, q_qp, 32)?;
-    let (mu_n, mu_w) = if steep && a_mu >= 0.01 && b_mu >= 0.01 {
-        beta_logit_quadrature(a_mu, b_mu)
+    let qp_rule = polynomial_rule(p_qp, q_qp)?;
+    let (t_p, t_c) = (horizon / ap, horizon / bc);
+    let (mu_rule, qc_rule) = if steep {
+        // A survival below `e^(-745)` is zero in binary64.
+        let least = 745.0 + 38.0;
+        (
+            steep_rule(a_mu, b_mu, mu_steepness(rp, t_p), least)?,
+            steep_rule(u_qc, v_qc, qc_steepness(rp, t_p, sc, t_c), least)?,
+        )
     } else {
-        gauss_beta_rule(a_mu, b_mu, 32)?
+        (polynomial_rule(a_mu, b_mu)?, polynomial_rule(u_qc, v_qc)?)
     };
-    let (qc_n, qc_w) = if steep && u_qc >= 0.01 && v_qc >= 0.01 {
-        beta_logit_quadrature(u_qc, v_qc)
-    } else {
-        gauss_beta_rule(u_qc, v_qc, 32)?
-    };
-
-    let surv = eval_complaint_inner_integral(
-        p_qp, q_qp, rp, ap, sc, bc, horizon, &qp_n, &qp_w, &mu_n, &mu_w, &qc_n, &qc_w,
-    );
+    let pairs = count_pairs([(&mu_rule, &qc_rule)].into_iter())?;
+    let table = power_table((p_qp, q_qp, rp), &qp_rule, &[&mu_rule], (t_p, t_p), pairs)?;
+    let surv = eval_complaint_inner_integral(rp, ap, (sc, bc), horizon, &mu_rule, &qc_rule, &table);
     Ok((p_t * surv).clamp(0.0, 1.0))
 }
+
+/// The ages of a finite horizon, each with its weight times the discount, in the order of the sum: Gauss-Legendre panels
+/// of `points` points that double from the age `turn`, at which the first factor of the integrand turns. A last panel
+/// shorter than half of the one before joins it.
+///
+/// # Errors
+///
+/// [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) when `turn` is a subnormal number or zero.
+fn finite_ages(
+    end: f64,
+    turn: f64,
+    discount: f64,
+    points: usize,
+) -> Result<Vec<(f64, f64)>, Error> {
+    let mut ages = Vec::new();
+    let t_cap = if discount > 0.0 {
+        end.min(45.0 / discount)
+    } else {
+        end
+    };
+    let (u_n, u_w) = gauss_beta_rule(1.0, 1.0, points)?;
+    let mut lo = 0.0;
+    if turn < f64::MIN_POSITIVE {
+        return Err(Error::out_of_range(
+            "The purchase or complaint process is too fast for binary64.",
+        ));
+    }
+    let mut step = turn.min(t_cap);
+    while lo < t_cap {
+        let hi = if lo + 1.5 * step >= t_cap {
+            t_cap
+        } else {
+            lo + step
+        };
+        let len = hi - lo;
+        for (&u, &wu) in u_n.iter().zip(u_w.iter()) {
+            let tau = lo + len * u;
+            let disc = if discount > 0.0 {
+                let dt = discount * tau;
+                if dt > 745.0 {
+                    continue;
+                }
+                (-dt).exp()
+            } else {
+                1.0
+            };
+            ages.push((tau, len * wu * disc));
+        }
+        if hi >= t_cap {
+            break;
+        }
+        lo = hi;
+        step *= 2.0;
+    }
+    Ok(ages)
+}
+
+/// Takahasi-Mori exp-sinh quadrature on `[0, infinity)`, `tau = scale exp(pi / 2 sinh u)`, for `e^(-discount tau)` times
+/// powers `(1 + g tau)^(-m)` whose exponents add to `power` and the first of which turns at the age `turn`.
+struct EndlessAges {
+    turn: f64,
+    discount: f64,
+    /// ln of `1 / discount` over `turn`.
+    span: f64,
+    ln_scale: f64,
+    step: f64,
+}
+
+impl EndlessAges {
+    /// The rule with the step that its error bound asks for. This is derived here.
+    ///
+    /// The error of equal steps in `u` is about `e^(-2 pi width / step)` times the size of the integrand along the edges
+    /// of the strip `|Im u| < width`. There `ln tau` has an imaginary part of up to an angle that follows from the
+    /// distance between `ln tau` and `ln scale`. The discount factor stays below one up to the angle `pi / 2`. For a
+    /// power, `|1 + g tau|` is at least the sine of a larger angle, so that the powers together stay below `e^8`
+    /// up to the angle at which `sin(angle)^(-power) = e^8`: nearly `pi` for ordinary
+    /// exponents and `pi / 2` for large ones. The scale divides the way from the first turn to `1 / discount` in the
+    /// ratio of the two angles, which gives both the same width. The error is then about `e^(8 - 50)`.
+    fn new(turn: f64, discount: f64, power: f64) -> Self {
+        let span = -discount.ln() - turn.ln();
+        let angle = std::f64::consts::PI - (-8.0 / power).exp().asin();
+        let share = FRAC_PI_2 / (FRAC_PI_2 + angle);
+        let width = 1.0 / (span * share / FRAC_PI_2).hypot(1.0);
+        Self {
+            turn,
+            discount,
+            span,
+            ln_scale: turn.ln() + span * (1.0 - share),
+            step: (4.0 * FRAC_PI_2 * width / 50.0).clamp(1.0 / 256.0, 1.0 / 32.0),
+        }
+    }
+
+    /// The ages, each with its weight times the discount, in the order of the sum.
+    fn ages(&self) -> Vec<(f64, f64)> {
+        let mut ages = Vec::new();
+        let count = (7.5 / self.step).ceil() as i32;
+        for k in -count..=count {
+            let u = (k as f64) * self.step;
+            let tau = (self.ln_scale + FRAC_PI_2 * u.sinh()).exp();
+            let dt = self.discount * tau;
+            if dt > 45.0 + self.span {
+                if k > 0 {
+                    break;
+                }
+                continue;
+            }
+            let wt = self.step * FRAC_PI_2 * u.cosh() * tau * (-dt).exp();
+            if wt < 1e-18 * self.turn {
+                continue;
+            }
+            ages.push((tau, wt));
+        }
+        ages
+    }
+}
+
+/// The largest relative difference between the sums over every other age of an endless rule, a check of the step that
+/// costs nothing. Each half has twice the step, and the exponent of the error grows at least in proportion to `1 / step`,
+/// so the error of the whole rule is about the square of this. It is no bound: the difference has a sign that changes
+/// with the step, so it can be small by chance. The step of [`EndlessAges::new`] is what holds the error.
+const HALVES: f64 = 1.0 / (1u64 << 25) as f64;
+/// The most times the step of an endless rule is halved.
+const AGE_HALVINGS: u32 = 3;
 
 /// Continuously discounted expected number of future purchases over `(T, T + horizon]`
 /// (or `(T, infinity)` when `horizon` is `None`), following Van Oest and Knox (2011, Eq. (5), p. 32;
@@ -1174,10 +1662,17 @@ pub fn probability_active(
 /// - When `horizon` is `Some(t)`: requires `t >= 0.0` and `continuous_discount_rate >= 0.0`.
 /// - When `horizon` is `None`: requires `continuous_discount_rate > 0.0`.
 ///
-/// Evaluates the finite-horizon integral with dyadic 20-point Gauss-Legendre panels and the
-/// infinite-horizon integral with `h = 1/32` Takahasi-Mori exp-sinh quadrature combined with
-/// 32-point Gauss-Jacobi and geometric logit Beta quadrature. The quadrature carries no stated
-/// error bound.
+/// Evaluates the finite-horizon integral with dyadic 20-point Gauss-Legendre panels. The first panel is as
+/// long as the age at which the first factor of the integrand turns, the smallest of
+/// `(alpha + T) / (r + x + 1)`, `(beta + T) / (s + x_c + 1)` and `1 / delta`, or up to 1.5 times that
+/// where the horizon ends it. The infinite-horizon integral uses Takahasi-Mori exp-sinh
+/// quadrature, whose step of at most `1/32` follows the distance between the first of these ages and
+/// `1 / delta` and the exponents. As a check, the sums over every other age must agree within `2^-25`;
+/// otherwise the step is halved. The three Beta posteriors are integrated with 32-point Gauss-Jacobi rules or, at higher
+/// ages, with trapezoidal rules over the log odds. The quadrature as a whole carries no stated error
+/// bound; its measured error is in the module documentation.
+///
+/// Each customer must keep buying at the same rate as before, without a season, a price change or a campaign ahead.
 ///
 /// # Errors
 ///
@@ -1186,7 +1681,10 @@ pub fn probability_active(
 /// negative or nonfinite value, or `horizon` is `None` with zero discount rate;
 /// [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) or
 /// [`ErrorKind::NotConvergent`](crate::ErrorKind::NotConvergent) if Beta quadrature construction
-/// fails; or [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) on overflow.
+/// fails; [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit) when shapes and a horizon are so large
+/// that the quadrature would need more than about a billion points, or more than about a million
+/// for one of its beta laws; or
+/// [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) on overflow.
 pub fn discounted_expected_purchases(
     params: &ComplaintParams,
     history: &ComplaintHistory,
@@ -1213,11 +1711,7 @@ pub fn discounted_expected_purchases(
         ));
     }
 
-    let (ln_inactive, ln_active) = complaint_log_components(params, history)?;
-    let p_t = logistic_active(ln_inactive, ln_active);
-    if p_t == 0.0 {
-        return Ok(0.0);
-    }
+    let left = log_odds_left(params, history)?;
 
     let xp = f64::from(history.repeat_purchases);
     let xcp = f64::from(history.same_day_complaints);
@@ -1234,126 +1728,98 @@ pub fn discounted_expected_purchases(
     let ap = params.alpha + history.observed_age;
     let sc = params.s + xc;
     let bc = params.beta + history.observed_age;
+    let length = horizon.unwrap_or(f64::INFINITY);
+    let length = length.min(1.0 / continuous_discount_rate);
+    if nothing_left(left, (rp, ap), length) {
+        return Ok(0.0);
+    }
 
-    let (qp_n, qp_w) = gauss_beta_rule(p_qp, q_qp, 32)?;
-    let (mu_gj_n, mu_gj_w) = gauss_beta_rule(a_mu, b_mu, 32)?;
-    let (qc_gj_n, qc_gj_w) = gauss_beta_rule(u_qc, v_qc, 32)?;
-    let needs_logit = horizon.is_none_or(|t_end| {
-        t_end / ap > 2.0
-            || t_end / bc > 2.0
-            || (rp + 1.0) * (t_end / ap) > 8.0
-            || sc * (t_end / bc) > 8.0
-    });
-    let mu_logit =
-        (needs_logit && a_mu >= 0.01 && b_mu >= 0.01).then(|| beta_logit_quadrature(a_mu, b_mu));
-    let qc_logit =
-        (needs_logit && u_qc >= 0.01 && v_qc >= 0.01).then(|| beta_logit_quadrature(u_qc, v_qc));
-
-    let eval_at_tau = |tau: f64| -> f64 {
-        let steep = tau / ap > 2.0
-            || tau / bc > 2.0
-            || (rp + 1.0) * (tau / ap) > 8.0
-            || sc * (tau / bc) > 8.0;
-        let (mu_n, mu_w) = match (steep, mu_logit.as_ref()) {
-            (true, Some((n, w))) => (n.as_slice(), w.as_slice()),
-            _ => (mu_gj_n.as_slice(), mu_gj_w.as_slice()),
-        };
-        let (qc_n, qc_w) = match (steep, qc_logit.as_ref()) {
-            (true, Some((n, w))) => (n.as_slice(), w.as_slice()),
-            _ => (qc_gj_n.as_slice(), qc_gj_w.as_slice()),
-        };
-        eval_complaint_inner_integral(
-            p_qp,
-            q_qp,
-            rp + 1.0,
-            ap,
-            sc,
-            bc,
-            tau,
-            &qp_n,
-            &qp_w,
-            mu_n,
-            mu_w,
-            qc_n,
-            qc_w,
-        )
+    // The age at which the first of the three factors of the integrand turns. A rate of zero gives infinity.
+    let char_scale = (1.0 / continuous_discount_rate)
+        .min(ap / (rp + 1.0))
+        .min(bc / (sc + 1.0));
+    let qp_rule = polynomial_rule(p_qp, q_qp)?;
+    let near_rules = (polynomial_rule(a_mu, b_mu)?, polynomial_rule(u_qc, v_qc)?);
+    let is_steep = |tau: f64| {
+        tau / ap > 2.0 || tau / bc > 2.0 || (rp + 1.0) * (tau / ap) > 8.0 || sc * (tau / bc) > 8.0
     };
-
+    // The integral from the given ages and weights, and the sum over the even ages less the one over the odd ages.
+    let sum = |nodes: &[(f64, f64)]| -> Result<(f64, f64), Error> {
+        let (first, last) = nodes
+            .iter()
+            .fold((f64::INFINITY, 0.0_f64), |(first, last), &(tau, _)| {
+                (first.min(tau), last.max(tau))
+            });
+        let steep_rules = if is_steep(last) {
+            let (t_p, t_c) = (last / ap, last / bc);
+            // Until the first age at which a factor turns, each of the three factors is at least `1 / e`, so the integral is
+            // at least that age over `e^3`. A tail of the law adds at most its share times the last age. So a tail of `e^(-41)`
+            // times the first age over the last one is lost in rounding, whichever factor turns first.
+            let least = 41.0 + (last / char_scale).ln_1p();
+            Some((
+                steep_rule(a_mu, b_mu, mu_steepness(rp + 1.0, t_p), least)?,
+                steep_rule(u_qc, v_qc, qc_steepness(rp + 1.0, t_p, sc, t_c), least)?,
+            ))
+        } else {
+            None
+        };
+        // The rules over `mu` and `q_c` at the age `tau`.
+        let rules_at = |tau: f64| match &steep_rules {
+            Some(rules) if is_steep(tau) => rules,
+            _ => &near_rules,
+        };
+        let pairs = count_pairs(nodes.iter().map(|&(tau, _)| {
+            let (mu, qc) = rules_at(tau);
+            (mu, qc)
+        }))?;
+        let mut mu_rules = vec![&near_rules.0];
+        mu_rules.extend(steep_rules.iter().map(|(mu, _)| mu));
+        let table = power_table(
+            (p_qp, q_qp, rp + 1.0),
+            &qp_rule,
+            &mu_rules,
+            (first / ap, last / ap),
+            pairs,
+        )?;
+        let (mut integral, mut swing) = (0.0, 0.0);
+        parallel::fold(
+            nodes.len(),
+            NODE_COST.saturating_mul((pairs / nodes.len().max(1)) as u64),
+            |i| {
+                let tau = nodes[i].0;
+                let (mu_rule, qc_rule) = rules_at(tau);
+                eval_complaint_inner_integral(rp + 1.0, ap, (sc, bc), tau, mu_rule, qc_rule, &table)
+            },
+            |i, value| {
+                let term = nodes[i].1 * value;
+                integral += term;
+                swing += if i % 2 == 0 { term } else { -term };
+            },
+        );
+        Ok((integral, swing))
+    };
     let integral = match horizon {
-        Some(t_end) => {
-            let t_cap = if continuous_discount_rate > 0.0 {
-                t_end.min(45.0 / continuous_discount_rate)
-            } else {
-                t_end
-            };
-            let (u_n, u_w) = gauss_beta_rule(1.0, 1.0, 20)?;
-            let char_scale = if continuous_discount_rate > 0.0 {
-                (1.0 / continuous_discount_rate).min(ap / rp)
-            } else {
-                ap / rp
-            }
-            .max(1e-12);
-            let mut sum = 0.0;
-            let mut lo = 0.0;
-            let mut step = char_scale.min(t_cap);
-            while lo < t_cap {
-                let hi = if lo + 1.5 * step >= t_cap {
-                    t_cap
-                } else {
-                    lo + step
-                };
-                let len = hi - lo;
-                for (&u, &wu) in u_n.iter().zip(u_w.iter()) {
-                    let tau = lo + len * u;
-                    let disc = if continuous_discount_rate > 0.0 {
-                        let dt = continuous_discount_rate * tau;
-                        if dt > 745.0 {
-                            continue;
-                        }
-                        (-dt).exp()
-                    } else {
-                        1.0
-                    };
-                    sum += len * wu * disc * eval_at_tau(tau);
-                }
-                if hi >= t_cap {
-                    break;
-                }
-                lo = hi;
-                step = (step * 2.0).max(1e-12);
-            }
-            sum
-        }
+        Some(end) => sum(&finite_ages(end, char_scale, continuous_discount_rate, 20)?)?.0,
         None => {
-            // Takahasi-Mori exp-sinh quadrature on [0, infinity) scaled by characteristic horizon.
-            let scale = (1.0 / continuous_discount_rate).min(ap / rp);
-            let h_step = 0.03125_f64;
-            let mut sum = 0.0;
-            for k in -192..=192 {
-                let u = (k as f64) * h_step;
-                let arg = FRAC_PI_2 * u.sinh();
-                if arg.abs() > 600.0 {
-                    continue;
+            let mut rule = EndlessAges::new(char_scale, continuous_discount_rate, rp + 1.0 + sc);
+            let mut halvings = 0;
+            loop {
+                let (integral, swing) = sum(&rule.ages())?;
+                if swing.abs() <= HALVES * integral || !integral.is_finite() {
+                    break integral;
                 }
-                let tau = scale * arg.exp();
-                let dt = continuous_discount_rate * tau;
-                if dt > 45.0 {
-                    if k > 0 {
-                        break;
-                    }
-                    continue;
+                if halvings == AGE_HALVINGS {
+                    return Err(Error::precision(
+                        "The quadrature rule over the ages did not converge.",
+                    ));
                 }
-                let wt = h_step * FRAC_PI_2 * u.cosh() * tau * (-dt).exp();
-                if wt < 1e-18 * scale {
-                    continue;
-                }
-                sum += wt * eval_at_tau(tau);
+                halvings += 1;
+                rule.step *= 0.5;
             }
-            sum
         }
     };
 
-    let res = p_t * (rp / ap) * integral;
+    let res = active_purchases(left, (rp, ap), integral);
     if !res.is_finite() || res < 0.0 {
         return Err(Error::out_of_range(
             "Discounted expected purchases overflowed binary64.",
@@ -1366,7 +1832,9 @@ pub fn discounted_expected_purchases(
 /// (Van Oest and Knox 2011).
 ///
 /// Evaluated via the numerical quadrature described in [`discounted_expected_purchases`],
-/// which carries no stated error bound.
+/// whose measured error is in the module documentation.
+///
+/// Each customer must keep buying at the same rate as before, without a season, a price change or a campaign ahead.
 ///
 /// # Errors
 ///
@@ -1374,7 +1842,10 @@ pub fn discounted_expected_purchases(
 /// is invalid or `horizon` is negative or nonfinite;
 /// [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) or
 /// [`ErrorKind::NotConvergent`](crate::ErrorKind::NotConvergent) if Beta quadrature construction
-/// fails; or [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) on overflow.
+/// fails; [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit) when shapes and a horizon are so large
+/// that the quadrature would need more than about a billion points, or more than about a million
+/// for one of its beta laws; or
+/// [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) on overflow.
 pub fn expected_purchases(
     params: &ComplaintParams,
     history: &ComplaintHistory,
@@ -1387,13 +1858,18 @@ pub fn expected_purchases(
 /// for a customer with purchase and complaint history. The quadrature carries no stated error
 /// bound.
 ///
+/// Each customer must keep buying at the same rate as before, without a season, a price change or a campaign ahead.
+///
 /// # Errors
 ///
 /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `params` or `history`
 /// is invalid or `horizon` is negative or nonfinite;
 /// [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) or
 /// [`ErrorKind::NotConvergent`](crate::ErrorKind::NotConvergent) if Beta quadrature construction
-/// fails; or [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) on overflow.
+/// fails; [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit) when shapes and a horizon are so large
+/// that the quadrature would need more than about a billion points, or more than about a million
+/// for one of its beta laws; or
+/// [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) on overflow.
 pub fn predict(
     params: &ComplaintParams,
     history: &ComplaintHistory,
@@ -1404,8 +1880,7 @@ pub fn predict(
     if !horizon.is_finite() || horizon < 0.0 {
         return Err(Error::invalid("horizon must be finite and nonnegative."));
     }
-    let (ln_inactive, ln_active) = complaint_log_components(params, history)?;
-    let p_t = logistic_active(ln_inactive, ln_active);
+    let p_t = active(log_odds_left(params, history)?);
     let p_h = probability_active(params, history, horizon)?;
     let ey = expected_purchases(params, history, horizon)?;
     Ok(ComplaintPrediction {
@@ -1415,12 +1890,42 @@ pub fn predict(
     })
 }
 
+/// Whether this customer shows more of a pair of beta shapes than their ratio: for `(u_p, v_p)`, `(u_c, v_c)` and
+/// `(a, b)`.
+///
+/// Derived here from the likelihood. `(u_p, v_p)` enter through the mean of `(1 - q_p)^n` over the `n` purchases
+/// without a complaint, and `(u_c, v_c)` through the mean of `(1 - q_c)^m` over the `m` complaints. In the term where
+/// the customer left at the last event, that event has `q` instead of `1 - q`. Means of a first power depend on the
+/// ratio alone, those of a second power do not. When the last event lies at the end of the observation, both terms have
+/// the same time factor and add up to the means without that event, so it counts for nothing. `(a, b)` enter through
+/// the mean of `mu^j (1 - mu)^(x + 1 - j)` for `j` complaints at `x + 1` purchases.
+fn identified_shapes(h: &ComplaintHistory) -> [bool; 3] {
+    let purchases = u64::from(h.repeat_purchases) + 1;
+    let same_day = u64::from(h.same_day_complaints);
+    let is_at_end = h.last_event_age == h.observed_age;
+    let lost = |had_complaint| u64::from(is_at_end && h.last_event_had_complaint == had_complaint);
+    [
+        purchases - same_day >= 2 + lost(false),
+        same_day + u64::from(h.lagged_complaints) >= 2 + lost(true),
+        purchases >= 2,
+    ]
+}
+
 /// Fits the ten-parameter Van Oest and Knox (2011) BG/NBD-with-complaints model by bounded
-/// multi-start maximum likelihood estimation.
+/// multi-start maximum likelihood estimation. A second search starts near the limits of the model, such as customers who
+/// all buy alike and dropout that never comes or takes some customers at once. The higher end wins. A still higher point
+/// can remain, mostly near such a limit.
+///
+/// The data must show more than one occasion of each kind for some customer, or the fit refuses: two purchases without a
+/// complaint, two complaints, and one repeat purchase. A shop with few complaints often has no customer with two. Fit
+/// [`fit_mbgnbd`] there.
 ///
 /// Time coordinates are rescaled internally by the weighted mean observation age and converted
 /// back on return. Rounding can change the fit across time units, and the fit can move in its
 /// last digits with the order of the rows.
+///
+/// The last event is [compared as stored](crate#numbers-as-stored) with the end of the
+/// observation.
 ///
 /// # Errors
 ///
@@ -1428,7 +1933,10 @@ pub fn predict(
 /// any history fails validation, or total observation weight is zero or nonfinite;
 /// [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit) if `histories.len()` exceeds
 /// [`MAX_FIT_ROWS`]; [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if no
-/// weighted history has repeat purchases or lagged complaints;
+/// weighted history has repeat purchases or lagged complaints, or if the likelihood depends on one of the pairs
+/// `(u_p, v_p)`, `(u_c, v_c)` and `(a, b)` at most through its ratio while the forecast depends on both numbers: no
+/// customer has two purchases without a complaint, or two complaints (a last event at the end of the observation does
+/// not count), or a repeat purchase;
 /// [`ErrorKind::SearchFailed`](crate::ErrorKind::SearchFailed) if optimization fails to find a
 /// finite log-likelihood; or [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if total
 /// log-likelihood overflows.
@@ -1474,6 +1982,34 @@ pub fn fit(histories: &[ComplaintHistory]) -> Result<ComplaintFit, Error> {
         ));
     }
 
+    let mut identified = [false; 3];
+    for h in histories.iter().filter(|h| h.weight / total_weight > 0.0) {
+        for (all, one) in identified.iter_mut().zip(identified_shapes(h)) {
+            *all |= one;
+        }
+    }
+    let [dropout, complaint_dropout, complaints] = identified;
+    if !dropout {
+        return Err(Error::not_identified(
+            "BG/NBD with complaints: no customer has two purchases without a complaint, other than one at the end of the \
+             observation, so the likelihood depends on u_p and v_p at most through u_p / v_p; other values of u_p + v_p \
+             fit equally well and forecast something else.",
+        ));
+    }
+    if !complaint_dropout {
+        return Err(Error::not_identified(
+            "BG/NBD with complaints: no customer has two complaints, other than one at the end of the observation, so the \
+             likelihood depends on u_c and v_c at most through u_c / v_c; other values of u_c + v_c fit equally well and \
+             forecast something else.",
+        ));
+    }
+    if !complaints {
+        return Err(Error::not_identified(
+            "BG/NBD with complaints: no customer has a repeat purchase, so the likelihood depends on a and b at most \
+             through a / b; other values of a + b fit equally well and forecast something else.",
+        ));
+    }
+
     let scale = (sum_t / total_weight).max(1e-12);
     let scaled: Vec<ComplaintHistory> = histories
         .iter()
@@ -1503,7 +2039,7 @@ pub fn fit(histories: &[ComplaintHistory]) -> Result<ComplaintFit, Error> {
             weight: h.weight,
         })
         .collect();
-    let (r0, alpha0, up0, vp0) = match fit_mbgnbd(&mbg_hist) {
+    let (r0, alpha0, up0, vp0) = match search_mbgnbd(&mbg_hist, true) {
         Ok(m) => (m.params.r, m.params.alpha, m.params.u_p, m.params.v_p),
         Err(_) => (1.0, 1.0, 0.8, 2.5),
     };
@@ -1542,9 +2078,15 @@ pub fn fit(histories: &[ComplaintHistory]) -> Result<ComplaintFit, Error> {
         ],
     ];
 
-    let mut total_evals = 0usize;
-    let mut eval_nll = |theta: [f64; 10]| -> f64 {
-        total_evals += 1;
+    let (counts, count_of) = distinct(&scaled, |h| {
+        (
+            h.repeat_purchases,
+            h.same_day_complaints,
+            h.lagged_complaints,
+            h.last_event_had_complaint,
+        )
+    });
+    let eval_nll = |theta: [f64; 10]| -> f64 {
         if theta
             .iter()
             .any(|&v| !v.is_finite() || !(LOG_PARAM_MIN..=LOG_PARAM_MAX).contains(&v))
@@ -1563,31 +2105,25 @@ pub fn fit(histories: &[ComplaintHistory]) -> Result<ComplaintFit, Error> {
             u_c: theta[8].exp(),
             v_c: theta[9].exp(),
         };
-        let mut nll = 0.0;
-        for h in &scaled {
-            match complaint_log_components(&p, h) {
-                Ok((li, la)) => {
-                    let ll = log_sum_exp(li, la);
-                    if !ll.is_finite() {
-                        return f64::INFINITY;
-                    }
-                    nll -= h.weight * ll;
-                }
-                Err(_) => return f64::INFINITY,
-            }
-        }
-        if nll.is_finite() { nll } else { f64::INFINITY }
+        let k = ComplaintConstants::new(&p);
+        let mut terms = Vec::with_capacity(counts.len());
+        parallel::fold(
+            counts.len(),
+            COUNT_COST,
+            |i| ComplaintCountTerms::new(&p, &k, counts[i]),
+            |_, c| terms.push(c),
+        );
+        mean_nll(
+            scaled.len(),
+            |i| complaint_log_components_at(&p, &k, &terms[count_of[i]], &scaled[i]),
+            |i| scaled[i].weight,
+        )
     };
 
     let clamped_starts: [[f64; 10]; 2] =
         starts.map(|s| s.map(|v| v.clamp(LOG_PARAM_MIN + 0.1, LOG_PARAM_MAX - 0.1)));
-    let (sol1, _) = minimize_counted(
-        &clamped_starts,
-        (LOG_PARAM_MIN, LOG_PARAM_MAX),
-        &mut eval_nll,
-    );
-    let (sol2, _) = minimize_counted(&[sol1.x], (LOG_PARAM_MIN, LOG_PARAM_MAX), &mut eval_nll);
-    let sol = if sol2.cost <= sol1.cost { sol2 } else { sol1 };
+    let limits = complaint_limit_starts(&clamped_starts[0]);
+    let (sol, total_evals) = search_limits(&clamped_starts, &limits, scaled.len(), eval_nll);
 
     if !sol.cost.is_finite() {
         return Err(Error::search_failed(
@@ -1625,11 +2161,11 @@ pub fn fit(histories: &[ComplaintHistory]) -> Result<ComplaintFit, Error> {
 }
 
 // ===========================================================================
-// Public API: Modified BG/NBD (Batislam et al. 2007, not opened; Wagner & Hoppe 2008, not opened)
+// Public API: Modified BG/NBD (Batislam et al. 2007; Wagner & Hoppe 2008)
 // ===========================================================================
 
 /// Individual log-likelihood for the Modified BG/NBD (MBG/NBD) model
-/// (Batislam, Denizel, and Filiztekin 2007, not opened; Van Oest and Knox 2011).
+/// (Batislam, Denizel, and Filiztekin 2007, Appendix A, p. 208; Van Oest and Knox 2011).
 ///
 /// # Errors
 ///
@@ -1648,6 +2184,9 @@ pub fn mbgnbd_log_likelihood(params: &MbgNbdParams, history: &MbgNbdHistory) -> 
 }
 
 /// Weighted total log-likelihood for the MBG/NBD model.
+///
+/// The last purchase is [compared as stored](crate#numbers-as-stored) with the end of the
+/// observation.
 ///
 /// # Errors
 ///
@@ -1704,7 +2243,7 @@ pub fn mbgnbd_probability_active(
         return Err(Error::invalid("horizon must be finite and nonnegative."));
     }
     let (li, la) = mbgnbd_log_components(params, history)?;
-    let p_t = logistic_active(li, la);
+    let p_t = active(li - la);
     if horizon == 0.0 || p_t == 0.0 {
         return Ok(p_t);
     }
@@ -1715,7 +2254,13 @@ pub fn mbgnbd_probability_active(
     let q_qp = params.v_p + xp + 1.0;
     let (qp_n, qp_w) = gauss_beta_rule(p_qp, q_qp, 32)?;
     let surv = eval_beta_power_expectation(p_qp, q_qp, rp, horizon / ap, &qp_n, &qp_w);
-    Ok((p_t * surv).clamp(0.0, 1.0))
+    let probability = (p_t * surv).clamp(0.0, 1.0);
+    if probability.is_nan() {
+        return Err(Error::precision(
+            "The probability of being active lost all digits at these shapes.",
+        ));
+    }
+    Ok(probability)
 }
 
 /// Continuously discounted expected future purchases under MBG/NBD over `(T, T + horizon]`
@@ -1726,6 +2271,8 @@ pub fn mbgnbd_probability_active(
 /// 32-point Gauss-Jacobi / mode-centered logit Beta expectation. The quadrature carries no
 /// stated error bound. Its relative error grows when the horizon or `1 / delta` is thousands of
 /// times `alpha + T` and a Beta shape is small.
+///
+/// Each customer must keep buying at the same rate as before, without a season, a price change or a campaign ahead.
 ///
 /// # Errors
 ///
@@ -1762,69 +2309,35 @@ pub fn mbgnbd_discounted_expected_purchases(
     }
 
     let (li, la) = mbgnbd_log_components(params, history)?;
-    let p_t = logistic_active(li, la);
-    if p_t == 0.0 {
-        return Ok(0.0);
-    }
+    let left = li - la;
 
     let xp = f64::from(history.repeat_purchases);
     let rp = params.r + xp;
     let ap = params.alpha + history.observed_age;
+    let length = horizon.unwrap_or(f64::INFINITY);
+    let length = length.min(1.0 / continuous_discount_rate);
+    if nothing_left(left, (rp, ap), length) {
+        return Ok(0.0);
+    }
     let p_qp = params.u_p;
     let q_qp = params.v_p + xp + 1.0;
     let integral = match horizon {
         Some(t_end) => {
             let (qp_n, qp_w) = gauss_beta_rule(p_qp, q_qp, 32)?;
 
-            let t_cap = if continuous_discount_rate > 0.0 {
-                t_end.min(45.0 / continuous_discount_rate)
-            } else {
-                t_end
-            };
-            let (u_n, u_w) = gauss_beta_rule(1.0, 1.0, 24)?;
-            let char_scale = if continuous_discount_rate > 0.0 {
-                (1.0 / continuous_discount_rate).min(ap / rp)
-            } else {
-                ap / rp
-            }
-            .max(1e-12);
+            // The age at which the first of the two factors of the integrand turns.
+            let char_scale = (1.0 / continuous_discount_rate).min(ap / (rp + 1.0));
             let mut sum = 0.0;
-            let mut lo = 0.0;
-            let mut step = char_scale.min(t_cap);
-            while lo < t_cap {
-                let hi = if lo + 1.5 * step >= t_cap {
-                    t_cap
-                } else {
-                    lo + step
-                };
-                let len = hi - lo;
-                for (&u, &wu) in u_n.iter().zip(u_w.iter()) {
-                    let tau = lo + len * u;
-                    let disc = if continuous_discount_rate > 0.0 {
-                        let dt = continuous_discount_rate * tau;
-                        if dt > 745.0 {
-                            continue;
-                        }
-                        (-dt).exp()
-                    } else {
-                        1.0
-                    };
-                    let inner =
-                        eval_beta_power_expectation(p_qp, q_qp, rp + 1.0, tau / ap, &qp_n, &qp_w);
-                    sum += len * wu * disc * inner;
-                }
-                if hi >= t_cap {
-                    break;
-                }
-                lo = hi;
-                step = (step * 2.0).max(1e-12);
+            for (tau, weight) in finite_ages(t_end, char_scale, continuous_discount_rate, 24)? {
+                sum += weight
+                    * eval_beta_power_expectation(p_qp, q_qp, rp + 1.0, tau / ap, &qp_n, &qp_w);
             }
             sum
         }
         None => discounted_survival_integral(rp, ap, p_qp, q_qp, continuous_discount_rate, 32)?,
     };
 
-    let res = p_t * (rp / ap) * integral;
+    let res = active_purchases(left, (rp, ap), integral);
     if !res.is_finite() || res < 0.0 {
         return Err(Error::out_of_range(
             "MBG/NBD discounted expected purchases overflowed binary64.",
@@ -1873,11 +2386,14 @@ pub(crate) fn discounted_survival_integral(
 }
 
 /// Undiscounted expected number of future purchases under MBG/NBD over `(T, T + horizon]`
-/// (Batislam, Denizel, and Filiztekin 2007, not opened; Wagner and Hoppe 2008, not opened).
+/// (Wagner and Hoppe 2008, Eq. (2), p. 225, which corrects Batislam, Denizel, and Filiztekin 2007,
+/// p. 209).
 ///
 /// Evaluated via the numerical quadrature described in [`mbgnbd_discounted_expected_purchases`],
 /// which carries no stated error bound. Its relative error grows when the horizon is thousands
 /// of times `alpha + T` and a Beta shape is small.
+///
+/// Each customer must keep buying at the same rate as before, without a season, a price change or a campaign ahead.
 ///
 /// # Errors
 ///
@@ -1898,6 +2414,8 @@ pub fn mbgnbd_expected_purchases(
 /// under the MBG/NBD model. The quadrature carries no stated error bound, and its relative
 /// error grows when the horizon is thousands of times `alpha + T` and a Beta shape is small.
 ///
+/// Each customer must keep buying at the same rate as before, without a season, a price change or a campaign ahead.
+///
 /// # Errors
 ///
 /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `params` or `history`
@@ -1916,7 +2434,7 @@ pub fn mbgnbd_predict(
         return Err(Error::invalid("horizon must be finite and nonnegative."));
     }
     let (li, la) = mbgnbd_log_components(params, history)?;
-    let p_t = logistic_active(li, la);
+    let p_t = active(li - la);
     let p_h = mbgnbd_probability_active(params, history, horizon)?;
     let ey = mbgnbd_expected_purchases(params, history, horizon)?;
     Ok(MbgNbdPrediction {
@@ -1927,7 +2445,12 @@ pub fn mbgnbd_predict(
 }
 
 /// Fits the four-parameter MBG/NBD model by bounded multi-start maximum likelihood estimation.
-/// The fit can move in its last digits with the order of the rows.
+/// The fit can move in its last digits with the order of the rows. A second search starts near the limits of the model:
+/// customers who all buy alike or hardly at all, and dropout that never comes, is alike for all, or takes some customers
+/// at once. The higher end wins. A still higher point can remain, mostly near such a limit.
+///
+/// The last purchase is [compared as stored](crate#numbers-as-stored) with the end of the
+/// observation.
 ///
 /// # Errors
 ///
@@ -1935,10 +2458,24 @@ pub fn mbgnbd_predict(
 /// any history fails validation, or total observation weight is zero or nonfinite;
 /// [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit) if `histories.len()` exceeds
 /// [`MAX_FIT_ROWS`]; [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if no
-/// weighted history has repeat purchases; [`ErrorKind::SearchFailed`](crate::ErrorKind::SearchFailed)
+/// weighted history has two or more repeat purchases, or one before the end of the observation (the likelihood then
+/// depends on `u_p` and `v_p` at most through `u_p / v_p`, and the forecast on both); [`ErrorKind::SearchFailed`](crate::ErrorKind::SearchFailed)
 /// if optimization fails to find a finite log-likelihood; or
 /// [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if total log-likelihood overflows.
 pub fn fit_mbgnbd(histories: &[MbgNbdHistory]) -> Result<MbgNbdFit, Error> {
+    search_mbgnbd(histories, false)
+}
+
+/// [`fit_mbgnbd`], or only its first search when the point is a start of [`fit`]. That start needs no second search and
+/// need not be the only one that fits.
+///
+/// The identification rule (derived here): every purchase is an occasion to drop out, the first one included. `u_p` and
+/// `v_p` enter the likelihood of `x` repeat purchases through the mean over `q ~ Beta(u_p, v_p)` of `(1 - q)^(x + 1)`,
+/// active, and of `q (1 - q)^x`, lost at the last purchase. For `x = 0` they are `v_p / (u_p + v_p)` and
+/// `u_p / (u_p + v_p)`. For `x = 1` and a last purchase at the end of the observation the time factors of the two are
+/// the same, and they add up to the mean of `1 - q`. Any other customer brings in a mean of a second power of `q`,
+/// which changes with `u_p + v_p` at the same `u_p / v_p`.
+fn search_mbgnbd(histories: &[MbgNbdHistory], is_warm_start: bool) -> Result<MbgNbdFit, Error> {
     if histories.is_empty() {
         return Err(Error::invalid("histories must not be empty."));
     }
@@ -1972,6 +2509,20 @@ pub fn fit_mbgnbd(histories: &[MbgNbdHistory]) -> Result<MbgNbdFit, Error> {
             "MBG/NBD fit requires at least one positive-weight customer with repeat_purchases > 0.",
         ));
     }
+    // A weight that disappears beside the total does not count.
+    let is_identified = (histories.iter())
+        .filter(|h| h.weight / total_weight > 0.0)
+        .any(|h| {
+            h.repeat_purchases >= 2
+                || (h.repeat_purchases == 1 && h.last_repeat_age < h.observed_age)
+        });
+    if !is_warm_start && !is_identified {
+        return Err(Error::not_identified(
+            "MBG/NBD: no customer has two or more repeat purchases, or one before the end of the observation, so the \
+             likelihood depends on u_p and v_p at most through u_p / v_p; other values of u_p + v_p fit equally well and \
+             forecast something else.",
+        ));
+    }
 
     let scale = (sum_t / total_weight).max(1e-12);
     let scaled: Vec<MbgNbdHistory> = histories
@@ -1985,9 +2536,8 @@ pub fn fit_mbgnbd(histories: &[MbgNbdHistory]) -> Result<MbgNbdFit, Error> {
         })
         .collect();
 
-    let mut total_evals = 0usize;
-    let mut eval_nll = |theta: [f64; 4]| -> f64 {
-        total_evals += 1;
+    let (counts, count_of) = distinct(&scaled, |h| h.repeat_purchases);
+    let eval_nll = |theta: [f64; 4]| -> f64 {
         if theta
             .iter()
             .any(|&v| !v.is_finite() || !(LOG_PARAM_MIN..=LOG_PARAM_MAX).contains(&v))
@@ -2000,20 +2550,19 @@ pub fn fit_mbgnbd(histories: &[MbgNbdHistory]) -> Result<MbgNbdFit, Error> {
             u_p: theta[2].exp(),
             v_p: theta[3].exp(),
         };
-        let mut nll = 0.0;
-        for h in &scaled {
-            match mbgnbd_log_components(&p, h) {
-                Ok((li, la)) => {
-                    let ll = log_sum_exp(li, la);
-                    if !ll.is_finite() {
-                        return f64::INFINITY;
-                    }
-                    nll -= h.weight * ll;
-                }
-                Err(_) => return f64::INFINITY,
-            }
-        }
-        if nll.is_finite() { nll } else { f64::INFINITY }
+        let k = MbgNbdConstants::new(&p);
+        let mut terms = Vec::with_capacity(counts.len());
+        parallel::fold(
+            counts.len(),
+            COUNT_COST,
+            |i| MbgNbdCountTerms::new(&p, &k, counts[i].repeat_purchases),
+            |_, c| terms.push(c),
+        );
+        mean_nll(
+            scaled.len(),
+            |i| mbgnbd_log_components_at(&p, &terms[count_of[i]], &scaled[i]),
+            |i| scaled[i].weight,
+        )
     };
 
     let starts: [[f64; 4]; 3] = [
@@ -2021,9 +2570,14 @@ pub fn fit_mbgnbd(histories: &[MbgNbdHistory]) -> Result<MbgNbdFit, Error> {
         [-0.7, -0.5, 0.2, 1.5],
         [0.7, 0.7, -1.2, 0.3],
     ];
-    let (sol1, _) = minimize_counted(&starts, (LOG_PARAM_MIN, LOG_PARAM_MAX), &mut eval_nll);
-    let (sol2, _) = minimize_counted(&[sol1.x], (LOG_PARAM_MIN, LOG_PARAM_MAX), &mut eval_nll);
-    let sol = if sol2.cost <= sol1.cost { sol2 } else { sol1 };
+    // The mean observed age is 1 here, so this is ln of the purchases per unit of time.
+    let ln_rate = (scaled.iter())
+        .map(|h| h.weight * f64::from(h.repeat_purchases))
+        .sum::<f64>()
+        .ln();
+    let limits = mbgnbd_limit_starts(ln_rate);
+    let limits = if is_warm_start { &[][..] } else { &limits[..] };
+    let (sol, total_evals) = search_limits(&starts, limits, scaled.len(), eval_nll);
 
     if !sol.cost.is_finite() {
         return Err(Error::search_failed(
@@ -2053,6 +2607,79 @@ pub fn fit_mbgnbd(histories: &[MbgNbdHistory]) -> Result<MbgNbdFit, Error> {
         converged: best_conv,
     })
 }
+
+/// Starts near the limits of the model with complaints. Each takes `start`, which comes from the data, and moves one or
+/// two of its laws to a limit at the same mean: the purchase rates alike, dropout alike, never or for a share at once,
+/// after a purchase and after a complaint, and the complaint probabilities and rates alike.
+fn complaint_limit_starts(start: &[f64; 10]) -> [[f64; 10]; 10] {
+    let alike = |t: &mut [f64; 10], i: usize| {
+        let lift = 5.0 - t[i].min(t[i + 1]);
+        t[i] += lift;
+        t[i + 1] += lift;
+    };
+    let set = |t: &mut [f64; 10], i: usize, shapes: [f64; 2]| t[i..i + 2].copy_from_slice(&shapes);
+    let (never, share, few, most) = ([-4.0, 1.0], [-3.0, -2.5], [-6.0, -4.0], [2.0, -1.0]);
+    std::array::from_fn(|i| {
+        let mut t = *start;
+        match i {
+            0 => alike(&mut t, 0),
+            1 => {
+                set(&mut t, 2, never);
+                set(&mut t, 8, share);
+            }
+            2 => {
+                set(&mut t, 2, share);
+                set(&mut t, 8, never);
+            }
+            3 => {
+                alike(&mut t, 0);
+                set(&mut t, 8, most);
+            }
+            4 => {
+                alike(&mut t, 2);
+                alike(&mut t, 8);
+            }
+            5 => {
+                alike(&mut t, 4);
+                alike(&mut t, 6);
+            }
+            6 => {
+                set(&mut t, 2, never);
+                set(&mut t, 8, never);
+            }
+            7 => {
+                set(&mut t, 2, most);
+                set(&mut t, 8, share);
+            }
+            8 => set(&mut t, 2, few),
+            _ => set(&mut t, 8, few),
+        }
+        t.map(|v| v.clamp(LOG_PARAM_MIN + 0.1, LOG_PARAM_MAX - 0.1))
+    })
+}
+
+/// Starts near the limits of the MBG/NBD model, for a mean purchase rate `e^ln_rate`: each limit of the purchase rates
+/// (most customers hardly buying, or all alike) with each limit of the dropout (nobody quits, everybody alike, a large or small share
+/// that quits at once, nearly all quit).
+fn mbgnbd_limit_starts(ln_rate: f64) -> [[f64; 4]; 15] {
+    const SPREADS: [f64; 3] = [-1.5, 1.0, 5.0];
+    const DROPOUTS: [[f64; 2]; 5] = [
+        [-4.0, 1.0],
+        [3.0, 4.0],
+        [-3.0, -2.5],
+        [-6.0, -4.0],
+        [2.0, -1.0],
+    ];
+    std::array::from_fn(|i| {
+        let (ln_r, [ln_u, ln_v]) = (SPREADS[i / 5], DROPOUTS[i % 5]);
+        [ln_r, ln_r - ln_rate, ln_u, ln_v]
+            .map(|v| v.clamp(LOG_PARAM_MIN + 0.1, LOG_PARAM_MAX - 0.1))
+    })
+}
+
+#[cfg(all(test, repository_tests))]
+#[path = "../tests/support/bgnbd_complaints_age_checks.rs"]
+mod age_checks;
 
 #[cfg(test)]
 mod tests {

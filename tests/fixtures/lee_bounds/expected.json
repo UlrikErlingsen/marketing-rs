@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "method": "lee_bounds",
+  "source": "Lee (2008 WP), Sec. 3.1 Prop. 1a & Sec. 4.1 eq. (6); Semenova (2025), Sec. 2.1",
+  "cases": [
+    {
+      "name": "worked_selective_response_distinct_4_vs_3",
+      "treatment_invited": 5,
+      "treatment_outcomes": [
+        2.0,
+        4.0,
+        6.0,
+        8.0
+      ],
+      "control_invited": 5,
+      "control_outcomes": [
+        2.0,
+        4.0,
+        6.0
+      ],
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "treatment_invited": 5,
+        "treatment_responded": 4,
+        "control_invited": 5,
+        "control_responded": 3,
+        "treatment_response_rate": 0.8,
+        "control_response_rate": 0.6,
+        "trimmed_arm": "Treatment",
+        "p_0": 0.25,
+        "retained_share": 0.75,
+        "trimmed_arm_lower_mean": 4.0,
+        "trimmed_arm_upper_mean": 6.0,
+        "untrimmed_arm_mean": 4.0,
+        "lower_bound": 0.0,
+        "upper_bound": 2.0
+      }
+    },
+    {
+      "name": "heavy_tie_at_cutoff_upper_lower_sharpness",
+      "treatment_invited": 5,
+      "treatment_outcomes": [
+        8.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "control_invited": 5,
+      "control_outcomes": [
+        2.0,
+        4.0,
+        6.0
+      ],
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "treatment_invited": 5,
+        "treatment_responded": 4,
+        "control_invited": 5,
+        "control_responded": 3,
+        "treatment_response_rate": 0.8,
+        "control_response_rate": 0.6,
+        "trimmed_arm": "Treatment",
+        "p_0": 0.25,
+        "retained_share": 0.75,
+        "trimmed_arm_lower_mean": 2.0,
+        "trimmed_arm_upper_mean": 4.0,
+        "untrimmed_arm_mean": 4.0,
+        "lower_bound": -2.0,
+        "upper_bound": 0.0
+      }
+    },
+    {
+      "name": "all_tied_cutoff_and_fractional_keep_mass",
+      "treatment_invited": 10,
+      "treatment_outcomes": [
+        1.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        5.0,
+        9.0
+      ],
+      "control_invited": 8,
+      "control_outcomes": [
+        3.0,
+        5.0
+      ],
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "treatment_invited": 10,
+        "treatment_responded": 7,
+        "control_invited": 8,
+        "control_responded": 2,
+        "treatment_response_rate": 0.7,
+        "control_response_rate": 0.25,
+        "trimmed_arm": "Treatment",
+        "p_0": 0.6428571428571429,
+        "retained_share": 0.35714285714285715,
+        "trimmed_arm_lower_mean": 3.4,
+        "trimmed_arm_upper_mean": 6.6,
+        "untrimmed_arm_mean": 4.0,
+        "lower_bound": -0.6,
+        "upper_bound": 2.6
+      }
+    },
+    {
+      "name": "reverse_selection_control_trimmed",
+      "treatment_invited": 10,
+      "treatment_outcomes": [
+        10.0,
+        12.0,
+        14.0,
+        16.0
+      ],
+      "control_invited": 10,
+      "control_outcomes": [
+        4.0,
+        6.0,
+        6.0,
+        8.0,
+        12.0,
+        16.0
+      ],
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "treatment_invited": 10,
+        "treatment_responded": 4,
+        "control_invited": 10,
+        "control_responded": 6,
+        "treatment_response_rate": 0.4,
+        "control_response_rate": 0.6,
+        "trimmed_arm": "Control",
+        "p_0": 0.3333333333333333,
+        "retained_share": 0.6666666666666666,
+        "trimmed_arm_lower_mean": 6.0,
+        "trimmed_arm_upper_mean": 10.5,
+        "untrimmed_arm_mean": 13.0,
+        "lower_bound": 2.5,
+        "upper_bound": 7.0
+      }
+    },
+    {
+      "name": "control_trimmed_by_a_fraction_of_a_respondent",
+      "treatment_invited": 7,
+      "treatment_outcomes": [
+        3.0,
+        11.0,
+        4.0
+      ],
+      "control_invited": 6,
+      "control_outcomes": [
+        9.0,
+        -2.0,
+        5.0,
+        14.0,
+        1.0
+      ],
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "treatment_invited": 7,
+        "treatment_responded": 3,
+        "control_invited": 6,
+        "control_responded": 5,
+        "treatment_response_rate": 0.42857142857142855,
+        "control_response_rate": 0.8333333333333334,
+        "trimmed_arm": "Control",
+        "p_0": 0.4857142857142857,
+        "retained_share": 0.5142857142857142,
+        "trimmed_arm_lower_mean": 0.7222222222222222,
+        "trimmed_arm_upper_mean": 10.055555555555555,
+        "untrimmed_arm_mean": 6.0,
+        "lower_bound": -4.055555555555555,
+        "upper_bound": 5.277777777777778
+      }
+    },
+    {
+      "name": "equal_response_rates_zero_trimming",
+      "treatment_invited": 4,
+      "treatment_outcomes": [
+        10.0,
+        14.0,
+        18.0
+      ],
+      "control_invited": 4,
+      "control_outcomes": [
+        8.0,
+        10.0,
+        12.0
+      ],
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "treatment_invited": 4,
+        "treatment_responded": 3,
+        "control_invited": 4,
+        "control_responded": 3,
+        "treatment_response_rate": 0.75,
+        "control_response_rate": 0.75,
+        "trimmed_arm": "None",
+        "p_0": 0.0,
+        "retained_share": 1.0,
+        "trimmed_arm_lower_mean": 14.0,
+        "trimmed_arm_upper_mean": 14.0,
+        "untrimmed_arm_mean": 10.0,
+        "lower_bound": 4.0,
+        "upper_bound": 4.0
+      }
+    },
+    {
+      "name": "empty_control_respondents_not_identified",
+      "treatment_invited": 5,
+      "treatment_outcomes": [
+        2.0,
+        4.0
+      ],
+      "control_invited": 5,
+      "control_outcomes": [],
+      "expected_status": "not_identified",
+      "expected": {
+        "status": "not_identified"
+      }
+    }
+  ],
+  "payload_sha256": "1dce9450b7a83d596ef366f484db4299c19ca802c5f63d993c32b211b9351af5"
+}

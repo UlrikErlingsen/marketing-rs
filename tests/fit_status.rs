@@ -67,8 +67,8 @@ fn only_an_interior_maximum_is_interior_and_only_it_and_the_limits_are_qualified
 
 /// The refusal of the checked forecast of a fit whose status is `NotIdentified`, as `CHANGELOG.md` quotes it.
 const NOT_IDENTIFIED: &str = "The BG/NBD fit is not identified: no history that the fit counts has three or more \
-     repeat purchases, or two with the last before the end of its observation, so the data fix only a / b and not \
-     a + b; no forecast is available.";
+     repeat purchases, or two with the last before the end of its observation, so the likelihood depends \
+     on a and b at most through a / b, which leaves a + b open; no forecast is available.";
 
 /// The contract on one returned fit: `converged` is the status `InteriorMaximum`, a covariance comes only with it,
 /// and the checked forecast answers exactly when the status is qualified, with a warning exactly at a model limit.

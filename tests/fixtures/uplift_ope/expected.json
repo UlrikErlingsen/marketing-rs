@@ -1,0 +1,322 @@
+{
+  "fractional_cases": [
+    {
+      "budget": 4.0,
+      "costs": [
+        2.0,
+        3.0,
+        2.0,
+        1.0
+      ],
+      "expected": {
+        "expected_cost": 4.0,
+        "expected_uplift": 16.0,
+        "marginal_ratio": 3.0,
+        "probabilities": [
+          1.0,
+          0.6666666666666666,
+          0.0,
+          0.0
+        ]
+      },
+      "name": "fractional_splits_marginal_unit",
+      "uplifts": [
+        10.0,
+        9.0,
+        4.0,
+        -3.0
+      ]
+    },
+    {
+      "budget": 3.0,
+      "costs": [
+        2.0,
+        3.0,
+        1.0
+      ],
+      "expected": {
+        "expected_cost": 3.0,
+        "expected_uplift": 9.0,
+        "marginal_ratio": 3.0,
+        "probabilities": [
+          0.6,
+          0.6,
+          0.0
+        ]
+      },
+      "name": "fractional_tie_symmetric_split",
+      "uplifts": [
+        6.0,
+        9.0,
+        2.0
+      ]
+    },
+    {
+      "budget": 2.0,
+      "costs": [
+        2.0,
+        3.0,
+        2.0
+      ],
+      "expected": {
+        "expected_cost": 2.0,
+        "expected_uplift": 10.0,
+        "marginal_ratio": 3.0,
+        "probabilities": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      "name": "fractional_exact_group_boundary_with_unfunded_tail",
+      "uplifts": [
+        10.0,
+        9.0,
+        4.0
+      ]
+    },
+    {
+      "budget": 0.0,
+      "costs": [
+        2.0,
+        3.0,
+        0.0
+      ],
+      "expected": {
+        "expected_cost": 0.0,
+        "expected_uplift": 2.5,
+        "marginal_ratio": 5.0,
+        "probabilities": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "fractional_zero_budget_with_unfunded_positive_items",
+      "uplifts": [
+        10.0,
+        9.0,
+        2.5
+      ]
+    }
+  ],
+  "knapsack_cases": [
+    {
+      "budget": 43,
+      "costs": [
+        23,
+        31,
+        19,
+        7
+      ],
+      "expected": {
+        "remaining_budget": 1,
+        "selected_indices": [
+          0,
+          2
+        ],
+        "total_cost": 42,
+        "total_uplift": 48.18
+      },
+      "name": "best_ratio_blocks_a_better_pair",
+      "uplifts": [
+        26.47,
+        37.91,
+        21.71,
+        -1.63
+      ]
+    },
+    {
+      "budget": 0,
+      "costs": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "expected": {
+        "remaining_budget": 0,
+        "selected_indices": [
+          2
+        ],
+        "total_cost": 0,
+        "total_uplift": 2.5
+      },
+      "name": "zero_budget_takes_only_zero_cost_positive_uplift",
+      "uplifts": [
+        5.0,
+        -1.0,
+        2.5,
+        -0.5
+      ]
+    },
+    {
+      "budget": 9,
+      "costs": [
+        3,
+        2,
+        5,
+        4,
+        1,
+        1
+      ],
+      "expected": {
+        "remaining_budget": 0,
+        "selected_indices": [
+          0,
+          1,
+          3
+        ],
+        "total_cost": 9,
+        "total_uplift": 37.0
+      },
+      "name": "six_candidates_mixed_costs",
+      "uplifts": [
+        12.0,
+        10.0,
+        20.0,
+        15.0,
+        4.0,
+        -3.0
+      ]
+    }
+  ],
+  "method": "targeting::budgeted_uplift_and_ope",
+  "ope_cases": [
+    {
+      "expected": {
+        "dm_value": null,
+        "dr_std_error": null,
+        "dr_value": null,
+        "effective_sample_size": 2.0,
+        "ips_std_error": 3.8297084310253524,
+        "ips_value": 6.0,
+        "matched_count": 2,
+        "n_observations": 4
+      },
+      "name": "holdout_ips_high_only_policy",
+      "observations": [
+        {
+          "logged_action": 1,
+          "outcome": 8.0,
+          "policy_action": 1,
+          "predicted_logged_outcome": null,
+          "predicted_policy_outcome": null,
+          "propensity": 0.5
+        },
+        {
+          "logged_action": 0,
+          "outcome": 3.0,
+          "policy_action": 1,
+          "predicted_logged_outcome": null,
+          "predicted_policy_outcome": null,
+          "propensity": 0.5
+        },
+        {
+          "logged_action": 1,
+          "outcome": 3.0,
+          "policy_action": 0,
+          "predicted_logged_outcome": null,
+          "predicted_policy_outcome": null,
+          "propensity": 0.5
+        },
+        {
+          "logged_action": 0,
+          "outcome": 4.0,
+          "policy_action": 0,
+          "predicted_logged_outcome": null,
+          "predicted_policy_outcome": null,
+          "propensity": 0.5
+        }
+      ]
+    },
+    {
+      "expected": {
+        "dm_value": 7.14,
+        "dr_std_error": 1.2452621321544222,
+        "dr_value": 8.103333333333333,
+        "effective_sample_size": 2.8290993071593533,
+        "ips_std_error": 4.963869458396343,
+        "ips_value": 10.2,
+        "matched_count": 3,
+        "n_observations": 5
+      },
+      "name": "holdout_doubly_robust_with_outcome_model",
+      "observations": [
+        {
+          "logged_action": 1,
+          "outcome": 10.0,
+          "policy_action": 1,
+          "predicted_logged_outcome": 8.5,
+          "predicted_policy_outcome": 8.5,
+          "propensity": 0.4
+        },
+        {
+          "logged_action": 0,
+          "outcome": 3.0,
+          "policy_action": 1,
+          "predicted_logged_outcome": 3.5,
+          "predicted_policy_outcome": 8.0,
+          "propensity": 0.6
+        },
+        {
+          "logged_action": 1,
+          "outcome": 4.0,
+          "policy_action": 0,
+          "predicted_logged_outcome": 4.5,
+          "predicted_policy_outcome": 5.0,
+          "propensity": 0.25
+        },
+        {
+          "logged_action": 0,
+          "outcome": 6.0,
+          "policy_action": 0,
+          "predicted_logged_outcome": 5.2,
+          "predicted_policy_outcome": 5.2,
+          "propensity": 0.75
+        },
+        {
+          "logged_action": 1,
+          "outcome": 9.0,
+          "policy_action": 1,
+          "predicted_logged_outcome": 9.0,
+          "predicted_policy_outcome": 9.0,
+          "propensity": 0.5
+        }
+      ]
+    },
+    {
+      "expected": {
+        "dm_value": 7.0,
+        "dr_std_error": null,
+        "dr_value": null,
+        "effective_sample_size": 0.0,
+        "ips_std_error": null,
+        "ips_value": null,
+        "matched_count": 0,
+        "n_observations": 2
+      },
+      "name": "holdout_zero_matched_actions_omits_se",
+      "observations": [
+        {
+          "logged_action": 0,
+          "outcome": 12.0,
+          "policy_action": 1,
+          "predicted_logged_outcome": 4.0,
+          "predicted_policy_outcome": 8.0,
+          "propensity": 0.5
+        },
+        {
+          "logged_action": 1,
+          "outcome": 7.0,
+          "policy_action": 0,
+          "predicted_logged_outcome": 5.0,
+          "predicted_policy_outcome": 6.0,
+          "propensity": 0.5
+        }
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "source": "Luedtke and van der Laan (2016), Int. J. Biostat. 12(1), 283-303 (eqs. 1-4, Thms. 1-2); Dudik, Langford, and Li (2011), ICML, pp. 1097-1104 (Sec. 2.1, eq. 1)"
+}

@@ -1,6 +1,6 @@
 [package]
 name = "marketing"
-version = "0.4.1"
+version = "0.5.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT OR Apache-2.0"
@@ -24,6 +24,8 @@ serde = { version = "1", features = ["derive"], optional = true }
 [features]
 # Serialize and Deserialize on many, not all, parameter, history, result and configuration types, and Serialize only on six model fits and the types that describe them. Off by default.
 serde = ["dep:serde"]
+# Fit the customer models, and compute the purchase forecasts of bgnbd_complaints, on several threads of the standard library. The answers do not change, only the time. Off by default.
+parallel = []
 
 [dev-dependencies]
 proptest = { version = "1.12.0", default-features = false, features = ["std"] }
@@ -36,4 +38,4 @@ num-rational = "0.4.2"
 num-traits = "0.2.19"
 
 [lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(repository_tests)'] }
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(repository_tests)', 'cfg(kani)'] }

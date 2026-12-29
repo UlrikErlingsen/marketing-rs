@@ -25,8 +25,11 @@
 //!   - L. J. Cronbach (1951), "Coefficient alpha and the internal structure of tests",
 //!     *Psychometrika* 16(3), 297-334. <https://doi.org/10.1007/BF02310555>.
 //! - McDonald's omega total:
-//!   - R. P. McDonald (1999, not opened), *Test Theory: A Unified Treatment*, Lawrence Erlbaum Associates,
-//!     Mahwah, NJ.
+//!   - R. P. McDonald (1999), *Test Theory: A Unified Treatment*, Lawrence Erlbaum Associates,
+//!     Mahwah, NJ. Coefficient omega of a homogeneous test is Eq. (6.20b) in Chapter 6: the squared
+//!     sum of the loadings, divided by itself plus the sum of the unique variances. The book fits the
+//!     item covariances by unweighted least squares. This crate extracts one factor from the
+//!     correlations and rescales it by the item standard deviations.
 //! - Bartlett's test of sphericity:
 //!   - M. S. Bartlett (1950, not opened), "Tests of significance in factor analysis", *British Journal of
 //!     Psychology (Statistical Section)* 3(2), 77-85.
@@ -45,8 +48,10 @@
 //! - Principal axis factoring and regression factor scores:
 //!   - G. H. Thomson (1951, not opened), *The Factorial Analysis of Human Ability*, 5th ed., University of
 //!     London Press, London.
-//!   - H. H. Harman (1976, not opened), *Modern Factor Analysis*, 3rd ed., University of Chicago Press,
-//!     Chicago.
+//!   - H. H. Harman (1967), *Modern Factor Analysis*, 2nd ed., revised, University of Chicago Press,
+//!     Chicago. Principal factors from the correlation matrix with communalities on its diagonal:
+//!     Section 8.3, pp. 139-143. Regression estimates of uncorrelated factors, `A' R^{-1} Z`:
+//!     Eq. (16.21), p. 352.
 //!
 //! # Conventions
 //!
@@ -54,27 +59,38 @@
 //!   denominator `n - 1` (`ddof = 1`).
 //! - Symmetric eigendecomposition uses cyclic Jacobi rotations with Rutishauser updates,
 //!   sorted in descending algebraic eigenvalue order. Each eigenvector and factor loading column
-//!   uses the deterministic sign convention that its largest-magnitude entry (ties broken by
-//!   lowest item index) is positive.
+//!   has one sign: entries within one millionth of the largest count as equally large, and the first
+//!   of them is positive. A mirrored column says the same.
 //! - Under [`Rotation::Varimax`], Kaiser (1958) row normalization divides each non-zero loading
 //!   row by `sqrt(h_j^2)` before planar Givens rotations, de-normalizes back via `L = L_unrot T`,
-//!   sorts columns in descending order of variance explained (`sum_j L[j][k]^2`, ties broken by
-//!   original factor index), and multiplies each column of `L` and the matching column of `T` by
-//!   the sign that makes the largest-magnitude entry of the `L` column positive, so that
+//!   sorts columns in descending order of variance explained (`sum_j L[j][k]^2`), and multiplies
+//!   each column of `L` and the matching column of `T` by
+//!   the sign that the same rule gives the `L` column, so that
 //!   `L = L_unrot T` still holds up to rounding. A column of `T` can therefore have a negative
-//!   largest entry.
+//!   largest entry. Factors within one millionth of the largest variance among them count as equal. Their order is
+//!   that of the item that decides the sign. When that is the same item too, they stay as the rotation left them,
+//!   and rounding can choose.
+//! - Where eigenvalues are equal, the data do not fix the axes, and another order of the rows can give others.
+//! - Principal Axis Factoring runs from three starts: the squared multiple correlations and two starts beside them, up to
+//!   `5e-8` away. When these do not end at the same communalities, rounding would choose between two answers, and
+//!   [`exploratory_factor_analysis`] refuses. This happens with few answers on a short scale, where correlations tie.
 //! - In [`scale_reliability`], McDonald's omega total extracts 1-factor loadings `lambda` from
 //!   the sample correlation matrix `R` via iterated Principal Axis Factoring (initializing
-//!   communalities to squared multiple correlations when `R` is positive definite, or to the
-//!   maximum absolute off-diagonal correlation per item otherwise). Standardized omega is
-//!   `(sum_j lambda_j)^2 / ((sum_j lambda_j)^2 + sum_j (1 - lambda_j^2))`, and covariance-scale
-//!   omega rescales loadings by item standard deviations `s_j lambda_j` with unique variances
-//!   `s_j^2 (1 - lambda_j^2)`. If the 1-factor extraction encounters a Heywood case
-//!   (`h_j^2 >= 1.0`), a negative leading eigenvalue, or fails to converge, both omega fields are
-//!   `None` while the Cronbach diagnostics are still returned.
+//!   communalities to squared multiple correlations when `R` can be inverted accurately, or to the maximum
+//!   absolute off-diagonal correlation per item otherwise). Standardized omega is `(sum_j lambda_j)^2 / ((sum_j
+//!   lambda_j)^2 + sum_j (1 - lambda_j^2))`, and covariance-scale omega rescales loadings by item standard
+//!   deviations `s_j lambda_j` with unique variances `s_j^2 (1 - lambda_j^2)`. If the 1-factor extraction
+//!   encounters a Heywood case (`h_j^2` of one, within `1e-6`), a negative leading eigenvalue, or fails to
+//!   converge, both omega fields are `None` while the Cronbach diagnostics are still returned. They are also
+//!   `None` when rounding would choose between two answers: one of two starts beside this one, up to `5e-8`
+//!   away, ends at another omega or at none. With fewer than three items that have a loading, many pairs of
+//!   loadings fit equally well. The search starts the two items equal and they stay equal in size, so the omega
+//!   of a two-item scale is the one for loadings of equal size.
 //! - In [`factor_adequacy`], if an item has zero correlation with every other item so that both
 //!   `sum_{j != i} r_{ij}^2` and `sum_{j != i} q_{ij}^2` are zero, its per-item MSA is reported
 //!   as `0.0` (and overall KMO is `0.0` when `R = I`).
+//! - A sample correlation that is within `1e-12` of zero, or that the rounding of the ratings as they were typed
+//!   explains, counts as zero.
 //! - All positive-definite correlation matrix inversions and log-determinants use the crate's
 //!   checked Cholesky solver (maximum order [`MAX_ITEMS`] = 64, maximum scaled condition number
 //!   `1e10`).
@@ -147,6 +163,10 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+use crate::bgbb::dd::{self, Dd};
+use crate::close_fit;
+use crate::exact_sum::{ExactSum, exact_mean, mean_rest, power_of_two_below, storage_rounding};
+use crate::products::{self, Products, RowSum, row_sum};
 use crate::{Error, cholesky};
 
 /// Maximum number of survey items for factor analysis, matching the crate's Cholesky solver
@@ -174,10 +194,11 @@ pub struct ScaleReliability {
     /// Standardized Cronbach's alpha computed from the mean inter-item correlation `r_bar`:
     /// `(p * r_bar) / (1 + (p - 1) * r_bar)`.
     pub standardized_alpha: f64,
-    /// McDonald's omega total (`omega_t`, McDonald 1999, not opened) on the item covariance scale, from a
+    /// McDonald's omega total (`omega_t`, McDonald 1999, Eq. (6.20b)) on the item covariance scale, from a
     /// 1-factor Principal Axis Factoring extraction rescaled by item standard deviations, or
     /// `None` if the 1-factor extraction encounters a Heywood case, a negative leading
-    /// eigenvalue, or fails to converge.
+    /// eigenvalue, or fails to converge, or if rounding would choose between two
+    /// answers. The omega of a two-item scale is the one for loadings of equal size.
     pub omega_total: Option<f64>,
     /// Standardized McDonald's omega total computed directly from the 1-factor Principal Axis
     /// Factoring loadings on the correlation matrix, or `None` under the same conditions as
@@ -350,20 +371,31 @@ impl EfaResult {
 
 /// Compute scale reliability diagnostics for a respondent-by-item rating matrix `data` (`n x p`):
 /// raw and standardized Cronbach's alpha (Cronbach 1951), corrected item-total correlations,
-/// alpha-if-item-deleted, and McDonald's omega total (McDonald 1999, not opened).
+/// alpha-if-item-deleted, and McDonald's omega total (McDonald 1999, Eq. (6.20b)).
+///
+/// The raw and standardized scores keep rounding remainders in their sums of squares.
+/// The same rule applies after dropping an item. This matters when alpha is near zero.
 ///
 /// Requires `n >= 2` respondents, `2 <= p <= 128` items, finite entries, and positive
 /// sample variance for every item, for the composite total score, and for every item-deleted
 /// rest score. Above 64 items the two optional omega estimates are unavailable.
 ///
+/// Whether a total, a rest score or the standardized total varies is decided with exact sums of the ratings as they are
+/// stored. Decimals are stored rounded, so that the exact sums of `1.1 + 8.9` and `1.4 + 8.6` differ by
+/// about `1e-15`, and a rating that was calculated first carries more rounding. Scores count as constant when
+/// they differ by no more than `1e-12` of the ratings in them.
+/// Whole numbers, and fractions such as 0.375, are stored as they are, and any difference between
+/// their sums counts.
+///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `n < 2`, `p < 2`, rows have
-///   unequal lengths, any entry is not finite, or any item has zero variance.
+///   unequal lengths, any entry is not finite, or any item has zero variance. An item
+///   that [only rounding](crate::panel#predictor-precision) moves has none.
 /// - [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit) if `p > 128`.
 /// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if the raw or standardized
 ///   composite total score has zero variance, or if any item-deleted rest score has zero
-///   variance.
+///   variance, as with ratings that share out a fixed total.
 /// - [`ErrorKind::BelowNormal`](crate::ErrorKind::BelowNormal) if any returned item variance or
 ///   the composite total variance is positive yet underflows below `f64::MIN_POSITIVE`.
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if intermediate sums, variances, or
@@ -385,7 +417,7 @@ pub fn scale_reliability<R: AsRef<[f64]>>(data: &[R]) -> Result<ScaleReliability
     // Raw item variances (checked finite and normal) and max_sd-normalized item variances for
     // scale-free dimensionless reliability ratios.
     let mut item_variances = Vec::with_capacity(p);
-    let mut sum_scaled_item_vars = 0.0_f64;
+    let mut sum_scaled_item_vars = RowSum::default();
     for &sd in &stats.std_devs {
         let var = sd * sd;
         if !var.is_finite() {
@@ -398,16 +430,14 @@ pub fn scale_reliability<R: AsRef<[f64]>>(data: &[R]) -> Result<ScaleReliability
         }
         item_variances.push(var);
         let s = sd / max_sd;
-        sum_scaled_item_vars += s * s;
+        sum_scaled_item_vars.add(s * s);
     }
 
+    let sum_scaled_item_vars = sum_scaled_item_vars.total();
     // Centered composite total score per respondent: t_i = sum_j c_{ij}.
     let mut centered_total = vec![0.0_f64; n];
     for (i, t_slot) in centered_total.iter_mut().enumerate() {
-        let mut s = 0.0_f64;
-        for &c in &stats.centered[i] {
-            s += c;
-        }
+        let s = row_sum(stats.centered[i].iter().copied());
         if !s.is_finite() {
             return Err(Error::out_of_range(
                 "composite total score exceeds finite range",
@@ -416,15 +446,20 @@ pub fn scale_reliability<R: AsRef<[f64]>>(data: &[R]) -> Result<ScaleReliability
         *t_slot = s;
     }
 
-    let total_sd = vec_norm(&centered_total) / sqrt_denom;
+    let mut total_sd = vec_norm(&centered_total) / sqrt_denom;
     if !total_sd.is_finite() {
         return Err(Error::out_of_range(
             "composite total standard deviation exceeds finite range",
         ));
     }
-    if total_sd <= (p_f * f64::EPSILON) * max_sd {
+    let sum_sd = row_sum(stats.std_devs.iter().copied());
+    if total_sd <= LOSES_DIGITS * sum_sd {
+        centered_total = exact_scores(data, None)?;
+        total_sd = vec_norm(&centered_total) / sqrt_denom;
+    }
+    if is_constant(data, None) {
         return Err(Error::not_identified(
-            "composite total score has zero variance; Cronbach's alpha is undefined",
+            "composite total score has zero variance up to rounding; Cronbach's alpha is undefined",
         ));
     }
     let total_variance = total_sd * total_sd;
@@ -441,7 +476,9 @@ pub fn scale_reliability<R: AsRef<[f64]>>(data: &[R]) -> Result<ScaleReliability
 
     let total_sd_scaled = total_sd / max_sd;
     let total_var_scaled = total_sd_scaled * total_sd_scaled;
-    let cronbach_alpha = (p_f / (p_f - 1.0)) * (1.0 - sum_scaled_item_vars / total_var_scaled);
+    // The sum of p items varies at most p times as much as the items together, which makes alpha at most 1.
+    let cronbach_alpha =
+        ((p_f / (p_f - 1.0)) * (1.0 - sum_scaled_item_vars / total_var_scaled)).min(1.0);
     if !cronbach_alpha.is_finite() {
         return Err(Error::out_of_range("Cronbach's alpha exceeds finite range"));
     }
@@ -450,31 +487,30 @@ pub fn scale_reliability<R: AsRef<[f64]>>(data: &[R]) -> Result<ScaleReliability
     // (for example, X_1 = -2 X_0 where r_{01} rounds slightly above -1.0).
     let mut z_total = vec![0.0_f64; n];
     for (i, zt_slot) in z_total.iter_mut().enumerate() {
-        let mut s = 0.0_f64;
-        for &zij in &stats.z[i] {
-            s += zij;
-        }
-        *zt_slot = s;
+        *zt_slot = row_sum(stats.z[i].iter().copied());
     }
     let std_total_sd = vec_norm(&z_total) / sqrt_denom;
 
     // Mean off-diagonal correlation r_bar and standardized Cronbach's alpha.
-    let mut off_sum = 0.0_f64;
+    let mut off_sum = RowSum::default();
     for a in 0..p {
         for b in (a + 1)..p {
-            off_sum += stats.corr[a * p + b];
+            off_sum.add(stats.corr[a * p + b]);
         }
     }
+    let off_sum = off_sum.total();
     let n_pairs = (p * (p - 1) / 2) as f64;
     let mean_inter_item_correlation = off_sum / n_pairs;
-    let std_denom = 1.0 + (p_f - 1.0) * mean_inter_item_correlation;
-    let std_floor = p_f * f64::EPSILON;
-    if !std_denom.is_finite() || std_denom <= std_floor || std_total_sd <= std_floor {
+    let mut std_denom = 1.0 + (p_f - 1.0) * mean_inter_item_correlation;
+    if std_denom <= NEARLY_CONSTANT || std_total_sd <= NEARLY_CONSTANT {
+        std_denom = exact_standardized_variance(data, &stats.std_devs)? / p_f;
+    }
+    if !std_denom.is_finite() || std_denom <= 0.0 {
         return Err(Error::not_identified(
             "standardized composite score has zero variance; standardized alpha is undefined",
         ));
     }
-    let standardized_alpha = (p_f * mean_inter_item_correlation) / std_denom;
+    let standardized_alpha = ((p_f * mean_inter_item_correlation) / std_denom).min(1.0);
     if !standardized_alpha.is_finite() {
         return Err(Error::out_of_range(
             "standardized Cronbach's alpha exceeds finite range",
@@ -502,25 +538,30 @@ pub fn scale_reliability<R: AsRef<[f64]>>(data: &[R]) -> Result<ScaleReliability
             }
             *rest_slot = u;
         }
-        let rest_sd = vec_norm(&rest_buf) / sqrt_denom;
+        let mut rest_sd = vec_norm(&rest_buf) / sqrt_denom;
         if !rest_sd.is_finite() {
             return Err(Error::out_of_range(
                 "item-deleted rest standard deviation exceeds finite range",
             ));
         }
         let pm1 = (p - 1) as f64;
-        if rest_sd <= (pm1 * f64::EPSILON) * max_sd_without_j {
+        if rest_sd <= LOSES_DIGITS * sum_sd {
+            rest_buf = exact_scores(data, Some(j))?;
+            rest_sd = vec_norm(&rest_buf) / sqrt_denom;
+        }
+        if is_constant(data, Some(j)) {
             return Err(Error::not_identified(
-                "item-deleted rest score has zero variance; corrected item-total correlation is undefined",
+                "item-deleted rest score has zero variance up to rounding; corrected item-total correlation is undefined",
             ));
         }
 
         // Compute correlation in scaled coordinates to prevent intermediate overflow.
         let item_sd = stats.std_devs[j];
-        let mut r_sum = 0.0_f64;
+        let mut r_sum = RowSum::default();
         for (i, &u) in rest_buf.iter().enumerate() {
-            r_sum += (stats.centered[i][j] / item_sd) * (u / rest_sd);
+            r_sum.add((stats.centered[i][j] / item_sd) * (u / rest_sd));
         }
+        let r_sum = r_sum.total();
         let r_it = (r_sum / denom).clamp(-1.0, 1.0);
         if !r_it.is_finite() {
             return Err(Error::out_of_range(
@@ -532,16 +573,18 @@ pub fn scale_reliability<R: AsRef<[f64]>>(data: &[R]) -> Result<ScaleReliability
         if p == 2 {
             alpha_if_item_deleted.push(None);
         } else {
-            let mut sum_scaled_without_j = 0.0_f64;
+            let mut sum_scaled_without_j = RowSum::default();
             for (k, &sd_k) in stats.std_devs.iter().enumerate() {
                 if k != j {
                     let s = sd_k / max_sd_without_j;
-                    sum_scaled_without_j += s * s;
+                    sum_scaled_without_j.add(s * s);
                 }
             }
+            let sum_scaled_without_j = sum_scaled_without_j.total();
             let rest_sd_scaled = rest_sd / max_sd_without_j;
             let rest_var_scaled = rest_sd_scaled * rest_sd_scaled;
-            let a_del = (pm1 / (pm1 - 1.0)) * (1.0 - sum_scaled_without_j / rest_var_scaled);
+            let a_del =
+                ((pm1 / (pm1 - 1.0)) * (1.0 - sum_scaled_without_j / rest_var_scaled)).min(1.0);
             if !a_del.is_finite() {
                 return Err(Error::out_of_range(
                     "alpha-if-item-deleted exceeds finite range",
@@ -554,7 +597,7 @@ pub fn scale_reliability<R: AsRef<[f64]>>(data: &[R]) -> Result<ScaleReliability
     // The optional one-factor extraction is cubic per iteration. Keep
     // its original order limit while allowing wider reliability tables.
     let (omega_total, omega_total_standardized) = if p <= MAX_ITEMS {
-        compute_omega_total(&stats.corr, &stats.std_devs, max_sd, p)
+        compute_omega_total(&stats, max_sd, p)
     } else {
         (None, None)
     };
@@ -581,10 +624,19 @@ pub fn scale_reliability<R: AsRef<[f64]>>(data: &[R]) -> Result<ScaleReliability
 /// Requires `2 <= p <= MAX_ITEMS`, `n > p` respondents, finite entries, positive variance for
 /// every item, and a positive-definite, well-conditioned sample correlation matrix `R`.
 ///
+/// Bartlett's p-value relies on many respondents and on answers that are not far apart. For five
+/// unrelated items it was below 0.05 in 13 of 100 simulated samples of 6 respondents who answered from
+/// 1 to 5, and in 6 of 100 samples of 10 respondents. For unrelated amounts, where a few are very large, it was still
+/// 13 of 100 with 100 respondents, and also for five items that 5% say yes to: see
+/// [How far to trust a small sample](crate#how-far-to-trust-a-small-sample).
+///
+/// Every respondent has one row: see [Rows that belong together](crate#rows-that-belong-together).
+///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `p < 2`, `n <= p`, rows have
-///   unequal lengths, any entry is not finite, or any item has zero variance.
+///   unequal lengths, any entry is not finite, or any item has zero variance. An item
+///   that [only rounding](crate::panel#predictor-precision) moves has none.
 /// - [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit) if `p > MAX_ITEMS`.
 /// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if the sample correlation
 ///   matrix `R` is singular or not positive definite.
@@ -610,7 +662,7 @@ pub fn factor_adequacy<R: AsRef<[f64]>>(data: &[R]) -> Result<FactorAdequacy, Er
     }
 
     let stats = compute_sample_stats(data, n, p)?;
-    let solver = factor_correlation(p, &stats.corr)?;
+    let solver = factor_correlation(p, &stats.corr_double)?;
     let r_inv = solver.inverse();
 
     // Exact log-determinant ln det(R) = 2 * sum_j ln(L_jj) <= 0 for a correlation matrix.
@@ -698,7 +750,8 @@ pub fn factor_adequacy<R: AsRef<[f64]>>(data: &[R]) -> Result<FactorAdequacy, Er
 
 /// Perform exploratory factor analysis on a respondent-by-item rating matrix `data` (`n x p`),
 /// supporting Principal Components or iterated Principal Axis Factoring extraction and optional
-/// Kaiser (1958) normal Varimax orthogonal rotation.
+/// Kaiser (1958) normal Varimax orthogonal rotation. The rotation starts from the unrotated factors
+/// only: with three or more, another start can reach a slightly higher criterion.
 ///
 /// Requires `2 <= p <= MAX_ITEMS`, `n > p` respondents, finite entries, positive variance for
 /// every item, and a positive-definite, well-conditioned sample correlation matrix `R`.
@@ -706,14 +759,16 @@ pub fn factor_adequacy<R: AsRef<[f64]>>(data: &[R]) -> Result<FactorAdequacy, Er
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `p < 2`, `n <= p`, rows have
-///   unequal lengths, any entry is not finite, any item has zero variance, `config.n_factors` is
+///   unequal lengths, any entry is not finite, any item has zero variance (also when
+///   [only rounding](crate::panel#predictor-precision) moves it), `config.n_factors` is
 ///   `0`, exceeds `p` (or `>= p` under [`ExtractionMethod::PrincipalAxisFactoring`]),
 ///   `config.tolerance` is not finite or `<= 0.0`, or `config.max_iter == 0`.
 /// - [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit) if `p > MAX_ITEMS` or
 ///   `config.max_iter > MAX_EFA_ITERATIONS`.
 /// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if `R` is singular or not
-///   positive definite, if PAF encounters a Heywood case (`h_j^2 >= 1.0`), or if the reduced
-///   correlation matrix has fewer than `config.n_factors` positive eigenvalues.
+///   positive definite, if PAF encounters a Heywood case (`h_j^2` of one, within `1e-6`), if
+///   PAF ends at other communalities from a start close beside this one, or if the reduced correlation matrix has fewer
+///   than `config.n_factors` positive eigenvalues where it ends (`1e-9` of the largest counts as zero).
 /// - [`ErrorKind::BelowNormal`](crate::ErrorKind::BelowNormal) if an item's sample standard
 ///   deviation falls in the subnormal range (`0 < sd < f64::MIN_POSITIVE`).
 /// - [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) if `R` is too
@@ -762,7 +817,7 @@ pub fn exploratory_factor_analysis<R: AsRef<[f64]>>(
     }
 
     let stats = compute_sample_stats(data, n, p)?;
-    let solver = factor_correlation(p, &stats.corr)?;
+    let solver = factor_correlation(p, &stats.corr_double)?;
     let (eigenvalues, corr_evecs) = jacobi_symmetric_eigen(&stats.corr, p)?;
 
     let (unrotated, paf_iterations) = match config.extraction {
@@ -787,73 +842,29 @@ pub fn exploratory_factor_analysis<R: AsRef<[f64]>>(
         }
         ExtractionMethod::PrincipalAxisFactoring => {
             let r_inv = solver.inverse();
-            let mut h2 = Vec::with_capacity(p);
-            for j in 0..p {
-                let inv_jj = r_inv[j * p + j];
-                let smc = (1.0 - 1.0 / inv_jj).clamp(0.0, 1.0);
-                h2.push(smc);
-            }
-
-            let mut r_red = stats.corr.clone();
-            let mut loadings = vec![vec![0.0_f64; m]; p];
-            let mut converged = false;
-            let mut iters = 0usize;
-
-            for iter in 1..=config.max_iter {
-                for j in 0..p {
-                    r_red[j * p + j] = h2[j];
-                }
-                let (red_evals, red_evecs) = jacobi_symmetric_eigen(&r_red, p)?;
-                for k in 0..m {
-                    if red_evals[k] <= 0.0 {
+            let start: Vec<f64> = (0..p)
+                .map(|j| (1.0 - 1.0 / r_inv[j * p + j]).clamp(0.0, 1.0))
+                .collect();
+            let found = principal_axes(&stats.corr, start.clone(), p, config)?;
+            // Two stops within the tolerance can lie one step apart.
+            let near = 1e-6 + 2.0 * config.tolerance;
+            for side in SIDES {
+                let beside = principal_axes(&stats.corr, start_beside(&start, side), p, config);
+                match beside {
+                    Err(e) if e.kind() == crate::ErrorKind::SearchFailed => return Err(e),
+                    Ok(other)
+                        if (found.h2.iter().zip(&other.h2)).all(|(a, b)| (a - b).abs() <= near) => {
+                    }
+                    _ => {
                         return Err(Error::not_identified(
-                            "reduced correlation matrix has non-positive eigenvalue for requested factor count",
+                            "principal axis factoring ends at other loadings from a start close beside this one, so rounding could choose between them",
                         ));
                     }
-                    let scale = red_evals[k].sqrt();
-                    for (loading_row, &ev) in loadings.iter_mut().zip(&red_evecs[k]) {
-                        let val = ev * scale;
-                        if !val.is_finite() {
-                            return Err(Error::out_of_range("factor loading exceeds finite range"));
-                        }
-                        loading_row[k] = val;
-                    }
-                }
-
-                let mut max_diff = 0.0_f64;
-                for j in 0..p {
-                    let h2_new: f64 = loadings[j].iter().map(|&v| v * v).sum();
-                    if !h2_new.is_finite() {
-                        return Err(Error::out_of_range("communality exceeds finite range"));
-                    }
-                    if h2_new >= 1.0 {
-                        return Err(Error::not_identified(
-                            "principal axis factoring encountered a Heywood case (communality >= 1.0)",
-                        ));
-                    }
-                    let diff = (h2_new - h2[j]).abs();
-                    if diff > max_diff {
-                        max_diff = diff;
-                    }
-                    h2[j] = h2_new;
-                }
-
-                iters = iter;
-                if max_diff <= config.tolerance {
-                    converged = true;
-                    break;
                 }
             }
-
-            if !converged {
-                return Err(Error::search_failed(
-                    "principal axis factoring did not converge within max_iter",
-                ));
-            }
-            (loadings, iters)
+            (found.loadings, found.iterations)
         }
     };
-
     let (loadings, rotation_matrix, rotation_iterations) = match config.rotation {
         Rotation::None => {
             let mut eye = vec![vec![0.0_f64; m]; m];
@@ -863,7 +874,7 @@ pub fn exploratory_factor_analysis<R: AsRef<[f64]>>(
             (unrotated, eye, 0usize)
         }
         Rotation::Varimax => {
-            let v = varimax_rotate(&unrotated, p, m, config.tolerance, config.max_iter)?;
+            let v = varimax_rotate(&unrotated, config.tolerance, config.max_iter)?;
             (v.loadings, v.rotation_matrix, v.sweeps)
         }
     };
@@ -894,13 +905,15 @@ pub fn exploratory_factor_analysis<R: AsRef<[f64]>>(
         for row in &loadings {
             ss += row[k] * row[k];
         }
+        // No factor explains more than all standardized items, each with a variance of 1.
+        let ss = ss.min(p_f);
         if !ss.is_finite() {
             return Err(Error::out_of_range(
                 "factor variance explained exceeds finite range",
             ));
         }
         let prop = ss / p_f;
-        cum += prop;
+        cum = (cum + prop).min(1.0);
         variance_explained.push(ss);
         proportion_variance.push(prop);
         cumulative_variance.push(cum);
@@ -942,7 +955,7 @@ pub fn exploratory_factor_analysis<R: AsRef<[f64]>>(
 }
 
 /// Compute regression (Thomson) factor scores in this crate's form `F = Z R^{-1} L` (`n x m`;
-/// background references: Thomson 1951 and Harman 1976, both not opened)
+/// Harman 1967, Eq. (16.21), p. 352, for uncorrelated factors; background: Thomson 1951, not opened)
 /// for respondent item ratings `data` (`n x p`), where `Z` standardizes each item using the
 /// fitted `efa.item_means` and `efa.item_std_devs`.
 ///
@@ -1052,6 +1065,8 @@ struct SampleStats {
     std_devs: Vec<f64>,
     centered: Vec<Vec<f64>>,
     z: Vec<Vec<f64>>,
+    /// The correlations with about 32 digits, and rounded.
+    corr_double: Vec<Dd>,
     corr: Vec<f64>,
 }
 
@@ -1087,19 +1102,160 @@ fn validate_item_matrix<R: AsRef<[f64]>>(
     Ok((data.len(), p))
 }
 
-fn vec_norm(v: &[f64]) -> f64 {
-    let max_abs = v.iter().map(|x| x.abs()).fold(0.0_f64, f64::max);
-    if max_abs == 0.0 {
-        return 0.0;
+/// Standardized scores that vary by less than this share of the items are added up again with exact sums.
+const NEARLY_CONSTANT: f64 = 1e-6;
+
+/// The same for the scores themselves. A score that keeps this share of the items has lost two of its sixteen digits.
+const LOSES_DIGITS: f64 = 1e-2;
+
+/// The ratings of a respondent, without those of item `skip`.
+fn ratings_of<R: AsRef<[f64]>>(row: &R, skip: Option<usize>) -> impl Iterator<Item = f64> {
+    let ratings = row.as_ref().iter().enumerate();
+    ratings
+        .filter(move |(j, _)| Some(*j) != skip)
+        .map(|(_, &v)| v)
+}
+
+/// A value of each item that its ratings are measured against.
+fn middle_ratings<R: AsRef<[f64]>>(data: &[R]) -> Vec<f64> {
+    let middle = |j: usize| {
+        let mut item: Vec<f64> = data.iter().map(|row| row.as_ref()[j]).collect();
+        let half = item.len() / 2;
+        *item.select_nth_unstable_by(half, f64::total_cmp).1
+    };
+    (0..data[0].as_ref().len()).map(middle).collect()
+}
+
+/// How far rounding can have moved a rating next to the middle one of its item. The same number has not
+/// moved, however large it is.
+fn moved_from(middle: f64, rating: f64) -> f64 {
+    if rating == middle {
+        0.0
+    } else {
+        close_fit::rounding(rating) + close_fit::rounding(middle)
     }
-    let ss: f64 = v
+}
+
+/// Whether the sums of the ratings differ by no more than the rounding of each rating explains, and
+/// also when only ratings that differ from the middle one of their item count.
+///
+/// Each sum lies in an interval of that width, and the sums are the same number when all intervals
+/// share a point. The ends of the intervals are exact.
+fn is_constant<R: AsRef<[f64]>>(data: &[R], skip: Option<usize>) -> bool {
+    sums_agree(data, skip, |_, v| close_fit::rounding(v)) && {
+        let middle = middle_ratings(data);
+        sums_agree(data, skip, |j, v| moved_from(middle[j], v))
+    }
+}
+
+fn sums_agree<R: AsRef<[f64]>>(
+    data: &[R],
+    skip: Option<usize>,
+    rounding: impl Fn(usize, f64) -> f64,
+) -> bool {
+    let end = |row: &R, side: f64| {
+        let mut sum = ExactSum::new();
+        let ratings = row.as_ref().iter().enumerate();
+        for (j, &v) in ratings.filter(|(j, _)| Some(*j) != skip) {
+            sum.add(v);
+            sum.add(side * rounding(j, v));
+        }
+        sum
+    };
+    let is_above = |a: &ExactSum, b: &ExactSum| {
+        let mut difference = a.clone();
+        difference.sub_assign(b);
+        difference.is_positive()
+    };
+    let (mut low, mut high) = (end(&data[0], -1.0), end(&data[0], 1.0));
+    data[1..].iter().all(|row| {
+        let (from, to) = (end(row, -1.0), end(row, 1.0));
+        if is_above(&from, &low) {
+            low = from;
+        }
+        if is_above(&high, &to) {
+            high = to;
+        }
+        !is_above(&low, &high)
+    })
+}
+
+/// The sums of the ratings less their mean. The differences between the sums are exact.
+fn exact_scores<R: AsRef<[f64]>>(data: &[R], skip: Option<usize>) -> Result<Vec<f64>, Error> {
+    let overflow = "composite total score exceeds finite range";
+    let steps = data
         .iter()
-        .map(|&x| {
-            let s = x / max_abs;
-            s * s
+        .map(|row| {
+            let mut sum = ExactSum::new();
+            ratings_of(row, skip).for_each(|v| sum.add(v));
+            ratings_of(&data[0], skip).for_each(|v| sum.add(-v));
+            sum.sum(overflow)
         })
-        .sum();
-    max_abs * ss.sqrt()
+        .collect::<Result<Vec<f64>, Error>>()?;
+    let mean = exact_mean(&steps, overflow)?;
+    let rest = mean_rest(&steps, mean, overflow)?;
+    Ok(steps.iter().map(|step| step - mean - rest).collect())
+}
+
+/// The variance of the sum of the standardized items, with about 32 digits. It is zero when the
+/// rounding of each rating explains how the sums differ.
+fn exact_standardized_variance<R: AsRef<[f64]>>(
+    data: &[R],
+    std_devs: &[f64],
+) -> Result<f64, Error> {
+    let n = Dd::from_f64(data.len() as f64);
+    let degrees = Dd::from_f64((data.len() - 1) as f64);
+    let mut sums = vec![dd::ZERO; data.len()];
+    // How far the rounding of the ratings and the arithmetic can have moved each sum next to the others.
+    let mut moved = vec![0.0_f64; data.len()];
+    for (j, &sd) in std_devs.iter().enumerate() {
+        let unit = power_of_two_below(sd);
+        let first = data[0].as_ref()[j];
+        let steps: Vec<Dd> = (data.iter())
+            .map(|row| dd::two_diff(row.as_ref()[j] / unit, first / unit))
+            .collect();
+        let mean = dd::div(steps.iter().fold(dd::ZERO, |sum, &d| dd::add(sum, d)), n);
+        let centered: Vec<Dd> = steps.iter().map(|&d| dd::sub(d, mean)).collect();
+        let squares = centered
+            .iter()
+            .fold(dd::ZERO, |sum, &c| dd::add(sum, dd::mul(c, c)));
+        let spread = dd::sqrt(dd::div(squares, degrees));
+        let rounding = |row: &R| close_fit::rounding(row.as_ref()[j]) / unit;
+        let largest = data.iter().map(rounding).fold(0.0_f64, f64::max);
+        let scores: Vec<Dd> = centered.iter().map(|&c| dd::div(c, spread)).collect();
+        let mut sorted: Vec<f64> = scores.iter().map(|z| z.hi).collect();
+        sorted.sort_unstable_by(f64::total_cmp);
+        let middle = sorted[sorted.len() / 2];
+        for (i, (row, &z)) in data.iter().zip(&scores).enumerate() {
+            sums[i] = dd::add(sums[i], z);
+            // The rating itself, and the spread it is divided by. That moves the scores by a share of
+            // their size, so only their distance from each other counts, and the mean moves all alike.
+            let shares = rounding(row) + 1.5 * largest * (z.hi - middle).abs();
+            moved[i] += shares / spread.hi + dd::NOTHING_LEFT * z.hi.abs();
+        }
+    }
+    if sums.iter().any(|sum| !sum.hi.is_finite()) {
+        return Err(Error::out_of_range(
+            "standardized composite score exceeds finite range",
+        ));
+    }
+    // The sums are the same number when one lies within the rounding of each of them.
+    let ends = |side: f64| {
+        sums.iter()
+            .zip(&moved)
+            .map(move |(sum, m)| sum.hi + side * m)
+    };
+    if ends(-1.0).fold(f64::NEG_INFINITY, f64::max) <= ends(1.0).fold(f64::INFINITY, f64::min) {
+        return Ok(0.0);
+    }
+    let squares = sums
+        .iter()
+        .fold(dd::ZERO, |sum, &v| dd::add(sum, dd::mul(v, v)));
+    Ok(dd::div(squares, degrees).hi)
+}
+
+fn vec_norm(v: &[f64]) -> f64 {
+    crate::products::norm(v)
 }
 
 fn compute_sample_stats<R: AsRef<[f64]>>(
@@ -1108,32 +1264,33 @@ fn compute_sample_stats<R: AsRef<[f64]>>(
     p: usize,
 ) -> Result<SampleStats, Error> {
     let n_f = n as f64;
-    let denom = (n - 1) as f64;
-    let sqrt_denom = denom.sqrt();
+    let denom = Dd::from_f64((n - 1) as f64);
 
     let mut means = vec![0.0_f64; p];
     let mut std_devs = vec![0.0_f64; p];
     let mut centered = vec![vec![0.0_f64; p]; n];
     let mut z = vec![vec![0.0_f64; p]; n];
-    let mut col_buf = vec![0.0_f64; n];
+    // The power of two at the largest distance of each item from its mean.
+    let mut scales = vec![0.0_f64; p];
 
     for j in 0..p {
         let first = data[0].as_ref()[j];
-        if data.iter().all(|row| row.as_ref()[j] == first) {
+        if close_fit::constant(data.iter().map(|row| row.as_ref()[j])) {
             return Err(Error::invalid(
                 "every item must have positive variance across respondents",
             ));
         }
 
-        let mut sum = 0.0_f64;
+        let mut sum = dd::ZERO;
         for row in data {
-            sum += row.as_ref()[j] - first;
+            sum = dd::add_f64(sum, row.as_ref()[j] - first);
         }
-        if !sum.is_finite() {
+        if !sum.hi.is_finite() {
             return Err(Error::out_of_range("item sum exceeds finite range"));
         }
-        let offset = sum / n_f;
+        let offset = sum.hi / n_f;
         means[j] = first + offset;
+        let mut largest = 0.0_f64;
 
         for (i, row) in data.iter().enumerate() {
             let c = (row.as_ref()[j] - first) - offset;
@@ -1143,10 +1300,23 @@ fn compute_sample_stats<R: AsRef<[f64]>>(
                 ));
             }
             centered[i][j] = c;
-            col_buf[i] = c;
+            largest = largest.max(c.abs());
         }
+        scales[j] = power_of_two_below(largest.max(f64::MIN_POSITIVE));
+    }
 
-        let sd = vec_norm(&col_buf) / sqrt_denom;
+    let mut products = Products::new(p);
+    let mut scaled = vec![0.0_f64; p];
+    for row in &centered {
+        for ((s, c), scale) in scaled.iter_mut().zip(row).zip(&scales) {
+            *s = c / scale;
+        }
+        products.add(1.0, &scaled);
+    }
+    let products = products.matrix();
+
+    for j in 0..p {
+        let sd = dd::sqrt(dd::div(products[j * p + j], denom)).hi * scales[j];
         if !sd.is_finite() {
             return Err(Error::out_of_range(
                 "item standard deviation exceeds finite range",
@@ -1169,22 +1339,30 @@ fn compute_sample_stats<R: AsRef<[f64]>>(
         }
     }
 
-    let mut corr = vec![0.0_f64; p * p];
+    // How far the rounding of the ratings can move a correlation with each item.
+    let moved = |j: usize| {
+        let largest = data.iter().map(|row| storage_rounding(row.as_ref()[j]));
+        2.0 * largest.fold(0.0_f64, f64::max) / std_devs[j]
+    };
+    let moved: Vec<f64> = (0..p).map(moved).collect();
+    let mut corr_double = vec![dd::ONE; p * p];
     for a in 0..p {
-        corr[a * p + a] = 1.0;
         for b in (a + 1)..p {
-            let mut dot = 0.0_f64;
-            for row_z in &z {
-                dot += row_z[a] * row_z[b];
-            }
-            let r = (dot / denom).clamp(-1.0, 1.0);
-            if !r.is_finite() {
+            let size = dd::sqrt(dd::mul(products[a * p + a], products[b * p + b]));
+            let mut r = dd::div(products[a * p + b], size);
+            if !r.hi.is_finite() {
                 return Err(Error::out_of_range(
                     "correlation matrix entry exceeds finite range",
                 ));
             }
-            corr[a * p + b] = r;
-            corr[b * p + a] = r;
+            // What rounding left of zero has no sign and no size to factor or to divide by.
+            if r.hi.abs() <= close_fit::SHARE + moved[a] + moved[b] {
+                r = dd::ZERO;
+            } else if r.hi.abs() >= 1.0 {
+                r = Dd::from_f64(1.0_f64.copysign(r.hi));
+            }
+            corr_double[a * p + b] = r;
+            corr_double[b * p + a] = r;
         }
     }
 
@@ -1193,12 +1371,13 @@ fn compute_sample_stats<R: AsRef<[f64]>>(
         std_devs,
         centered,
         z,
-        corr,
+        corr: products::rounded(&corr_double),
+        corr_double,
     })
 }
 
-fn factor_correlation(p: usize, corr: &[f64]) -> Result<cholesky::Solver, Error> {
-    match cholesky::solver(p, corr) {
+fn factor_correlation(p: usize, corr: &[Dd]) -> Result<cholesky::Solver, Error> {
+    match cholesky::precise_solver(p, corr) {
         Ok(s) => Ok(s),
         Err(e)
             if e == cholesky::NOT_POSITIVE_DIAGONAL
@@ -1216,109 +1395,182 @@ fn factor_correlation(p: usize, corr: &[f64]) -> Result<cholesky::Solver, Error>
     }
 }
 
-/// 1-factor Principal Axis Factoring on `corr` for McDonald's omega total (both covariance-scale
-/// and standardized). Returns `(None, None)` on Heywood cases (`h_j^2 >= 1.0`), negative leading
-/// eigenvalue, eigensolver failure, or non-convergence.
-fn compute_omega_total(
+/// Where iterated Principal Axis Factoring ended.
+struct PrincipalAxes {
+    loadings: Vec<Vec<f64>>,
+    h2: Vec<f64>,
+    iterations: usize,
+}
+
+/// Iterated Principal Axis Factoring from the communalities `h2`.
+fn principal_axes(
     corr: &[f64],
-    std_devs: &[f64],
-    max_sd: f64,
+    mut h2: Vec<f64>,
     p: usize,
-) -> (Option<f64>, Option<f64>) {
-    const MAX_OMEGA_ITER: usize = 5000;
-    const OMEGA_TOL: f64 = 1e-12;
-
-    // Initialize communalities from SMC if R is well-conditioned PD, else max |r_{ij}|.
-    let mut h2 = Vec::with_capacity(p);
-    if let Ok(solver) = factor_correlation(p, corr) {
-        let r_inv = solver.inverse();
-        for j in 0..p {
-            h2.push((1.0 - 1.0 / r_inv[j * p + j]).clamp(0.0, 1.0));
-        }
-    } else {
-        for j in 0..p {
-            let mut max_r = 0.0_f64;
-            for k in 0..p {
-                if k != j {
-                    max_r = max_r.max(corr[j * p + k].abs());
-                }
-            }
-            h2.push(max_r.clamp(0.0, 1.0));
-        }
-    }
-
+    config: &EfaConfig,
+) -> Result<PrincipalAxes, Error> {
+    let m = config.n_factors;
     let mut r_red = corr.to_vec();
-    let mut lambda = vec![0.0_f64; p];
+    let mut loadings = vec![vec![0.0_f64; m]; p];
     let mut converged = false;
+    let mut iters = 0usize;
+    let mut least = 0.0;
 
-    for _ in 0..MAX_OMEGA_ITER {
+    for iter in 1..=config.max_iter {
         for j in 0..p {
             r_red[j * p + j] = h2[j];
         }
-        let Ok((evals, evecs)) = jacobi_symmetric_eigen(&r_red, p) else {
-            return (None, None);
-        };
-        let ev0 = evals[0];
-        if ev0 < 0.0 {
-            return (None, None);
+        let (red_evals, red_evecs) = jacobi_symmetric_eigen(&r_red, p)?;
+        // On the way an eigenvalue can be zero on paper, and its last digit has no say. A factor is needed at the end.
+        let nothing = NO_FACTOR * red_evals[0].max(0.0);
+        if red_evals[m - 1] < -nothing {
+            return Err(Error::not_identified(NO_EIGENVALUE));
         }
-        if ev0 == 0.0 {
-            return (Some(0.0), Some(0.0));
+        least = red_evals[m - 1] - nothing;
+        for k in 0..m {
+            let scale = red_evals[k].max(0.0).sqrt();
+            for (loading_row, &ev) in loadings.iter_mut().zip(&red_evecs[k]) {
+                let val = ev * scale;
+                if !val.is_finite() {
+                    return Err(Error::out_of_range("factor loading exceeds finite range"));
+                }
+                loading_row[k] = val;
+            }
         }
-        let scale = ev0.sqrt();
+
         let mut max_diff = 0.0_f64;
         for j in 0..p {
-            let lj = evecs[0][j] * scale;
-            let h2_new = lj * lj;
-            if !h2_new.is_finite() || h2_new >= 1.0 {
-                return (None, None);
+            let h2_new: f64 = loadings[j].iter().map(|&v| v * v).sum();
+            if !h2_new.is_finite() {
+                return Err(Error::out_of_range("communality exceeds finite range"));
             }
-            lambda[j] = lj;
-            max_diff = max_diff.max((h2_new - h2[j]).abs());
+            if h2_new >= HEYWOOD {
+                return Err(Error::not_identified(
+                    "principal axis factoring encountered a Heywood case (communality >= 1.0)",
+                ));
+            }
+            let diff = (h2_new - h2[j]).abs();
+            if diff > max_diff {
+                max_diff = diff;
+            }
             h2[j] = h2_new;
         }
-        if max_diff <= OMEGA_TOL {
+
+        iters = iter;
+        if max_diff <= config.tolerance {
             converged = true;
             break;
         }
     }
 
     if !converged {
-        return (None, None);
+        return Err(Error::search_failed(
+            "principal axis factoring did not converge within max_iter",
+        ));
     }
-
-    // Compute covariance-scale omega in max_sd-normalized units so dimensionless reliability ratios
-    // cannot overflow or underflow across extreme item scales.
-    let mut sum_l_std = 0.0_f64;
-    let mut sum_psi_std = 0.0_f64;
-    let mut sum_l_cov = 0.0_f64;
-    let mut sum_psi_cov = 0.0_f64;
-    for j in 0..p {
-        let psi_j = 1.0 - h2[j];
-        let s_j = std_devs[j] / max_sd;
-        sum_l_std += lambda[j];
-        sum_psi_std += psi_j;
-        sum_l_cov += s_j * lambda[j];
-        sum_psi_cov += (s_j * s_j) * psi_j;
+    if least <= 0.0 {
+        return Err(Error::not_identified(NO_EIGENVALUE));
     }
+    Ok(PrincipalAxes {
+        loadings,
+        h2,
+        iterations: iters,
+    })
+}
 
-    let num_std = sum_l_std * sum_l_std;
-    let den_std = num_std + sum_psi_std;
-    let omega_std = if den_std > 0.0 && den_std.is_finite() {
-        (num_std / den_std).clamp(0.0, 1.0)
+/// A search that goes to a communality of one stops this close to it at the latest.
+const HEYWOOD: f64 = 1.0 - 1e-6;
+
+/// A factor that explains no more than this share of the first one is made of rounding.
+const NO_FACTOR: f64 = 1e-9;
+const NO_EIGENVALUE: &str =
+    "reduced correlation matrix has non-positive eigenvalue for requested factor count";
+
+/// How far the starts beside a start lie from it.
+const SIDES: [f64; 2] = [5e-8, -5e-8];
+
+/// A start on the border has the two answers on its two sides. The border often runs where two groups of items have
+/// the same communality, and the sines of whole numbers never add up to the same in two groups.
+fn start_beside(start: &[f64], side: f64) -> Vec<f64> {
+    let step = |j: usize| side * ((j + 1) as f64).sin();
+    let start = start.iter().enumerate();
+    start.map(|(j, h)| (h + step(j)).clamp(0.0, 1.0)).collect()
+}
+
+/// 1-factor Principal Axis Factoring on `corr` for McDonald's omega total (both covariance-scale
+/// and standardized). Returns `(None, None)` when [`one_factor`] finds no loadings, and when a start close beside
+/// this one does not end at the same omega, so that rounding could choose the loadings.
+fn compute_omega_total(stats: &SampleStats, max_sd: f64, p: usize) -> (Option<f64>, Option<f64>) {
+    let (corr, std_devs) = (&stats.corr[..], &stats.std_devs[..]);
+    // Initialize communalities from SMC if R is well-conditioned PD, else max |r_{ij}|.
+    let start: Vec<f64> = if let Ok(solver) = factor_correlation(p, &stats.corr_double) {
+        let r_inv = solver.inverse();
+        (0..p)
+            .map(|j| (1.0 - 1.0 / r_inv[j * p + j]).clamp(0.0, 1.0))
+            .collect()
     } else {
-        return (None, None);
+        let others = |j: usize| (0..p).filter(move |&k| k != j);
+        (0..p)
+            .map(|j| others(j).fold(0.0, |m, k| corr[j * p + k].abs().max(m)))
+            .collect()
     };
-
-    let num_cov = sum_l_cov * sum_l_cov;
-    let den_cov = num_cov + sum_psi_cov;
-    let omega_cov = if den_cov > 0.0 && den_cov.is_finite() {
-        (num_cov / den_cov).clamp(0.0, 1.0)
-    } else {
-        return (None, None);
+    let omega = |start: Vec<f64>| {
+        let (lambda, h2) = one_factor(corr, start, p)?;
+        // Covariance-scale omega is computed in max_sd-normalized units so dimensionless reliability
+        // ratios cannot overflow or underflow across extreme item scales.
+        let total = |scale: &dyn Fn(usize) -> f64| {
+            let sum: f64 = (0..p).map(|j| scale(j) * lambda[j]).sum();
+            let unique: f64 = (0..p).map(|j| scale(j) * scale(j) * (1.0 - h2[j])).sum();
+            let common = sum * sum;
+            let all = common + unique;
+            (all > 0.0 && all.is_finite()).then(|| (common / all).clamp(0.0, 1.0))
+        };
+        Some((total(&|j| std_devs[j] / max_sd)?, total(&|_| 1.0)?))
     };
+    let [one, other] = SIDES.map(|side| omega(start_beside(&start, side)));
+    let near = |a: f64, b: f64| (a - b).abs() <= 1e-6;
+    match (omega(start), one, other) {
+        (Some(a), Some(b), Some(c)) if [b, c].iter().all(|o| near(a.0, o.0) && near(a.1, o.1)) => {
+            (Some(a.0), Some(a.1))
+        }
+        _ => (None, None),
+    }
+}
 
-    (Some(omega_cov), Some(omega_std))
+/// The loadings and communalities of one factor by Principal Axis Factoring from the communalities `h2`. `None` on
+/// Heywood cases, negative leading eigenvalue, eigensolver failure, or non-convergence.
+fn one_factor(corr: &[f64], mut h2: Vec<f64>, p: usize) -> Option<(Vec<f64>, Vec<f64>)> {
+    const MAX_OMEGA_ITER: usize = 5000;
+    const OMEGA_TOL: f64 = 1e-12;
+
+    let mut r_red = corr.to_vec();
+    let mut lambda = vec![0.0_f64; p];
+    for _ in 0..MAX_OMEGA_ITER {
+        for j in 0..p {
+            r_red[j * p + j] = h2[j];
+        }
+        let (evals, evecs) = jacobi_symmetric_eigen(&r_red, p).ok()?;
+        let ev0 = evals[0];
+        if ev0 < 0.0 {
+            return None;
+        }
+        let scale = ev0.sqrt();
+        let mut max_diff = 0.0_f64;
+        for j in 0..p {
+            let lj = evecs[0][j] * scale;
+            let h2_new = lj * lj;
+            if !h2_new.is_finite() || h2_new >= HEYWOOD {
+                return None;
+            }
+            lambda[j] = lj;
+            max_diff = max_diff.max((h2_new - h2[j]).abs());
+            h2[j] = h2_new;
+        }
+        if max_diff <= OMEGA_TOL {
+            return Some((lambda, h2));
+        }
+    }
+    None
 }
 
 /// Cyclic Jacobi eigendecomposition of a general symmetric `p x p` matrix `sym` (row-major).
@@ -1326,9 +1578,11 @@ fn compute_omega_total(
 /// Unlike positive-semidefinite PCA, eigenvalues are NOT clamped to zero because reduced
 /// correlation matrices in Principal Axis Factoring can have negative eigenvalues.
 /// Returns `(eigenvalues, eigenvectors)` sorted in descending algebraic eigenvalue order,
-/// where each eigenvector has unit norm and its largest-magnitude entry (ties: lowest index)
-/// positive.
-fn jacobi_symmetric_eigen(sym: &[f64], p: usize) -> Result<(Vec<f64>, Vec<Vec<f64>>), Error> {
+/// where each eigenvector has unit norm and the sign of [`close_fit::leading_place`].
+pub(crate) fn jacobi_symmetric_eigen(
+    sym: &[f64],
+    p: usize,
+) -> Result<(Vec<f64>, Vec<Vec<f64>>), Error> {
     let mut a = sym.to_vec();
     let mut v = vec![0.0_f64; p * p];
     for i in 0..p {
@@ -1441,16 +1695,7 @@ fn jacobi_symmetric_eigen(sym: &[f64], p: usize) -> Result<(Vec<f64>, Vec<Vec<f6
     for col in order {
         eigenvalues.push(raw_evals[col]);
         let mut vec_col: Vec<f64> = (0..p).map(|r| v[r * p + col]).collect();
-        let mut max_idx = 0usize;
-        let mut max_mag = -1.0_f64;
-        for (idx, &val) in vec_col.iter().enumerate() {
-            let mag = val.abs();
-            if mag > max_mag {
-                max_mag = mag;
-                max_idx = idx;
-            }
-        }
-        if vec_col[max_idx] < 0.0 {
+        if vec_col[close_fit::leading_place(vec_col.iter().copied())] < 0.0 {
             for val in &mut vec_col {
                 *val = -*val;
             }
@@ -1470,36 +1715,17 @@ struct VarimaxOutput {
 /// Kaiser (1958) normal Varimax orthogonal rotation of a `p x m` loading matrix.
 ///
 /// Returns rotated loadings, orthogonal rotation matrix, and sweep count with columns ordered by
-/// descending variance explained and canonicalized so each column's largest-magnitude entry is
-/// positive.
+/// descending variance explained, equal ones by their leading item, and the sign of [`close_fit::leading_place`].
 fn varimax_rotate(
     unrotated: &[Vec<f64>],
-    p: usize,
-    m: usize,
     tolerance: f64,
     max_iter: usize,
 ) -> Result<VarimaxOutput, Error> {
+    let (p, m) = (unrotated.len(), unrotated[0].len());
     if m == 1 {
-        let mut loadings = unrotated.to_vec();
-        let mut rot = vec![vec![1.0_f64]];
-        let mut max_idx = 0usize;
-        let mut max_mag = -1.0_f64;
-        for (i, row) in loadings.iter().enumerate() {
-            let mag = row[0].abs();
-            if mag > max_mag {
-                max_mag = mag;
-                max_idx = i;
-            }
-        }
-        if loadings[max_idx][0] < 0.0 {
-            for row in &mut loadings {
-                row[0] = -row[0];
-            }
-            rot[0][0] = -1.0;
-        }
         return Ok(VarimaxOutput {
-            loadings,
-            rotation_matrix: rot,
+            loadings: unrotated.to_vec(),
+            rotation_matrix: vec![vec![1.0]],
             sweeps: 0,
         });
     }
@@ -1609,7 +1835,7 @@ fn varimax_rotate(
         }
     }
 
-    // Order columns by descending variance explained, ties broken by original factor index.
+    // Order columns by descending variance explained.
     let mut col_ss = vec![0.0_f64; m];
     for (k, ss_slot) in col_ss.iter_mut().enumerate() {
         let mut ss = 0.0_f64;
@@ -1619,21 +1845,26 @@ fn varimax_rotate(
         *ss_slot = ss;
     }
     let mut order: Vec<usize> = (0..m).collect();
-    order.sort_by(|&a, &b| col_ss[b].total_cmp(&col_ss[a]).then_with(|| a.cmp(&b)));
+    order.sort_by(|&a, &b| col_ss[b].total_cmp(&col_ss[a]));
+    // Rounding cannot order factors that explain the same variance, so their leading items do.
+    let leading = |k: usize| close_fit::leading_place(raw_rot.iter().map(|row| row[k]));
+    let mut left = &mut order[..];
+    while let Some(&first) = left.first() {
+        let least = close_fit::EQUALLY_LARGE * col_ss[first];
+        let equal = left
+            .iter()
+            .take_while(|&&k| col_ss[k] >= least)
+            .count()
+            .max(1);
+        let (group, rest) = left.split_at_mut(equal);
+        group.sort_by_key(|&k| (leading(k), k));
+        left = rest;
+    }
 
     let mut loadings = vec![vec![0.0_f64; m]; p];
     let mut rot_mat = vec![vec![0.0_f64; m]; m];
     for (new_k, &old_k) in order.iter().enumerate() {
-        let mut max_idx = 0usize;
-        let mut max_mag = -1.0_f64;
-        for (i, row) in raw_rot.iter().enumerate() {
-            let mag = row[old_k].abs();
-            if mag > max_mag {
-                max_mag = mag;
-                max_idx = i;
-            }
-        }
-        let sign = if raw_rot[max_idx][old_k] < 0.0 {
+        let sign = if raw_rot[leading(old_k)][old_k] < 0.0 {
             -1.0
         } else {
             1.0
@@ -1801,7 +2032,7 @@ mod tests {
             vec![c * s, -c * s],
             vec![c * s, -c * s],
         ];
-        let out = varimax_rotate(&unrotated, 4, 2, 1e-12, 1000).unwrap();
+        let out = varimax_rotate(&unrotated, 1e-12, 1000).unwrap();
         let (rot, t) = (&out.loadings, &out.rotation_matrix);
         // Should snap cleanly back to [c, 0] / [0, c] (up to column order/sign).
         for row in rot {
@@ -1829,7 +2060,7 @@ mod tests {
             let theta = (k as f64) * std::f64::consts::FRAC_PI_4 + 0.13;
             sym.push(vec![0.8 * theta.cos(), 0.8 * theta.sin()]);
         }
-        let out = varimax_rotate(&sym, 8, 2, 1e-12, 1000).unwrap();
+        let out = varimax_rotate(&sym, 1e-12, 1000).unwrap();
         assert_eq!(
             out.sweeps, 1,
             "flat 8-fold plane should not chase roundoff noise"
@@ -1854,7 +2085,7 @@ mod tests {
             vec![c * s, -c * s],
             vec![3e-17, -4e-17],
         ];
-        let out_n = varimax_rotate(&with_noise_row, 5, 2, 1e-12, 1000).unwrap();
+        let out_n = varimax_rotate(&with_noise_row, 1e-12, 1000).unwrap();
         for row in &out_n.loadings[..4] {
             let hi = row[0].abs().max(row[1].abs());
             let lo = row[0].abs().min(row[1].abs());

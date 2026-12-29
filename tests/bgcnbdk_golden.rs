@@ -811,6 +811,20 @@ mod numerical_boundaries {
 
     #[test]
 
+    fn a_probability_that_rounds_to_zero_keeps_the_expected_purchases() {
+        // `P(alive) = 1 / (1 + 2^1076)`, and the key is that times the mean of `(1 - (1 + p u)^-1076) / p` over
+        // `p ~ Beta(0.01, 1.01)` with `u = 1e20 / 4`, integrated over `ln p` with 40 digits.
+        let p = BgCnbdKParams::new(1, 1075.0, 1.0, 0.01, 0.01).unwrap();
+        assert_eq!(marketing::bgcnbdk::p_alive(&p, 1, 1.0, 3.0).unwrap(), 0.0);
+        let got = marketing::bgcnbdk::expected_purchases(&p, 1, 1.0, 3.0, 1e20).unwrap();
+        assert!(
+            (got / 1.991_321_450_005_762_8e-302 - 1.0).abs() < 1e-11,
+            "{got:e}"
+        );
+    }
+
+    #[test]
+
     fn h01_huge_shape_returns_wrong_value() {
         let p = BgCnbdKParams::new(3, 1e300, 2.0, 0.8, 3.0).unwrap();
         let expected = 1.201_922_042_719_001_2e61;

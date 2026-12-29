@@ -231,7 +231,7 @@
 //!
 //! At horizon zero, inside the near-one band and in
 //! [`Predictor::probability_active`] the probability is returned without an
-//! enclosure. Inside the near-one band a forecast refuses when the probability
+//! enclosure. Inside the near-one band a forecast refuses when the calculated probability
 //! is positive and its product with the conditional mean falls below the normal
 //! range. In the whole-range block of the sample, 20 near-one forecasts with one
 //! repeat purchase and `b` from about 4e-323 to 2.7e-64 refuse for that reason
@@ -358,27 +358,14 @@
 //! the likelihood, at another point of the box or toward another limit, where
 //! neither search went; the status says only that the likelihood is not higher
 //! at the points the fit compared.
-//! Observation, on named samples (Linux x86_64): on the 20,000 small
-//! bases of `tools/reference/bgnbd_two_starts` (seed 20261124, 2 to 30
-//! customers, unequal weights) and 35 large bases
-//! (`tools/reference/bgnbd_two_starts/generate.py large` together with
-//! `tools/reference/bgnbd_second_search/large_seeds.py`, 100 to 100,000
-//! customers, each a concatenation of small bases whose fit ends at
-//! `AtModelLimit(CommonDropout)`), the independent multi-start search
-//! `tools/reference/bgnbd_second_search/oracle.rs` and 50-digit certification
-//! `certify.py` in the crate's repository (up to 192 Halton starts, the fixed
-//! starts, and starts near the oracle's own limit fits, with a 60-digit second
-//! route in `second_route.py`) found a higher interior maximum before the
-//! second search for at least 77 of the 20,000 small bases (65 of 17,078 at
-//! `AtModelLimit(CommonDropout)`, 6 of 348 at `AtModelLimit(NoDropout)`, 4 of
-//! 175 at `AtModelLimit(PolarizedDropout)`, 2 of 1,896 at `InteriorMaximum`,
-//! and 0 of 12 at `CommonPurchaseRate` and 491 at `NotIdentified`) and 0 of
-//! the 35 large bases. After the second search, 0 of the 20,000 small bases
-//! and 0 of the 35 large bases remain missed against that oracle: all 77
-//! missed small bases become `InteriorMaximum` at the certified maximum, and
-//! every other fit of the two samples keeps every bit. Every count, before and
-//! after, is a lower bound on its sample: the oracle can miss a higher point
-//! too, and the 35 large bases come from one generator.
+//! Observation, on named samples (Linux x86_64): an independent search from many
+//! more starts, with certification at 50 digits, found no higher interior
+//! maximum for 20,000 small bases of 2 to 30 customers and 35 large ones of 100
+//! to 100,000. The independent search can miss a higher point too, and the large
+//! bases come from one generator. The same study shows what the second search is
+//! for: without it, at least 77 of the small bases end below a higher interior
+//! maximum. The programs are in `tools/reference/bgnbd_second_search` in the
+//! crate's repository.
 //! Each limit model is fitted from three starts (and not refitted from the
 //! second search's end) and can itself end below its own highest point. The
 //! second search runs on the kept search's time scale only, so the fit stays
@@ -397,8 +384,8 @@
 //!
 //! `L = Gamma(r + x) alpha^r / Gamma(r) * B(a, b + x) / B(a, b) * ((alpha + T)^-(r + x) + [x > 0] a / (b + x - 1) * (alpha + tx)^-(r + x))`,
 //!
-//! with `B` the beta function and `[x > 0]` one for a history with a repeat
-//! purchase and zero otherwise. The dropout shapes `a` and `b` enter only
+//! with `B` the beta function. The second term, marked `[x > 0]`, is omitted for
+//! `x = 0`. The dropout shapes `a` and `b` enter only
 //! through `B(a, b + x) / B(a, b)`, the product of `(b + j) / (a + b + j)` over
 //! `j = 0, ..., x - 1`, and through `a / (b + x - 1)`. For `x = 0` the product is
 //! empty and the second term is absent, so `a` and `b` do not enter at all. For
@@ -413,7 +400,8 @@
 //! `(1 - p)^2 + p (1 - p)`, is `M(0, 1)`.) So when no counted history has
 //! `x >= 3`, or `x = 2` with `tx < T`, the total
 //! likelihood is the same at `(r, alpha, c a, c b)` as at `(r, alpha, a, b)` for
-//! every `c > 0`: only `a / b` is identified, the information in the log
+//! every `c > 0`: it depends on `a` and `b` at most through `a / b` and cannot
+//! identify their sum, the information in the log
 //! parameters has the zero direction `(0, 0, 1, 1)`, and no point is an
 //! isolated maximum. Where the search stops along that line depends on its
 //! starts and on rounding. The forecast is not a function of `a / b` alone, so
@@ -562,9 +550,7 @@
 //! limit models ("The status of a fit"), a reported limit can still be lower
 //! than an interior maximum that neither search reached, and the forecast is
 //! then that of the lower model, which can differ much from that of the higher
-//! one ("The status of a fit" gives the measured lower-bound counts on named
-//! samples before and after the second search, 77 of 20,000 small bases and 0
-//! of 35 large bases before, 0 after, with the programs that measure them).
+//! one ("The status of a fit" says what a search for such maxima found).
 //! This crate has not measured how well such a forecast predicts
 //! later purchases, and states no accuracy claim for it.
 //!
@@ -653,7 +639,7 @@
 //! (derived here). With gamma rates, when `h / (alpha + T)` is below `2^-1022`,
 //! every cell is `(r + x) h / (alpha + T)` (polarized and immediate dropout
 //! reach that cell only with `x = 0`), with the ratio formed from `h 2^1000` and
-//! the product multiplied by `2^-1000`, both exact; with gamma rates and one
+//! the product multiplied by `2^-1000`; with gamma rates and one
 //! probability `m`, `(r + x) h / (alpha + T)` when `m h / (alpha + T)` is below
 //! `2^-1022`, and `(r + x) ln(1 + m h / (alpha + T)) / m` when the numerator of
 //! that is; with one rate and one probability, `mu h` when `mu h m` is below
@@ -681,8 +667,8 @@
 //! so `d` is within `16 u (1 + |G| + L)` absolutely, with `G` the purchase part
 //! of `d` and `L` the sum of the absolute values of the logarithms in its
 //! dropout part. The probability, `e^-d / (1 + e^-d)` for `d > 0` and
-//! `1 / (1 + e^d)` otherwise, has a relative error of at most `1 - P` times the
-//! error of `d`, plus `10 u`. Where it is a normal number, `d <= 745`; `L` is at
+//! `1 / (1 + e^d)` otherwise, has, where it is a normal number, a relative error of
+//! at most `1 - P` times the error of `d`, plus `10 u`. There `d <= 745`; `L` is at
 //! most about 2,200 and `|G| <= d + L`, so the probability is within about
 //! `1e-11` relative. The sum of the last cell has positive terms only. Its
 //! Poisson weights are formed relative to the weight at the mode `floor(mu h)`
@@ -690,8 +676,7 @@
 //! sum is divided by the total of the weights formed, so no weight underflows
 //! or overflows; it stops on each side of the mode at the first weight below
 //! `2^-60` of the mode's, and the weights left out add less than `1e-15` of the
-//! sum (derived from their geometric decay beyond that point, at most about
-//! `9.2 sqrt(mu h)` terms from the mode). Each `w_n` is formed by `n` steps of
+//! sum (derived from their geometric decay beyond that point). Each `w_n` is formed by `n` steps of
 //! at most `5 u` each and each `W_k` by `k` more additions; the rounding of
 //! `b + x` moves each `w_n` by at most `n u`, since the derivative of
 //! `ln w_n` in `ln(b + x)` lies between 0 and `n`. So with `K` the last index
@@ -901,20 +886,13 @@
 //!
 //! Changing time units can affect the pooled gap, its clamps and the scaled
 //! observations, even for a power of two. The search on unscaled times can
-//! also finish at a different point or win in only one unit. On 2,000 small bases of 2
-//! to 30 customers with unequal weights, drawn by
-//! `tools/reference/bgnbd_two_starts` in the crate's repository from seed
-//! 20261202, read as weeks and fitted in weeks, days, seconds and milliseconds
-//! on Linux x86_64 (`tools/reference/bgnbd_time_scale/units.py` there), 1,935
-//! bases gave the same fit in all four units after converting each to weeks
-//! (the same `converged`, totals within 1e-10 (1 + |l|), log parameters within
-//! 1e-4). On 46 the totals differed by more than 1e-10 (1 + |l|), on 5 by more
-//! than 1e-3, by at most 0.586; on each of those 5 one unit's fit ended higher
-//! than the other three. `converged` differed between units on 13 bases.
-//! These are observations on that sample.
+//! also finish at a different point or win in only one unit. On small bases of 2
+//! to 30 customers with unequal weights, read in weeks, days, seconds and
+//! milliseconds, nearly all gave the same fit in all four units, and a few ended
+//! at another total log likelihood in one of them
+//! (`tools/reference/bgnbd_time_scale` in the crate's repository).
 //!
-//! The second search costs a second run when `c` is not 1, about twice the
-//! time of one; "Cost" below gives measured times.
+//! The second search costs a second run when `c` is not 1 ("Cost" below).
 //!
 //! # Weighted fits
 //!
@@ -927,24 +905,16 @@
 //! "The time unit of the search"), works as follows. It starts from the plain
 //! median observation age of the histories of
 //! positive weight, each counted once. When the weights differ, a second search
-//! starts from the weighted median, and the run keeps the search that ends with
+//! starts from the weighted median, with the cumulative weights rounded, and the run keeps the search that ends with
 //! the higher total log likelihood; on a tie it keeps the first. Both searches
 //! use the same objective, so a run never ends lower than its search from the
 //! plain median. When every positive weight is the same, or when the two medians
 //! are the same number, the run does one search; otherwise it does up to twice
 //! the work. On a likelihood with a ridge or several maxima the two searches can
-//! end at different points. The measurements in the rest of this paragraph
-//! compare one run of the two searches on the times as given, without the
-//! division by the pooled gap, with the search from the weighted median alone.
-//! On 20,000 small bases of 2 to 30 customers with
-//! unequal weights, drawn by `tools/reference/bgnbd_two_starts` in the crate's
-//! repository and fitted on macOS arm64, the search from the weighted median
-//! alone ended more than 1e-3 below the run on 22 bases, by up to 3.41 in the
-//! total log likelihood. On bases of 1,000 to 1,000,000 customers drawn the
-//! same way, the run took 1.9 to 2.1 times as long as that one search, 120 ms
-//! for 1,000 customers and 115 s for 1,000,000. These are observations on that
-//! sample; that a run never ends lower than either of its searches alone
-//! follows from the rule.
+//! end at different points. On small bases with unequal weights the search from
+//! the weighted median alone sometimes ended clearly lower than the run
+//! (`tools/reference/bgnbd_two_starts` in the crate's repository). That a run
+//! never ends lower than either of its searches alone follows from the rule.
 //!
 //! The weight checks in `tests/weighted_fits.rs` use these properties:
 //!
@@ -955,29 +925,21 @@
 //! - The reported total and covariance use the caller's scale. Rounding or
 //!   overflow there can change a result or its availability.
 //!
-//! A rounded ratio can move the solution. On 88 customer bases, 44 simulated
-//! from this model and 44 from the BG/BB model, pooled into integer counts up to
-//! 1e9 (`tools/reference/weighted_fits/study` in the crate's repository, run on
-//! macOS arm64), the factors 0.1, 7.3, 1/sqrt(2), 1e-150, 3.3e200 and 1e-300
-//! moved the logarithms of the parameters of converged fits by at most 5.7e-6;
-//! the tests use 1e-4 as their tolerance. That is an observation on bases like
-//! the model's own, made with one run of the search, on the times as given.
+//! A rounded ratio can move the solution. The tests allow the logarithms of the
+//! parameters of a converged fit to move by 1e-4 when all weights are multiplied
+//! by one factor (`tools/reference/weighted_fits/study` in the crate's
+//! repository compares such fits).
 //!
 //! On a flat likelihood a fit can land elsewhere while its forecasts agree, and
 //! a fit near the edge of the status tests can change [`Fit::status`] and
 //! [`Fit::converged`]. Because the sums of the objective run in the order of
 //! the rows, reordering the rows can move the last digits of the fit and, on a
 //! ridge near a limit, its status; sort the rows before the fit if you need the
-//! same answer for every order. The row-order run of the same folder illustrates
-//! sensitivity to grouping on 16 simulated bases of 100 to 800 customers with
-//! integer weights from 1 to 7. The forecasts it compares are the probability of being
-//! active and the expected purchases over 52 periods, for each distinct history.
-//! One row per customer in place of a row weighted by its count (each row
-//! repeated as many times as its weight, each copy with weight one) moved the
-//! logarithms of the parameters by 7.12e-3 on the one base whose likelihood
-//! rises slowly toward the edge of the search box, and changed its `converged`,
-//! with forecasts at most 8.36e-8 relative apart; on the other 15 bases it moved
-//! them by at most 4.09e-5, with forecasts at most 3.79e-6 apart.
+//! same answer for every order. One row per customer in place of a row weighted
+//! by its count can move the fit in the same way. In the row-order run of
+//! `tools/reference/weighted_fits/study` the parameters moved most on a base whose
+//! likelihood rises slowly toward the edge of the search box, and its forecasts
+//! hardly changed.
 //!
 //! [`Fit::log_likelihood`] is on the caller's scale: the weighted mean times the
 //! total of the ratios times the largest weight. The fit returns an error when
@@ -1002,50 +964,23 @@
 //!
 //! # Cost
 //!
-//! Measured in release on one Linux x86_64 server, best of five runs. These are
-//! observations on the inputs named, not bounds.
+//! The time of a fit depends on the base and grows with the number of distinct
+//! histories. `tools/reference/bgnbd_limit_models/status_study.rs` and
+//! `tools/reference/bgnbd_limit_forecasts/forecast_study.rs` in the crate's
+//! repository measure it for a fit and for a forecast. One call of [`fit`] is made
+//! of more than one search:
 //!
-//! - One forecast in version 0.2.2 took 161 ns on an ordinary repeat history
-//!   (`r = 0.243`, `alpha = 4.414`, `a = 0.793`, `b = 2.426`, `x = 2`, horizon
-//!   52 weeks) and 107 ns at the corner of the fit box. The checked forecast of
-//!   this version takes longer: the last item of this list gives 479 ns per
-//!   forecast on the interior base `m03`.
-//! - The cached forecast was not faster than one forecast per horizon when it
-//!   was measured, on 13 November 2026 and before the last changes to the
-//!   forecast: 1,000 monthly horizons of the ordinary history took 2.80 ms
-//!   through [`Predictor`] and 2.55 ms one at a time, and building a
-//!   [`Predictor`] cost about 2.5 microseconds.
 //! - The covariance reuses the derivatives of the Newton screen and adds one
 //!   inverse of order 4 ("The covariance of a fit").
 //! - The run on the times divided by the pooled gap between repeat purchases
 //!   ("The time unit of the search") adds a second run to every fit with a
-//!   repeat purchase.
+//!   repeat purchase, unless that gap is 1.
 //! - The limit models and the Newton screen ("The status of a fit") add the
 //!   searches of up to nine models of one to three coordinates, from three
 //!   starts each, and one pass of the exact derivatives.
 //! - The second search from starts near the fitted limit models ("The status of
 //!   a fit") adds a search of the full model from seven starts on every
 //!   identified fit.
-//! - A whole call of [`fit`] in this version, with every step above included.
-//!   Its time depends on the base. Measured on Linux x86_64 (`rustc 1.100.0`,
-//!   release) with `tools/reference/bgnbd_limit_models/status_study.rs` and the
-//!   bases of `tools/reference/bgnbd_two_starts/generate.py` in the crate's
-//!   repository: one base each of 100, 1,000 and 10,000 customers (`large`,
-//!   median of five runs) took 63.6 ms, 607 ms, and 6.60 s; one base of
-//!   100,000 customers (median of three runs) took 75.7 s; all 20,000 small
-//!   bases of seed 20261124 took 391.8 s. Each of the four large bases ends at
-//!   `AtModelLimit(CommonDropout)`. On the other simulated bases that the
-//!   changelog compares with version 0.2.2, a fit of 1,000, 10,000 and 100,000
-//!   customers took 0.30 s, 3.6 s and 34 s (0.044 s, 0.50 s and 5.2 s in
-//!   version 0.2.2).
-//! - The checked forecast at a model limit ("Forecasts at a model limit"),
-//!   measured with `tools/reference/bgnbd_limit_forecasts/forecast_study.rs`
-//!   in the crate's repository (every history of a fixture base at six
-//!   horizons from 13 to 104 weeks, median of five runs): 16 ns per forecast
-//!   on `l15` (no dropout), 32 ns on `l00` (polarized dropout), 35 and 37 ns on
-//!   `m05` and `m17` (one dropout probability) and 145 to 261 ns on `r05`,
-//!   `r10` and `r00` (one purchase rate with beta dropout). An interior
-//!   forecast on `m03` took 479 ns.
 //!
 //! # What the model assumes, and what the data must show
 //!
@@ -1129,6 +1064,7 @@
 // SOFTWARE.
 
 use crate::optimizer;
+use crate::parallel;
 use crate::{FitStatus, ModelLimit, StallReason};
 use statrs::function::gamma::ln_gamma;
 #[derive(Debug, Clone, Copy)]
@@ -1180,7 +1116,7 @@ pub struct History {
     /// `T`: the age at the end of observation, measured from acquisition, in the same time unit as
     /// `last_repeat_age` and the forecast horizon.
     pub observed_age: f64,
-    /// Finite nonnegative frequency weight; used only when fitting pooled histories.
+    /// Finite nonnegative frequency weight, for total log likelihoods and fits of pooled histories.
     #[cfg_attr(feature = "serde", serde(default = "crate::unit_weight"))]
     pub weight: f64,
 }
@@ -1253,9 +1189,7 @@ pub struct FitPrediction {
     /// parameters, not [`Fit::parameters`], give the forecast. Even after the second search from starts near the
     /// fitted limit models, a model limit can still be reported where a higher interior maximum exists that neither
     /// search reached, and the forecast can then differ much from that of the higher maximum; "The status of a fit" in
-    /// the module documentation gives the measured lower-bound counts on named samples before and after the second
-    /// search (77 of 20,000 small bases and 0 of 35 large bases before; 0 of both after), with the programs that
-    /// measure them.
+    /// the module documentation says what a search for such maxima found.
     pub warning: Option<ModelLimit>,
 }
 /// The law of the purchase rates of active customers in a [`LimitModel`], in the caller's time unit.
@@ -1596,10 +1530,10 @@ const SERIES_TOLERANCE: f64 = 1e-9;
 /// half an epsilon, so k+1 steps lose at most 4.5*(k+1) epsilons of the absolute sum. Eight epsilons per step,
 /// counted over k+2 steps, leaves room for the second-order terms.
 const ROUNDING: f64 = 8. * f64::EPSILON;
-/// An upper bound on u/(1-u) for the unit roundoff u = 2^-53. One rounded binary64 operation with a normal result
-/// is x(1+d) with |d| <= u, so it moves the logarithm of the exact value by at most -ln(1-u) <= u/(1-u), derived
-/// here from the series -ln(1-u) = u + u^2/2 + ... (see the module documentation). The constant exceeds u/(1-u) by
-/// 8%, which covers the rounding of the few operations that form each error bound below.
+/// An upper bound on u/(1-u) for the unit roundoff u = 2^-53. One rounded binary64 operation whose exact result
+/// x is normal gives x(1+d) with |d| <= u, so it moves the logarithm of the exact value by at most -ln(1-u) <= u/(1-u),
+/// derived here from the series -ln(1-u) = u + u^2/2 + ... (see the module documentation). The constant exceeds u/(1-u)
+/// by 8%, which covers the rounding of the few operations that form each error bound below.
 const UNIT_LOG: f64 = 1.2e-16;
 /// The plain series of [`hypergeometric`] and of the direct series, with what a running error bound needs: the
 /// last term t_n and its index n, the sum of |t_j|, and whether every rounded step and term stayed normal, so that
@@ -1889,7 +1823,7 @@ impl QuickBase {
         })
     }
     /// Ratio bound for the Euler series after its term m >= 1, from the original parameters as in [`enclosed_euler`]:
-    /// every later ratio z(A+j)(B+j)/((C+j)(j+1)), j >= m, has positive factors and is at most rho. It is at most z
+    /// every later ratio z(A+j)(B+j)/((C+j)(j+1)), j >= m, is at most rho in absolute value. It is at most z
     /// when (C+1-A-B)j + C-AB >= 0 from j = m on; otherwise each of (A+j)/(C+j) and (B+j)/(j+1) is monotone in j and
     /// tends to one, so its supremum is the larger of one and its value at j = m.
     fn euler_rho(&self, p: Parameters, z: Enclosure, m: f64) -> Option<f64> {
@@ -2923,8 +2857,7 @@ fn admits(s: Scaled, v: f64) -> bool {
 }
 /// Stable active-posterior enclosure. b+(x-1) avoids losing b at x=1. With E = (r+x) ln((alpha+T)/(alpha+tx)) and
 /// odds = a/(b+x-1), the probability is 1/(1+odds e^E). For E up to 700 it is enclosed directly. Beyond, an
-/// integer m <= E/ln 2 gives P 2^m = 1/(odds e^(E-m ln 2) + 2^-m), which keeps every intermediate normal however
-/// small P is.
+/// integer m <= E/ln 2 gives P 2^m = 1/(odds e^(E-m ln 2) + 2^-m), which keeps P 2^m in range however small P is.
 fn enclosed_active(p: Parameters, h: History) -> Option<Scaled> {
     let f = Enclosure::point;
     if h.repeat_purchases == 0 {
@@ -3475,7 +3408,7 @@ fn near_coefficient(p: Parameters, h: History, k: usize) -> Option<f64> {
     }
     let k = k as f64;
     let denominator = (c + k) * (k + 1.);
-    (denominator != 0. && denominator.is_finite()).then(|| (a + k) * (q + k) / denominator)
+    (denominator != 0. && denominator.is_finite()).then_some((a + k) * (q + k) / denominator)
 }
 #[derive(Clone, Copy)]
 struct NearSum {
@@ -3676,7 +3609,6 @@ fn finish_near(
 }
 
 /// The number of horizons that [`Predictor::predict_lanes`] evaluates in one call. Their series run side by side.
-/// On the measurements in the module documentation this was not faster than one horizon at a time.
 pub const LANES: usize = 8;
 /// The forecast of [`predict`] for one history at many horizons, with the work that does not depend on the horizon
 /// done once.
@@ -3982,6 +3914,9 @@ fn starts(median: f64) -> [[f64; 4]; 4] {
 /// weight is positive, and when the likelihood could not be calculated: the
 /// search found no finite value, or the total log likelihood over the caller's
 /// weights is not finite.
+///
+/// The last purchase is [compared as stored](crate#numbers-as-stored) with the end of the
+/// observation.
 pub fn fit(histories: &[History]) -> Result<Fit, crate::Error> {
     fit_with(histories, |_| {})
 }
@@ -4055,6 +3990,9 @@ fn in_unit(histories: &[History], scale: f64) -> std::borrow::Cow<'_, [History]>
 /// [`History::validate`], and a positive largest weight. Each refusal is
 /// [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput). A set of histories that passes can still
 /// end in a fit error when its likelihood cannot be calculated.
+///
+/// The last purchase is [compared as stored](crate#numbers-as-stored) with the end of the
+/// observation.
 pub fn validate_histories(histories: &[History]) -> Result<(), crate::Error> {
     if histories.is_empty() {
         return Err(crate::Error::invalid("no BG/NBD histories"));
@@ -4095,41 +4033,65 @@ fn mean_cost_with_caches(
     }
     // A history whose relative weight is zero adds nothing and is skipped, so that its likelihood, even one
     // that cannot be calculated, cannot reach the sum.
-    -histories
-        .iter()
-        .zip(relative)
-        .filter(|(_, w)| **w > 0.)
-        .map(|(&h, &w)| {
-            let x_idx = h.repeat_purchases as usize;
-            let ll = if x_idx == 0 {
-                let a3 = -p.r * (p.alpha + h.observed_age).ln();
-                let tail = if a3.is_finite() {
-                    a3 + 0.
+    let (r_cache, beta_cache) = (&*r_cache, &*beta_cache);
+    // The standard library's sum of no terms, so that this sum starts where `Iterator::sum` does.
+    let mut sum: f64 = std::iter::empty::<f64>().sum();
+    parallel::fold(
+        histories.len().min(relative.len()),
+        ROW_COST,
+        |i| {
+            let h = histories[i];
+            if relative[i] > 0. {
+                let x_idx = h.repeat_purchases as usize;
+                if x_idx == 0 {
+                    let a3 = -p.r * (p.alpha + h.observed_age).ln();
+                    let tail = if a3.is_finite() {
+                        a3 + 0.
+                    } else {
+                        logadd(a3, f64::NEG_INFINITY)
+                    };
+                    r_cache[0] + tail
+                } else if x_idx <= max_x {
+                    let rx = p.r + f64::from(h.repeat_purchases);
+                    let a3 = -rx * (p.alpha + h.observed_age).ln();
+                    let a4 = beta_cache[x_idx] - rx * (p.alpha + h.last_repeat_age).ln();
+                    r_cache[x_idx] + logadd(a3, a4)
                 } else {
-                    logadd(a3, f64::NEG_INFINITY)
-                };
-                r_cache[0] + tail
-            } else if x_idx <= max_x {
-                let rx = p.r + f64::from(h.repeat_purchases);
-                let a3 = -rx * (p.alpha + h.observed_age).ln();
-                let a4 = beta_cache[x_idx] - rx * (p.alpha + h.last_repeat_age).ln();
-                r_cache[x_idx] + logadd(a3, a4)
+                    log_likelihood(p, h).unwrap_or(f64::NEG_INFINITY)
+                }
             } else {
-                log_likelihood(p, h).unwrap_or(f64::NEG_INFINITY)
-            };
-            w * ll
-        })
-        .sum::<f64>()
-        / total
+                0.
+            }
+        },
+        |i, ll| {
+            if relative[i] > 0. {
+                sum += relative[i] * ll;
+            }
+        },
+    );
+    -sum / total
+}
+
+/// A rough time of the likelihood of one history in nanoseconds. It only decides how many threads a sum starts.
+const ROW_COST: u64 = 40;
+
+/// The scratch space of [`objective`]: its caches by repeat count, and the likelihood of each distinct history when
+/// it evaluates those once.
+#[derive(Default)]
+struct Scratch {
+    r_cache: Vec<f64>,
+    beta_cache: Vec<f64>,
+    distinct: Vec<f64>,
 }
 
 /// The objective of a search: minus the weighted mean log likelihood over the relative weights, on the histories as
-/// they are passed (with times divided by a scale or not).
+/// they are passed (with times divided by a scale or not). Its first argument is scratch space for each thread that
+/// calls it, empty at first.
 fn objective<'a>(
     histories: &'a [History],
     relative: &'a [f64],
     total: f64,
-) -> impl FnMut([f64; 4]) -> f64 + 'a {
+) -> impl Fn(&mut Scratch, [f64; 4]) -> f64 + Sync + 'a {
     let max_x = histories
         .iter()
         .filter(|h| h.weight > 0.)
@@ -4137,9 +4099,6 @@ fn objective<'a>(
         .max()
         .unwrap_or(0)
         .min(512);
-    let mut r_cache = vec![0.; max_x + 1];
-    let mut beta_cache = vec![0.; max_x + 1];
-
     let active_len = relative.iter().filter(|&&w| w > 0.).count();
     let has_zero_weights = active_len < histories.len();
     let mut w_active = Vec::new();
@@ -4153,7 +4112,7 @@ fn objective<'a>(
     let mut nz_idx = Vec::new();
     let mut tail_h = Vec::new();
     let mut tail_idx = Vec::new();
-    let mut eval_ll = Vec::new();
+    let mut distinct = 0;
     let mut use_groups = false;
 
     if active_len >= 16_384 {
@@ -4214,7 +4173,7 @@ fn objective<'a>(
                 }
                 uid += 1;
             }
-            eval_ll.resize(u_count, 0.);
+            distinct = u_count;
         } else {
             w_active = Vec::new();
         }
@@ -4231,7 +4190,15 @@ fn objective<'a>(
         }
     }
 
-    move |z: [f64; 4]| {
+    move |scratch: &mut Scratch, z: [f64; 4]| {
+        let Scratch {
+            r_cache,
+            beta_cache,
+            distinct: eval_ll,
+        } = scratch;
+        r_cache.resize(max_x + 1, 0.);
+        beta_cache.resize(max_x + 1, 0.);
+        eval_ll.resize(distinct, 0.);
         if !use_groups {
             let (hs, rs) = if has_zero_weights {
                 (&h_active[..], &w_active[..])
@@ -4244,8 +4211,8 @@ fn objective<'a>(
                 total,
                 Parameters::from_log(z),
                 max_x,
-                &mut r_cache,
-                &mut beta_cache,
+                r_cache,
+                beta_cache,
             );
         }
         let p = Parameters::from_log(z);
@@ -4264,22 +4231,33 @@ fn objective<'a>(
             beta_cache[k] = ln_a - (p.b + x - 1.).ln();
         }
         let r_c0 = r_cache[0];
-        for (&t, &slot) in zero_t.iter().zip(&zero_idx) {
-            let a3 = -p.r * (p.alpha + t).ln();
-            let tail = if a3.is_finite() {
-                a3 + 0.
-            } else {
-                logadd(a3, f64::NEG_INFINITY)
-            };
-            eval_ll[slot] = r_c0 + tail;
-        }
-        for (((&x, &tx), &t), &slot) in nz_x.iter().zip(&nz_tx).zip(&nz_t).zip(&nz_idx) {
-            let xi = x as usize;
-            let rx = p.r + f64::from(x);
-            let a3 = -rx * (p.alpha + t).ln();
-            let a4 = beta_cache[xi] - rx * (p.alpha + tx).ln();
-            eval_ll[slot] = r_cache[xi] + logadd(a3, a4);
-        }
+        let (r_cache, beta_cache) = (&*r_cache, &*beta_cache);
+        parallel::fold(
+            zero_t.len(),
+            ROW_COST,
+            |i| {
+                let a3 = -p.r * (p.alpha + zero_t[i]).ln();
+                let tail = if a3.is_finite() {
+                    a3 + 0.
+                } else {
+                    logadd(a3, f64::NEG_INFINITY)
+                };
+                r_c0 + tail
+            },
+            |i, ll| eval_ll[zero_idx[i]] = ll,
+        );
+        parallel::fold(
+            nz_x.len(),
+            ROW_COST,
+            |i| {
+                let xi = nz_x[i] as usize;
+                let rx = p.r + f64::from(nz_x[i]);
+                let a3 = -rx * (p.alpha + nz_t[i]).ln();
+                let a4 = beta_cache[xi] - rx * (p.alpha + nz_tx[i]).ln();
+                r_cache[xi] + logadd(a3, a4)
+            },
+            |i, ll| eval_ll[nz_idx[i]] = ll,
+        );
         for (&h, &slot) in tail_h.iter().zip(&tail_idx) {
             eval_ll[slot] = log_likelihood(p, h).unwrap_or(f64::NEG_INFINITY);
         }
@@ -4292,12 +4270,29 @@ fn objective<'a>(
     }
 }
 
+/// The search's objective at `p` for histories with unit weights, for the test that repeated histories are evaluated
+/// once.
+#[cfg(all(test, repository_tests))]
+pub(crate) fn repeated_objective(histories: &[History], p: Parameters) -> f64 {
+    let relative = vec![1.; histories.len()];
+    let mut scratch = Scratch::default();
+    let cost = objective(histories, &relative, histories.len() as f64)(
+        &mut scratch,
+        p.array().map(f64::ln),
+    );
+    assert!(!scratch.distinct.is_empty() && scratch.distinct.len() < histories.len());
+    cost
+}
+
 /// The total frequency-weighted log likelihood of `histories` at `p`, summed as [`fit`] sums it on the
-/// caller's times: at the parameters of a fit whose kept run used the caller's times, it equals
-/// [`Fit::search_log_likelihood`] (and [`Fit::log_likelihood`] when no limit model is kept) bit for bit.
+/// caller's times. At the parameters of a fit whose kept run used the caller's times, it matches
+/// [`Fit::search_log_likelihood`] up to rounding, and [`Fit::log_likelihood`] when no limit model is kept.
 /// It runs [`validate_histories`] first, and returns
 /// [`ErrorKind::LikelihoodNotComputable`](crate::ErrorKind::LikelihoodNotComputable) when the total is not
 /// finite.
+///
+/// The last purchase is [compared as stored](crate#numbers-as-stored) with the end of the
+/// observation.
 pub fn total_log_likelihood(p: Parameters, histories: &[History]) -> Result<f64, crate::Error> {
     p.validate()?;
     validate_histories(histories)?;
@@ -4364,34 +4359,48 @@ fn run(
     total: f64,
     repeats: f64,
     scale: f64,
-    evaluations: &mut usize,
-) -> Run {
+) -> (Run, usize) {
     let unit = in_unit(histories, scale);
     let (plain, weighted) = start_medians(&unit);
-    let mut base = objective(&unit, relative, total);
-    let mut counted = |z: [f64; 4]| {
-        *evaluations += 1;
-        base(z)
-    };
+    let base = objective(&unit, relative, total);
     // Unequal weights can put the weighted median far from the plain one, and on a likelihood with several
     // maxima or a ridge the two searches can end at different points. Both run, and the run keeps the one with
     // the lower mean negative log likelihood, which is the higher total. A tie keeps the search from the plain
     // median. Equal weights give one median and one search.
-    let plain_starts = dedup_clamped_starts(&starts(plain));
-    let (first, _) = optimizer::minimize_counted(&plain_starts, SEARCH_BOX, &mut counted);
-    let second = (weighted != plain).then(|| {
-        let weighted_starts = dedup_clamped_starts(&starts(weighted));
-        optimizer::minimize_counted(&weighted_starts, SEARCH_BOX, &mut counted).0
-    });
+    let medians = [plain, weighted];
+    let ends = parallel::map(
+        if weighted != plain { 2 } else { 1 },
+        search_cost(histories),
+        || (),
+        |(), i| {
+            let starts = dedup_clamped_starts(&starts(medians[i]));
+            parallel::minimize(
+                &starts,
+                SEARCH_BOX,
+                search_cost(histories),
+                Scratch::default,
+                &base,
+            )
+        },
+    );
+    let evaluations = ends.iter().map(|end| end.evaluations).sum();
+    let first = ends[0].solution;
+    let second = ends.get(1).map(|end| end.solution);
     let kept = keep(first, second);
     let total = caller_total(kept.cost, total, repeats, scale);
-    Run {
+    let run = Run {
         scale,
         plain: first,
         weighted: second,
         kept,
         total,
-    }
+    };
+    (run, evaluations)
+}
+
+/// A rough time of the search from one start in nanoseconds: 200 evaluations.
+fn search_cost(histories: &[History]) -> u64 {
+    ROW_COST.saturating_mul(200 * histories.len() as u64)
 }
 
 /// The total log likelihood over the relative weights, in the caller's time unit, of a weighted mean cost `cost`
@@ -4465,25 +4474,16 @@ fn fit_with(histories: &[History], mut seen: impl FnMut(&Searches)) -> Result<Fi
     // run searches on the times as given, and the fit keeps it only when its total is higher by more than the
     // margin. See "The time unit of the search" in the module documentation.
     let scale = time_scale(histories, &relative);
-    let mut search_evaluations = 0;
-    let first = run(
-        histories,
-        &relative,
-        total,
-        repeats,
-        scale,
-        &mut search_evaluations,
+    let scales = [scale, 1.];
+    let runs = parallel::map(
+        if scale != 1. { 2 } else { 1 },
+        search_cost(histories),
+        || (),
+        |(), i| run(histories, &relative, total, repeats, scales[i]),
     );
-    let second = (scale != 1.).then(|| {
-        run(
-            histories,
-            &relative,
-            total,
-            repeats,
-            1.,
-            &mut search_evaluations,
-        )
-    });
+    let mut search_evaluations: usize = runs.iter().map(|(_, evaluations)| evaluations).sum();
+    let first = runs[0].0;
+    let second = runs.get(1).map(|&(run, _)| run);
     let kept = match second {
         Some(s) if keeps_unscaled(s.total, first.total) => s,
         _ => first,
@@ -4508,13 +4508,7 @@ fn fit_with(histories: &[History], mut seen: impl FnMut(&Searches)) -> Result<Fi
     // the search's point, both evaluated by the same kernel. See "The limit models" in the module documentation.
     let mut kernel = limits::Kernel::new(&unit, &relative, total);
     let fitted = fit_limits(
-        &mut kernel,
-        &unit,
-        &relative,
-        total,
-        repeats,
-        kept.scale,
-        solution.x,
+        &kernel, &unit, &relative, total, repeats, kept.scale, solution.x,
     );
     let mut limit = kept_limit(&fitted, &mut kernel, total, repeats, kept.scale, solution.x);
     // Second search of the full model from one start near each fitted limit model, on the kept run's times.
@@ -4523,11 +4517,15 @@ fn fit_with(histories: &[History], mut seen: impl FnMut(&Searches)) -> Result<Fi
     // Not run on data that are NotIdentified, whose status no point can change.
     let starts = dedup_clamped_starts(&second_search_starts(identified, &fitted));
     if !starts.is_empty() {
-        let mut base = objective(&unit, &relative, total);
-        let (other, _) = optimizer::minimize_counted(&starts, SEARCH_BOX, |z| {
-            search_evaluations += 1;
-            base(z)
-        });
+        let search = parallel::minimize(
+            &starts,
+            SEARCH_BOX,
+            search_cost(histories),
+            Scratch::default,
+            objective(&unit, &relative, total),
+        );
+        search_evaluations += search.evaluations;
+        let other = search.solution;
         if second_wins(other.cost, solution.cost) {
             let other_limit = kept_limit(&fitted, &mut kernel, total, repeats, kept.scale, other.x);
             if limit.is_none() || !same_limit(other_limit, limit) {
@@ -4611,7 +4609,7 @@ const LIKELIHOOD_FAILED: crate::Error = crate::Error::likelihood(
 /// total log likelihood over the relative weights in the caller's unit ([`caller_total`]), in the order of
 /// [`limits::FAMILIES`].
 fn fit_limits(
-    kernel: &mut limits::Kernel<'_>,
+    kernel: &limits::Kernel<'_>,
     histories: &[History],
     relative: &[f64],
     total: f64,
@@ -4622,16 +4620,14 @@ fn fit_limits(
     let (plain, _) = start_medians(histories);
     let fixed = starts(plain);
     let from = [z, fixed[1], fixed[2]];
-    let mut fitted = Vec::with_capacity(limits::FAMILIES.len());
-    for family in limits::FAMILIES {
-        if !family.possible(histories, relative) {
-            continue;
-        }
-        let search = limits::fit_family(family, kernel, &from);
-        let t = caller_total(search.cost, total, repeats, scale);
-        fitted.push((search, t));
-    }
-    fitted
+    let families: Vec<_> = limits::FAMILIES
+        .into_iter()
+        .filter(|family| family.possible(histories, relative))
+        .collect();
+    limits::fit_families(&families, kernel, &from)
+        .into_iter()
+        .map(|search| (search, caller_total(search.cost, total, repeats, scale)))
+        .collect()
 }
 
 /// Of the `fitted` limit models, the one with the highest total, the earlier of [`limits::FAMILIES`] on a tie, with
@@ -4842,8 +4838,8 @@ fn decide_status(
 
 /// The refusal of the checked forecast of a fit whose status is [`FitStatus::NotIdentified`].
 const NOT_IDENTIFIED: &str = "The BG/NBD fit is not identified: no history that the fit counts has three or more \
-     repeat purchases, or two with the last before the end of its observation, so the data fix only a / b and not \
-     a + b; no forecast is available.";
+     repeat purchases, or two with the last before the end of its observation, so the likelihood depends \
+     on a and b at most through a / b, which leaves a + b open; no forecast is available.";
 
 /// The refusal of the checked forecast of a fit whose status names a model limit that [`Fit::limit_model`] does not
 /// hold. A fit never returns such a pair; only a fit built inside the crate can.
@@ -4890,7 +4886,7 @@ impl Fit {
     /// a fit" in the module documentation, that no limit model has a strictly
     /// higher total, that the kept search met its stopping rule, a simplex whose
     /// points lie within 1e-6 of its best point in every log parameter and whose
-    /// mean costs differ by less than 1e-10 times one plus the best cost, and
+    /// mean costs differ by less than 1e-10 times one plus the absolute best cost, and
     /// that the Newton screen passes at its point ("The Newton screen and the
     /// wall test" there). The flag is stricter than in version 0.2.2, which had
     /// neither the identification rule nor the limit models nor the screen: a

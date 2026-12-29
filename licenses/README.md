@@ -1,11 +1,12 @@
 # Source and dependency notices
 
 The source code is copyright 2026 Ulrik Øhrn Erlingsen. Each Rust source file under `src/`
-and `examples/` carries the MIT copyright and permission notice. The software is
+and `examples/` carries that copyright line, with either the full MIT permission
+notice or the licence identifier. The software is
 available under MIT OR Apache-2.0; both complete licence texts are included at
 the package root.
 
-The 43 dependencies locked for 0.4.1 are listed below. [Additional notices](dependencies.txt)
+The 43 dependencies locked for 0.5.0 are listed below. [Additional notices](dependencies.txt)
 collect the MIT notices, the Rand copyright statements and the Unicode License v3
 required alongside the licence of `unicode-ident`. Identical notices are grouped.
 For `approx`, `ryu` and `r-efi` the applicable text is [Apache 2.0](../LICENSE-APACHE).
@@ -33,16 +34,13 @@ root.
 
 `serde` 1.0.230, with `serde_core` 1.0.230 and `serde_derive` 1.0.230, is an
 optional dependency behind the feature `serde`, which is off by default. It
-derives the save-and-load traits named in the crate documentation; a user who
-does not turn the feature on never builds it. The three crates are licensed
-under MIT OR Apache-2.0; the MIT permission notice of `serde`, which carries no
-copyright line, is retained in `serde-MIT.txt`. With the feature on, the derive
-macro is built with `proc-macro2` 1.0.107, `quote` 1.0.47 and `syn` 3.0.10
-(each MIT OR Apache-2.0) and `unicode-ident` 1.0.27 ((MIT OR Apache-2.0) AND
-Unicode-3.0), at build time only; none of their code is in a user's compiled
-program. None of these crates ships a NOTICE file, and no source from them is
-vendored. The `serde` crates and `proc-macro2`, `quote` and `syn` declare
-`rust-version` 1.71 or lower, below this crate's 1.88.
+derives the save-and-load traits named in the crate documentation; without the feature the library does not need it. The
+three crates are licensed under MIT OR Apache-2.0; the MIT permission notice of `serde`, which carries no copyright
+line, is retained in `serde-MIT.txt`. With the feature on, the derive macro is built with `proc-macro2` 1.0.107, `quote`
+1.0.47 and `syn` 3.0.10 (each MIT OR Apache-2.0) and `unicode-ident` 1.0.27 ((MIT OR Apache-2.0) AND Unicode-3.0), at
+build time only; none of their code is in a user's compiled program. None of these crates ships a NOTICE file, and no
+source from them is vendored. The `serde` crates and `proc-macro2`, `quote` and `syn` declare `rust-version` 1.71 or
+lower, below this crate's 1.88.
 
 The remaining packages in `Cargo.lock` serve the test suite. Their names can appear
 in the packaged manifests and lockfile. Building the library as a dependency skips them.

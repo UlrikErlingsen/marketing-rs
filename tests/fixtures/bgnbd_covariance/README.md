@@ -54,7 +54,7 @@ Way: An Alternative to the Pareto/NBD Model", Marketing Science 24(2), 275-284, 
 likelihood stated in the module documentation of `bgnbd`). All data are synthetic; no customer data and no published
 observations.
 
-`manifest.json` records the size and SHA-256 of every other file here and of the generator, with the Python and
+`manifest.json` records the size and SHA-256 of every other file here and the SHA-256 of the generator, with the Python and
 mpmath versions. mpmath is distributed under the BSD 3-clause licence (`LICENSE-mpmath`); this folder is licensed MIT
 OR Apache-2.0 like the crate.
 

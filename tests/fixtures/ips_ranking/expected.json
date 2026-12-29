@@ -1,0 +1,253 @@
+{
+  "schema_version": 1,
+  "method": "ips_ranking_evaluation",
+  "source": "Joachims, Swaminathan & Schnabel (2017 WSDM), Sec. 5.1 eq. (5) & Sec. 7.2; Strehl et al. (2010 NeurIPS), Sec. 2 eq. (2)",
+  "cases": [
+    {
+      "name": "worked_two_queries_unclipped",
+      "clip_tau": null,
+      "observations": [
+        {
+          "query_id": 1,
+          "clicked": true,
+          "loss": 1.0,
+          "propensity": 0.5
+        },
+        {
+          "query_id": 2,
+          "clicked": true,
+          "loss": 2.0,
+          "propensity": 1.0
+        }
+      ],
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "query_count": 2,
+        "observation_count": 2,
+        "clicked_count": 2,
+        "clip_threshold": null,
+        "max_weight": null,
+        "weighted_contributions": [
+          2.0,
+          2.0
+        ],
+        "total_weighted_loss": 4.0,
+        "ips_loss": 2.0
+      }
+    },
+    {
+      "name": "zero_clicks_returns_zero_loss",
+      "clip_tau": null,
+      "observations": [
+        {
+          "query_id": 1,
+          "clicked": false,
+          "loss": 1.0,
+          "propensity": 0.5
+        },
+        {
+          "query_id": 2,
+          "clicked": false,
+          "loss": 2.0,
+          "propensity": 1.0
+        }
+      ],
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "query_count": 2,
+        "observation_count": 2,
+        "clicked_count": 0,
+        "clip_threshold": null,
+        "max_weight": null,
+        "weighted_contributions": [
+          0.0,
+          0.0
+        ],
+        "total_weighted_loss": 0.0,
+        "ips_loss": 0.0
+      }
+    },
+    {
+      "name": "multi_doc_per_query_mixed_clicks_and_signed_loss",
+      "clip_tau": null,
+      "observations": [
+        {
+          "query_id": 10,
+          "clicked": true,
+          "loss": 1.5,
+          "propensity": 0.25
+        },
+        {
+          "query_id": 20,
+          "clicked": false,
+          "loss": 3.0,
+          "propensity": 0.8
+        },
+        {
+          "query_id": 10,
+          "clicked": true,
+          "loss": -0.5,
+          "propensity": 0.5
+        },
+        {
+          "query_id": 30,
+          "clicked": true,
+          "loss": 0.75,
+          "propensity": 0.125
+        },
+        {
+          "query_id": 20,
+          "clicked": true,
+          "loss": 1.2,
+          "propensity": 0.4
+        }
+      ],
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "query_count": 3,
+        "observation_count": 5,
+        "clicked_count": 4,
+        "clip_threshold": null,
+        "max_weight": null,
+        "weighted_contributions": [
+          6.0,
+          0.0,
+          -1.0,
+          6.0,
+          2.9999999999999996
+        ],
+        "total_weighted_loss": 14.0,
+        "ips_loss": 4.666666666666667
+      }
+    },
+    {
+      "name": "clipped_ips_caps_small_propensities",
+      "clip_tau": 0.1,
+      "observations": [
+        {
+          "query_id": 101,
+          "clicked": true,
+          "loss": 1.0,
+          "propensity": 0.02
+        },
+        {
+          "query_id": 101,
+          "clicked": false,
+          "loss": 2.0,
+          "propensity": 0.01
+        },
+        {
+          "query_id": 102,
+          "clicked": true,
+          "loss": 1.5,
+          "propensity": 0.25
+        },
+        {
+          "query_id": 103,
+          "clicked": true,
+          "loss": 0.5,
+          "propensity": 0.05
+        }
+      ],
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "query_count": 3,
+        "observation_count": 4,
+        "clicked_count": 3,
+        "clip_threshold": 0.1,
+        "max_weight": 10.0,
+        "weighted_contributions": [
+          10.0,
+          0.0,
+          6.0,
+          5.0
+        ],
+        "total_weighted_loss": 21.0,
+        "ips_loss": 7.0
+      }
+    },
+    {
+      "name": "clipped_tau_one_matches_unweighted_clicked_sum_per_query",
+      "clip_tau": 1.0,
+      "observations": [
+        {
+          "query_id": 1,
+          "clicked": true,
+          "loss": 2.0,
+          "propensity": 0.2
+        },
+        {
+          "query_id": 1,
+          "clicked": true,
+          "loss": 1.0,
+          "propensity": 0.5
+        },
+        {
+          "query_id": 2,
+          "clicked": false,
+          "loss": 5.0,
+          "propensity": 0.4
+        }
+      ],
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "query_count": 2,
+        "observation_count": 3,
+        "clicked_count": 2,
+        "clip_threshold": 1.0,
+        "max_weight": 1.0,
+        "weighted_contributions": [
+          2.0,
+          1.0,
+          0.0
+        ],
+        "total_weighted_loss": 3.0,
+        "ips_loss": 1.5
+      }
+    },
+    {
+      "name": "zero_propensity_unclicked_not_identified",
+      "clip_tau": null,
+      "observations": [
+        {
+          "query_id": 1,
+          "clicked": false,
+          "loss": 1.0,
+          "propensity": 0.0
+        }
+      ],
+      "expected_status": "not_identified",
+      "expected": {
+        "status": "not_identified"
+      }
+    },
+    {
+      "name": "zero_propensity_with_clip_tau_still_not_identified",
+      "clip_tau": 0.1,
+      "observations": [
+        {
+          "query_id": 1,
+          "clicked": true,
+          "loss": 1.0,
+          "propensity": 0.0
+        },
+        {
+          "query_id": 2,
+          "clicked": true,
+          "loss": 2.0,
+          "propensity": 0.5
+        }
+      ],
+      "expected_status": "not_identified",
+      "expected": {
+        "status": "not_identified"
+      }
+    }
+  ],
+  "payload_sha256": "28081627339667af6444ad0e9629a68cfd2808948968360c6cab0958e7957fae"
+}

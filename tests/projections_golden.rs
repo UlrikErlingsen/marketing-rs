@@ -788,6 +788,9 @@ fn numerical_edge_cases() {
     assert_eq!(proj_zero_cust.enterprise_value, 0.0);
 }
 
+// Multiplying NPV by (1 + rate)² gives a quadratic with roots 3/32 and 11/32.
+const TWO_RATES: [f64; 3] = [-384.0, 936.0, -564.375];
+
 #[test]
 fn refusals_capital_budgeting() {
     // npv refusals
@@ -840,7 +843,7 @@ fn refusals_capital_budgeting() {
     );
     assert_eq!(irr(&[-100.0]).unwrap_err().kind(), ErrorKind::NotIdentified);
     assert_eq!(
-        irr(&[-100.0, 230.0, -132.0]).unwrap_err().kind(),
+        irr(&TWO_RATES).unwrap_err().kind(),
         ErrorKind::NotIdentified
     );
     assert_eq!(
@@ -850,21 +853,15 @@ fn refusals_capital_budgeting() {
 
     // irr_in_bracket refusals
     assert_eq!(
-        irr_in_bracket(&[-100.0, 230.0, -132.0], -1.0, 0.5)
-            .unwrap_err()
-            .kind(),
+        irr_in_bracket(&TWO_RATES, -1.0, 0.413).unwrap_err().kind(),
         ErrorKind::InvalidInput
     );
     assert_eq!(
-        irr_in_bracket(&[-100.0, 230.0, -132.0], 0.3, 0.1)
-            .unwrap_err()
-            .kind(),
+        irr_in_bracket(&TWO_RATES, 0.413, 0.219).unwrap_err().kind(),
         ErrorKind::InvalidInput
     );
     assert_eq!(
-        irr_in_bracket(&[-100.0, 230.0, -132.0], 0.25, 0.50)
-            .unwrap_err()
-            .kind(),
+        irr_in_bracket(&TWO_RATES, 0.361, 0.497).unwrap_err().kind(),
         ErrorKind::NotIdentified
     );
     assert_eq!(
@@ -1135,9 +1132,9 @@ fn regression_irr_in_bracket_exact_endpoint_roots() {
     let r_lo = irr_in_bracket(&[-100.0, 275.0, -187.5], 0.25, 0.35).unwrap();
     assert_eq!(r_lo, 0.25);
 
-    // Roots of [-100, 230, -132] are exact 0.10 and 0.20.
-    let r_hi = irr_in_bracket(&[-100.0, 230.0, -132.0], 0.0, 0.10).unwrap();
-    assert_close(r_hi, 0.10, 1e-14, "exact_hi_endpoint_0.10");
+    // Put the smaller of the two rates exactly at the upper endpoint.
+    let r_hi = irr_in_bracket(&TWO_RATES, 0.017, 0.09375).unwrap();
+    assert_eq!(r_hi, 0.09375);
 }
 
 #[test]

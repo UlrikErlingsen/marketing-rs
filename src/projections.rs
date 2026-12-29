@@ -135,6 +135,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+use crate::close_fit::{Own, compounded};
+use crate::experiment::typed::whole_steps;
 use crate::{Error, ErrorKind};
 
 /// Largest admitted cash-flow series length in [`npv`], [`irr`], [`irr_in_bracket`],
@@ -168,7 +170,7 @@ const IRR_NO_SIGN_CHANGE: Error = Error::not_identified(
     "projections: IRR is not identified because cash flows have zero sign changes",
 );
 const IRR_MULTIPLE_SIGN_CHANGES: Error = Error::not_identified(
-    "projections: IRR is not uniquely identified because cash flows have multiple sign changes; use irr_in_bracket",
+    "projections: cash flows have multiple sign changes, so more than one IRR is possible; use irr_in_bracket",
 );
 const IRR_INVALID_BRACKET: Error =
     Error::invalid("projections: IRR bracket bounds must be finite with -1.0 < lo < hi");
@@ -221,7 +223,7 @@ const INVALID_TAX_RATE: Error =
 const INVALID_TERMINAL_GROWTH: Error =
     Error::invalid("projections: terminal_growth_rate must be finite and greater than -1.0");
 const TERMINAL_VALUE_DIVERGES: Error = Error::not_convergent(
-    "projections: Gordon growth terminal value diverges when discount_rate <= terminal_growth_rate",
+    "projections: a Gordon growth terminal value needs discount_rate > terminal_growth_rate",
 );
 const INVALID_PERIODS_PER_YEAR: Error =
     Error::invalid("projections: periods_per_year must be at least 1");
@@ -255,12 +257,16 @@ pub enum SurvivalModel {
     ExplicitCurve(Vec<f64>),
 }
 
-/// Specification for an existing (`acquisition_period = 0`, `cac_per_customer = 0.0`) or future
-/// acquired customer cohort.
+/// Specification for a cohort of customers acquired now or later.
+///
+/// Its curve starts at age 0, with the losses of new customers. For customers who have already been there for `t`
+/// periods, set `acquisition_period` and `cac_per_customer` to 0 and give the curve from now on: `S(t + k) / S(t)`
+/// as a [`SurvivalModel::ExplicitCurve`], or `beta + t` for `beta` in the shifted beta-geometric model. The counts of
+/// new customers in period 0 then include them.
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct CohortPlan {
-    /// Calendar period in which this cohort is acquired (`0` for an initial or period-0 cohort).
+    /// Calendar period in which this cohort is acquired (`0` for the current one).
     pub acquisition_period: usize,
     /// Number of customers acquired in `acquisition_period` (nonnegative).
     pub initial_customers: f64,
@@ -355,7 +361,8 @@ pub struct PeriodProjection {
     pub operating_cash_flow: f64,
     /// Tax expense on positive operating cash flow (`max(operating_cash_flow, 0) * tax_rate`).
     pub tax_expense: f64,
-    /// Free cash flow after tax (`operating_cash_flow - tax_expense`).
+    /// Free cash flow after tax (`operating_cash_flow - tax_expense`). Investment and working capital are not in
+    /// it: take them off yourself.
     pub free_cash_flow: f64,
     /// Present value of this period's `free_cash_flow` discounted to `t = 0`.
     pub discounted_cash_flow: f64,
@@ -393,7 +400,8 @@ pub struct ProjectionResult {
     ///
     /// Evaluates the algebraic formula regardless of the sign of `FCF_H`.
     pub terminal_value_pv: f64,
-    /// Enterprise value (`operating_npv + terminal_value_pv`).
+    /// Enterprise value (`operating_npv + terminal_value_pv`), without the investment and the changes in working
+    /// capital that [`PeriodProjection::free_cash_flow`] leaves out.
     pub enterprise_value: f64,
 }
 
@@ -409,18 +417,19 @@ pub struct UnitEconomics {
     /// Ratio `gross_ltv / cac_per_customer`, or `None` when `cac_per_customer == 0.0`.
     pub ltv_cac_ratio: Option<f64>,
     /// Undiscounted fractional CAC payback period on the per-customer cohort cash-flow stream,
-    /// or `None` if cumulative undiscounted cash flow never reaches `0.0` within `0..=horizon`.
+    /// or `None` if the cumulative undiscounted cash flow falls below `0.0` and does not recover
+    /// within `0..=horizon`.
     pub cac_payback_periods_undiscounted: Option<f64>,
-    /// Discounted fractional CAC payback period at `discount_rate`, or `None` if cumulative
-    /// discounted cash flow never reaches `0.0` within `0..=horizon`.
+    /// Discounted fractional CAC payback period at `discount_rate`, or `None` if the cumulative
+    /// discounted cash flow falls below `0.0` and does not recover within `0..=horizon`.
     pub cac_payback_periods_discounted: Option<f64>,
     /// Undiscounted gross profit (`revenue * (1 - variable_cost_rate)`) per acquired customer
     /// earned over the first year (`age = 0..periods_per_year.min(horizon + 1)`).
     pub first_year_gross_margin: f64,
     /// Internal rate of return of the per-customer cohort cash-flow stream, or `None` when no
-    /// finite representable unique conventional IRR exists (for example, zero CAC, immediate
-    /// period-0 profitability with no sign change, multiple sign changes, or a root outside the
-    /// representable `(-1, f64::MAX]` range).
+    /// finite representable unique conventional IRR exists (for example, no sign change because
+    /// period 0 already pays, multiple sign changes, or a root outside the representable `(-1,
+    /// f64::MAX]` range).
     pub cohort_irr: Option<f64>,
 }
 
@@ -442,8 +451,9 @@ pub struct UnitEconomics {
 /// - [`ErrorKind::OutOfRange`] if any discounted term or the total overflows finite `f64`.
 ///
 /// ```
-/// let v = marketing::projections::npv(&[-100.0, 55.0, 60.5], 0.10)?;
-/// assert!((v - 0.0).abs() < 1e-12);
+/// // At 8.7% the two receipts are worth 73 and 56 today, covering the outlay.
+/// let v = marketing::projections::npv(&[-129.0, 79.351, 66.167_864], 0.087)?;
+/// assert!(v.abs() < 1e-12);
 /// # Ok::<(), marketing::Error>(())
 /// ```
 pub fn npv(cash_flows: &[f64], discount_rate: f64) -> Result<f64, Error> {
@@ -481,8 +491,9 @@ pub fn npv(cash_flows: &[f64], discount_rate: f64) -> Result<f64, Error> {
 /// - [`ErrorKind::SearchFailed`] if the safeguarded root solver fails to converge.
 ///
 /// ```
-/// let r = marketing::projections::irr(&[-100.0, 55.0, 60.5])?;
-/// assert!((r - 0.10).abs() < 1e-13);
+/// // Recover the rate used to compound 73 for one period and 56 for two.
+/// let r = marketing::projections::irr(&[-129.0, 79.351, 66.167_864])?;
+/// assert!((r - 0.087).abs() < 1e-13);
 /// # Ok::<(), marketing::Error>(())
 /// ```
 pub fn irr(cash_flows: &[f64]) -> Result<f64, Error> {
@@ -569,18 +580,20 @@ pub fn irr(cash_flows: &[f64]) -> Result<f64, Error> {
 ///   non-finite or fail `-1.0 < lo < hi`.
 /// - [`ErrorKind::WorkLimit`] if `cash_flows.len() > MAX_CASH_FLOWS`.
 /// - [`ErrorKind::NotIdentified`] if all cash flows are zero, only one cash flow is non-zero, or
-///   the solver residual has the same nonzero sign at `lo` and `hi`.
+///   the solver residual has the same nonzero sign at `lo` and `hi`, and neither is a root on paper. An end is
+///   one when rounding explains its whole net present value, and `lo` comes first.
 /// - [`ErrorKind::OutOfRange`] if the converted rate lies outside finite `(-1, f64::MAX]`.
 /// - [`ErrorKind::SearchFailed`] if the safeguarded root solver fails to converge.
 ///
 /// ```
-/// // Non-conventional stream with two roots at d = 0.10 and d = 0.20.
-/// let cf = [-100.0, 230.0, -132.0];
+/// // With x = 1 + rate, the NPV times x² is -384(x - 35/32)(x - 43/32).
+/// // Both rates are valid, so use separate brackets to select each one.
+/// let cf = [-384.0, 936.0, -564.375];
 /// assert!(marketing::projections::irr(&cf).is_err());
-/// let r1 = marketing::projections::irr_in_bracket(&cf, 0.0, 0.15)?;
-/// let r2 = marketing::projections::irr_in_bracket(&cf, 0.15, 0.30)?;
-/// assert!((r1 - 0.10).abs() < 1e-13);
-/// assert!((r2 - 0.20).abs() < 1e-13);
+/// let r1 = marketing::projections::irr_in_bracket(&cf, 0.017, 0.219)?;
+/// let r2 = marketing::projections::irr_in_bracket(&cf, 0.219, 0.413)?;
+/// assert!((r1 - 0.09375).abs() < 1e-13);
+/// assert!((r2 - 0.34375).abs() < 1e-13);
 /// # Ok::<(), marketing::Error>(())
 /// ```
 pub fn irr_in_bracket(cash_flows: &[f64], lo: f64, hi: f64) -> Result<f64, Error> {
@@ -635,7 +648,12 @@ pub fn irr_in_bracket(cash_flows: &[f64], lo: f64, hi: f64) -> Result<f64, Error
                 hi
             }));
         }
-        return Err(IRR_NOT_BRACKETED);
+        // An end is the root when rounding explains its whole net present value.
+        return [lo, hi]
+            .into_iter()
+            .find(|&end| is_root_on_paper(trimmed, end))
+            .map(normalize_zero)
+            .ok_or(IRR_NOT_BRACKETED);
     }
 
     let x_root = if x_lo < 0.0 && 0.0 < x_hi {
@@ -666,12 +684,16 @@ pub fn irr_in_bracket(cash_flows: &[f64], lo: f64, hi: f64) -> Result<f64, Error
 /// when cumulative discounted cash flow remains nonnegative across every period, and `Ok(None)`
 /// if it becomes negative and never recovers by the final period.
 ///
+/// Typed cash flows add up as on paper: -0.40, 0.10 and 0.30 pay back. Calculated ones are taken [as
+/// stored](crate#numbers-as-stored). Round them to cents first.
+///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`] if `cash_flows` is empty, contains non-finite values, or
 ///   `discount_rate` is `Some(d)` with `d` non-finite or `<= -1.0`.
 /// - [`ErrorKind::WorkLimit`] if `cash_flows.len() > MAX_CASH_FLOWS`.
-/// - [`ErrorKind::OutOfRange`] if any discounted term or cumulative sum overflows finite `f64`.
+/// - [`ErrorKind::OutOfRange`] if a discounted term or cumulative sum up to the payback overflows
+///   finite `f64`.
 ///
 /// ```
 /// let cf = [-100.0, 40.0, 40.0, 40.0];
@@ -687,8 +709,27 @@ pub fn payback_period(
     if let Some(d) = discount_rate {
         validate_discount_rate(d)?;
     }
+    let discount_rate = discount_rate.filter(|&d| d != 0.0);
+    // Typed amounts that are not discounted add up exactly.
+    let steps = match discount_rate {
+        None => whole_steps([cash_flows]).map(|steps| steps.lists.concat()),
+        Some(_) => None,
+    };
+    let own = |t: usize| Own::of(cash_flows[t]);
+    payback(cash_flows, own, steps, discount_rate)
+}
 
+/// The payback period of cash flows. `own` is each cash flow with its rounding. `steps` holds typed ones in whole
+/// steps, which then decide when the balance is below zero and how much of the last period is needed.
+fn payback(
+    cash_flows: &[f64],
+    own: impl Fn(usize) -> Own,
+    steps: Option<Vec<f64>>,
+    discount_rate: Option<f64>,
+) -> Result<Option<f64>, Error> {
     let mut cum = NeumaierSum::default();
+    let mut balance = Own::default();
+    let mut exact_balance = 0_i128;
     let mut had_negative = false;
 
     for (t, &cf) in cash_flows.iter().enumerate() {
@@ -702,10 +743,23 @@ pub fn payback_period(
         if !next.is_finite() {
             return Err(VALUE_OVERFLOW);
         }
-        if next < 0.0 {
+        balance = balance
+            + match discount_rate {
+                None => own(t),
+                Some(d) => own(t).scaled_to(term, compounded(d, t)),
+            };
+        let (is_below_zero, still_due, received) = match &steps {
+            Some(steps) => {
+                let due = -exact_balance as f64;
+                exact_balance += steps[t] as i128;
+                (exact_balance < 0, due, steps[t])
+            }
+            None => (balance.is_below_zero(), -prev, term),
+        };
+        if is_below_zero {
             had_negative = true;
         } else if had_negative {
-            let frac = ((-prev) / term).clamp(0.0, 1.0);
+            let frac = (still_due / received).clamp(0.0, 1.0);
             let pb = (t - 1) as f64 + frac;
             if !pb.is_finite() {
                 return Err(VALUE_OVERFLOW);
@@ -730,8 +784,9 @@ pub fn payback_period(
 /// - [`ErrorKind::OutOfRange`] if present value or division overflows finite `f64`.
 ///
 /// ```
-/// let pi = marketing::projections::profitability_index(&[-100.0, 66.0, 72.6], 0.10)?;
-/// assert!((pi - 1.2).abs() < 1e-12);
+/// // The receipts have present values of 91 and 87 against an outlay of 137.
+/// let pi = marketing::projections::profitability_index(&[-137.0, 97.461, 99.792_567], 0.071)?;
+/// assert!((pi - 178.0 / 137.0).abs() < 1e-12);
 /// # Ok::<(), marketing::Error>(())
 /// ```
 pub fn profitability_index(cash_flows: &[f64], discount_rate: f64) -> Result<f64, Error> {
@@ -766,6 +821,8 @@ pub fn profitability_index(cash_flows: &[f64], discount_rate: f64) -> Result<f64
 ///
 /// Implements the multi-cohort customer equity framework of Gupta, Lehmann, and Stuart (2004, equation (6))
 /// and the customer-based corporate valuation bridge of McCarthy, Fader, and Hardie (2017).
+///
+/// A survival share is [compared as stored](crate#numbers-as-stored) with 1.
 ///
 /// # Errors
 ///
@@ -985,28 +1042,48 @@ pub fn unit_economics(
         .try_reserve_exact(n_ages)
         .map_err(|_| ALLOCATION_FAILED)?;
 
+    // The same cash flows with their rounding.
+    let mut own_cf = Vec::new();
+    own_cf
+        .try_reserve_exact(n_ages)
+        .map_err(|_| ALLOCATION_FAILED)?;
+
     let mut gross_ltv_sum = NeumaierSum::default();
     let mut first_year_gm_sum = NeumaierSum::default();
     let first_year_len = periods_per_year.min(n_ages);
     let mut path = SurvivalPath::default();
 
     for age in 0..=horizon {
-        let (_, rev, ret) = path.amounts(cohort, age, 1.)?;
+        let (survival, rev, ret) = path.amounts(cohort, age, 1.)?;
         let vc = checked_finite(rev * cohort.variable_cost_rate)?;
         let gp = checked_finite(rev - vc)?;
-        let contrib = checked_finite(gp - ret)?;
+        let mut contrib = checked_finite(gp - ret)?;
+        let grown = |amount: f64| match age {
+            0 => Own::of(amount),
+            _ => Own::after(3.0 + compounded(cohort.revenue_growth_rate, age), amount),
+        };
+        let margin = grown(rev) - grown(rev) * Own::of(cohort.variable_cost_rate) - grown(ret);
+        // The rounding of the survival moves the revenue and the costs alike.
+        let mut own = margin.scaled_to(margin.value(), survival_roundings(cohort, age, survival));
+        if margin.is_nothing() {
+            (contrib, own) = (0.0, Own::default());
+        }
 
         gross_ltv_sum.add(discounted_term(contrib, age, discount_rate)?);
         if age < first_year_len {
             first_year_gm_sum.add(gp);
         }
 
-        let cf_age = if age == 0 {
-            checked_finite(contrib - cohort.cac_per_customer)?
-        } else {
-            contrib
-        };
+        let mut cf_age = contrib;
+        if age == 0 {
+            cf_age = checked_finite(contrib - cohort.cac_per_customer)?;
+            own = margin - Own::of(cohort.cac_per_customer);
+            if own.is_nothing() {
+                (cf_age, own) = (0.0, Own::default());
+            }
+        }
         per_customer_cf.push(normalize_zero(cf_age));
+        own_cf.push(own);
     }
 
     let gross_ltv = checked_finite(gross_ltv_sum.total())?;
@@ -1019,8 +1096,9 @@ pub fn unit_economics(
         ))?)
     };
 
-    let cac_payback_periods_undiscounted = payback_period(&per_customer_cf, None)?;
-    let cac_payback_periods_discounted = payback_period(&per_customer_cf, Some(discount_rate))?;
+    let paid_back = |rate| payback(&per_customer_cf, |age| own_cf[age], None, rate);
+    let cac_payback_periods_undiscounted = paid_back(None)?;
+    let cac_payback_periods_discounted = paid_back(Some(discount_rate).filter(|&d| d != 0.0))?;
     let first_year_gross_margin = checked_finite(first_year_gm_sum.total())?;
     let cohort_irr = match irr(&per_customer_cf) {
         Ok(rate) => Some(rate),
@@ -1318,6 +1396,16 @@ impl SurvivalPath {
     }
 }
 
+/// How many roundings to allow for in the share of customers who stay until an age, with the last digits of its
+/// parameters. A stored 0 or 1 counts as exact.
+fn survival_roundings(cohort: &CohortPlan, age: usize, survival: f64) -> f64 {
+    match cohort.survival {
+        _ if age == 0 || survival == 0.0 || survival == 1.0 => 0.0,
+        SurvivalModel::ExplicitCurve(_) => 1.0,
+        _ => age as f64 + 4.0 - 4.0 * survival.ln(),
+    }
+}
+
 fn eval_survival(model: &SurvivalModel, age: usize) -> Result<f64, Error> {
     if age == 0 {
         return Ok(1.0);
@@ -1400,6 +1488,18 @@ fn horner_div_trimmed(trimmed: &[f64], d: f64) -> Option<f64> {
         }
     }
     Some(normalize_zero(acc))
+}
+
+/// Whether rounding explains the whole net present value of the flows at the rate `d`.
+fn is_root_on_paper(trimmed: &[f64], d: f64) -> bool {
+    let one_plus_d = 1.0 + d;
+    // One for 1 + d, one for the quotient, and the storage of the rate, which weighs more the closer the rate is to -1.
+    let roundings = 2.0 + d.abs() / one_plus_d;
+    let mut acc = Own::default();
+    for &cf in trimmed.iter().rev() {
+        acc = acc.scaled_to(acc.value() / one_plus_d, roundings) + Own::of(cf);
+    }
+    acc.value().is_finite() && acc.is_nothing()
 }
 
 /// Multiplies `x` by `2^{-exp}` (exact power-of-two exponent shift with zero rounding error when

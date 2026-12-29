@@ -1,0 +1,62 @@
+[
+ {
+  "r": 0.7,
+  "alpha": 10.0,
+  "u_p": 0.6,
+  "v_p": 3.0,
+  "repeat_purchases": 5,
+  "last_repeat_age": 30.0,
+  "observed_age": 52.0,
+  "horizon": 26.0
+ },
+ {
+  "r": 0.7,
+  "alpha": 10.0,
+  "u_p": 0.6,
+  "v_p": 3.0,
+  "repeat_purchases": 5,
+  "last_repeat_age": 30.0,
+  "observed_age": 52.0,
+  "horizon": 1000.0
+ },
+ {
+  "r": 0.005,
+  "alpha": 10.0,
+  "u_p": 0.6,
+  "v_p": 3.0,
+  "repeat_purchases": 0,
+  "last_repeat_age": 0.0,
+  "observed_age": 52.0,
+  "horizon": 1000.0
+ },
+ {
+  "r": 0.005,
+  "alpha": 10.0,
+  "u_p": 0.6,
+  "v_p": 3.0,
+  "repeat_purchases": 0,
+  "last_repeat_age": 0.0,
+  "observed_age": 52.0,
+  "horizon": 60000.0
+ },
+ {
+  "r": 0.001,
+  "alpha": 5.0,
+  "u_p": 0.9,
+  "v_p": 2.0,
+  "repeat_purchases": 0,
+  "last_repeat_age": 0.0,
+  "observed_age": 5.0,
+  "horizon": 10000.0
+ },
+ {
+  "r": 1.0,
+  "alpha": 1e-18,
+  "u_p": 1.0,
+  "v_p": 1.0,
+  "repeat_purchases": 0,
+  "last_repeat_age": 0.0,
+  "observed_age": 1e-18,
+  "horizon": 1e-12
+ }
+]

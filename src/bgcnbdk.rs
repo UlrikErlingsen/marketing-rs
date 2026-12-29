@@ -99,7 +99,8 @@
 //! - **Estimation ([`fit`] and [`fit_selecting_k`]):** Multi-start bounded
 //!   Nelder-Mead optimization in `(ln r, ln alpha, ln a, ln b)` over `[-12, 16]^4`
 //!   after rescaling observation times by the pooled repeat-purchase gap
-//!   `sum(tx) / sum(x)` for time-unit stability. Information criteria `aic` and
+//!   `sum(tx) / sum(x)` for time-unit stability, from fixed starts and again from
+//!   fixed starts near the limits of the model. Information criteria `aic` and
 //!   `bic` count the `4` continuous parameters `(r, alpha, a, b)` for fixed `k`.
 //!
 //! # Sources
@@ -114,9 +115,11 @@
 //!   reduces to BG/NBD at `k = 1`. [`expected_purchases`] evaluates the phase mixture numerically; the paper's
 //!   Eqs. (11)–(15), p. 201, are an approximation with a cohort-level correction and are
 //!   not used.
-//! - M. Platzer and T. Reutterer (2016, not opened), "Ticking Away the Moments: Timing
+//! - M. Platzer and T. Reutterer (2016), "Ticking Away the Moments: Timing
 //!   Regularity Helps to Better Predict Customer Activity", *Marketing Science*
-//!   35(5), 779–799. <https://doi.org/10.1287/mksc.2015.0963>.
+//!   35(5), 779–799. <https://doi.org/10.1287/mksc.2015.0963>. Background on regular
+//!   purchase timing (`k > 1` regular, `k = 1` random, `k < 1` clumpy, p. 783). Its Pareto/GGG
+//!   model lets `k` vary between customers and is a different model from the one in this module.
 //! - P. S. Fader, B. G. S. Hardie, and K. L. Lee (2005), "'Counting Your Customers'
 //!   the Easy Way: An Alternative to the Pareto/NBD Model", *Marketing Science*
 //!   24(2), 275–284. <https://doi.org/10.1287/mksc.1040.0098>.
@@ -135,7 +138,7 @@
 //! # Ok::<(), marketing::Error>(())
 //! ```
 
-use crate::{Error, optimizer};
+use crate::{Error, parallel};
 use statrs::function::gamma::ln_gamma;
 use std::f64::consts::PI;
 
@@ -146,6 +149,9 @@ pub const MAX_K: u32 = 20;
 pub const MAX_CUSTOMERS: usize = 1_000_000;
 
 const SEARCH_BOUNDS: (f64, f64) = (-12.0, 16.0);
+/// The second search counts only when its mean log likelihood is higher by more than this, relative to one plus its size,
+/// so an equal end changes no answer.
+const KEEP_MARGIN: f64 = 1e-10;
 const NB_SERIES_MAX_TERMS: usize = 12_000;
 const SMALL_Q_THRESHOLD: f64 = 0.05;
 
@@ -179,6 +185,11 @@ const TOO_MANY_CUSTOMERS: Error =
 const EMPTY_K_CANDIDATES: Error = Error::invalid("bgcnbdk: k_candidates must not be empty");
 const NO_REPEATS_NOT_IDENTIFIED: Error =
     Error::not_identified("bgcnbdk: fit requires at least one customer with x >= 1");
+const DROPOUT_NOT_IDENTIFIED: Error = Error::not_identified(
+    "bgcnbdk: no customer has three or more repeat purchases, or two with the last before the end of the observation, so \
+     the likelihood depends on a and b at most through a / b; other values of a + b fit equally well and forecast \
+     something else",
+);
 const FIT_LIKELIHOOD_FAILED: Error =
     Error::likelihood("bgcnbdk: optimizer found no finite cohort log-likelihood");
 
@@ -317,6 +328,14 @@ pub struct BgCnbdKFit {
     /// Bayesian information criterion `4 * ln(n) - 2 * log_likelihood`.
     pub bic: f64,
     /// Whether the Nelder-Mead optimizer met its stopping tolerance.
+    ///
+    /// It does not say that the data identify every parameter. The search ends at `exp(-12)`, about 0.000006, and `exp(16)`, about 8.9 million
+    /// (`alpha` in units of the mean time between purchases), and a parameter there is no estimate. That is common
+    /// with a few hundred customers, and three customers with two repeat purchases each can also give `true`. The likelihood
+    /// hardly changes there, and this field can change with the order of the rows, the unit of time or the operating system.
+    ///
+    /// Fit [`bgnbd::fit`](crate::bgnbd::fit) first and read its [`status`](crate::bgnbd::Fit::status). Without an
+    /// interior maximum there, this larger model has less to go on.
     pub converged: bool,
 }
 
@@ -631,6 +650,9 @@ fn customer_log_likelihood_unchecked(
 
 /// Cohort log-likelihood summed over all customers in `customers`.
 ///
+/// The last purchase is [compared as stored](crate#numbers-as-stored) with the end of the
+/// observation.
+///
 /// # Errors
 ///
 /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `customers`
@@ -683,16 +705,17 @@ fn cohort_likelihood(
 pub fn p_alive(params: &BgCnbdKParams, x: u32, tx: f64, t: f64) -> Result<f64, Error> {
     params.validate()?;
     let h = CustomerHistory::new(x, tx, t)?;
-    p_alive_unchecked(params, &h)
+    p_alive_unchecked(params, &h).map(|(alive, _)| alive)
 }
 
-fn p_alive_unchecked(params: &BgCnbdKParams, h: &CustomerHistory) -> Result<f64, Error> {
+/// The probability of being active, and ln of the odds of having left.
+fn p_alive_unchecked(params: &BgCnbdKParams, h: &CustomerHistory) -> Result<(f64, f64), Error> {
     let alpha_plus_t = params.alpha + h.t;
     if !alpha_plus_t.is_finite() {
         return Err(TIME_OVERFLOW);
     }
     if h.x == 0 {
-        return Ok(1.0);
+        return Ok((1.0, f64::NEG_INFINITY));
     }
     let kx = (u64::from(params.k) * u64::from(h.x)) as f64;
     let r_plus_kx = params.r + kx;
@@ -713,7 +736,7 @@ fn p_alive_unchecked(params: &BgCnbdKParams, h: &CustomerHistory) -> Result<f64,
         1.0 / (1.0 + delta.exp())
     };
     if alive.is_finite() {
-        Ok(alive)
+        Ok((alive, delta))
     } else {
         Err(FORECAST_OVERFLOW)
     }
@@ -774,12 +797,17 @@ pub fn expected_purchases(
     if !horizon.is_finite() || horizon < 0.0 {
         return Err(INVALID_HORIZON);
     }
-    let alive = p_alive_unchecked(params, &h)?;
+    let (alive, ln_odds_left) = p_alive_unchecked(params, &h)?;
     if horizon == 0.0 {
         return Ok(0.0);
     }
     let e_active = expected_if_active_unchecked(params, &h, horizon)?;
-    let prod = alive * e_active;
+    // The probability can be too small for a normal number while the product is not. Its ln is then minus that of the odds.
+    let prod = if alive < f64::MIN_POSITIVE && e_active > 0.0 {
+        (e_active.ln() - ln_odds_left).exp()
+    } else {
+        alive * e_active
+    };
     if prod.is_finite() {
         Ok(prod)
     } else {
@@ -1642,6 +1670,11 @@ fn pool_scaled(scaled: &[CustomerHistory]) -> PooledScaled {
     }
 }
 
+/// Rough times of one history of [`mean_neg_ll_scaled`] in nanoseconds, for `k = 1` and with the survival of an
+/// Erlang gap for larger `k`. They only decide how many threads a sum starts.
+const ROW_COST: u64 = 50;
+const SURVIVAL_ROW_COST: u64 = 150;
+
 /// Evaluate mean negative log-likelihood (excluding the `params`-independent
 /// data prefactor) on pooled time-rescaled histories for fast optimization.
 fn mean_neg_ll_scaled(
@@ -1680,24 +1713,36 @@ fn mean_neg_ll_scaled(
         beta_cache[x] = beta_cache[x - 1] + ln_b_xm1 - (ab + xm1).ln();
     }
 
+    let (r_cache, beta_cache, ln_b_cache) = (&*r_cache, &*beta_cache, &*ln_b_cache);
     let ln_a = a.ln();
     let mut sum = 0.0;
     if k == 1 {
-        for h in &pooled.zeros {
+        let rows = &pooled.zeros;
+        let value = |i: usize| {
+            let h = &rows[i];
             let alpha_plus_t = alpha + h.t;
             if !alpha_plus_t.is_finite() {
-                return f64::INFINITY;
+                return Err(());
             }
             let ll = r * neg_ln_one_plus_ratio(h.t, alpha);
             if !ll.is_finite() {
-                return f64::INFINITY;
+                return Err(());
             }
-            sum += h.weight * ll;
+            Ok(ll)
+        };
+        if parallel::try_fold(rows.len(), ROW_COST, value, |i, ll| {
+            sum += rows[i].weight * ll
+        })
+        .is_err()
+        {
+            return f64::INFINITY;
         }
-        for h in &pooled.positives {
+        let rows = &pooled.positives;
+        let value = |i: usize| {
+            let h = &rows[i];
             let alpha_plus_t = alpha + h.t;
             if !alpha_plus_t.is_finite() {
-                return f64::INFINITY;
+                return Err(());
             }
             let x_usize = h.x as usize;
             let kx_f = f64::from(h.x);
@@ -1717,28 +1762,46 @@ fn mean_neg_ll_scaled(
             let t_dead = ln_a - ln_b_xm1;
             let ll = ln_r_ratio + ln_b_ratio + time_common + log_add_exp(t_alive, t_dead);
             if !ll.is_finite() {
-                return f64::INFINITY;
+                return Err(());
             }
-            sum += h.weight * ll;
+            Ok(ll)
+        };
+        if parallel::try_fold(rows.len(), ROW_COST, value, |i, ll| {
+            sum += rows[i].weight * ll
+        })
+        .is_err()
+        {
+            return f64::INFINITY;
         }
     } else {
-        for h in &pooled.zeros {
+        let rows = &pooled.zeros;
+        let value = |i: usize| {
+            let h = &rows[i];
             let alpha_plus_t = alpha + h.t;
             if !alpha_plus_t.is_finite() {
-                return f64::INFINITY;
+                return Err(());
             }
             let u = h.t / alpha_plus_t;
             let ln_sk = erlang_survival_log(k, r, u);
             let ll = r * neg_ln_one_plus_ratio(h.t, alpha) + ln_sk;
             if !ll.is_finite() {
-                return f64::INFINITY;
+                return Err(());
             }
-            sum += h.weight * ll;
+            Ok(ll)
+        };
+        if parallel::try_fold(rows.len(), SURVIVAL_ROW_COST, value, |i, ll| {
+            sum += rows[i].weight * ll
+        })
+        .is_err()
+        {
+            return f64::INFINITY;
         }
-        for h in &pooled.positives {
+        let rows = &pooled.positives;
+        let value = |i: usize| {
+            let h = &rows[i];
             let alpha_plus_t = alpha + h.t;
             if !alpha_plus_t.is_finite() {
-                return f64::INFINITY;
+                return Err(());
             }
             let x_usize = h.x as usize;
             let kx = k_u64 * u64::from(h.x);
@@ -1761,9 +1824,16 @@ fn mean_neg_ll_scaled(
             let t_dead = ln_a - ln_b_xm1;
             let ll = ln_r_ratio + ln_b_ratio + time_common + log_add_exp(t_alive, t_dead);
             if !ll.is_finite() {
-                return f64::INFINITY;
+                return Err(());
             }
-            sum += h.weight * ll;
+            Ok(ll)
+        };
+        if parallel::try_fold(rows.len(), SURVIVAL_ROW_COST, value, |i, ll| {
+            sum += rows[i].weight * ll
+        })
+        .is_err()
+        {
+            return f64::INFINITY;
         }
     }
     -(sum * pooled.inv_n)
@@ -1774,8 +1844,13 @@ fn mean_neg_ll_scaled(
 ///
 /// Rescales observation times by the pooled repeat-purchase gap `sum(tx) / sum(x)`
 /// before running multi-start bounded Nelder-Mead in `(ln r, ln alpha, ln a, ln b)`
-/// over `[-12, 16]^4`, then maps `alpha` back to the caller's time unit and
+/// over `[-12, 16]^4`. A second search starts near the limits of the model: customers who all buy alike or hardly at
+/// all, and dropout that never comes, is alike for all, or takes some customers at once. The higher end wins. A still
+/// higher point can remain, mostly near such a limit. The fit then maps `alpha` back to the caller's time unit and
 /// evaluates the cohort log-likelihood on `customers`.
+///
+/// The last purchase is [compared as stored](crate#numbers-as-stored) with the end of the
+/// observation.
 ///
 /// # Errors
 ///
@@ -1783,8 +1858,9 @@ fn mean_neg_ll_scaled(
 /// `customers` is empty, or any customer history is invalid;
 /// [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit) if `k > MAX_K` or
 /// `customers.len() > MAX_CUSTOMERS`;
-/// [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if no customer has
-/// at least one repeat purchase (`x >= 1`); and
+/// [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if no customer has three or more
+/// repeat purchases, or two with the last before the end of the observation (the likelihood then depends on `a` and `b`
+/// at most through `a / b`, and the forecast on both); and
 /// [`ErrorKind::LikelihoodNotComputable`](crate::ErrorKind::LikelihoodNotComputable)
 /// or [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if the optimizer
 /// finds no finite likelihood or the final parameters overflow.
@@ -1806,6 +1882,10 @@ pub fn fit(customers: &[CustomerHistory], k: u32) -> Result<BgCnbdKFit, Error> {
     }
     if sum_x == 0 {
         return Err(NO_REPEATS_NOT_IDENTIFIED);
+    }
+
+    if !identifies_dropout(customers) {
+        return Err(DROPOUT_NOT_IDENTIFIED);
     }
 
     let raw_scale = sum_tx / (sum_x as f64);
@@ -1866,21 +1946,28 @@ pub fn fit(customers: &[CustomerHistory], k: u32) -> Result<BgCnbdKFit, Error> {
     ];
 
     let cache_max_x = (max_x as usize).min(512);
-    let mut r_cache = vec![0.0; cache_max_x + 1];
-    let mut beta_cache = vec![0.0; cache_max_x + 1];
-    let mut ln_b_cache = vec![0.0; cache_max_x + 1];
-
-    let (solution, _penalised) = optimizer::minimize_counted(&starts, SEARCH_BOUNDS, |z| {
-        mean_neg_ll_scaled(
-            k,
-            &pooled,
-            z,
-            cache_max_x,
-            &mut r_cache,
-            &mut beta_cache,
-            &mut ln_b_cache,
+    let caches = || std::array::from_fn::<_, 3, _>(|_| vec![0.0; cache_max_x + 1]);
+    let row_cost = if k == 1 { ROW_COST } else { SURVIVAL_ROW_COST };
+    let search = |starts: &[[f64; 4]]| {
+        parallel::minimize(
+            starts,
+            SEARCH_BOUNDS,
+            row_cost.saturating_mul(200 * (pooled.zeros.len() + pooled.positives.len()) as u64),
+            caches,
+            |[r_cache, beta_cache, ln_b_cache], z| {
+                mean_neg_ll_scaled(k, &pooled, z, cache_max_x, r_cache, beta_cache, ln_b_cache)
+            },
         )
-    });
+        .solution
+    };
+    let first = search(&starts);
+    // In the scaled time a gap between purchases is 1 on average, and it has `k` phases.
+    let second = search(&limit_starts(ln_k - (raw_scale / scale).ln()));
+    let solution = if second.cost < first.cost - KEEP_MARGIN * (1.0 + first.cost.abs()) {
+        second
+    } else {
+        first
+    };
 
     if !solution.cost.is_finite() {
         return Err(FIT_LIKELIHOOD_FAILED);
@@ -1893,6 +1980,37 @@ pub fn fit(customers: &[CustomerHistory], k: u32) -> Result<BgCnbdKFit, Error> {
     let params = BgCnbdKParams::new(k, r, alpha, a, b)?;
     let ll = log_likelihood(&params, customers)?;
     fit_result(params, ll, customers.len(), solution.converged)
+}
+
+/// Whether the likelihood depends on the dropout shapes other than through `a / b`.
+///
+/// `a` and `b` enter the likelihood of a customer as in [`crate::bgnbd`], for every `k`: through the mean over
+/// `p ~ Beta(a, b)` of `(1 - p)^x`, active, and of `p (1 - p)^(x - 1)`, lost at the last purchase. Without a repeat
+/// purchase neither enters. For `x = 1` they are `b / (a + b)` and `a / (a + b)`. For `x = 2` and `tx = t` the time
+/// factors of the two are the same, since the survival sum `S_k(s, 0)` is 1, and they add up to the mean of `1 - p`.
+/// Any other customer brings in a mean of a second power of `p`, which changes with `a + b` at the same `a / b`.
+fn identifies_dropout(customers: &[CustomerHistory]) -> bool {
+    customers
+        .iter()
+        .any(|h| h.x >= 3 || (h.x == 2 && h.tx < h.t))
+}
+
+/// Starts of the second search, for a mean purchase rate `e^ln_rate`: each limit of the purchase rates (alike, or most
+/// customers hardly buying) with each limit of the dropout (nobody quits, everybody alike, a large or small share that quits at once,
+/// nearly all quit).
+fn limit_starts(ln_rate: f64) -> [[f64; 4]; 15] {
+    const SPREADS: [f64; 3] = [-1.5, 1.0, 5.0];
+    const DROPOUTS: [[f64; 2]; 5] = [
+        [-4.0, 1.0],
+        [3.0, 4.0],
+        [-3.0, -2.5],
+        [-6.0, -4.0],
+        [2.0, -1.0],
+    ];
+    std::array::from_fn(|i| {
+        let (ln_r, [ln_a, ln_b]) = (SPREADS[i / 5], DROPOUTS[i % 5]);
+        [ln_r, ln_r - ln_rate, ln_a, ln_b].map(|v| v.clamp(-11.0, 15.0))
+    })
 }
 
 fn fit_result(
@@ -1930,6 +2048,9 @@ fn fit_result(
 ///
 /// Duplicate values in `k_candidates` are fitted once. Ties in log-likelihood are
 /// broken in favor of the smaller `k` (preferring the simpler timing law).
+///
+/// The last purchase is [compared as stored](crate#numbers-as-stored) with the end of the
+/// observation.
 ///
 /// # Errors
 ///

@@ -1503,3 +1503,35 @@ fn bounds_do_not_replace_the_implementing_type() {
         );
     }
 }
+
+#[test]
+fn the_timed_design_counts_its_constant_separately() {
+    // Twelve columns, the first fixed at one. Panel fits receive the other eleven.
+    let timing = include_str!("../CHANGELOG.md")
+        .split("\n\n")
+        .find(|paragraph| paragraph.contains("200,000 rows") && paragraph.contains("fit_firth"))
+        .unwrap();
+    let design_width = 12;
+    assert!(timing.contains(&format!("{} predictors", design_width - 1)));
+    assert!(timing.contains("intercept"));
+}
+
+#[test]
+fn the_shelf_ranking_in_the_function_agrees_with_the_model() {
+    // The attraction weight belongs in the gain even with a single slot.
+    let source = include_str!("../src/assortment.rs");
+    let formula = "v_i (w_i - lambda)";
+    let (model, functions) = source
+        .split_once("pub const MAX_ASSORTMENT_PRODUCTS")
+        .unwrap();
+    let instructions = functions
+        .split_once("pub fn optimize_mnl_assortment")
+        .unwrap()
+        .0;
+    assert!(model.contains(formula));
+    assert!(
+        instructions
+            .lines()
+            .any(|line| line.starts_with("///") && line.contains(formula))
+    );
+}

@@ -1329,3 +1329,19 @@ fn ipa_checks_the_span_only_when_it_computes_a_mean() {
     let result = importance_performance(&constant, &regular, &IpaThresholds::means()).unwrap();
     assert_eq!(result.importance_threshold, constant[0]);
 }
+
+#[test]
+fn shapley_shares_match_exact_fractions_over_all_orders() {
+    // Correlations chosen for this test. The answers are the mean increase in R squared over the
+    // six orders of three predictors, worked out in exact fractions.
+    let r_xx = [[1.0, 0.3, 0.1], [0.3, 1.0, 0.2], [0.1, 0.2, 1.0]];
+    let r_xy = [0.4, 0.35, 0.5];
+    let got = shapley_r_squared_from_correlations(&r_xx, &r_xy).unwrap();
+    let shares = [
+        1_113_040_891. / 3_767_293_530.,
+        1_319_832_347. / 7_534_587_060.,
+        3_988_672_931. / 7_534_587_060.,
+    ];
+    assert_slice_close(&got.normalized_weights, &shares, 1e-14, "shares");
+    assert_close(got.r_squared, 13_939. / 34_880., 1e-14, "r_squared");
+}

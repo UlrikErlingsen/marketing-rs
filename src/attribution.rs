@@ -20,11 +20,25 @@
 //!   *Contributions to the Theory of Games*, Vol. II, Annals of Mathematics Studies 28, Princeton
 //!   University Press. For a cooperative game, the crate computes
 //!   `phi_i = sum_{S subseteq N \ {i}} (|S|! (n - |S| - 1)! / n!) * (v(S union {i}) - v(S))`.
-//! - E. Anderl, I. Becker, F. von Wangenheim, and J. H. Schumann (2016, not opened), "Mapping the customer
+//! - E. Anderl, I. Becker, F. von Wangenheim, and J. H. Schumann (2016), "Mapping the customer
 //!   journey: Lessons learned from graph-based online attribution modeling", *International
 //!   Journal of Research in Marketing* 33(3), 457-474.
-//!   <https://doi.org/10.1016/j.ijresmar.2016.03.001>.
-//!   The removal effect in this crate is `1 - p_without_channel / p_baseline`.
+//!   <https://doi.org/10.1016/j.ijresmar.2016.03.001>. Read in the authors' version of November
+//!   2015, whose page numbers differ from the journal's: the chain of channels with a start, a
+//!   conversion and a null state, the removal effect and the higher orders are in Section 4.3
+//!   (pp. 13-14 of that version).
+//!
+//! Conventions of this crate:
+//!
+//! - **Removal effect.** Anderl et al. report the change in the conversion probability when a state
+//!   is removed. This crate divides that change by the baseline: `1 - p_without_channel / p_baseline`.
+//!   The shares are the same, because both forms are divided by their sum.
+//! - **Orders above one are a variant of this crate.** Anderl et al. take a channel's effect as the
+//!   mean of the removal effects of the states that end in that channel. This crate removes every
+//!   state that contains the channel, all at once, and measures one effect. For order 1 the two rules
+//!   agree. From order 2 they can differ: for the paths `A > C` and `B > C`, both converting, and
+//!   order 2, this crate gives A, B and C shares of 25, 25 and 50 percent, and the rule of Anderl et
+//!   al. gives one third each.
 //!
 //! # Numerical formulation
 //!
@@ -119,6 +133,7 @@ use std::collections::BTreeMap;
 use std::collections::btree_map::Entry;
 
 use crate::Error;
+use crate::whole::shares_out;
 
 /// Zero-based channel index identifying a marketing touchpoint channel (`0..n_channels`).
 pub type ChannelId = usize;
@@ -266,19 +281,25 @@ pub struct AttributionResult {
     pub channel_credits: Vec<f64>,
     /// Normalized share of total value credited to each channel (`len == n_channels`).
     ///
-    /// Normalized by total value when `total_value > 0.0`, and is all `0.0` when `total_value == 0.0`.
+    /// The credits divided by their total, so that the shares add up to 1 but for the last digits. All `0.0` when
+    /// `total_value == 0.0`.
     pub channel_shares: Vec<f64>,
     /// Sum of `value` across all converting journeys.
     pub total_value: f64,
 }
 
-/// Output of Markov-chain removal-effect attribution (Anderl et al., 2016, not opened).
+/// Output of Markov-chain removal-effect attribution (Anderl et al., 2016, Section 4.3, for order 1).
+///
+/// From order 2 the removal effects and shares follow this crate's own rule, which removes every
+/// state that contains the channel at once. They can differ from those of Anderl et al., who average
+/// over the states that end in the channel. See [`markov_attribution`].
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct MarkovAttributionResult {
     /// Baseline conversion probability from `Start` in the full empirical Markov chain.
     pub baseline_conversion_rate: f64,
-    /// Removal effect `RE_c = 1 - p_{-c} / p_base` for each channel `c in 0..n_channels`.
+    /// Removal effect `RE_c = 1 - p_{-c} / p_base` for each channel `c in 0..n_channels`: the change
+    /// in the conversion probability, divided by the baseline.
     pub removal_effects: Vec<f64>,
     /// Normalized attribution share `RE_c / sum_j RE_j` for each channel (`len == n_channels`),
     /// subject to rounding.
@@ -290,6 +311,8 @@ pub struct MarkovAttributionResult {
 }
 
 /// First-touch attribution: credits 100% of each converting journey's value to its first channel.
+///
+/// The order of two touches is [compared as stored](crate#numbers-as-stored).
 ///
 /// # Errors
 ///
@@ -317,6 +340,8 @@ pub fn first_touch(journeys: &[Journey], n_channels: usize) -> Result<Attributio
 
 /// Last-touch attribution: credits 100% of each converting journey's value to its final channel.
 ///
+/// The order of two touches is [compared as stored](crate#numbers-as-stored).
+///
 /// # Errors
 ///
 /// Same input, limit, and overflow refusals as [`first_touch`].
@@ -340,6 +365,8 @@ pub fn last_touch(journeys: &[Journey], n_channels: usize) -> Result<Attribution
 /// Linear attribution: splits each converting journey's value equally across all touchpoints.
 ///
 /// A channel that appears `r` times in a journey of length `m` receives `(r / m) * value`.
+///
+/// The order of two touches is [compared as stored](crate#numbers-as-stored).
 ///
 /// # Errors
 ///
@@ -379,6 +406,8 @@ pub fn linear(journeys: &[Journey], n_channels: usize) -> Result<AttributionResu
 ///
 /// Standard U-shaped attribution uses `first_weight = 0.4` and `last_weight = 0.4` (leaving `0.2`
 /// split equally across middle touchpoints).
+///
+/// The order of two touches is [compared as stored](crate#numbers-as-stored).
 ///
 /// # Errors
 ///
@@ -452,6 +481,8 @@ pub fn position_based(
 /// `w_k = 2^{-(t_end - t_k) / half_life}`, normalized by `sum_{j=0}^{m-1} w_j`. When
 /// `journey.timestamps` is `Some(ts)`, `t_k = ts[k]` and `t_end = ts[m - 1]`. When
 /// `journey.timestamps` is `None`, uniform step indices `t_k = k` and `t_end = m - 1` are used.
+///
+/// The order of two touches is [compared as stored](crate#numbers-as-stored).
 ///
 /// # Errors
 ///
@@ -533,7 +564,8 @@ pub fn time_decay(
     finalize_attribution_result(scale, &credits, total)
 }
 
-/// Markov-chain removal-effect attribution (Anderl et al., 2016, not opened).
+/// Markov-chain removal-effect attribution (Anderl et al., 2016, Section 4.3, for order 1; a variant
+/// of this crate for higher orders).
 ///
 /// Builds an empirical `order`-th order absorbing Markov chain with transient states `Start` and
 /// observed channel-history tuples of length `1..=order`, plus absorbing states `Conversion` and
@@ -543,8 +575,19 @@ pub fn time_decay(
 /// and computes the removal effect `RE_c = 1 - p_{-c} / p_base`. Attribution shares are
 /// `RE_c / sum_j RE_j`, and credits allocate `total_value * share_c`.
 ///
+/// Removing every state that contains `c` at once is a convention of this crate. For higher orders
+/// Anderl et al. instead average the removal effects of the states that end in `c`. The two rules
+/// agree for `order == 1` and can differ from `order == 2`. For the paths `A > C` and `B > C`, both
+/// converting, and `order == 2`, this function gives A, B and C shares of 0.25, 0.25 and 0.5, and the
+/// rule of Anderl et al. gives one third each.
+///
+/// Every conversion counts the same, whatever it is worth. A channel that brings a few large orders can get too
+/// little of `total_value`: run orders of different size apart.
+///
 /// Channels that never appear in `journeys` receive removal effect `0.0`, share `0.0`, and credit
 /// `0.0`.
+///
+/// The order of two touches is [compared as stored](crate#numbers-as-stored).
 ///
 /// # Errors
 ///
@@ -658,7 +701,6 @@ pub fn markov_attribution(
     }
 
     let mut removal_effects = vec![0.0; n_channels];
-    let mut re_sum = NeumaierSum::default();
 
     for c in 0..n_channels {
         if !channel_seen[c] {
@@ -681,10 +723,10 @@ pub fn markov_attribution(
         }
         let re = normalize_zero(raw_re.clamp(0.0, 1.0));
         removal_effects[c] = re;
-        re_sum.add(re);
     }
 
-    let total_re = re_sum.total();
+    let mut channel_shares = removal_effects.clone();
+    let total_re = shares_out(&mut channel_shares);
     if !total_re.is_finite() {
         return Err(VALUE_OVERFLOW);
     }
@@ -692,16 +734,12 @@ pub fn markov_attribution(
         return Err(ZERO_REMOVAL_EFFECTS);
     }
 
-    let mut channel_shares = vec![0.0; n_channels];
     let mut channel_credits = vec![0.0; n_channels];
-    for c in 0..n_channels {
-        let share = normalize_zero(removal_effects[c] / total_re);
-        let credit = normalize_zero(total_value * share);
-        if !share.is_finite() || !credit.is_finite() {
+    for (credit, share) in channel_credits.iter_mut().zip(&channel_shares) {
+        *credit = normalize_zero(total_value * share);
+        if !credit.is_finite() {
             return Err(VALUE_OVERFLOW);
         }
-        channel_shares[c] = share;
-        channel_credits[c] = credit;
     }
 
     Ok(MarkovAttributionResult {
@@ -806,12 +844,14 @@ pub fn shapley_attribution(coalition_values: &[f64], n_channels: usize) -> Resul
 /// additivity axiom implies that the exact Shapley value splits each converting journey's value
 /// equally across its distinct channels `U_j` (`j.value / |U_j|`). Evaluating that exact
 /// decomposition directly avoids floating-point cancellation on mixed-scale journeys, runs in
-/// `O(total_touchpoints)` time and `O(n_channels)` memory, and admits up to [`MAX_CHANNELS`]
-/// channels (unlike [`shapley_attribution`], which takes an explicit `2^n_channels` table bounded
-/// by [`MAX_SHAPLEY_CHANNELS`]).
+/// `O(total_touchpoints + n_channels)` time and `O(n_channels)` memory, and admits up to
+/// [`MAX_CHANNELS`] channels (unlike [`shapley_attribution`], which takes an explicit
+/// `2^n_channels` table bounded by [`MAX_SHAPLEY_CHANNELS`]).
 ///
 /// For non-additive coalition value functions (such as empirical conversion rates or uplift
 /// models), supply `v(S)` directly to [`shapley_attribution`].
+///
+/// The order of two touches is [compared as stored](crate#numbers-as-stored).
 ///
 /// # Errors
 ///
@@ -1003,13 +1043,10 @@ fn finalize_attribution_result(
             return Err(VALUE_OVERFLOW);
         }
         channel_credits[i] = credit / scale;
-        if total_value > 0.0 {
-            let share = normalize_zero(credit / total_value);
-            if !share.is_finite() {
-                return Err(VALUE_OVERFLOW);
-            }
-            channel_shares[i] = share;
-        }
+        channel_shares[i] = credit;
+    }
+    if !shares_out(&mut channel_shares).is_finite() {
+        return Err(VALUE_OVERFLOW);
     }
 
     Ok(AttributionResult {

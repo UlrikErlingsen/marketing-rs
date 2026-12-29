@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "method": "cvar",
+  "source": "Rockafellar & Uryasev (2000, J. Risk 2(3):21-41), Sec. 2, Theorem 1, eqs. (1)-(9)",
+  "cases": [
+    {
+      "name": "equal_weight_four_scenarios_half",
+      "losses": [
+        15.0,
+        1.0,
+        9.0,
+        3.0
+      ],
+      "weights": null,
+      "confidence": 0.5,
+      "expected": {
+        "confidence": 0.5,
+        "tail_probability": 0.5,
+        "var": 3.0,
+        "var_upper": 9.0,
+        "cvar": 12.0,
+        "scenario_count": 4,
+        "total_weight": 4.0
+      }
+    },
+    {
+      "name": "equal_weight_atom_straddling_quantile",
+      "losses": [
+        0.0,
+        5.0,
+        5.0,
+        5.0,
+        20.0
+      ],
+      "weights": null,
+      "confidence": 0.6,
+      "expected": {
+        "confidence": 0.6,
+        "tail_probability": 0.4,
+        "var": 5.0,
+        "var_upper": 5.0,
+        "cvar": 12.5,
+        "scenario_count": 5,
+        "total_weight": 5.0
+      }
+    },
+    {
+      "name": "equal_weight_fractional_tail_split",
+      "losses": [
+        2.0,
+        4.0,
+        6.0,
+        10.0,
+        20.0
+      ],
+      "weights": null,
+      "confidence": 0.75,
+      "expected": {
+        "confidence": 0.75,
+        "tail_probability": 0.25,
+        "var": 10.0,
+        "var_upper": 10.0,
+        "cvar": 18.0,
+        "scenario_count": 5,
+        "total_weight": 5.0
+      }
+    },
+    {
+      "name": "equal_weight_single_scenario",
+      "losses": [
+        -7.5
+      ],
+      "weights": null,
+      "confidence": 0.95,
+      "expected": {
+        "confidence": 0.95,
+        "tail_probability": 0.05,
+        "var": -7.5,
+        "var_upper": -7.5,
+        "cvar": -7.5,
+        "scenario_count": 1,
+        "total_weight": 1.0
+      }
+    },
+    {
+      "name": "equal_weight_negative_gains_and_huge_shift",
+      "losses": [
+        999999990.0,
+        999999998.0,
+        1000000004.0,
+        1000000012.0
+      ],
+      "weights": null,
+      "confidence": 0.625,
+      "expected": {
+        "confidence": 0.625,
+        "tail_probability": 0.375,
+        "var": 1000000004.0,
+        "var_upper": 1000000004.0,
+        "cvar": 1000000009.3333334,
+        "scenario_count": 4,
+        "total_weight": 4.0
+      }
+    },
+    {
+      "name": "weighted_atom_straddling_with_zero_weight_ignored",
+      "losses": [
+        0.0,
+        10.0,
+        30.0,
+        999.0
+      ],
+      "weights": [
+        0.3,
+        0.5,
+        0.2,
+        0.0
+      ],
+      "confidence": 0.8,
+      "expected": {
+        "confidence": 0.8,
+        "tail_probability": 0.2,
+        "var": 10.0,
+        "var_upper": 30.0,
+        "cvar": 30.0,
+        "scenario_count": 3,
+        "total_weight": 1.0
+      }
+    },
+    {
+      "name": "weighted_duplicate_losses_merged_and_split",
+      "losses": [
+        4.0,
+        10.0,
+        4.0,
+        25.0,
+        10.0
+      ],
+      "weights": [
+        1.0,
+        2.0,
+        2.0,
+        1.0,
+        4.0
+      ],
+      "confidence": 0.75,
+      "expected": {
+        "confidence": 0.75,
+        "tail_probability": 0.25,
+        "var": 10.0,
+        "var_upper": 10.0,
+        "cvar": 16.0,
+        "scenario_count": 5,
+        "total_weight": 10.0
+      }
+    },
+    {
+      "name": "weighted_extreme_tail_99_percent",
+      "losses": [
+        -5.0,
+        0.0,
+        2.0,
+        8.0,
+        50.0,
+        200.0
+      ],
+      "weights": [
+        50.0,
+        30.0,
+        15.0,
+        4.0,
+        0.75,
+        0.25
+      ],
+      "confidence": 0.99,
+      "expected": {
+        "confidence": 0.99,
+        "tail_probability": 0.01,
+        "var": 8.0,
+        "var_upper": 50.0,
+        "cvar": 87.5,
+        "scenario_count": 6,
+        "total_weight": 100.0
+      }
+    }
+  ],
+  "payload_sha256": "07ed88d72e4f7eaee94165e19a69e3be87c6682d2f7054b80b4e72d1e57818e4"
+}

@@ -24,9 +24,9 @@
 //! Golden tests for `marketing::bgnbd_complaints`, with the expected values written in this file:
 //! - Van Oest and Knox (2011), *IJRM* 28(1), 30–37 (DOI `10.1016/j.ijresmar.2010.11.001`)
 //! - The MBG/NBD special case, checked against values written here and against the complaint-free
-//!   limit of the full model within 1e-5 (1e-4 for the discounted purchases). Batislam, Denizel,
-//!   and Filiztekin (2007) and Wagner and Hoppe (2008) are listed for this model in
-//!   `docs/SOURCES.md`; neither was opened.
+//!   limit of the full model within 1e-5 (1e-4 for the discounted purchases). The expected
+//!   purchases are also compared with Eq. (2) of Wagner and Hoppe (2008, p. 225), which corrects
+//!   Batislam, Denizel, and Filiztekin (2007, p. 209).
 
 use marketing::ErrorKind;
 use marketing::bgnbd_complaints::{
@@ -35,6 +35,44 @@ use marketing::bgnbd_complaints::{
     mbgnbd_expected_purchases, mbgnbd_log_likelihood, mbgnbd_predict, mbgnbd_probability_active,
     predict, probability_active, total_log_likelihood,
 };
+
+/// Expected purchases in `(T, T + t]` by equation (2) of Wagner and Hoppe (2008), p. 225.
+fn wagner_hoppe_equation_2(p: &MbgNbdParams, h: &MbgNbdHistory, t: f64) -> f64 {
+    let (r, alpha, a, b) = (p.r, p.alpha, p.u_p, p.v_p);
+    let x = h.repeat_purchases as f64;
+    let end = alpha + h.observed_age;
+    let z = t / (end + t);
+    let (mut term, mut hypergeometric, mut n) = (1.0, 1.0, 0.0);
+    while term > 1e-18 * hypergeometric {
+        term *= (r + x + n) * (b + x + 1.0 + n) / ((a + b + x + n) * (n + 1.0)) * z;
+        hypergeometric += term;
+        n += 1.0;
+    }
+    let bought = 1.0 - (end / (end + t)).powf(r + x) * hypergeometric;
+    let lapsed = a / (b + x) * (end / (alpha + h.last_repeat_age)).powf(r + x);
+    (a + b + x) / (a - 1.0) * bought / (1.0 + lapsed)
+}
+
+#[test]
+fn mbgnbd_expected_purchases_match_wagner_hoppe_2008_equation_2() {
+    let p = MbgNbdParams::new(1.2, 30.0, 1.8, 4.5).unwrap();
+    for (x, tx, t_obs) in [
+        (0, 0.0, 52.0),
+        (1, 12.0, 52.0),
+        (3, 18.0, 30.0),
+        (9, 50.0, 52.0),
+    ] {
+        let h = MbgNbdHistory::new(x, tx, t_obs).unwrap();
+        for t in [1.0, 26.0, 104.0] {
+            let got = mbgnbd_expected_purchases(&p, &h, t).unwrap();
+            let expected = wagner_hoppe_equation_2(&p, &h, t);
+            assert!(
+                (got / expected - 1.0).abs() < 1e-11,
+                "x={x} t={t}: {got} against {expected}"
+            );
+        }
+    }
+}
 
 #[test]
 fn van_oest_knox_2011_golden_keys() {
@@ -247,12 +285,21 @@ fn synthetic_cohort_mle_improves_likelihood_and_recovers_behavior() {
     );
 }
 
+// Batislam, Denizel and Filiztekin (2007), "Empirical validation and comparison of models for
+// customer base analysis", International Journal of Research in Marketing 24(3), 201–209,
+// doi:10.1016/j.ijresmar.2006.12.005. Table 2, p. 204, cohort 2 (52 weeks), MBG/NBD.
+// The authors' manuscript (https://research.sabanciuniv.edu/id/eprint/20/1/stvkaf01939.doc)
+// gives r, alpha, a and b to two decimals. The purchase history is synthetic.
+fn cohort_two_mbg_parameters() -> MbgNbdParams {
+    MbgNbdParams::new(0.74, 4.19, 0.49, 0.59).unwrap()
+}
+
 #[test]
 fn regression_quadrature_history_and_serde_cases() {
     let rel_err = |a: f64, b: f64| ((a - b) / b).abs();
 
     // 1. Infinite-horizon MBG/NBD DERT at weekly & daily cadence.
-    let p_mbg1 = MbgNbdParams::new(0.74, 4.19, 0.49, 0.59).unwrap();
+    let p_mbg1 = cohort_two_mbg_parameters();
     let h_mbg1 = MbgNbdHistory::new(25, 51.5, 52.0).unwrap();
     let dert_w = mbgnbd_discounted_expected_purchases(&p_mbg1, &h_mbg1, None, 0.0015).unwrap();
     assert!(
@@ -402,14 +449,14 @@ mod numerical_boundaries {
 
 mod discounted_horizons {
     use marketing::bgnbd_complaints::{
-        ComplaintHistory, ComplaintParams, MbgNbdHistory, MbgNbdParams,
-        discounted_expected_purchases, mbgnbd_discounted_expected_purchases,
+        ComplaintHistory, ComplaintParams, MbgNbdHistory, discounted_expected_purchases,
+        mbgnbd_discounted_expected_purchases,
     };
 
     #[test]
 
     fn mbgnbd_discounted_long_finite_horizon_matches_lifetime() {
-        let p = MbgNbdParams::new(0.74, 4.19, 0.49, 0.59).unwrap();
+        let p = super::cohort_two_mbg_parameters();
         let h = MbgNbdHistory::new(25, 51.5, 52.0).unwrap();
         let got = mbgnbd_discounted_expected_purchases(&p, &h, Some(1e5), 0.0015).unwrap();
         let want = 116.244_468_718_356;

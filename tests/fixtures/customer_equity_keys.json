@@ -1,5 +1,5 @@
 {
-  "payload_sha256": "71d0346d4b897894c20c094d5da3bd48cc77f08ddc112a88b1aadae2a3c38e19",
+  "payload_sha256": "51554c652b0a8a6dd30605404867a459a2ce789d34ad6b05c95bea29c38df1a6",
   "schema_version": 1,
   "generator": "tools/reference/customer_equity/generate_keys.py",
   "method": "64-digit Decimal closed-form + direct cash-flow summation & 2D primal grid verification",
@@ -125,9 +125,9 @@
         "myopic_equity_per_prospect": 8.591559597402933,
         "long_term_acquisition_gain": 24.042685833360494,
         "average_acquisition_cost": 74.00867899989453,
-        "average_retention_cost": 52.047255759438414,
+        "average_retention_cost": 41.73212483851143,
         "marginal_acquisition_cost": 171.83119194805863,
-        "average_cost_ratio": 1.4219516076306014
+        "average_cost_ratio": 1.773422256505796
       }
     },
     {
@@ -197,9 +197,9 @@
         "myopic_equity_per_prospect": 3.263895995535017,
         "long_term_acquisition_gain": 12.218407515217487,
         "average_acquisition_cost": 84.95098824372567,
-        "average_retention_cost": 75.67788806144591,
+        "average_retention_cost": 55.117360439896935,
         "marginal_acquisition_cost": 163.19479977675084,
-        "average_cost_ratio": 1.1225338129778484
+        "average_cost_ratio": 1.5412746104988284
       }
     },
     {

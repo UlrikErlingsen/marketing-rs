@@ -505,18 +505,22 @@ def main() -> None:
             [],
         ),
         (
-            "multi_root_two_irrs",
-            [-100.0, 230.0, -132.0],
-            [0.05, 0.15, 0.25],
+            # For x = 1 + rate, x² NPV = -384(x - 35/32)(x - 43/32).
+            # The brackets separate the two positive rates.
+            "two_positive_rates_in_separate_brackets",
+            [-384.0, 936.0, -564.375],
+            [0.031, 0.179, 0.397],
             False,
-            [(0.0, 0.15), (0.15, 0.30)],
+            [(0.017, 0.219), (0.219, 0.413)],
         ),
         (
-            "multi_root_three_irrs",
-            [-1000.0, 3600.0, -4310.0, 1716.0],
-            [0.05, 0.15, 0.25, 0.35],
+            # A third sign change gives three distinct positive rates here.
+            # x³ NPV = -1792(x - 67/64)(x - 19/16)(x - 45/32).
+            "three_positive_rates_in_separate_brackets",
+            [-1792.0, 6524.0, -7858.375, 3132.7734375],
+            [0.023, 0.119, 0.293, 0.479],
             False,
-            [(0.0, 0.15), (0.15, 0.25), (0.25, 0.40)],
+            [(0.013, 0.097), (0.097, 0.263), (0.263, 0.487)],
         ),
         (
             "never_payback_discounted",

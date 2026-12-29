@@ -276,10 +276,13 @@ fn regression_tracking_and_targeting_edge_cases() {
             .kind(),
         ErrorKind::NotIdentified
     );
-    // Equal waves with zero SE still yield z=0, p=1.
-    let zero_eq = compare_waves_mean(4.0, 0.0, 12.0, 4.0, 0.0, 12.0, 0.0, 0.0, 0.95).unwrap();
-    assert_eq!(zero_eq.z_statistic, 0.0);
-    assert_eq!(zero_eq.p_value, 1.0);
+    // Equal waves without spread are refused too since 0.5.0. Before, they had z = 0 and p = 1.
+    assert_eq!(
+        compare_waves_mean(4.0, 0.0, 12.0, 4.0, 0.0, 12.0, 0.0, 0.0, 0.95)
+            .unwrap_err()
+            .kind(),
+        ErrorKind::NotIdentified
+    );
 
     // 3. Wave difference overflow is refused cleanly.
     assert_eq!(
@@ -566,7 +569,12 @@ mod wave_persistence {
                     .kind(),
                 marketing::ErrorKind::NotIdentified
             );
-            let w = tracking::compare_waves_proportion(0.0, 100.0, 0.99, 100.0, 0.0, 0.0, 0.95)
+            // A share of 0 is refused beside any other. One of 0.001 is far from 0.99 and has an error.
+            assert!(
+                tracking::compare_waves_proportion(0.0, 100.0, 0.99, 100.0, 0.0, 0.0, 0.95)
+                    .is_err()
+            );
+            let w = tracking::compare_waves_proportion(0.001, 100.0, 0.99, 100.0, 0.0, 0.0, 0.95)
                 .unwrap();
             let text = serde_json::to_string(&w).expect("serialise");
             let back: Result<tracking::WaveComparison, _> = serde_json::from_str(&text);
@@ -686,4 +694,82 @@ fn compare_nps_waves_refuses_nps_outside_unit_scale() {
             r.difference, r.z_statistic
         ),
     }
+}
+
+/// The overlap that the text defines gives the exact variance of the change in a weighted panel. The variance is
+/// added up person by person, from the joint chances of the two answers.
+#[test]
+fn overlap_of_a_weighted_panel_gives_the_exact_error_of_the_change() {
+    // The weight in each wave, 0 for a person who is not in it. The people in both waves have the small weights.
+    let mut people: Vec<(f64, f64)> = vec![(0.5, 0.4); 60];
+    people.extend([(0.5, 1.5); 20]);
+    people.extend(vec![(6.0, 0.0); 15]);
+    people.extend(vec![(0.0, 5.0); 18]);
+    let sum = |f: &dyn Fn(f64, f64) -> f64| people.iter().map(|&(a, b)| f(a, b)).sum::<f64>();
+    let (total1, total2) = (sum(&|a, _| a), sum(&|_, b| b));
+    let (squares1, squares2) = (sum(&|a, _| a * a), sum(&|_, b| b * b));
+    let overlap = sum(&|a, b| a * b) / (squares1 * squares2).sqrt();
+    let n_eff = [total1 * total1 / squares1, total2 * total2 / squares2];
+    // What the count of people says is far off.
+    assert!(80.0 / (n_eff[0] * n_eff[1]).sqrt() > 3.0 * overlap);
+
+    // `(answer in wave 1, answer in wave 2, chance)`.
+    let error = |law: &[(f64, f64, f64)]| {
+        let mean =
+            |f: &dyn Fn(f64, f64) -> f64| law.iter().map(|&(x, y, p)| p * f(x, y)).sum::<f64>();
+        let variance: f64 = people
+            .iter()
+            .map(|&(a, b)| {
+                let (a, b) = (a / total1, b / total2);
+                let middle = mean(&|x, y| b * y - a * x);
+                mean(&|x, y| (b * y - a * x - middle).powi(2))
+            })
+            .sum();
+        let (m1, m2) = (mean(&|x, _| x), mean(&|_, y| y));
+        let spread1 = mean(&|x, _| (x - m1).powi(2)).sqrt();
+        let spread2 = mean(&|_, y| (y - m2).powi(2)).sqrt();
+        let correlation = mean(&|x, y| (x - m1) * (y - m2)) / (spread1 * spread2);
+        (variance.sqrt(), [m1, m2], [spread1, spread2], correlation)
+    };
+    let close = |a: f64, b: f64| assert!((a - b).abs() < 1e-12, "{a} and {b}");
+
+    let (exact, p, _, rho) = error(&[
+        (1.0, 1.0, 0.3),
+        (1.0, 0.0, 0.1),
+        (0.0, 1.0, 0.15),
+        (0.0, 0.0, 0.45),
+    ]);
+    let change =
+        compare_waves_proportion(p[0], n_eff[0], p[1], n_eff[1], overlap, rho, 0.95).unwrap();
+    close(change.standard_error, exact);
+
+    let (exact, m, sd, rho) = error(&[
+        (2.0, 3.0, 0.2),
+        (4.0, 4.5, 0.5),
+        (7.0, 5.0, 0.1),
+        (3.0, 8.0, 0.2),
+    ]);
+    let change = compare_waves_mean(
+        m[0], sd[0], n_eff[0], m[1], sd[1], n_eff[1], overlap, rho, 0.95,
+    )
+    .unwrap();
+    close(change.standard_error, exact);
+
+    let (exact, m, sd, rho) = error(&[
+        (1.0, 1.0, 0.4),
+        (1.0, 0.0, 0.1),
+        (0.0, -1.0, 0.2),
+        (-1.0, -1.0, 0.2),
+        (-1.0, 1.0, 0.1),
+    ]);
+    // Two finished summaries with the errors of the two waves.
+    let wave = |i: usize| {
+        let mut summary = nps_from_counts(40.0, 30.0, 30.0, 0.95).unwrap();
+        summary.nps = m[i];
+        summary.standard_error = sd[i] / n_eff[i].sqrt();
+        summary.effective_sample_size = n_eff[i];
+        summary
+    };
+    let change = compare_nps_waves(&wave(0), &wave(1), overlap, rho, 0.95).unwrap();
+    close(change.standard_error, exact);
 }

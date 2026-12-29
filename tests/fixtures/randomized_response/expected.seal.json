@@ -1,0 +1,5 @@
+{
+  "file": "tests/fixtures/randomized_response/expected.json",
+  "payload_sha256": "145ae7522f89cf4f5ec3242cb6ea0922f245db17885d3993b8c6d1ad4f5d642e",
+  "raw_sha256": "c56e5d47eb751352bfcce4040f062ba4d8b58e0467b900d81b9abdffea766319"
+}

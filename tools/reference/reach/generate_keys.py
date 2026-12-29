@@ -41,7 +41,7 @@ Sources (bibliographic references only; none of the three was opened):
     34-38.
   - M. Nakanishi and L. G. Cooper (1974, not opened), "Parameter Estimation for a Multiplicative Competitive
     Interaction Model: Least Squares Approach", Journal of Marketing Research 11(3), 303-311.
-  - G. J. Goodhardt, A. S. C. Ehrenberg, and C. Chatfield (1984, not opened), "The Dirichlet: A Comprehensive
+  - G. J. Goodhardt, A. S. C. Ehrenberg, and C. Chatfield (1984), "The Dirichlet: A Comprehensive
     Model of Buying Behaviour", Journal of the Royal Statistical Society: Series A (General)
     147(5), 621-655.
 

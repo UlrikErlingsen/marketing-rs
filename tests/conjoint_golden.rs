@@ -1709,3 +1709,64 @@ fn first_choice_counts_the_lowest_positive_bit() {
     check_first_choice_pair(&fit, [[0, 0], [0, 1]], [0., 1.]);
     check_first_choice_pair(&fit, [[0, 1], [0, 0]], [1., 0.]);
 }
+
+fn six_products(utilities: [f64; 6]) -> ConjointFit {
+    let parts = vec![utilities.to_vec()];
+    ConjointFit {
+        attribute_levels: vec![6],
+        ridge: 0.,
+        respondents: vec![marketing::conjoint::RespondentPartWorths {
+            intercept: 0.,
+            part_worths: parts.clone(),
+            importances: vec![1.],
+            r_squared: 1.,
+        }],
+        pooled_intercept: 0.,
+        pooled_part_worths: parts,
+        mean_importances: vec![1.],
+        pooled_r_squared: 1.,
+    }
+}
+
+#[test]
+fn choice_rules_match_the_hand_calculation() {
+    // Utilities chosen for this test, with the rules of Green and Krieger (1988), p. 116. The BTL
+    // shares are u / 16. The logit shares of the doubled utilities come from 40-digit arithmetic.
+    let shares = |utilities, rule| {
+        let products = [[0], [1], [2], [3], [4], [5]];
+        simulate_shares(&six_products(utilities), &products, rule, None, None, None)
+            .unwrap()
+            .shares
+    };
+    let base = [0., 1., 2., 3., 4., 6.];
+    let doubled = base.map(|u| 2. * u);
+    let btl = base.map(|u| u / 16.);
+    assert_slice_close(&shares(base, ShareRule::Btl), &btl, 1e-15, "BTL");
+    assert_slice_close(&shares(doubled, ShareRule::Btl), &btl, 1e-15, "BTL doubled");
+    let logit = [
+        6.016_768_780_112_91e-6,
+        4.445_824_205_054_883e-5,
+        3.285_044_445_713_429e-4,
+        2.427_337_769_685_707e-3,
+        1.793_573_495_126_09e-2,
+        0.979_257_947_823_651_4,
+    ];
+    let rule = ShareRule::Logit { scale: 1. };
+    assert_slice_close(&shares(doubled, rule), &logit, 1e-14, "logit doubled");
+}
+
+#[test]
+fn btl_shifts_negative_utilities_by_the_crate_convention() {
+    // The paper has no negative utilities. This crate subtracts the lowest one.
+    let sim = simulate_shares(
+        &six_products([-1., 0., 1., 2., 3., 4.]),
+        &[[0], [1], [2], [3], [4], [5]],
+        ShareRule::Btl,
+        None,
+        None,
+        None,
+    )
+    .unwrap();
+    let expected = [0., 1., 2., 3., 4., 5.].map(|v| v / 15.);
+    assert_slice_close(&sim.shares, &expected, 1e-14, "shifted BTL");
+}

@@ -768,7 +768,8 @@ def main():
         # 1. Small-discount BG/BB cases
         # ------------------------------------------------------------------
         dert_specs = [
-            # Classic README-like parameters across the former 2.4e-5 refusal wall down to 1e-12
+            # Use the parameters from our example in src/bgbb.rs to check discounts
+            # around the former 2.4e-5 refusal threshold and down to 1e-12.
             ("readme_d_2p5e5", "1.8", "2.4", "1.2", "4.1", 8, 5, 3, "2.5e-5"),
             ("readme_d_2p4e5", "1.8", "2.4", "1.2", "4.1", 8, 5, 3, "2.4e-5"),
             ("readme_d_1e5", "1.8", "2.4", "1.2", "4.1", 8, 5, 3, "1e-5"),

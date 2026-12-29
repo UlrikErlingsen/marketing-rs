@@ -28,6 +28,11 @@
 //!   deterministic pure-`std` recursive binary partitioning with Gini or binary cross-entropy
 //!   impurity producing empirical leaf probabilities
 //!   ready for [`auroc_and_gini`], [`lift_table`], and [`targeting_profit_curve`].
+//! - **Resource-constrained uplift targeting & off-policy evaluation**
+//!   ([`budgeted_uplift_knapsack`], [`fractional_uplift_allocation`], [`evaluate_policy_ope`]):
+//!   0-1 budgeted uplift selection over integer costs, stochastic fractional allocation with
+//!   variable per-unit resource costs, and holdout Inverse Propensity Scoring (IPS), Direct
+//!   Method (DM), and Doubly Robust (DR) policy value estimation.
 //!
 //! # Sources and conventions
 //!
@@ -65,6 +70,14 @@
 //!   [`rfm_cell_response`].
 //! - L. Breiman, J. H. Friedman, R. A. Olshen, and C. J. Stone (1984, not opened), *Classification and
 //!   Regression Trees*, Wadsworth.
+//! - A. R. Luedtke and M. J. van der Laan (2016), "Optimal Individualized Treatments in
+//!   Resource-Limited Settings," *International Journal of Biostatistics* 12(1), 283-303,
+//!   <https://doi.org/10.1515/ijb-2015-0007> (author manuscript PMC6052884: Sec. 2 eqs. 1-4,
+//!   Theorems 1-2; Sec. 8 variable resource costs).
+//! - M. Dudík, J. Langford, and L. Li (2011), "Doubly Robust Policy Evaluation and Learning,"
+//!   *Proceedings of the 28th International Conference on Machine Learning (ICML)*, 1097-1104
+//!   (author manuscript `https://arxiv.org/pdf/1103.4601`: Sec. 2.1 p. 2 IPS, Sec. 2.2 eq. 1 p. 3
+//!   DR, Theorems 1-2 pp. 3-4).
 //!
 //! # Conventions and numerical formulation
 //!
@@ -158,7 +171,17 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+mod policy;
+
+pub use policy::{
+    FractionalUpliftInput, FractionalUpliftResult, MAX_KNAPSACK_CELLS, MAX_TARGETING_CANDIDATES,
+    OpeObservation, OpeResult, PolicyOpeInput, UpliftKnapsackInput, UpliftKnapsackResult,
+    budgeted_uplift_knapsack, evaluate_policy_ope, fractional_uplift_allocation,
+};
+
 use crate::Error;
+use crate::close_fit::on_paper;
+use crate::exact_sum::ExactSum;
 
 /// Largest admitted number of equal-width bins in [`calibration_diagnostics`].
 pub const MAX_CALIBRATION_BINS: usize = 1_000_000;
@@ -423,8 +446,8 @@ pub struct QiniCurve {
     pub overall_control_rate: f64,
     /// Overall average treatment effect (`Y_T / N_T - Y_C / N_C`).
     pub overall_uplift: f64,
-    /// Incremental conversions when everyone is targeted (`Y_T - Y_C * N_T / N_C`), the last
-    /// point of the curve.
+    /// Incremental conversions among the treated customers of the experiment (`Y_T - Y_C * N_T / N_C`), the last
+    /// point of the curve. For all customers targeted, multiply by `n_obs / n_treated`.
     pub total_incremental_conversions: f64,
     /// Area under the curve: the trapezoidal area under the polyline through the origin and every
     /// point whose `incremental_conversions` is defined. Points without controls are left out,
@@ -615,6 +638,9 @@ fn validate_probabilities_and_sort_desc(probabilities: &[f64]) -> Result<Vec<(f6
 /// permutation-invariant way: when a tie group straddles a bin boundary, every tied observation
 /// contributes its tie-group positive rate so the table does not depend on input row order.
 ///
+/// Scores are ranked [as stored](crate#numbers-as-stored), so two that are equal on paper can be parted when
+/// one of them was calculated. Round scores to a number of decimals first if they are to tie.
+///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `scores` and `outcomes` have
@@ -757,6 +783,9 @@ pub fn lift_table(scores: &[f64], outcomes: &[bool], n_bins: usize) -> Result<Li
 /// `u128` concordance counts, awarding `0.5` credit to exact score ties (including `-0.0` and
 /// `+0.0`). The Kolmogorov-Smirnov statistic is evaluated across all distinct score thresholds.
 ///
+/// Scores are ranked [as stored](crate#numbers-as-stored), so two that are equal on paper can be parted when
+/// one of them was calculated. Round scores to a number of decimals first if they are to tie.
+///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `scores` and `outcomes` have
@@ -865,6 +894,9 @@ pub fn auroc_and_gini(scores: &[f64], outcomes: &[bool]) -> Result<Discriminatio
 /// For decisions near the threshold use [`targeting_profit_curve`]. A probability equal
 /// to the rounded ratio can still give a small loss.
 ///
+/// The probability must be that of a sale which would not have happened without the contact. Sales that would have
+/// come anyway can make a losing campaign look profitable: use the difference to a group without contact.
+///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `contact_cost` is nonfinite or
@@ -910,6 +942,14 @@ fn break_even_ratio(contact_cost: f64, positive_margin: f64) -> Result<f64, Erro
     Ok(p_star)
 }
 
+// The cost and the margin in whole steps of their last decimal when both are typed, so that products with counts
+// are exact on paper too, and as they are stored otherwise.
+fn amounts_on_paper(contact_cost: f64, positive_margin: f64) -> [f64; 2] {
+    let amounts = [contact_cost, positive_margin];
+    let on_paper = on_paper(&amounts);
+    [on_paper[0], on_paper[1]]
+}
+
 // An amount times a count needs at most 53 + 64 significant bits. Compare the
 // leading bit positions first, then the left-aligned products, without rounding.
 fn amount_key(amount: f64, count: usize) -> (i32, u128) {
@@ -927,20 +967,29 @@ fn amount_key(amount: f64, count: usize) -> (i32, u128) {
 
 /// Evaluate expected and realized targeting profit across descending predicted probability cutoffs.
 ///
+/// Probabilities and outcomes must be about sales that would not have happened without the contact. Sales that would
+/// have come anyway can make a losing campaign look profitable: use the difference to a group without contact.
+///
 /// Observations are grouped by distinct predicted probability in descending order so that every
 /// threshold rule `p_i >= t` is invariant to the input ordering of tied probabilities. The
 /// function returns:
 ///
 /// - `points`: cumulative contacted count, positives, expected profit, realized profit, cost, and
 ///   realized ROI at every distinct probability cutoff;
-/// - `theoretical_cutoff`: the slice `{i : p_i * positive_margin - contact_cost >= 0}`, evaluated
-///   with fused multiply-add so rounded probabilities strictly below `contact_cost / positive_margin`
-///   are excluded;
+/// - `theoretical_cutoff`: the slice `{i : p_i * positive_margin - contact_cost >= 0}`, worked out
+///   exactly, so that probabilities strictly below `contact_cost / positive_margin` are excluded;
 /// - `empirical_optimal`: the slice maximizing realized profit across all distinct cutoffs and the
 ///   zero-contact baseline (`0.0`), breaking ties by smallest contacted count. Each comparison
-///   uses integer counts and the supplied binary64 amounts as exact values. Reported profit
-///   and ROI are rounded and need not resolve the difference between cutoffs.
+///   is exact. Reported profit and ROI are rounded and need not resolve the difference between cutoffs.
 /// - incremental profit over blanket targeting (`target all`) and no-contact (`0.0`) baselines.
+///
+/// Each probability is ranked and held against break-even [as stored](crate#numbers-as-stored). Round
+/// probabilities to a number of decimals first if they are to tie. A typed cost and margin count as they are
+/// typed.
+///
+/// `empirical_optimal` is the best cutoff for these observations, picked with their outcomes. Its realized profit
+/// is mostly too high for the next campaign: with scores of pure chance it was above zero in 79 of 100 simulated
+/// samples in which no cutoff paid. Pick the cutoff on one sample and measure its profit on another.
 ///
 /// # Errors
 ///
@@ -966,6 +1015,7 @@ pub fn targeting_profit_curve(
     }
     let break_even_probability = break_even_ratio(contact_cost, positive_margin)?;
     let contact_cost = canonical_f64(contact_cost);
+    let [cost, margin] = amounts_on_paper(contact_cost, positive_margin);
     let sorted = validate_probabilities_and_sort_desc(probabilities)?;
 
     let n_f = n as f64;
@@ -1028,15 +1078,12 @@ pub fn targeting_profit_curve(
         });
 
         // An exact cancellation gives +0. A tiny loss can round to -0.
-        if prob
-            .mul_add(positive_margin, -contact_cost)
-            .is_sign_positive()
-        {
+        if prob.mul_add(margin, -cost).is_sign_positive() {
             theoretical_idx = Some(pt_idx);
         }
         // A deeper cutoff wins only when the extra positives pay for the extra contacts.
-        if amount_key(positive_margin, cum_positives - best_positives)
-            > amount_key(contact_cost, cum_contacted - best_contacted)
+        if amount_key(margin, cum_positives - best_positives)
+            > amount_key(cost, cum_contacted - best_contacted)
         {
             best_positives = cum_positives;
             best_contacted = cum_contacted;
@@ -1114,6 +1161,12 @@ pub fn targeting_profit_curve(
 /// point is always defined. The areas use the polyline through the origin and the defined
 /// points (see [`QiniCurve::area_under_curve`]), and [`QiniCurve::share_without_estimate`] says
 /// how much of the ranking that leaves unmeasured.
+///
+/// Every customer must have had the same chance of treatment. If groups had different chances, the curve mixes their
+/// ordinary sales with the effect: draw it for each group.
+///
+/// Scores are ranked [as stored](crate#numbers-as-stored), so two that are equal on paper can be parted when
+/// one of them was calculated. Round scores to a number of decimals first if they are to tie.
 ///
 /// # Accuracy
 ///
@@ -1277,7 +1330,7 @@ pub fn qini_curve(
         .ok_or(ARITHMETIC_OVERFLOW)?;
     let perfect_curve_area_above_random = (perfect_num as f64) / (perfect_den as f64);
     let area_ratio_to_perfect_curve =
-        (perfect_num > 0).then(|| area_above_random / perfect_curve_area_above_random);
+        (perfect_num > 0).then_some(area_above_random / perfect_curve_area_above_random);
     let share_without_estimate = points
         .iter()
         .take_while(|p| p.incremental_conversions.is_none())
@@ -1352,8 +1405,8 @@ pub fn qini_curve(
         let bin_yt = (bin_full_yt as f64) + bin_frac_yt.finish();
         let bin_yc = (bin_full_yc as f64) + bin_frac_yc.finish();
 
-        let treated_response_rate = (treated_count > 0.0).then(|| bin_yt / treated_count);
-        let control_response_rate = (control_count > 0.0).then(|| bin_yc / control_count);
+        let treated_response_rate = (treated_count > 0.0).then_some(bin_yt / treated_count);
+        let control_response_rate = (control_count > 0.0).then_some(bin_yc / control_count);
         let observed_uplift = match (treated_response_rate, control_response_rate) {
             (Some(rt), Some(rc)) => Some(rt - rc),
             _ => None,
@@ -1449,7 +1502,7 @@ fn segment_incremental_exact(
 /// Radcliffe (2007), equation (6), on counts that may hold a proportional share of a tie group.
 /// `None` when the segment holds no control observation.
 fn segment_incremental_fractional(y_t: f64, y_c: f64, n_t: f64, n_c: f64) -> Option<f64> {
-    (n_c > 0.0).then(|| (y_t * n_c - y_c * n_t) / n_c)
+    (n_c > 0.0).then_some((y_t * n_c - y_c * n_t) / n_c)
 }
 
 /// Compute probability calibration diagnostics: Brier score, Brier Skill Score, Murphy (1973)
@@ -1467,6 +1520,9 @@ fn segment_incremental_fractional(y_t: f64, y_c: f64, n_t: f64, n_c: f64) -> Opt
 ///
 /// When all outcomes are identical (`base_rate == 0` or `base_rate == 1`), `uncertainty == 0` and
 /// `brier_skill_score` is `None`.
+///
+/// A probability is in the bin that its value [as stored](crate#numbers-as-stored) lies in. Round probabilities
+/// to a number of decimals first if they are to meet the edge of a bin.
 ///
 /// # Errors
 ///
@@ -1671,7 +1727,8 @@ pub struct RfmCellResponse {
     pub expected_profit_per_contact: f64,
     /// Total expected net profit from targeting the entire segment.
     pub total_expected_profit: f64,
-    /// `true` when `n_positive * positive_margin >= n_obs * contact_cost` before rounding.
+    /// `true` when `n_positive * positive_margin >= n_obs * contact_cost` before rounding. It compares the observed
+    /// rate, however few customers it comes from.
     pub should_target: bool,
 }
 
@@ -1689,7 +1746,8 @@ pub struct RfmCellResponseTable {
     pub break_even_rate: f64,
     /// Total customers in segments with `should_target == true`.
     pub recommended_contacted: usize,
-    /// Total expected net profit across all segments with `should_target == true`.
+    /// Sum of the stored `total_expected_profit` values for segments with
+    /// `should_target == true`, rounded once.
     pub recommended_total_profit: f64,
     /// Nominal confidence level used for each cell's Wilson score interval.
     pub confidence_level: f64,
@@ -1701,8 +1759,19 @@ pub struct RfmCellResponseTable {
 /// Evaluates empirical response rates, Wilson (1927) score confidence intervals, lift, and
 /// expected targeting profitability for each discrete segment or RFM cell.
 ///
+/// A positive outcome must be a sale that would not have happened without the contact. Sales that would have come
+/// anyway can make a losing campaign look profitable: use the difference to a group without contact.
+///
 /// Grouping is order-invariant (backed by a deterministic sorted map) and break-even decisions
-/// compare `n_positive * positive_margin >= n_obs * contact_cost` in exact dyadic arithmetic.
+/// compare `n_positive * positive_margin >= n_obs * contact_cost` exactly. Typed decimals count as they are
+/// typed, so one buyer in three at a margin of 0.30 pays a contact cost of 0.10. A calculated amount counts
+/// [as stored](crate#numbers-as-stored).
+///
+/// `should_target` compares the observed rate with break-even. It does not say that the segment is
+/// known to pay. For one segment chosen beforehand, `ci_lower` above `break_even_rate` is evidence that it does, and
+/// it can still be chance, as often as the confidence level allows. The sums over the flagged segments are mostly
+/// too high, because segments with good luck are flagged. Of 20 simulated segments of 30 customers that all lose
+/// money, about 7 were flagged.
 ///
 /// # Errors
 ///
@@ -1754,11 +1823,12 @@ pub fn rfm_cell_response(
         }
     }
     let n_obs = segments.len();
+    let [cost, margin] = amounts_on_paper(contact_cost, positive_margin);
     let overall_response_rate = (total_positives as f64) / (n_obs as f64);
 
     let mut cells = Vec::with_capacity(groups.len());
     let mut recommended_contacted = 0usize;
-    let mut recommended_total_profit = 0.0;
+    let mut profit_sum = ExactSum::new();
 
     for (seg, (n_cell, pos_cell)) in groups {
         let nf = n_cell as f64;
@@ -1781,8 +1851,7 @@ pub fn rfm_cell_response(
         } else {
             0.0
         };
-        let should_target =
-            amount_key(positive_margin, pos_cell) >= amount_key(contact_cost, n_cell);
+        let should_target = amount_key(margin, pos_cell) >= amount_key(cost, n_cell);
         let mut expected_profit_per_contact = rate.mul_add(positive_margin, -contact_cost);
         if should_target && expected_profit_per_contact < 0.0 {
             expected_profit_per_contact = 0.0;
@@ -1795,12 +1864,7 @@ pub fn rfm_cell_response(
         }
         if should_target {
             recommended_contacted += n_cell;
-            recommended_total_profit += total_expected_profit;
-            if !recommended_total_profit.is_finite() {
-                return Err(Error::out_of_range(
-                    "targeting: recommended total profit overflowed finite binary64 range",
-                ));
-            }
+            profit_sum.add(total_expected_profit);
         }
         cells.push(RfmCellResponse {
             segment: seg.to_string(),
@@ -1816,6 +1880,8 @@ pub fn rfm_cell_response(
         });
     }
 
+    let recommended_total_profit =
+        profit_sum.sum("targeting: recommended total profit overflowed finite binary64 range")?;
     cells.sort_by(|a, b| {
         b.response_rate
             .total_cmp(&a.response_rate)
@@ -1860,7 +1926,7 @@ pub struct CartConfig {
     /// Minimum number of observations required in each child leaf (`>= 1`).
     pub min_samples_leaf: usize,
     /// Minimum weighted impurity decrease `(n_node / n_total) * (I_parent - w_L I_L - w_R I_R)`
-    /// required to accept a split (`>= 0.0`).
+    /// required to accept a split (`>= 0.0`). A decrease that equals it up to the last digits is enough.
     pub min_impurity_decrease: f64,
     /// Impurity criterion used to score candidate binary splits.
     pub criterion: SplitCriterion,
@@ -1939,8 +2005,9 @@ impl CartTree {
     /// # Errors
     ///
     /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if
-    /// `row.len() != self.n_features`, any entry in `row` is nonfinite, or the tree arena is
-    /// empty/malformed (including an out-of-range node or `feature_index`).
+    /// `row.len() != self.n_features`, any entry in `row` is nonfinite, or the tree has no nodes. It
+    /// also does if the way of this row to its leaf meets a node or a `feature_index` out of range, or
+    /// goes round in a circle. The other nodes are not checked.
     pub fn predict_probability(&self, row: &[f64]) -> Result<f64, Error> {
         if row.len() != self.n_features {
             return Err(Error::invalid(
@@ -2020,6 +2087,14 @@ fn binary_impurity(criterion: SplitCriterion, pos: usize, total: usize) -> f64 {
 /// can lose. Leaf predictions are empirical positive-class proportions ready
 /// to feed into [`auroc_and_gini`], [`lift_table`], [`targeting_profit_curve`], and
 /// [`calibration_diagnostics`].
+///
+/// Feature values are ranked [as stored](crate#numbers-as-stored), so a split can part two that are equal on
+/// paper when one of them was calculated. Round calculated features to the unit you mean first.
+///
+/// A split needs no evidence beyond the settings in `config`, so a tree also splits on features of pure
+/// chance. With five such features and a `max_depth` of 3 its average AUROC on the rows it was fitted to was
+/// 0.79 for 100 rows and 0.58 for 1,000, where 0.5 would be right. A deeper tree shows more.
+/// Judge a tree on rows that did not build it.
 ///
 /// # Errors
 ///
@@ -2146,11 +2221,19 @@ pub fn fit_classification_tree(
                         continue;
                     }
                     let right_pos = n_pos - left_pos;
+                    // The same share on both sides explains nothing.
+                    if left_pos as u128 * n_node as u128 == n_pos as u128 * left_n as u128 {
+                        continue;
+                    }
                     let imp_l = binary_impurity(config.criterion, left_pos, left_n);
                     let imp_r = binary_impurity(config.criterion, right_pos, right_n);
                     let child_imp = ((left_n as f64) * imp_l + (right_n as f64) * imp_r) / n_node_f;
                     let weighted_dec = (n_node_f / n_total) * (parent_imp - child_imp);
-                    if weighted_dec > 0.0 && weighted_dec >= config.min_impurity_decrease {
+                    // The impurities are rounded, and so is the least decrease that is asked for.
+                    let rounding =
+                        4.0 * f64::EPSILON * (n_node_f / n_total) * (parent_imp + child_imp);
+                    let least = config.min_impurity_decrease * (1.0 - f64::EPSILON) - rounding;
+                    if weighted_dec > 0.0 && weighted_dec >= least {
                         let next_val = pairs[i].0;
                         let threshold = val.midpoint(next_val).min(next_val.next_down());
                         let is_better = match best {

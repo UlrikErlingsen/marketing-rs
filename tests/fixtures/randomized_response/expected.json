@@ -1,0 +1,230 @@
+{
+  "payload_sha256": "145ae7522f89cf4f5ec3242cb6ea0922f245db17885d3993b8c6d1ad4f5d642e",
+  "power_cases": [
+    {
+      "alpha": 0.043,
+      "alt_prevalence": 0.067,
+      "design": {
+        "kind": "mirrored",
+        "p": 0.817
+      },
+      "expected": {
+        "power": 0.8572156813300384,
+        "sigma_alt": 0.02522140966753306,
+        "sigma_null": 0.023336566746023614
+      },
+      "n": 683,
+      "name": "mirrored_upper_tail_from_zero",
+      "null_prevalence": 0.0
+    },
+    {
+      "alpha": 0.05,
+      "alt_prevalence": 0.15,
+      "design": {
+        "kind": "forced",
+        "p_forced_no": 0.16666666666666666,
+        "p_forced_yes": 0.16666666666666666
+      },
+      "expected": {
+        "power": 0.9994800197351015,
+        "sigma_alt": 0.02097617696340303,
+        "sigma_null": 0.01897366596101028
+      },
+      "n": 1000,
+      "name": "forced_dice_n1000_005_vs_015",
+      "null_prevalence": 0.05
+    },
+    {
+      "alpha": 0.025,
+      "alt_prevalence": 0.25,
+      "design": {
+        "kind": "unrelated",
+        "p_sensitive": 0.7,
+        "p_unrelated_yes": 0.5
+      },
+      "expected": {
+        "power": 0.9920650000206805,
+        "sigma_alt": 0.03345534641999142,
+        "sigma_null": 0.03536255369853304
+      },
+      "n": 400,
+      "name": "unrelated_lower_tail_n400_040_vs_025",
+      "null_prevalence": 0.4
+    }
+  ],
+  "prevalence_cases": [
+    {
+      "confidence_level": 0.95,
+      "design": {
+        "kind": "mirrored",
+        "p": 0.75
+      },
+      "expected": {
+        "ci_lower": 0.200858612714289,
+        "ci_upper": 0.32097823135877745,
+        "design_c": 0.5,
+        "design_d": 0.25,
+        "fisher_information_per_obs": 1.061120543293718,
+        "in_bounds": true,
+        "observed_yes_rate": 0.38,
+        "prevalence_mle": 0.26,
+        "prevalence_unconstrained": 0.26,
+        "std_error": 0.030698534166959827,
+        "unconstrained_ci_lower": 0.200858612714289,
+        "unconstrained_ci_upper": 0.32097823135877745
+      },
+      "name": "mirrored_standard_p075",
+      "total_count": 1000,
+      "yes_count": 380
+    },
+    {
+      "confidence_level": 0.95,
+      "design": {
+        "kind": "mirrored",
+        "p": 0.2
+      },
+      "expected": {
+        "ci_lower": 0.25071551059524083,
+        "ci_upper": 0.3508151927989812,
+        "design_c": -0.6,
+        "design_d": 0.8,
+        "fisher_information_per_obs": 1.5280135823429541,
+        "in_bounds": true,
+        "observed_yes_rate": 0.62,
+        "prevalence_mle": 0.3,
+        "prevalence_unconstrained": 0.3,
+        "std_error": 0.02558211180579986,
+        "unconstrained_ci_lower": 0.25071551059524083,
+        "unconstrained_ci_upper": 0.3508151927989812
+      },
+      "name": "mirrored_negative_c_p020",
+      "total_count": 1000,
+      "yes_count": 620
+    },
+    {
+      "confidence_level": 0.95,
+      "design": {
+        "kind": "forced",
+        "p_forced_no": 0.16666666666666666,
+        "p_forced_yes": 0.16666666666666666
+      },
+      "expected": {
+        "ci_lower": 0.188752819365805,
+        "ci_upper": 0.2801805922235572,
+        "design_c": 0.6666666666666666,
+        "design_d": 0.16666666666666666,
+        "fisher_information_per_obs": 2.035048049745619,
+        "in_bounds": true,
+        "observed_yes_rate": 0.32222222222222224,
+        "prevalence_mle": 0.23333333333333334,
+        "prevalence_unconstrained": 0.23333333333333334,
+        "std_error": 0.02336637871645899,
+        "unconstrained_ci_lower": 0.188752819365805,
+        "unconstrained_ci_upper": 0.2801805922235572
+      },
+      "name": "forced_response_dice",
+      "total_count": 900,
+      "yes_count": 290
+    },
+    {
+      "confidence_level": 0.9,
+      "design": {
+        "kind": "disguised",
+        "p": 0.8
+      },
+      "expected": {
+        "ci_lower": 0.4720677031616702,
+        "ci_upper": 0.594240165863007,
+        "design_c": 0.6,
+        "design_d": 0.2,
+        "fisher_information_per_obs": 1.4423076923076923,
+        "in_bounds": true,
+        "observed_yes_rate": 0.52,
+        "prevalence_mle": 0.5333333333333333,
+        "prevalence_unconstrained": 0.5333333333333333,
+        "std_error": 0.03723797345005051,
+        "unconstrained_ci_lower": 0.4720677031616702,
+        "unconstrained_ci_upper": 0.594240165863007
+      },
+      "name": "disguised_kuk_p080",
+      "total_count": 500,
+      "yes_count": 260
+    },
+    {
+      "confidence_level": 0.95,
+      "design": {
+        "kind": "unrelated",
+        "p_sensitive": 0.6,
+        "p_unrelated_yes": 0.5
+      },
+      "expected": {
+        "ci_lower": 0.21511584295141306,
+        "ci_upper": 0.34326713527689834,
+        "design_c": 0.6,
+        "design_d": 0.2,
+        "fisher_information_per_obs": 1.5502392344497609,
+        "in_bounds": true,
+        "observed_yes_rate": 0.36666666666666664,
+        "prevalence_mle": 0.2777777777777778,
+        "prevalence_unconstrained": 0.2777777777777778,
+        "std_error": 0.032788761499306984,
+        "unconstrained_ci_lower": 0.21511584295141306,
+        "unconstrained_ci_upper": 0.34326713527689834
+      },
+      "name": "unrelated_question_coin",
+      "total_count": 600,
+      "yes_count": 220
+    },
+    {
+      "confidence_level": 0.95,
+      "design": {
+        "kind": "forced",
+        "p_forced_no": 0.2,
+        "p_forced_yes": 0.2
+      },
+      "expected": {
+        "ci_lower": null,
+        "ci_upper": null,
+        "design_c": 0.6,
+        "design_d": 0.2,
+        "fisher_information_per_obs": 2.25,
+        "in_bounds": false,
+        "observed_yes_rate": 0.1,
+        "prevalence_mle": 0.0,
+        "prevalence_unconstrained": -0.16666666666666666,
+        "std_error": 0.035355339059327376,
+        "unconstrained_ci_lower": -0.22388258555150684,
+        "unconstrained_ci_upper": -0.08432364594547109
+      },
+      "name": "forced_out_of_bounds_clamped_zero",
+      "total_count": 200,
+      "yes_count": 20
+    },
+    {
+      "confidence_level": 0.95,
+      "design": {
+        "kind": "forced",
+        "p_forced_no": 0.2,
+        "p_forced_yes": 0.2
+      },
+      "expected": {
+        "ci_lower": 0.9899070119305556,
+        "ci_upper": 1.0,
+        "design_c": 0.6,
+        "design_d": 0.2,
+        "fisher_information_per_obs": 2.25,
+        "in_bounds": false,
+        "observed_yes_rate": 0.85,
+        "prevalence_mle": 1.0,
+        "prevalence_unconstrained": 1.0833333333333333,
+        "std_error": 0.04208127057650866,
+        "unconstrained_ci_lower": 0.9899070119305556,
+        "unconstrained_ci_upper": 1.1547734406293
+      },
+      "name": "forced_out_of_bounds_clamped_one",
+      "total_count": 200,
+      "yes_count": 170
+    }
+  ],
+  "schema": "marketing.randomized_response.v1"
+}

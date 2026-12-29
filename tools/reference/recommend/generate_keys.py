@@ -501,9 +501,10 @@ def build_fixtures() -> dict:
     # 1. Direct evaluate_rule cases
     rule_specs = [
         ("singleton_basket", 1, 1, 1, 1),
-        ("small_2x2_max_overlap", 8, 4, 4, 4),
-        ("small_2x2_high_overlap", 8, 4, 4, 3),
-        ("small_2x2_min_overlap", 8, 4, 4, 0),
+        # Unequal margins exercise a single term, a two-term tail and the lower boundary.
+        ("unequal_margins_max_overlap", 349, 235, 13, 13),
+        ("unequal_margins_one_short", 349, 235, 13, 12),
+        ("unequal_margins_disjoint", 349, 235, 13, 0),
         ("strong_positive", 100, 30, 40, 20),
         ("negative_association", 100, 30, 40, 5),
         ("exact_independence", 100, 25, 40, 10),

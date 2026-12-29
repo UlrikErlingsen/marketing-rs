@@ -23,9 +23,10 @@
 # SOFTWARE.
 """Independent Python answer-key generator for src/tracking.rs.
 
-Covers, in the formulas of src/tracking.rs (Kish 1965, Cochran 1954, Armitage 1955 and
+Covers, in the formulas of src/tracking.rs (Cochran 1954, Armitage 1955 and
 Reichheld 2003 are background references only; none was opened):
-- Kish unequal-weighting diagnostics (n_eff, deff, weight CV),
+- Kish unequal-weighting diagnostics (n_eff, deff, weight CV; Kish 1992, eqs. 4.3 and 4.4,
+  p. 191, and p. 192),
 - Weighted proportion with Kish SE, Hajek Taylor-linearized SE, and effective-base
   Wilson (1927) CI,
 - Weighted mean with reliability-weighted SD, linearized SE, and Student-t CI,
@@ -529,7 +530,10 @@ def main() -> None:
     body = {
         "schema_version": 1,
         "generator": "tools/reference/tracking/generate_keys.py",
-        "method": "Exact Fraction algebraic identities + high-precision Normal/Chi2/Student-t special functions",
+        "method": (
+            "Exact fractions for sums, means, variances and chi-square statistics. Binary64 for square "
+            "roots, standard errors, limits, p-values and critical values, which have one calculation."
+        ),
         "kish_cases": kish_cases,
         "weighted_proportion_cases": prop_cases,
         "weighted_mean_cases": mean_cases,

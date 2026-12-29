@@ -37,9 +37,9 @@ python3 -B tools/reference/exponential_gamma_limit_forecasts/distance.py OUT/for
 Recorded run (Linux x86-64, rustc 1.100.1, Python 3.13.18), on the 2,400 bases of `status_sample.py`: 888 fits at
 the common-dropout limit and 289 at the no-dropout limit (and 1,110 interior maxima and 113 box-limited fits, not
 measured). At the common-dropout limit the forecasts differ, relative to the limit forecast, by at most `1.9e-6`
-(survival at `m`; median `1.7e-7`), `2.3e-5` (survival at `T`), `5.4e-4` (survival at `4T`; absolute at most
-`9.4e-6`), `9.8e-5` (retention), `1.1e-2` (expected remaining lifetime; 99th percentile `2.8e-3`, median `3.9e-5`),
-`3.8e-3` (median remaining lifetime; 99th percentile `9.6e-4`) and `2.5e-5` (discounted). At the no-dropout limit the
+(survival at `m`; median `1.7e-7`), `2.3e-5` (survival at `T`), `5.5e-4` (survival at `4T`; absolute at most
+`9.4e-6`), `9.8e-5` (retention), `1.2e-2` (expected remaining lifetime; 99th percentile `2.8e-3`, median `5.3e-5`),
+`3.8e-3` (median remaining lifetime; 99th percentile `9.7e-4`) and `2.5e-5` (discounted). At the no-dropout limit the
 search's point gives survival and retention within `4.2e-10` of one and the discounted lifetime within `3.8e-10` of
 `1 / delta`, and, like the limit model, an unbounded mean (`r` is below one) and a refused median (it exceeds the
 binary64 range). These are observations on this sample, not bounds.

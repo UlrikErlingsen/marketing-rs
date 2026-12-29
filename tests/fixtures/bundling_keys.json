@@ -1,57 +1,57 @@
 {
-  "payload_sha256": "f3cf932ddeec0adc70f10c46330b87519e1bc915c7c4ec2d4debc8556416ae49",
+  "payload_sha256": "15ee49beda82c5d8619fa3149d8cd38e0348719379c5d3ee788487563970f0fc",
   "schema_version": 1,
   "generator": "tools/reference/bundling/generate_keys.py",
   "method": "Fraction enumeration of choice vertices + welfare/savings identities",
   "bundling_cases": [
     {
-      "name": "negative_correlation_classic_4_types",
+      "name": "opposing_preferences_with_unequal_weights",
       "costs": {
-        "c1": 2.0,
-        "c2": 2.0,
+        "c1": 3.125,
+        "c2": 2.875,
         "cb": null
       },
       "profiles": [
         {
-          "v1": 9.0,
-          "v2": 1.0,
-          "weight": 1.0
+          "v1": 16.875,
+          "v2": 1.625,
+          "weight": 1.25
         },
         {
-          "v1": 6.0,
-          "v2": 6.0,
-          "weight": 1.0
+          "v1": 11.375,
+          "v2": 9.125,
+          "weight": 1.125
         },
         {
-          "v1": 5.0,
-          "v2": 5.0,
-          "weight": 1.0
+          "v1": 7.625,
+          "v2": 11.125,
+          "weight": 0.875
         },
         {
-          "v1": 1.0,
-          "v2": 9.0,
-          "weight": 1.0
+          "v1": 1.375,
+          "v2": 16.125,
+          "weight": 1.375
         }
       ],
       "eval_menu": {
-        "p1": 9.0,
-        "p2": 9.0,
-        "p_bundle": 10.0
+        "p1": 16.875,
+        "p2": 16.125,
+        "p_bundle": 18.75
       },
       "expected": {
         "explicit_eval": {
-          "p1": 9.0,
-          "p2": 9.0,
-          "p_bundle": 10.0,
-          "profit": 26.0,
-          "revenue": 38.0,
-          "total_cost": 12.0,
-          "consumer_surplus": 2.0,
-          "total_welfare": 28.0,
-          "first_best_welfare": 28.0,
+          "p1": 16.875,
+          "p2": 16.125,
+          "p_bundle": 18.75,
+          "profit": 60.90625,
+          "revenue": 80.765625,
+          "total_cost": 19.859375,
+          "consumer_surplus": 1.96875,
+          "total_welfare": 62.875,
+          "first_best_welfare": 62.875,
           "deadweight_loss": 0.0,
-          "weight_good1": 1.0,
-          "weight_good2": 1.0,
+          "weight_good1": 1.25,
+          "weight_good2": 1.375,
           "weight_bundle": 2.0,
           "weight_none": 0.0,
           "excluded_positive_surplus_weight": 0.0,
@@ -63,12 +63,12 @@
             "Good2"
           ]
         },
-        "pure_components_profit": 18.0,
-        "pure_bundling_profit": 24.0,
-        "mixed_bundling_profit": 26.0,
+        "pure_components_profit": 40.6875,
+        "pure_bundling_profit": 53.1875,
+        "mixed_bundling_profit": 60.90625,
         "optimal_strategy": "MixedBundling",
-        "mixed_over_components_gain": 8.0,
-        "mixed_over_pure_bundle_gain": 2.0
+        "mixed_over_components_gain": 20.21875,
+        "mixed_over_pure_bundle_gain": 7.71875
       }
     },
     {
@@ -622,90 +622,90 @@
     {
       "name": "two_item_discount_plus_bundle",
       "component_reference_prices": [
-        60.0,
-        40.0
+        73.875,
+        48.625
       ],
       "component_offer_prices": [
-        50.0,
-        35.0
+        63.125,
+        39.25
       ],
-      "bundle_price": 70.0,
-      "bundle_reservation_value": 110.0,
+      "bundle_price": 89.375,
+      "bundle_reservation_value": 131.625,
       "params": {
-        "acquisition_weight": 1.0,
-        "gain_weight": 0.6,
-        "loss_weight": 1.5
+        "acquisition_weight": 0.875,
+        "gain_weight": 0.625,
+        "loss_weight": 1.375
       },
       "expected": {
-        "component_reference_sum": 100.0,
-        "component_price_sum": 85.0,
-        "individual_item_savings": 15.0,
-        "additional_bundle_savings": 15.0,
-        "total_savings": 30.0,
-        "acquisition_utility": 40.0,
-        "individual_transaction_utility": 9.0,
-        "bundle_transaction_utility": 9.0,
-        "total_perceived_value": 58.0
+        "component_reference_sum": 122.5,
+        "component_price_sum": 102.375,
+        "individual_item_savings": 20.125,
+        "additional_bundle_savings": 13.0,
+        "total_savings": 33.125,
+        "acquisition_utility": 42.25,
+        "individual_transaction_utility": 12.578125,
+        "bundle_transaction_utility": 8.125,
+        "total_perceived_value": 57.671875
       }
     },
     {
       "name": "three_item_mixed_gain_loss",
       "component_reference_prices": [
-        50.0,
-        30.0,
-        20.0
+        58.375,
+        32.625,
+        17.875
       ],
       "component_offer_prices": [
-        55.0,
-        25.0,
-        20.0
+        65.125,
+        24.375,
+        17.875
       ],
-      "bundle_price": 85.0,
-      "bundle_reservation_value": 120.0,
+      "bundle_price": 92.625,
+      "bundle_reservation_value": 129.375,
       "params": {
-        "acquisition_weight": 1.0,
-        "gain_weight": 0.5,
+        "acquisition_weight": 1.125,
+        "gain_weight": 0.375,
         "loss_weight": 1.25
       },
       "expected": {
-        "component_reference_sum": 100.0,
-        "component_price_sum": 100.0,
-        "individual_item_savings": 0.0,
-        "additional_bundle_savings": 15.0,
-        "total_savings": 15.0,
-        "acquisition_utility": 35.0,
-        "individual_transaction_utility": -3.75,
-        "bundle_transaction_utility": 7.5,
-        "total_perceived_value": 38.75
+        "component_reference_sum": 108.875,
+        "component_price_sum": 107.375,
+        "individual_item_savings": 1.5,
+        "additional_bundle_savings": 14.75,
+        "total_savings": 16.25,
+        "acquisition_utility": 36.75,
+        "individual_transaction_utility": -5.34375,
+        "bundle_transaction_utility": 5.53125,
+        "total_perceived_value": 41.53125
       }
     },
     {
       "name": "bundle_surcharge_loss",
       "component_reference_prices": [
-        40.0,
-        40.0
+        43.125,
+        37.875
       ],
       "component_offer_prices": [
-        35.0,
-        35.0
+        38.625,
+        34.375
       ],
-      "bundle_price": 75.0,
-      "bundle_reservation_value": 90.0,
+      "bundle_price": 78.125,
+      "bundle_reservation_value": 102.375,
       "params": {
-        "acquisition_weight": 1.0,
-        "gain_weight": 0.7,
-        "loss_weight": 1.4
+        "acquisition_weight": 0.875,
+        "gain_weight": 0.5625,
+        "loss_weight": 1.375
       },
       "expected": {
-        "component_reference_sum": 80.0,
-        "component_price_sum": 70.0,
-        "individual_item_savings": 10.0,
-        "additional_bundle_savings": -5.0,
-        "total_savings": 5.0,
-        "acquisition_utility": 15.0,
-        "individual_transaction_utility": 7.0,
-        "bundle_transaction_utility": -7.0,
-        "total_perceived_value": 15.0
+        "component_reference_sum": 81.0,
+        "component_price_sum": 73.0,
+        "individual_item_savings": 8.0,
+        "additional_bundle_savings": -5.125,
+        "total_savings": 2.875,
+        "acquisition_utility": 24.25,
+        "individual_transaction_utility": 4.5,
+        "bundle_transaction_utility": -7.046875,
+        "total_perceived_value": 18.671875
       }
     }
   ]

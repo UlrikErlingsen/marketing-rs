@@ -771,11 +771,12 @@ fn identity_schedule_plus_perpetuity_matches_growing_margin() {
 }
 
 #[test]
-fn identity_classical_gupta_lehmann_elasticities() {
-    let r = 0.80;
-    let d = 0.10;
+fn constant_margin_elasticities_match_the_geometric_series() {
+    // With no growth or costs, differentiate the sum m * r / (1 + d - r).
+    let r = 0.763;
+    let d = 0.083;
     let spec = GrowingMarginSpec {
-        initial_margin: 100.0,
+        initial_margin: 47.36,
         retention: r,
         growth_rate: 0.0,
         discount_rate: d,
@@ -1155,10 +1156,11 @@ fn refusals_rate_conversions_and_schedules() {
 #[test]
 fn refusals_growing_margin_and_elasticities() {
     let base = GrowingMarginSpec {
-        initial_margin: 100.0,
-        retention: 0.90,
-        growth_rate: 0.25,
-        discount_rate: 0.10, // r*(1+g) = 1.125 > 1.10
+        // The discounted margins grow because 0.873 × 1.267 = 1.106091 > 1.091.
+        initial_margin: 63.79,
+        retention: 0.873,
+        growth_rate: 0.267,
+        discount_rate: 0.091,
         retention_cost: 0.0,
         acquisition_cost: 0.0,
         timing: Timing::EndOfPeriod,
@@ -1182,9 +1184,9 @@ fn refusals_growing_margin_and_elasticities() {
     // Break-even net_clv == 0 refuses elasticities with NotIdentified.
     let valid = GrowingMarginSpec {
         growth_rate: 0.0,
-        retention: 0.80,
-        discount_rate: 0.10,
-        initial_margin: 100.0,
+        retention: 0.716,
+        discount_rate: 0.068,
+        initial_margin: 36.87,
         retention_cost: 0.0,
         acquisition_cost: 0.0,
         timing: Timing::EndOfPeriod,
@@ -1576,11 +1578,12 @@ fn serde_round_trips_public_types() {
         serde_json::from_str(&serde_json::to_string(&sched).unwrap()).unwrap();
     assert_eq!(sched, sched_rt);
 
+    // Round-trip both the growing-margin inputs and the elasticities they imply.
     let gspec = GrowingMarginSpec {
-        initial_margin: 100.0,
-        retention: 0.8,
+        initial_margin: 53.91,
+        retention: 0.812,
         growth_rate: 0.04,
-        discount_rate: 0.1,
+        discount_rate: 0.107,
         retention_cost: 5.0,
         acquisition_cost: 40.0,
         timing: Timing::BeginningOfPeriod,
@@ -1705,9 +1708,12 @@ mod numerical_boundaries {
     #[test]
 
     fn bgnbd_dert_continuous_daily_low_rate_new_customer_is_answered() {
+        // Fader, Hardie and Lee (2005), "'Counting Your Customers' the Easy Way: An Alternative
+        // to the Pareto/NBD Model", Marketing Science 24(2), doi:10.1287/mksc.1040.0098.
+        // Published Table 2, p. 281, BG/NBD column, three decimals. The history is synthetic.
         let p = bgnbd::Parameters {
             r: 0.243,
-            alpha: 30.898,
+            alpha: 30.898, // 4.414 weeks × 7 days per week
             a: 0.793,
             b: 2.426,
         };

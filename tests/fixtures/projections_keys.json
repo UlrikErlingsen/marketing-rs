@@ -207,98 +207,98 @@
       ]
     },
     {
-      "name": "multi_root_two_irrs",
+      "name": "two_positive_rates_in_separate_brackets",
       "cash_flows": [
-        -100.0,
-        230.0,
-        -132.0
+        -384.0,
+        936.0,
+        -564.375
       ],
-      "undiscounted_payback": 0.43478260869565216,
+      "undiscounted_payback": 0.41025641025641024,
       "irr": null,
       "bracketed_irrs": [
         {
-          "lo": 0.0,
-          "hi": 0.15,
-          "irr": 0.1
+          "lo": 0.017,
+          "hi": 0.219,
+          "irr": 0.09375
         },
         {
-          "lo": 0.15,
-          "hi": 0.3,
-          "irr": 0.2
+          "lo": 0.219,
+          "hi": 0.413,
+          "irr": 0.34375
         }
       ],
       "evaluations": [
         {
-          "discount_rate": 0.05,
-          "npv": -0.6802721088435374,
-          "discounted_payback": 0.4565217391304348,
-          "profitability_index": 0.9931972789115646
+          "discount_rate": 0.031,
+          "npv": -7.08965239552533,
+          "discounted_payback": 0.422974358974359,
+          "profitability_index": 0.9815373635533194
         },
         {
-          "discount_rate": 0.15,
-          "npv": 0.1890359168241966,
-          "discounted_payback": 0.5,
-          "profitability_index": 1.001890359168242
+          "discount_rate": 0.179,
+          "npv": 3.8799258439139566,
+          "discounted_payback": 0.4836923076923077,
+          "profitability_index": 1.0101039735518593
         },
         {
-          "discount_rate": 0.25,
-          "npv": -0.48,
-          "discounted_payback": 0.5434782608695652,
-          "profitability_index": 0.9952
+          "discount_rate": 0.397,
+          "npv": -3.1773044703114213,
+          "discounted_payback": 0.5731282051282052,
+          "profitability_index": 0.991725769608564
         }
       ]
     },
     {
-      "name": "multi_root_three_irrs",
+      "name": "three_positive_rates_in_separate_brackets",
       "cash_flows": [
-        -1000.0,
-        3600.0,
-        -4310.0,
-        1716.0
+        -1792.0,
+        6524.0,
+        -7858.375,
+        3132.7734375
       ],
-      "undiscounted_payback": 0.2777777777777778,
+      "undiscounted_payback": 0.27467811158798283,
       "irr": null,
       "bracketed_irrs": [
         {
-          "lo": 0.0,
-          "hi": 0.15,
-          "irr": 0.1
+          "lo": 0.013,
+          "hi": 0.097,
+          "irr": 0.046875
         },
         {
-          "lo": 0.15,
-          "hi": 0.25,
-          "irr": 0.2
+          "lo": 0.097,
+          "hi": 0.263,
+          "irr": 0.1875
         },
         {
-          "lo": 0.25,
-          "hi": 0.4,
-          "irr": 0.3
+          "lo": 0.263,
+          "hi": 0.487,
+          "irr": 0.40625
         }
       ],
       "evaluations": [
         {
-          "discount_rate": 0.05,
-          "npv": 1.6196954972465174,
-          "discounted_payback": 0.2916666666666667,
-          "profitability_index": 1.0016196954972465
+          "discount_rate": 0.023,
+          "npv": 2.519431472712887,
+          "discounted_payback": 0.2809957081545064,
+          "profitability_index": 1.0014059327414693
         },
         {
-          "discount_rate": 0.15,
-          "npv": -0.24656858716199556,
-          "discounted_payback": 0.3194444444444444,
-          "profitability_index": 0.999753431412838
+          "discount_rate": 0.119,
+          "npv": -1.8150315589636519,
+          "discounted_payback": 0.3073648068669528,
+          "profitability_index": 0.9989871475675426
         },
         {
-          "discount_rate": 0.25,
-          "npv": 0.192,
-          "discounted_payback": 0.3472222222222222,
-          "profitability_index": 1.000192
+          "discount_rate": 0.293,
+          "npv": 2.4377481198245237,
+          "discounted_payback": 0.3551587982832618,
+          "profitability_index": 1.0013603505132949
         },
         {
-          "discount_rate": 0.35,
-          "npv": -0.7620789513793624,
-          "discounted_payback": 0.375,
-          "profitability_index": 0.9992379210486206
+          "discount_rate": 0.479,
+          "npv": -5.075916072253414,
+          "discounted_payback": 0.4062489270386266,
+          "profitability_index": 0.9971674575489657
         }
       ]
     },

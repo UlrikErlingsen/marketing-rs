@@ -38,7 +38,8 @@
 //! - **Wave-to-wave change tests** ([`compare_waves_proportion`], [`compare_waves_mean`]):
 //!   two-wave difference inference supporting both independent cross-sectional samples
 //!   (`overlap_fraction = 0`) and partially or fully overlapping longitudinal panels
-//!   (`0 < overlap_fraction <= 1`), with this crate's overlap variance formula.
+//!   (`0 < overlap_fraction <= 1`), with this crate's overlap variance formula. The fraction comes from the
+//!   weights of the people in both waves, see [`compare_waves_proportion`].
 //! - **Multi-wave linear trend testing** ([`cochran_armitage_trend`]): Cochran (1954, not opened) and
 //!   Armitage (1955, not opened) linear trend statistic across three or more ordered waves, decomposing
 //!   Pearson's `chi^2` into 1-df linear trend and `(K - 2)`-df departure from linearity.
@@ -48,11 +49,14 @@
 //!
 //! # Sources and conventions
 //!
-//! - L. Kish (1965, not opened), *Survey Sampling*, John Wiley & Sons, New York, cited as the usual
-//!   reference for the unequal-weighting design effect. The formulas are this crate's: design
-//!   effect `deff = n * sum(w_i^2) / (sum(w_i))^2`, effective sample size
-//!   `n_eff = (sum(w_i))^2 / sum(w_i^2)`, and the overlapping-sample difference variance stated in
-//!   [`compare_waves_proportion`] and [`compare_waves_mean`].
+//! - L. Kish (1992), "Weighting for Unequal P_i", *Journal of Official Statistics* 8(2), 183–200
+//!   (open at Statistics Sweden,
+//!   <https://www.scb.se/contentassets/ca21efb41fee47d293bbee5bf7be7fb3/weighting-for-unequal-empemsubemiemsub.pdf>).
+//!   Eq. (4.3), p. 191, gives the design effect `deff = n * sum(w_i^2) / (sum(w_i))^2`, an
+//!   approximation for roughly equal element variances. By eq. (4.4) on that page, `deff - 1` is
+//!   the squared coefficient of variation of the weights. The effective sample size `n / deff`
+//!   (p. 192) is `n_eff = (sum(w_i))^2 / sum(w_i^2)`. The overlapping-sample difference variance
+//!   stated in [`compare_waves_proportion`] and [`compare_waves_mean`] is this crate's.
 //! - W. G. Cochran (1954, not opened), "Some Methods for Strengthening the Common χ² Tests", *Biometrics*
 //!   10(4), 417–451, <https://doi.org/10.2307/3001616>, and P. Armitage (1955, not opened), "Tests for Linear
 //!   Trends in Proportions and Frequencies", *Biometrics* 11(3), 375–386,
@@ -78,6 +82,11 @@
 //!   the ratio-estimator Taylor-linearized standard error with finite-sample `n / (n - 1)`
 //!   adjustment: `sqrt((n / (n - 1)) * sum(w_i^2 (y_i - y_bar)^2)) / sum(w_i)` over positive-weight
 //!   observations (`0.0` when `n <= 1`).
+//! - Answers that are all equal do not show how far an estimate can be off. A mean or a
+//!   score is then refused, and [`Error::value`] gives it. A comparison is refused too, but
+//!   [`compare_waves_mean`] accepts one wave without spread when the other varies.
+//!   [`weighted_proportion`] still answers: its standard errors are `0.0` for a share of 0 or 1, but
+//!   the Wilson interval does not use them and keeps its width.
 //! - [`weighted_mean`] reports Student-`t` confidence intervals with degrees of freedom
 //!   `df = (n_eff - 1.0).max(1.0)` when `n_eff > 1.0` and refuses when `n_eff <= 1.0`.
 //! - [`nps_from_scores`] reports `nps` on `[-1.0, 1.0]` alongside `nps_points = 100.0 * nps` on
@@ -109,11 +118,33 @@
 //! ```
 
 use crate::Error;
-use statrs::distribution::{ChiSquared, ContinuousCDF, Normal, StudentsT};
+use crate::close_fit::{beyond_decimals, constant, is_no_spread, level, leveled, one_difference};
+use crate::exact_sum::{ExactSum, power_of_two_below};
+use crate::experiment::student_t_central_quantile;
+use statrs::distribution::{ChiSquared, ContinuousCDF, Normal};
+use std::borrow::Cow;
+
+mod randomized_response;
+pub use randomized_response::{
+    RandomizedResponseDesign, RandomizedResponseInput, RandomizedResponsePowerInput,
+    RandomizedResponseResult, randomized_response_power, randomized_response_prevalence,
+};
 
 const INVALID_CONFIDENCE: Error =
     Error::invalid("tracking: confidence_level must be finite and in (0, 1)");
 const EMPTY_INPUT: Error = Error::invalid("tracking: input slices must not be empty");
+const NO_SPREAD: &str = "tracking: the answers that count show no spread beyond rounding, which does not show how far the estimate can be off";
+/// The refusal of a comparison whose standard error would be zero.
+const NO_SPREAD_IN_CHANGE: Error = Error::not_identified(
+    "tracking: the waves show no spread, so the error of their difference is unknown",
+);
+const DIFFERENCE_OVERFLOWED: Error =
+    Error::out_of_range("tracking: wave difference overflowed finite binary64");
+const LOST_IN_ROUNDING: Error = Error::not_identified(
+    "tracking: the changes of the respondents have no spread, or one that the rounding of the standard errors and the correlation hides; test the differences per respondent, for example with weighted_mean",
+);
+/// The share of its size to which a number counts as known that a caller calculated with running sums: 32 last digits.
+const KNOWN: f64 = 32.0 * f64::EPSILON;
 const LENGTH_MISMATCH: Error =
     Error::invalid("tracking: values and weights must have equal length");
 
@@ -132,10 +163,16 @@ fn neumaier_sum(iter: impl IntoIterator<Item = f64>) -> f64 {
     sum + comp
 }
 
-fn normal_z(confidence_level: f64) -> Result<f64, Error> {
-    if !confidence_level.is_finite() || confidence_level <= 0.0 || confidence_level >= 1.0 {
-        return Err(INVALID_CONFIDENCE);
+fn require_confidence(confidence_level: f64) -> Result<(), Error> {
+    if confidence_level > 0.0 && confidence_level < 1.0 {
+        Ok(())
+    } else {
+        Err(INVALID_CONFIDENCE)
     }
+}
+
+fn normal_z(confidence_level: f64) -> Result<f64, Error> {
+    require_confidence(confidence_level)?;
     if confidence_level < 1e-8 {
         // Phi^{-1}(1/2 + c/2) = sqrt(pi / 2) * c + O(c^3); for c < 1e-8 the relative cubic
         // remainder is below 3e-17 (< f64::EPSILON / 4), avoiding rounding 0.5 + 0.5 * c to 0.5.
@@ -188,7 +225,30 @@ struct ScaledKish {
     sum_scaled: f64,
     effective_sample_size: f64,
     design_effect: f64,
-    weight_cv: f64,
+}
+
+/// The values, or one value for all with a positive weight when these differ by rounding alone. Values
+/// above `2^53` have no decimals and stay as they are.
+fn leveled_where_counted<'a>(values: &'a [f64], weights: &[f64]) -> Cow<'a, [f64]> {
+    let counted = || (values.iter().zip(weights)).filter_map(|(&v, &w)| (w > 0.0).then_some(v));
+    if !constant(counted()) || beyond_decimals(counted()) {
+        return values.into();
+    }
+    match level(&counted().collect::<Vec<f64>>()) {
+        Some(level) => (values.iter().zip(weights))
+            .map(|(&v, &w)| if w > 0.0 { level } else { v })
+            .collect(),
+        None => values.into(),
+    }
+}
+
+/// The values through the door of [`leveled`], unless they are above `2^53`.
+fn leveled_decimals(values: &[f64]) -> Cow<'_, [f64]> {
+    if beyond_decimals(values.iter().copied()) {
+        values.into()
+    } else {
+        leveled(values)
+    }
 }
 
 fn kish_scaled_stats(weights: &[f64]) -> Result<ScaledKish, Error> {
@@ -231,7 +291,6 @@ fn kish_scaled_stats(weights: &[f64]) -> Result<ScaledKish, Error> {
     }
     let effective_sample_size = (sum_scaled * sum_scaled) / sum_sq_scaled;
     let design_effect = ((n_positive as f64) / effective_sample_size).max(1.0);
-    let weight_cv = (design_effect - 1.0).max(0.0).sqrt();
 
     Ok(ScaledKish {
         n_positive,
@@ -240,8 +299,31 @@ fn kish_scaled_stats(weights: &[f64]) -> Result<ScaledKish, Error> {
         sum_scaled,
         effective_sample_size,
         design_effect,
-        weight_cv,
     })
+}
+
+/// The population spread divided by the mean, including its low part when
+/// centering. Keep zero weights out of both the count and the deviations.
+fn weight_spread(weights: &[f64], scaled: &ScaledKish) -> Result<f64, Error> {
+    if scaled.min_pos == scaled.max_w {
+        return Ok(0.);
+    }
+    // Outside the ordinary range, scale by a power of two before taking
+    // the mean. This preserves even a one-step difference in tiny weights.
+    let mut normalized;
+    let values = if !(1e-100..=1e100).contains(&scaled.max_w) || weights.len() != scaled.n_positive
+    {
+        let unit = power_of_two_below(scaled.max_w);
+        normalized = Vec::with_capacity(scaled.n_positive);
+        normalized.extend(weights.iter().filter(|&&w| w > 0.).map(|w| w / unit));
+        &normalized[..]
+    } else {
+        weights
+    };
+    let mean =
+        ExactSum::column(values).mean_parts(values.len(), "tracking: weight mean overflowed")?;
+    let squares = crate::products::mapped_sum(values, |w| ((w - mean.hi) - mean.lo).powi(2));
+    Ok((squares / values.len() as f64).sqrt() / mean.hi)
 }
 
 /// Kish unequal-weighting design effect and effective sample size summary.
@@ -258,7 +340,8 @@ pub struct KishSummary {
     pub effective_sample_size: f64,
     /// Kish unequal-weighting design effect `deff = n_positive / effective_sample_size >= 1.0`.
     pub design_effect: f64,
-    /// Population coefficient of variation of positive weights (`sqrt(deff - 1)`).
+    /// Population standard deviation of the positive weights divided by their mean.
+    /// This can be positive even when `design_effect` rounds to one.
     pub weight_cv: f64,
     /// Smallest strictly positive weight.
     pub min_positive_weight: f64,
@@ -267,7 +350,11 @@ pub struct KishSummary {
 }
 
 /// Computes Kish unequal-weighting diagnostics (`n_eff` and `deff`) for a slice of
-/// nonnegative survey weights.
+/// nonnegative survey weights (Kish 1992, eqs. 4.3 and 4.4, p. 191, and p. 192).
+///
+/// Zero weights are left out of the count `n`. That is this crate's convention.
+/// The coefficient of variation uses squared distances from the mean of the positive
+/// weights. Subtracting one from the rounded design effect can lose the entire spread.
 ///
 /// Division by the largest weight keeps the squares at most one. Small ratios or their
 /// squares can underflow. The unscaled total must still be finite.
@@ -279,6 +366,7 @@ pub struct KishSummary {
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if the unscaled `sum_weights`
 ///   overflows finite binary64.
 pub fn kish_summary(weights: &[f64]) -> Result<KishSummary, Error> {
+    let weights = &leveled_where_counted(weights, weights)[..];
     let scaled = kish_scaled_stats(weights)?;
     let sum_weights = scaled.sum_scaled * scaled.max_w;
     if !sum_weights.is_finite() {
@@ -287,13 +375,14 @@ pub fn kish_summary(weights: &[f64]) -> Result<KishSummary, Error> {
         ));
     }
 
+    let weight_cv = weight_spread(weights, &scaled)?;
     Ok(KishSummary {
         n_raw: weights.len(),
         n_positive: scaled.n_positive,
         sum_weights,
         effective_sample_size: scaled.effective_sample_size,
         design_effect: scaled.design_effect,
-        weight_cv: scaled.weight_cv,
+        weight_cv,
         min_positive_weight: scaled.min_pos,
         max_weight: scaled.max_w,
     })
@@ -330,6 +419,12 @@ pub struct WeightedProportion {
 ///
 /// Passing `weights = None` assigns equal unit weights (`deff = 1.0`, `n_eff = indicators.len()`).
 ///
+/// At 0% and at 100%, `se_kish` and `se_linearized` are zero. The interval does not use them and keeps its width.
+///
+/// Counts are whole numbers, so a 95% interval can miss the true share a little more or less often than 5%: see
+/// [How far to trust a small sample](crate#how-far-to-trust-a-small-sample). Every row counts as independent: see
+/// [Rows that belong together](crate#rows-that-belong-together).
+///
 /// # Errors
 ///
 /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `indicators` is empty,
@@ -358,6 +453,7 @@ pub fn weighted_proportion(
             &unit_weights
         }
     };
+    let w_slice = &leveled_where_counted(w_slice, w_slice)[..];
     let kish = kish_scaled_stats(w_slice)?;
     let max_w = kish.max_w;
     let sum_u = kish.sum_scaled;
@@ -406,8 +502,8 @@ pub fn weighted_proportion(
 pub struct WeightedMean {
     /// Weighted mean `sum(w_i x_i) / sum(w_i)`.
     pub mean: f64,
-    /// Unbiased reliability-weighted sample standard deviation
-    /// `sqrt(sum(w_i (x_i - mean)^2) / (sum(w_i) - sum(w_i^2) / sum(w_i)))`.
+    /// Reliability-weighted sample standard deviation `sqrt(sum(w_i (x_i - mean)^2) / (sum(w_i) -
+    /// sum(w_i^2) / sum(w_i)))`.
     pub std_dev: f64,
     /// Ratio-estimator Taylor-linearized standard error of the weighted mean.
     pub standard_error: f64,
@@ -430,14 +526,20 @@ pub struct WeightedMean {
 /// Estimates a weighted mean, reliability-weighted standard deviation, linearized standard error,
 /// and Student-`t` confidence interval.
 ///
+/// The interval suits many respondents of about equal size. For spending, where a few customers buy
+/// most, the 95% interval of 30 customers missed the true mean in 21 of 100 simulated samples: see
+/// [How far to trust a small sample](crate#how-far-to-trust-a-small-sample). With several rows of one
+/// person, make one row of them first: see
+/// [Rows that belong together](crate#rows-that-belong-together).
+///
 /// # Errors
 ///
 /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `values` is empty or
 /// contains nonfinite numbers, `weights` is invalid or mismatched, or `confidence_level` is
 /// outside `(0, 1)`. Returns [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if
-/// `effective_sample_size <= 1.0` (variance cannot be estimated from a single effective observation),
-/// and [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if dispersion, confidence bounds,
-/// or extreme quantiles overflow binary64.
+/// one respondent has all the weight or if all values are equal: such data do not show how far the mean
+/// can be off, and [`Error::value`] gives the mean. Returns [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange)
+/// if dispersion, confidence bounds, or extreme quantiles overflow binary64.
 pub fn weighted_mean(
     values: &[f64],
     weights: Option<&[f64]>,
@@ -449,7 +551,7 @@ pub fn weighted_mean(
     if values.iter().any(|v| !v.is_finite()) {
         return Err(Error::invalid("tracking: values must be finite"));
     }
-    let z_crit = normal_z(confidence_level)?;
+    require_confidence(confidence_level)?;
     let unit_weights;
     let w_slice: &[f64] = match weights {
         Some(w) => {
@@ -463,10 +565,14 @@ pub fn weighted_mean(
             &unit_weights
         }
     };
+    let values = &leveled_where_counted(values, w_slice)[..];
+    let w_slice = &leveled_where_counted(w_slice, w_slice)[..];
     let kish = kish_scaled_stats(w_slice)?;
-    if kish.n_positive < 2 || kish.effective_sample_size <= 1.0 {
-        return Err(Error::not_identified(
-            "tracking: weighted_mean requires at least two positive-weight observations with n_eff > 1",
+    if kish.n_positive < 2 {
+        let only = (values.iter().zip(w_slice)).find(|&(_, &w)| w > 0.0);
+        return Err(Error::no_spread(
+            "tracking: one answer does not show how far the mean can be off; weighted_mean needs at least two with a positive weight",
+            only.map_or(0.0, |(&v, _)| v),
         ));
     }
     let max_w = kish.max_w;
@@ -489,7 +595,9 @@ pub fn weighted_mean(
         .filter(|&(_, &w)| w > 0.0)
         .map(|(&x, _)| (x - anchor).abs())
         .fold(0.0, f64::max);
-    let scale = if scale == 0.0 { 1.0 } else { scale };
+    if scale == 0.0 {
+        return Err(Error::no_spread(NO_SPREAD, anchor));
+    }
     let offset = |x: f64| (x - anchor) / scale;
     let center = neumaier_sum(
         values
@@ -506,9 +614,10 @@ pub fn weighted_mean(
     }
 
     let denom_rel = sum_u - sum_u2 / sum_u;
-    if !(denom_rel > 0.0 && denom_rel.is_finite()) {
-        return Err(Error::not_identified(
-            "tracking: effective sample size too close to 1 to estimate variance",
+    if kish.effective_sample_size <= 1.0 || !(denom_rel > 0.0 && denom_rel.is_finite()) {
+        return Err(Error::no_spread(
+            "tracking: one answer has all the weight, which does not show how far the mean can be off",
+            mean,
         ));
     }
     let sum_u_dev2 = neumaier_sum(values.iter().zip(w_slice).filter_map(|(&x, &w)| {
@@ -538,33 +647,7 @@ pub fn weighted_mean(
     }
 
     let df = (kish.effective_sample_size - 1.0).max(1.0);
-    let t_crit = if df >= 1e4 {
-        // This crate's four-term asymptotic expansion around z_crit (background reference: Hill 1970,
-        // Algorithm 396, not opened) avoids incomplete-beta precision loss in StudentsT::inverse_cdf and ln_gamma cancellation
-        // at large degrees of freedom.
-        let z2 = z_crit * z_crit;
-        let z3 = z2 * z_crit;
-        let z5 = z3 * z2;
-        let z7 = z5 * z2;
-        let z9 = z7 * z2;
-        let g1 = (z3 + z_crit) / 4.0;
-        let g2 = (5.0 * z5 + 16.0 * z3 + 3.0 * z_crit) / 96.0;
-        let g3 = (3.0 * z7 + 19.0 * z5 + 17.0 * z3 - 15.0 * z_crit) / 384.0;
-        let g4 = (79.0 * z9 + 776.0 * z7 + 1482.0 * z5 - 1920.0 * z3 - 945.0 * z_crit) / 92_160.0;
-        let inv_df = 1.0 / df;
-        z_crit + inv_df * (g1 + inv_df * (g2 + inv_df * (g3 + inv_df * g4)))
-    } else if confidence_level < 1e-8 {
-        // First-order Taylor expansion of Student-t quantile at 1/2: c / (2 * f_t(0)).
-        let log_inv_2f0 = 0.5 * (std::f64::consts::PI * df).ln()
-            + statrs::function::gamma::ln_gamma(0.5 * df)
-            - statrs::function::gamma::ln_gamma(0.5 * (df + 1.0))
-            - std::f64::consts::LN_2;
-        confidence_level * log_inv_2f0.exp()
-    } else {
-        let t_dist =
-            StudentsT::new(0.0, 1.0, df).map_err(|_| Error::precision("student-t init failed"))?;
-        t_dist.inverse_cdf(0.5 + 0.5 * confidence_level)
-    };
+    let t_crit = student_t_central_quantile(confidence_level, df)?;
     let half = t_crit * standard_error;
     let ci_lower = mean - half;
     let ci_upper = mean + half;
@@ -601,7 +684,7 @@ pub struct WaveComparison {
     pub difference: f64,
     /// Standard error of `difference` accounting for optional panel overlap.
     pub standard_error: f64,
-    /// Two-sided Wald `z`-statistic `difference / standard_error` (`0.0` when both are `0.0`).
+    /// Two-sided Wald `z`-statistic `difference / standard_error`.
     pub z_statistic: f64,
     /// Two-sided asymptotic normal `p`-value.
     pub p_value: f64,
@@ -627,11 +710,38 @@ fn validate_overlap(overlap_fraction: f64, overlap_correlation: f64) -> Result<(
     Ok(())
 }
 
-// Var(change) = (s1 - s2)^2 + 2(1 - f*rho)s1*s2. Keep the two
-// components in standard-error units, including for a full panel.
-fn change_se(s1: f64, s2: f64, f: f64, rho: f64) -> f64 {
-    let cross = (2.0 * (-f).mul_add(rho, 1.0)).sqrt() * s1.sqrt() * s2.sqrt();
-    (s1 - s2).hypot(cross)
+/// The standard error of one wave, and what one last digit of the numbers it comes from moves it by, in last digits.
+struct WaveError {
+    error: f64,
+    moved: f64,
+}
+
+/// The error of a change, `sqrt((s1 - s2)^2 + 2 (1 - f rho) s1 s2)`. The two parts are kept in units of the errors, also
+/// for a full panel.
+///
+/// With errors above zero there is no spread only when they are equal and `f rho` is 1. Both count as known to 32 last
+/// digits, which covers the running sums they usually come from. With equal errors the variance has to be at least eight
+/// times what that can put into it. Errors that are apart are a spread, whatever the correlation.
+fn change_se(waves: [WaveError; 2], f: f64, rho: f64) -> Result<f64, Error> {
+    let [s1, s2] = [waves[0].error, waves[1].error];
+    let largest = s1.max(s2);
+    if largest == 0.0 {
+        return Err(NO_SPREAD_IN_CHANGE);
+    }
+    let own = (-f).mul_add(rho, 1.0);
+    let [a, b] = [s1 / largest, s2 / largest];
+    let [da, db] = waves.map(|w| KNOWN * ((w.error + w.moved) / largest));
+    let gap = (a - b).abs();
+    let equal = gap <= da + db;
+    let variance = gap * gap + 2.0 * own * a * b;
+    let rounding = (2.0 * gap + da + db) * (da + db)
+        + 2.0 * own * (a * db + b * da + da * db)
+        + 2.0 * KNOWN * a * b;
+    if equal && variance < 8.0 * rounding {
+        return Err(LOST_IN_ROUNDING);
+    }
+    let cross = (2.0 * own).sqrt() * s1.sqrt() * s2.sqrt();
+    Ok((s1 - s2).hypot(cross))
 }
 
 fn finish_wave_comparison(
@@ -648,27 +758,18 @@ fn finish_wave_comparison(
     }
     let diff = w2 - w1;
     if !diff.is_finite() {
+        return Err(DIFFERENCE_OVERFLOWED);
+    }
+    if se == 0.0 {
+        return Err(NO_SPREAD_IN_CHANGE);
+    }
+    let z_stat = diff / se;
+    if !z_stat.is_finite() {
         return Err(Error::out_of_range(
-            "tracking: wave difference overflowed finite binary64",
+            "tracking: wave Wald z-statistic overflowed finite binary64",
         ));
     }
-    let (z_stat, p_val) = if se == 0.0 {
-        if diff == 0.0 {
-            (0.0, 1.0)
-        } else {
-            return Err(Error::not_identified(
-                "tracking: Wald test is not identified when difference standard error is zero and difference is nonzero",
-            ));
-        }
-    } else {
-        let z = diff / se;
-        if !z.is_finite() {
-            return Err(Error::out_of_range(
-                "tracking: wave Wald z-statistic overflowed finite binary64",
-            ));
-        }
-        (z, two_sided_normal_p(z))
-    };
+    let p_val = two_sided_normal_p(z_stat);
     let half = z_crit * se;
     let ci_lower = diff - half;
     let ci_upper = diff + half;
@@ -698,19 +799,29 @@ fn finish_wave_comparison(
 /// `(se1 - se2)^2 + 2 * (1 - overlap_fraction * overlap_correlation) * se1 * se2`, which equals
 /// `se1^2 + se2^2 - 2 * overlap_fraction * overlap_correlation * se1 * se2`.
 ///
-/// `overlap_fraction` is the symmetric effective overlap factor
-/// `n_overlap / sqrt(n_eff_1 * n_eff_2)` in `[0, 1]` (equal to `n_overlap / n_eff` when both waves
-/// share the same effective base), and `overlap_correlation` is the within-panel wave-to-wave
-/// correlation in `[-1, 1]` among matched respondents.
+/// `overlap_fraction` is the overlap of the two weighted samples, in `[0, 1]`: the sum of `w1 * w2` over the people
+/// who are in both waves, divided by `sqrt(sum(w1^2) * sum(w2^2))`, where each sum is over its whole wave. With equal
+/// weights it is `n_overlap / sqrt(n_1 * n_2)`. With unequal weights that count can be far off, because people with large
+/// weights carry most of the error. `overlap_correlation` is the correlation in
+/// `[-1, 1]` between the two answers of the people who are in both waves.
+///
+/// The p-value uses the normal distribution, which is rough for few people and for shares near 0 or 1. When half say
+/// yes in both waves, it is below 0.05 in 8.5% of pairs of waves with 10 people, and in 9.3% with 100 against 10: see
+/// [How far to trust a small sample](crate#how-far-to-trust-a-small-sample). The people of a wave count as
+/// independent: see [Rows that belong together](crate#rows-that-belong-together).
 ///
 /// # Errors
 ///
 /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if proportions are outside
 /// `[0, 1]`, effective sample sizes are not positive, overlap arguments are out of range, or
 /// `confidence_level` is outside `(0, 1)`. Returns
-/// [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if `standard_error == 0.0` while
-/// `wave2_p != wave1_p`, and [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if extreme
-/// quantiles or derived bounds overflow finite binary64.
+/// [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if either proportion is 0 or 1, or within 32 times
+/// [`f64::EPSILON`] of it. The formula `p (1 - p)` then gives that wave no error, or one made of rounding, however
+/// few people it has. For two independent waves with counts, use
+/// [`two_proportion_test`](crate::experiment::two_proportion_test). It is also refused when the changes of a full
+/// panel [show no spread](compare_waves_mean#a-full-panel). Returns
+/// [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if extreme quantiles or derived bounds overflow finite
+/// binary64.
 pub fn compare_waves_proportion(
     wave1_p: f64,
     wave1_n_eff: f64,
@@ -736,9 +847,23 @@ pub fn compare_waves_proportion(
         ));
     }
     validate_overlap(overlap_fraction, overlap_correlation)?;
+    if [wave1_p, wave2_p].iter().any(|p| p.min(1.0 - p) <= KNOWN) {
+        return Err(Error::not_identified(
+            "tracking: a wave with a share of 0 or 1 does not show its own error; use experiment::two_proportion_test for two independent waves with counts",
+        ));
+    }
     let se1 = (wave1_p * (1.0 - wave1_p) / wave1_n_eff).sqrt();
     let se2 = (wave2_p * (1.0 - wave2_p) / wave2_n_eff).sqrt();
-    let se = change_se(se1, se2, overlap_fraction, overlap_correlation);
+    // One last digit of `p` is one of `p` in the variance `p (1 - p) / n` too.
+    let wave = |error: f64, p: f64, n: f64| WaveError {
+        error,
+        moved: p / (2.0 * n * error),
+    };
+    let waves = [
+        wave(se1, wave1_p, wave1_n_eff),
+        wave(se2, wave2_p, wave2_n_eff),
+    ];
+    let se = change_se(waves, overlap_fraction, overlap_correlation)?;
     finish_wave_comparison(wave1_p, wave2_p, se, confidence_level)
 }
 
@@ -747,16 +872,37 @@ pub fn compare_waves_proportion(
 ///
 /// With `se1 = wave1_sd / sqrt(wave1_n_eff)` and `se2 = wave2_sd / sqrt(wave2_n_eff)`, the
 /// difference variance is `(se1 - se2)^2 + 2 * (1 - overlap_fraction * overlap_correlation) * se1 * se2`,
-/// where `overlap_fraction = n_overlap / sqrt(n_eff_1 * n_eff_2)` in `[0, 1]` and
-/// `overlap_correlation` is the within-panel wave-to-wave correlation in `[-1, 1]`.
+/// with `overlap_fraction` as defined for [`compare_waves_proportion`], from the products of the weights, and
+/// `overlap_correlation` the correlation in `[-1, 1]` between the two answers of the people who are in both waves.
+///
+/// The p-value uses the normal distribution. Without any change it was below 0.05 in 12 of 100
+/// simulated pairs of waves with 3 answers, 7 with 10, 5 with 30, and 7 with 100 answers against 10: see
+/// [How far to trust a small sample](crate#how-far-to-trust-a-small-sample). For two independent waves of few people,
+/// [`welch_t_test`](crate::experiment::welch_t_test) on their answers allows for the small number. The people of a
+/// wave count as independent: see [Rows that belong together](crate#rows-that-belong-together).
+///
+/// # A full panel
+///
+/// When the answers vary and everybody moved by the same amount and kept the same weight, the correlation is 1 and
+/// the standard errors are equal. The changes then have no spread, and the comparison is refused. Both count as such
+/// when their last digits explain the rest. Standard errors that are apart are a spread, also with a correlation of
+/// 1.
+///
+/// Near a correlation of 1 its last digit decides. It alone is worth an error of 15 billionths of the standard
+/// error of one wave. An error of the change that is not well above that is made of rounding, in either
+/// direction. Calculate the change of each person instead, and use [`weighted_mean`] on the changes.
+/// Correlations of 0.9, 0.99 or 0.999 are far from this limit.
 ///
 /// # Errors
 ///
 /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if means are nonfinite,
 /// standard deviations are negative or nonfinite, effective sample sizes are not positive,
 /// overlap arguments are out of range, or `confidence_level` is outside `(0, 1)`. Returns
-/// [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if `standard_error == 0.0` while
-/// `wave2_mean != wave1_mean`, and [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if the
+/// [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if both standard deviations are zero
+/// or the changes of a [full panel](#a-full-panel) show no spread: the data then do not show how far
+/// the difference can be off. One wave with a standard deviation of zero is accepted and adds nothing
+/// to the error. Returns
+/// [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if the
 /// wave difference, the Wald z statistic (for example with a subnormal standard error), the
 /// confidence interval bounds, or extreme quantiles overflow finite binary64.
 #[allow(clippy::too_many_arguments)]
@@ -791,7 +937,19 @@ pub fn compare_waves_mean(
     validate_overlap(overlap_fraction, overlap_correlation)?;
     let se1 = wave1_sd / wave1_n_eff.sqrt();
     let se2 = wave2_sd / wave2_n_eff.sqrt();
-    let se = change_se(se1, se2, overlap_fraction, overlap_correlation);
+    // The rounding of the values, which are about as large as their mean, is in their standard deviation.
+    let wave = |error: f64, mean: f64, n: f64| WaveError {
+        error,
+        moved: mean.abs() / n.sqrt(),
+    };
+    if !(wave2_mean - wave1_mean).is_finite() {
+        return Err(DIFFERENCE_OVERFLOWED);
+    }
+    let waves = [
+        wave(se1, wave1_mean, wave1_n_eff),
+        wave(se2, wave2_mean, wave2_n_eff),
+    ];
+    let se = change_se(waves, overlap_fraction, overlap_correlation)?;
     finish_wave_comparison(wave1_mean, wave2_mean, se, confidence_level)
 }
 
@@ -837,12 +995,18 @@ pub struct CochranArmitageResult {
 /// Performs the Cochran (1954, not opened) and Armitage (1955, not opened) test for a linear trend in binary proportions
 /// across `K >= 3` ordered waves, alongside the `(K - 2)`-df departure-from-linearity partition.
 ///
+/// The mix of respondents must be the same in every wave. Another mix can look like a trend: compare within
+/// groups.
+///
+/// Every row counts as independent: see [Rows that belong together](crate#rows-that-belong-together).
+///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if fewer than three waves are
 ///   provided, any score/count is nonfinite, `total <= 0`, or `successes` is outside `[0, total]`.
 /// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if all wave scores are
-///   identical or if the pooled proportion is `0.0` or `1.0` (zero variance).
+///   identical or if the pooled proportion is `0.0` or `1.0` (zero variance). Scores that vary by
+///   rounding alone are identical: see [Predictor precision](crate::panel#predictor-precision).
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if totals or the slope overflow.
 /// - [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) if the
 ///   denominator cannot be resolved.
@@ -878,9 +1042,9 @@ pub fn cochran_armitage_trend(waves: &[TrendWave]) -> Result<CochranArmitageResu
             "tracking: pooled proportion is 0 or 1; trend test variance is zero",
         ));
     }
-    if waves.iter().all(|w| w.score == waves[0].score) {
+    if crate::close_fit::constant(waves.iter().map(|w| w.score)) {
         return Err(Error::not_identified(
-            "tracking: wave scores have zero variance",
+            "tracking: the wave scores are the same up to rounding",
         ));
     }
     // Translate before rescaling to retain small gaps on a large offset.
@@ -902,7 +1066,7 @@ pub fn cochran_armitage_trend(waves: &[TrendWave]) -> Result<CochranArmitageResu
     }));
     if !(s_tt > 0.0 && s_tt.is_finite()) {
         return Err(Error::not_identified(
-            "tracking: wave scores have zero variance",
+            "tracking: the wave scores are the same up to rounding",
         ));
     }
     let numerator = neumaier_sum(waves.iter().map(|w| w.successes * (score(w) - t_bar)));
@@ -982,15 +1146,31 @@ pub struct NpsSummary {
     pub confidence_level: f64,
 }
 
+/// The variance of one answer, refused when everybody is in one group.
+fn answer_variance(promoters: f64, detractors: f64, nps: f64) -> Result<f64, Error> {
+    let variance = promoters + detractors - nps * nps;
+    if variance <= KNOWN {
+        return Err(Error::no_spread(NO_SPREAD, nps.round()));
+    }
+    Ok(variance)
+}
+
 /// Computes Net Promoter Score and a trinomial standard error and normal interval from
 /// promoter, passive, and detractor counts (integer or Kish-effective).
 ///
 /// The trinomial variance of `NPS = p_P - p_D` is `(p_P + p_D - (p_P - p_D)^2) / n_total`.
 ///
+/// The interval uses the normal distribution. With 10 answers it missed the true score in 10 of 100
+/// simulated samples, and in 6 with 30. When nearly everybody promotes, a true score of 0.88, it was
+/// still 12 with 30, and 7 with 100: see [How far to trust a small sample](crate#how-far-to-trust-a-small-sample).
+///
 /// # Errors
 ///
 /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if any count is nonfinite
 /// or negative, total count is zero, or `confidence_level` is outside `(0, 1)`.
+/// Returns [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if all respondents are in one
+/// of the three groups: such data do not show how far the score can be off, and [`Error::value`] gives
+/// the score `nps`, which is 1, 0 or -1.
 /// Returns `OutOfRange` if the requested confidence level produces an unrepresentable quantile.
 pub fn nps_from_counts(
     promoters: f64,
@@ -1020,7 +1200,7 @@ pub fn nps_from_counts(
     let p_m = passives / total;
     let p_d = detractors / total;
     let nps = (p_p - p_d).clamp(-1.0, 1.0);
-    let var = ((p_p + p_d - nps * nps).max(0.0)) / total;
+    let var = answer_variance(p_p, p_d, nps)? / total;
     let se = var.sqrt();
     let ci_lower = (nps - z * se).clamp(-1.0, 1.0);
     let ci_upper = (nps + z * se).clamp(-1.0, 1.0);
@@ -1050,11 +1230,17 @@ pub fn nps_from_counts(
 /// trinomial formula `sqrt((p_P + p_D - nps^2) / n_eff)` so it matches [`nps_from_counts`] on
 /// effective counts.
 ///
+/// The interval is as rough for few answers as that of [`nps_from_counts`]. With 30 answers, three of which count ten
+/// times, it missed the true score in 9 of 100 simulated samples: see
+/// [How far to trust a small sample](crate#how-far-to-trust-a-small-sample). Every row counts as independent: see
+/// [Rows that belong together](crate#rows-that-belong-together).
+///
 /// # Errors
 ///
 /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `ratings` is empty,
 /// any rating exceeds `10`, `weights` is invalid or mismatched, or `confidence_level` is outside
-/// `(0, 1)`.
+/// `(0, 1)`. Returns [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) with the score in
+/// [`Error::value`] if all respondents are in one group, as [`nps_from_counts`] does.
 /// Returns `OutOfRange` if the requested confidence level produces an unrepresentable quantile.
 pub fn nps_from_scores(
     ratings: &[u8],
@@ -1083,27 +1269,29 @@ pub fn nps_from_scores(
             &unit_weights
         }
     };
+    let w_slice = &leveled_where_counted(w_slice, w_slice)[..];
     let kish = kish_scaled_stats(w_slice)?;
-    let max_w = kish.max_w;
-    let sum_u = kish.sum_scaled;
-    let mut u_p = 0.0;
-    let mut u_m = 0.0;
-    let mut u_d = 0.0;
+    let unit = power_of_two_below(kish.max_w);
+    // Exact sums give the same shares in every order, and a group with all the weight a share of one.
+    let [mut all, mut promoters, mut passives, mut detractors] = [(); 4].map(|()| ExactSum::new());
     for (&r, &w) in ratings.iter().zip(w_slice) {
-        let u = w / max_w;
-        if r >= 9 {
-            u_p += u;
-        } else if r >= 7 {
-            u_m += u;
-        } else {
-            u_d += u;
-        }
+        let group = match r {
+            9.. => &mut promoters,
+            7..=8 => &mut passives,
+            _ => &mut detractors,
+        };
+        group.add(w / unit);
+        all.add(w / unit);
     }
-    let p_p = (u_p / sum_u).clamp(0.0, 1.0);
-    let p_m = (u_m / sum_u).clamp(0.0, 1.0);
-    let p_d = (u_d / sum_u).clamp(0.0, 1.0);
+    let share = |group: &ExactSum| {
+        group.share_of(
+            &all,
+            "tracking: survey weight totals overflowed finite binary64",
+        )
+    };
+    let (p_p, p_m, p_d) = (share(&promoters)?, share(&passives)?, share(&detractors)?);
     let nps = (p_p - p_d).clamp(-1.0, 1.0);
-    let var = ((p_p + p_d - nps * nps).max(0.0)) / kish.effective_sample_size;
+    let var = answer_variance(p_p, p_d, nps)? / kish.effective_sample_size;
     let se = var.sqrt();
     let ci_lower = (nps - z * se).clamp(-1.0, 1.0);
     let ci_upper = (nps + z * se).clamp(-1.0, 1.0);
@@ -1125,23 +1313,31 @@ pub fn nps_from_scores(
     })
 }
 
-/// Compares Net Promoter Score between two waves (`wave2.nps - wave1.nps`, on the `[-1, 1]` scale;
-/// multiply by `100.0` for NPS points), supporting optional longitudinal panel overlap.
+/// Compares Net Promoter Score between two waves (`wave2.nps - wave1.nps`, of scores on the `[-1,
+/// 1]` scale; multiply by `100.0` for NPS points), supporting optional longitudinal panel overlap.
 ///
 /// The difference variance is evaluated in cancellation-free form as
-/// `(se1 - se2)^2 + 2 * (1 - overlap_fraction * overlap_correlation) * se1 * se2`, where
-/// `overlap_fraction = n_overlap / sqrt(n_eff_1 * n_eff_2)` in `[0, 1]` and
-/// `overlap_correlation` is the within-panel wave-to-wave correlation in `[-1, 1]`.
+/// `(se1 - se2)^2 + 2 * (1 - overlap_fraction * overlap_correlation) * se1 * se2`, with `overlap_fraction` as
+/// defined for [`compare_waves_proportion`], from the products of the weights. `overlap_correlation` is the
+/// correlation in `[-1, 1]` between the two answers of the people who are in both waves, each counted as 1 for a
+/// promoter, 0 for a passive and -1 for a detractor.
+///
+/// The p-value uses the normal distribution. Without any change it was below 0.05 in 8 of 100 simulated
+/// pairs of waves with 10 answers, in 6 with 30, and in 10 with 100 answers against 10: see
+/// [How far to trust a small sample](crate#how-far-to-trust-a-small-sample).
 ///
 /// # Errors
 ///
-/// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if either summary contains
-/// nonfinite values, `nps` outside `[-1, 1]`, `standard_error` outside `[0, 1]`, overlap
-/// parameters are out of range, or `confidence_level` is outside `(0, 1)`. Returns
-/// [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if `standard_error == 0.0` while
-/// `wave2.nps != wave1.nps`, and [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if the
-/// confidence level is too extreme for binary64 quantiles, or the Wald z statistic (for example
-/// with a subnormal standard error) or the resulting bounds overflow.
+/// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if either summary has an
+/// `nps` outside `[-1, 1]`, a `standard_error` outside `[0, 1]` or an `effective_sample_size` that
+/// is not positive, or if one of these is not finite, overlap parameters are out of range, or
+/// `confidence_level` is outside `(0, 1)`. Returns
+/// [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if either wave has no error because
+/// everybody was in one group, or if the changes of a full panel [show no
+/// spread](compare_waves_mean#a-full-panel). Returns
+/// [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if the confidence level is too extreme
+/// for binary64 quantiles, or the Wald z statistic (for example with a subnormal standard error) or
+/// the resulting bounds overflow.
 pub fn compare_nps_waves(
     wave1: &NpsSummary,
     wave2: &NpsSummary,
@@ -1162,11 +1358,379 @@ pub fn compare_nps_waves(
             "tracking: NpsSummary values must have nps in [-1, 1] and standard_error in [0, 1]",
         ));
     }
+    let answers = [wave1, wave2].map(|w| w.effective_sample_size);
+    if answers.iter().any(|n| !n.is_finite() || *n <= 0.0) {
+        return Err(Error::invalid(
+            "tracking: NpsSummary effective_sample_size must be finite and positive",
+        ));
+    }
     validate_overlap(overlap_fraction, overlap_correlation)?;
-    let se1 = wave1.standard_error;
-    let se2 = wave2.standard_error;
-    let se = change_se(se1, se2, overlap_fraction, overlap_correlation);
+    // The error times the square root of the number of answers is the spread of one answer.
+    let no_spread = |wave: &NpsSummary| {
+        let spread = wave.standard_error * wave.effective_sample_size.sqrt();
+        wave.standard_error == 0.0 || spread * spread <= KNOWN
+    };
+    if no_spread(wave1) || no_spread(wave2) {
+        return Err(NO_SPREAD_IN_CHANGE);
+    }
+    // The variance of one answer is a difference of shares, which are at most 1.
+    let waves = [wave1, wave2].map(|w| WaveError {
+        error: w.standard_error,
+        moved: 1.0 / (2.0 * w.effective_sample_size * w.standard_error),
+    });
+    let se = change_se(waves, overlap_fraction, overlap_correlation)?;
     finish_wave_comparison(wave1.nps, wave2.nps, se, confidence_level)
+}
+
+/// Maximum labeled or unlabeled sample size admitted by [`ppi_mean`].
+pub const MAX_PPI_OBSERVATIONS: usize = 5_000_000;
+
+/// Output of Prediction-Powered Inference (`PPI`) for a population mean.
+///
+/// Implements Algorithm 1 (mean estimation) from Angelopoulos et al. (2023), which coincides
+/// with the model-assisted survey-sampling difference estimator (Section 1.4, p. 4). Uses
+/// `1 / n` and `1 / N` plug-in empirical variance divisors as specified in
+/// Algorithm 1 and Appendix Proposition E.2/E.4.
+#[derive(Debug, Clone, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct PpiMeanResult {
+    /// Number of independently labeled/audited observations `n`.
+    pub labeled_n: usize,
+    /// Number of unlabeled prediction-only observations `N`.
+    pub unlabeled_n: usize,
+    /// Mean prediction across the unlabeled sample (`mean(f_unlabeled)`).
+    pub imputed_mean: f64,
+    /// Empirical rectifier `mean(f_labeled - y_labeled)` (Algorithm 1).
+    pub rectifier: f64,
+    /// Additive audit bias correction `-rectifier = mean(y_labeled - f_labeled)`.
+    pub audit_correction: f64,
+    /// Prediction-powered point estimate (`imputed_mean - rectifier`).
+    pub estimate: f64,
+    /// Classical sample mean on the labeled sample alone (`mean(y_labeled)`).
+    pub classical_mean: f64,
+    /// Plug-in empirical variance (`1 / N` divisor) of the unlabeled predictions.
+    pub imputed_variance: f64,
+    /// Plug-in empirical variance (`1 / n` divisor) of `f_labeled - y_labeled`.
+    pub rectifier_variance: f64,
+    /// Fraction of total PPI sampling variance attributable to the labeled rectifier term
+    /// `(rectifier_variance / n) / total_var`, or `None` when `standard_error` is.
+    pub rectifier_variance_share: Option<f64>,
+    /// Fraction of total PPI sampling variance attributable to the unlabeled imputed-mean term
+    /// `(imputed_variance / N) / total_var`, or `None` when `standard_error` is.
+    pub imputed_variance_share: Option<f64>,
+    /// Normal-approximation standard error `sqrt(rectifier_variance / n + imputed_variance / N)`. `None` when every
+    /// checked row has the same prediction error, also none: such rows do not show how much the errors vary. Errors
+    /// whose range is a billionth of the largest prediction or outcome of the checked rows, or less, count as the same.
+    pub standard_error: Option<f64>,
+    /// Two-sided standard normal quantile `z_{1 - alpha / 2}` where `alpha = 1 - confidence_level`.
+    pub z_critical: f64,
+    /// Confidence interval half-width (`z_critical * standard_error`), absent with [`Self::standard_error`].
+    pub half_width: Option<f64>,
+    /// Nominal two-sided confidence level `1 - alpha` in `(0, 1)`.
+    pub confidence_level: f64,
+    /// Lower confidence bound (`estimate - half_width`), absent with [`Self::standard_error`].
+    pub ci_lower: Option<f64>,
+    /// Upper confidence bound (`estimate + half_width`), absent with [`Self::standard_error`].
+    pub ci_upper: Option<f64>,
+}
+
+fn mean_and_empirical_var(values: &[f64]) -> Result<(f64, f64), Error> {
+    // Values that are equal or differ by rounding alone have one level and no variance.
+    let values = &leveled_decimals(values)[..];
+    if let Some(&first) = values.first()
+        && values.iter().all(|&v| v == first)
+    {
+        return Ok((first, 0.0));
+    }
+    let n = values.len() as f64;
+    let refined_mean =
+        crate::exact_sum::exact_mean(values, "tracking: PPI sample mean overflowed binary64")?;
+
+    let mut max_dev = 0.0_f64;
+    for &v in values {
+        let d = (v - refined_mean).abs();
+        if !d.is_finite() {
+            return Err(Error::out_of_range(
+                "tracking: PPI centered residual overflowed binary64",
+            ));
+        }
+        if d > max_dev {
+            max_dev = d;
+        }
+    }
+    if max_dev == 0.0 {
+        return Ok((refined_mean, 0.0));
+    }
+    let ss_scaled = crate::exact_sum::centered_squares(
+        values.iter().map(|v| (v - refined_mean) / max_dev),
+        "tracking: PPI empirical variance overflowed binary64",
+    )?;
+    let var = max_dev * ((ss_scaled / n) * max_dev);
+    if !var.is_finite() {
+        return Err(Error::out_of_range(
+            "tracking: PPI empirical variance overflowed binary64",
+        ));
+    }
+    if var == 0.0 || !var.is_normal() {
+        return Err(Error::below_normal(
+            "tracking: PPI empirical variance underflowed normal binary64 on non-constant sample",
+            var,
+        ));
+    }
+    Ok((refined_mean, var))
+}
+
+/// Named inputs for [`ppi_mean`].
+///
+/// Naming the three sample slices guards against swapping labeled predictions, labeled outcomes,
+/// and unlabeled predictions at the call site.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PpiMeanInput<'a> {
+    /// Model predictions `f(X_i)` on the gold-labeled calibration sample (length `n >= 2`).
+    pub labeled_predictions: &'a [f64],
+    /// Observed gold-standard outcomes `Y_i` aligned with `labeled_predictions` (length `n`).
+    pub labeled_outcomes: &'a [f64],
+    /// Model predictions `f(X̃_j)` on the unlabeled deployment sample (length `N >= 2`).
+    pub unlabeled_predictions: &'a [f64],
+    /// Two-sided confidence level as a fraction in `(0, 1)` (for example, `0.95` for 95%).
+    pub confidence_level: f64,
+}
+
+/// Computes the Prediction-Powered Inference (`PPI`) mean estimate and normal confidence
+/// interval from an independently audited labeled sample and an unlabeled prediction sample.
+///
+/// Implements Algorithm 1 from Angelopoulos et al. (2023), where the predictor `f` was fit on
+/// separate training data (or locked upstream) and then scored on independent labeled
+/// `(f_labeled, y_labeled)` and unlabeled `f_unlabeled` samples from the target distribution
+/// (without selective audit bias):
+///
+/// - Point estimate: `theta_hat = mean(f_unlabeled) - mean(f_labeled - y_labeled)` (which
+///   coincides with the survey-sampling difference estimator cited in Section 1.4, p. 4),
+/// - Plug-in empirical variances using `1 / N` and `1 / n` divisors per Algorithm 1 (p. 7),
+/// - Standard error: `sqrt(sigma_hat_{f-Y}^2 / n + sigma_hat_f^2 / N)`, and
+/// - Normal confidence interval: `theta_hat +/- z_{1 - alpha / 2} * se`, where
+///   `alpha = 1 - confidence_level`.
+///
+/// # How far to trust the interval
+///
+/// The checked rows decide it. With 3, 10 and 30 of them and normal errors, the 95% interval missed the
+/// true mean in 24, 9 and 6 of 100 simulated samples: see
+/// [How far to trust a small sample](crate#how-far-to-trust-a-small-sample). For yes and no it takes
+/// more rows, because most of them are predicted right. A model that always says no, when 10% say yes,
+/// gave no interval in 35 of 100 samples of 10 checked rows, and an interval that missed in 15 of 100 samples of 30.
+/// A sample without an interval does not count as a miss. For spending, where a few amounts are very large, the
+/// interval missed in 14 of 100 samples of 10 checked rows and 100 others. Every row counts as independent: see
+/// [Rows that belong together](crate#rows-that-belong-together).
+///
+/// # Units
+///
+/// - `labeled_predictions`, `labeled_outcomes`, and `unlabeled_predictions`: arbitrary
+///   consistent response units (e.g., currency or binary `[0, 1]` indicators).
+/// - `confidence_level`: dimensionless two-sided confidence level in `(0, 1)`.
+/// - Returned `imputed_mean`, `audit_correction`, `estimate`, `standard_error`, `ci_lower`, and
+///   `ci_upper`: same response units as `labeled_outcomes`; `rectifier_variance` and
+///   `imputed_variance`: squared response units; `rectifier_variance_share` and
+///   `imputed_variance_share`: dimensionless fractions in `[0, 1]`.
+///
+/// # Limits
+///
+/// `labeled_predictions.len()` and `unlabeled_predictions.len()` are each capped at
+/// [`MAX_PPI_OBSERVATIONS`] (`5,000,000`).
+///
+/// # Errors
+///
+/// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput): fewer than 2 observations in
+///   either labeled or unlabeled sample, mismatched lengths between `labeled_predictions` and
+///   `labeled_outcomes`, any non-finite value, or `confidence_level` outside `(0, 1)`.
+/// - [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit): either sample exceeds
+///   [`MAX_PPI_OBSERVATIONS`] or memory reservation for residuals fails.
+/// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange): intermediate residuals, means,
+///   variances, normal quantile, or interval bounds overflow `binary64`.
+/// - [`ErrorKind::BelowNormal`](crate::ErrorKind::BelowNormal): empirical variance of a
+///   non-constant sample or positive sampling variance underflows normal `binary64`.
+///
+/// # Source
+///
+/// A. N. Angelopoulos, S. Bates, C. Fannjiang, M. I. Jordan, and T. Zrnic (2023),
+/// "Prediction-Powered Inference," *Science* 382(6671), 669–674,
+/// [DOI: 10.1126/science.adi6000](https://doi.org/10.1126/science.adi6000) (author manuscript
+/// `https://arxiv.org/pdf/2301.09633`: Section 1.3 p. 3 (unnumbered); Section 1.4 p. 4
+/// (survey-sampling difference estimator); Section 2.1 eq. (3), Proposition 1, and
+/// Algorithm 1, pp. 6–7; Appendix E Props. E.2 and E.4, pp. 33–34).
+///
+/// # Examples
+///
+/// ```
+/// use marketing::tracking::{PpiMeanInput, ppi_mean};
+///
+/// let model_on_audit = [1.0, 0.0, 0.0, 0.0];
+/// let human_audit = [1.0, 1.0, 0.0, 0.0];
+/// let model_on_unlabeled = [1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+///
+/// let res = ppi_mean(&PpiMeanInput {
+///     labeled_predictions: &model_on_audit,
+///     labeled_outcomes: &human_audit,
+///     unlabeled_predictions: &model_on_unlabeled,
+///     confidence_level: 0.95,
+/// })?;
+/// assert!((res.imputed_mean - 0.375).abs() < 1e-12);
+/// assert!((res.audit_correction - 0.25).abs() < 1e-12);
+/// assert!((res.estimate - 0.625).abs() < 1e-12);
+/// # Ok::<(), marketing::Error>(())
+/// ```
+///
+/// Positional slice arguments (which would allow swapping predictions and outcomes silently) are
+/// rejected at compile time:
+///
+/// ```compile_fail
+/// use marketing::tracking::ppi_mean;
+///
+/// let _ = ppi_mean(&[1.0, 0.0], &[1.0, 1.0], &[1.0, 0.0, 0.0], 0.95);
+/// ```
+pub fn ppi_mean(input: &PpiMeanInput<'_>) -> Result<PpiMeanResult, Error> {
+    let PpiMeanInput {
+        labeled_predictions,
+        labeled_outcomes,
+        unlabeled_predictions,
+        confidence_level,
+    } = *input;
+    if labeled_predictions.len() != labeled_outcomes.len() {
+        return Err(Error::invalid(
+            "tracking: labeled_predictions and labeled_outcomes must have equal length",
+        ));
+    }
+    if labeled_predictions.len() < 2 || unlabeled_predictions.len() < 2 {
+        return Err(Error::invalid(
+            "tracking: both labeled and unlabeled samples must contain at least 2 observations",
+        ));
+    }
+    if labeled_predictions.len() > MAX_PPI_OBSERVATIONS
+        || unlabeled_predictions.len() > MAX_PPI_OBSERVATIONS
+    {
+        return Err(Error::work_limit(
+            "tracking: PPI sample size exceeds MAX_PPI_OBSERVATIONS",
+        ));
+    }
+    if labeled_predictions
+        .iter()
+        .chain(labeled_outcomes.iter())
+        .chain(unlabeled_predictions.iter())
+        .any(|v| !v.is_finite())
+    {
+        return Err(Error::invalid(
+            "tracking: all PPI predictions and outcomes must be finite",
+        ));
+    }
+    if !confidence_level.is_finite() || confidence_level <= 0.0 || confidence_level >= 1.0 {
+        return Err(Error::invalid(
+            "tracking: confidence_level must be a fraction in (0, 1) (for example, 0.95 for 95%, not 95)",
+        ));
+    }
+    let z_critical = normal_z(confidence_level)?;
+
+    let mut residuals = Vec::new();
+    residuals
+        .try_reserve_exact(labeled_predictions.len())
+        .map_err(|_| Error::work_limit("tracking: failed to reserve memory for PPI residuals"))?;
+    for (&pred, &obs) in labeled_predictions.iter().zip(labeled_outcomes.iter()) {
+        let diff = pred - obs;
+        if !diff.is_finite() {
+            return Err(Error::out_of_range(
+                "tracking: labeled prediction-outcome residual overflowed binary64",
+            ));
+        }
+        residuals.push(if diff == 0.0 { 0.0 } else { diff });
+    }
+    // The pairs as they came say whether their errors vary, beside the largest number that an error comes from.
+    let (low, high) = (residuals.iter())
+        .fold((f64::INFINITY, f64::NEG_INFINITY), |(low, high), &e| {
+            (low.min(e), high.max(e))
+        });
+    let largest = (labeled_predictions.iter().chain(labeled_outcomes))
+        .fold(0.0_f64, |max, v| max.max(v.abs()));
+    let varies = !is_no_spread(high - low, largest);
+    if let Some(level) = one_difference(labeled_predictions, labeled_outcomes) {
+        residuals.fill(level);
+    }
+
+    let (imputed_mean, imputed_variance) = mean_and_empirical_var(unlabeled_predictions)?;
+    let (rectifier, rectifier_variance) = mean_and_empirical_var(&residuals)?;
+    let classical_mean = crate::exact_sum::exact_mean(
+        labeled_outcomes,
+        "tracking: PPI classical mean overflowed binary64",
+    )?;
+
+    let audit_correction = if rectifier == 0.0 { 0.0 } else { -rectifier };
+    let estimate = crate::exact_sum::exact_mean_diff(
+        unlabeled_predictions,
+        &residuals,
+        "tracking: PPI estimate overflowed binary64",
+    )?;
+
+    let n_f = labeled_predictions.len() as f64;
+    let big_n_f = unlabeled_predictions.len() as f64;
+    let rect_term = rectifier_variance / n_f;
+    let imp_term = imputed_variance / big_n_f;
+    let total_var = rect_term + imp_term;
+    if !total_var.is_finite() {
+        return Err(Error::out_of_range(
+            "tracking: PPI sampling variance overflowed binary64",
+        ));
+    }
+    if (rectifier_variance > 0.0 || imputed_variance > 0.0)
+        && (total_var == 0.0 || !total_var.is_normal())
+    {
+        return Err(Error::below_normal(
+            "tracking: PPI sampling variance underflowed normal binary64",
+            total_var,
+        ));
+    }
+    let varies = varies && rectifier_variance > 0.0;
+    let known = |x: f64| varies.then_some(x);
+    let norm0 = |x: f64| if x == 0.0 { 0.0 } else { x };
+    // Shares of a variance that the checked rows do not show are not given either.
+    let (rectifier_variance_share, imputed_variance_share) = if varies {
+        (
+            Some(norm0((rect_term / total_var).clamp(0.0, 1.0))),
+            Some(norm0((imp_term / total_var).clamp(0.0, 1.0))),
+        )
+    } else {
+        (None, None)
+    };
+    let standard_error = norm0(total_var.sqrt());
+    let half_width = norm0(z_critical * standard_error);
+    if !half_width.is_finite() {
+        return Err(Error::out_of_range(
+            "tracking: PPI interval half-width overflowed binary64",
+        ));
+    }
+    let ci_lower = norm0(estimate - half_width);
+    let ci_upper = norm0(estimate + half_width);
+    if !ci_lower.is_finite() || !ci_upper.is_finite() {
+        return Err(Error::out_of_range(
+            "tracking: PPI confidence interval bounds overflowed binary64",
+        ));
+    }
+
+    Ok(PpiMeanResult {
+        labeled_n: labeled_predictions.len(),
+        unlabeled_n: unlabeled_predictions.len(),
+        imputed_mean,
+        rectifier,
+        audit_correction,
+        estimate,
+        classical_mean,
+        imputed_variance,
+        rectifier_variance,
+        rectifier_variance_share,
+        imputed_variance_share,
+        standard_error: known(standard_error),
+        z_critical,
+        half_width: known(half_width),
+        confidence_level,
+        ci_lower: known(ci_lower),
+        ci_upper: known(ci_upper),
+    })
 }
 
 #[cfg(test)]

@@ -52,7 +52,7 @@ fn frozen_public_payload_and_external_seal_match() {
     let sums = fs::read(dir().join("SHA256SUMS")).unwrap();
     assert_eq!(
         format!("{:x}", Sha256::digest(&sums)),
-        "1a74fbf83eeca92f7506d7689b1fdc5b7e1828ccd5d90748b9dbd3499007631b"
+        "fc225f11032ef4634eccf64ce0f4cc9ee0e9aa84e2b7145cb9bcc4610db293d8"
     );
     for line in std::str::from_utf8(&sums).unwrap().lines() {
         let (hash, name) = line.split_once("  ").unwrap();

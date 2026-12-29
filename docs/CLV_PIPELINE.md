@@ -2,6 +2,9 @@
 
 This guide explains how the crate's data-preparation, purchase/retention, spending, discounted CLV, and corporate-valuation modules fit together into one end-to-end workflow.
 
+<details>
+<summary>Module map for purchases and subscriptions</summary>
+
 ```text
 Raw transactions / subscriptions
         │
@@ -21,13 +24,15 @@ Raw transactions / subscriptions
   [projections] ──► Multi-cohort P&L, Customer Equity NPV, Enterprise Value, Unit Economics
 ```
 
+</details>
+
 ## Step 1: Prepare Histories (`clv_prep`)
 
 Raw event tables rarely match the sufficient statistics required by buy-till-you-die and contractual models. `clv_prep` handles civil-calendar arithmetic (`CivilDate`), same-window transaction aggregation, refund netting (`NegativeAmountPolicy`), and zero-tenure handling (`ZeroTenurePolicy`):
 
 - **Continuous-time noncontractual (`prepare_cbs`, `prepare_cbs_split`):** Aggregates raw `Transaction` rows into `(x, t_x, T)` sufficient statistics in a chosen `TimeUnit` (`Days`, `Weeks`, `Months30`, `Years365`, `Years36525`, or `CustomDays`). Conversion helpers `.to_bgnbd_histories()`, `.to_pareto_nbd_histories()`, `.to_bgcnbdk_histories()`, and `.to_gamma_gamma_histories()` use the repeat counts and amounts from the prepared summaries. Acquisition is excluded from the repeat count and repeat spend.
 - **Discrete-opportunity noncontractual (`prepare_bgbb_summaries`):** Maps transactions onto explicit or uniform purchase opportunities (`BgBbConfig`) and converts directly via `.to_bgbb_histories()` and `.to_gamma_gamma_histories()`.
-- **Contractual subscription cohorts (`prepare_sbg_cohort`, `prepare_sbg_cohort_matrix`):** Builds nonincreasing cohort survivor vectors `[N_0, N_1, ..., N_T]` from `Subscription` start/end dates and exposes `.fit()` and `.fit_mean_polarization()`.
+- **Contractual subscription cohorts (`prepare_sbg_cohort`, `prepare_sbg_cohort_matrix`):** Builds nonincreasing cohort survivor vectors `[N_0, N_1, ..., N_T]` from the first day with service and the first day without (`Subscription`) and exposes `.fit()` and `.fit_mean_polarization()`.
 - **Descriptive RFM (`prepare_rfm_inputs`):** Computes recency (time since last order), frequency, and monetary aggregates and connects directly to `rfm::scores` via `.score(...)`.
 
 > **Convention check:** The field `last_repeat_age` in `bgnbd` and `pareto_nbd`, and the field `tx` in `bgcnbdk`, hold `t_x`: the customer's age at their last repeat purchase **measured from acquisition**, not time since last purchase (recency). The continuous-time history converters use age from acquisition.

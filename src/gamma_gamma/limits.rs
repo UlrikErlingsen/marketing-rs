@@ -100,23 +100,21 @@
 //! answer key holds.
 //!
 //! Why `(-40, 40)` (derived here). The closed form is accurate to the rounding of its terms at every shape of the
-//! range: each term of the mean is formed to a few units of `2^-53` relative to itself, and none is larger than
-//! `1/2 ln(s x) < 32` for `s <= e^40` and `x < 2^32`. What grows with the shape is the effect of the center's
-//! rounding: a center rounded by a relative `d` (at most about `2 * 2^-53`) raises `D` by about `d^2 / 2` times
-//! `sum f x` (or `S`), so the mean falls below the model's maximum over the center at that shape by about
-//! `s d^2 / 2` times `sum f x`: at most about `6e-15 sum f x` at `e^40`, below the searches' stopping margin
-//! `1e-10 (1 + |mean|)` while the purchase-weighted mean count `sum f x / S` is below about `1e4`. The same rounding
-//! moves the local-maximum test's term by a part that grows like `sqrt(s)` (its section). Beyond `e^40` the limit
-//! model leaves the averages a relative spread (`1 / sqrt(p x)` for a common rate, about `1 / sqrt(q)` for no spend
-//! variation) below `e^-20`, about `2e-9`: the root lies there only where `D < S e^-40`, averages that agree to about
-//! nine digits, and rule 1 of "Two limits and the search's point" refuses them. The lower end is not reached on
-//! binary64 data in practice. `ln z - digamma(z)` is the integral from 0 to inf of `e^(-z t) g(t) dt` with
-//! `g(t) = 1/(1 - e^-t) - 1/t`, which rises from `1/2` to `1`, so `1/(2 z) < -chi(z) < 1/z`; a root below `e^-40`
-//! then needs `D` above `S e^40 / 2`, about `1.2e17 S`, while every term of `D` is at most `f x max(r, ln(1 / r))`
-//! with `f x r <= sum f x` (a common rate; `f r <= S` for no spend variation) and `ln(1 / r)` below about `1,420`, so
-//! `D` stays below `(n + 1,420) sum f x` for `n` rows, with `sum f x <= 2^32 S`: a common rate needs tens of millions
-//! of rows with averages at the ends of the binary64 range, and no spend variation (`D <= (n + 1,420) S`) cannot get
-//! there.
+//! range: each term of the mean is formed to a few units of `2^-53` relative to itself, and the part
+//! that grows with the shape, `1/2 ln(s x)`, stays below 32 for `s <= e^40` and `x < 2^32`. What else grows with the
+//! shape is the effect of the center's rounding: a center rounded by a relative `d` (at most about `2 * 2^-53`) raises
+//! `D` by about `d^2 / 2` times `sum f x` (or `S`), so the mean falls below the model's maximum over the center at that
+//! shape by about `s d^2 / 2` times `sum f x`: at most about `6e-15 sum f x` at `e^40`, below the searches' stopping
+//! margin `1e-10 (1 + |mean|)` while the purchase-weighted mean count `sum f x / S` is below about `1e4`. The same
+//! rounding moves the local-maximum test's term by a part that grows like `sqrt(s)` (its section). Beyond `e^40` the
+//! limit model leaves the averages a relative spread (`1 / sqrt(p x)` for a common rate, about `1 / sqrt(q)` for no
+//! spend variation) below `e^-20`, about `2e-9`: the root lies there only where `D < S e^-40`, averages that agree to
+//! about nine digits, and rule 1 of "Two limits and the search's point" refuses them. The lower end is not reached.
+//! `ln z - digamma(z)` is the integral from 0 to inf of `e^(-z t) g(t) dt` with `g(t) = 1/(1 - e^-t) - 1/t`, which
+//! rises from `1/2` to `1`, so `1/(2 z) < -chi(z) < 1/z`; a root below `e^-40` then needs `D` above `S e^40 / 2`, about
+//! `1.2e17 S`. By the equation of the center the terms `r - 1` of `D` cancel, and `|ln r|` is at most the range of the
+//! logarithms of the averages, below 1,455 in binary64, so `D` is at most `1,455 sum f x <= 1,455 * 2^32 S` for a
+//! common rate and `1,455 S` for no spend variation.
 //!
 //! # The local-maximum test (derived here)
 //!
@@ -147,8 +145,8 @@
 //! by `T e` to first order. When `T > 0` the fit is not a local maximum of the full model: a finite point of the full
 //! model lies above it. When `T < 0` the fit is a strict local maximum of the full model with its limits included:
 //! the mean falls at first order in `e` and, by the unique maximum of the profile, at second order in the limit's own
-//! parameters, and the mixed terms are smaller than both near the fit. `T = 0` is not decided at first order; the
-//! rule counts it as not shown to be a maximum, as it does a `T` that is `NaN`.
+//! parameters, and the mixed terms are smaller than the sum of the two near the fit. `T = 0` is not decided at first
+//! order; the rule counts it as not shown to be a maximum, as it does a `T` that is `NaN`.
 //!
 //! The crate forms `T = s/2 (s A - B)` ([`LimitFit::inward`]) at the fitted shape `s`, with `A = sum f x^2 (r - 1)^2` and `B = sum f x` (a
 //! common rate) or `A = sum f (r - 1)^2 / x` and `B = sum f / x` (no spend variation), each `r - 1` formed as for the
@@ -168,11 +166,12 @@
 //! weight times the log density, as [`super::Fit::log_likelihood`] reports it.
 //!
 //! The division rounds each amount once, by a relative `e_i` of at most `2^-53`, and so moves the limit model's mean
-//! at its fitted point by `sum f (k (1 - r) - 1) e_i` (a common rate; `q (r - 1) - 1` for no spend variation), at
-//! most about `2^-53 sqrt(2 s S sum f x)` (Cauchy-Schwarz, with `sum f k (r - 1)^2` about `2 s D` and `s D <= S` at
-//! the root, since `-chi(z) < 1/z`): about `2e-12` per unit weight at `s = e^19` and one purchase per customer, and up
-//! to about `5e-8 sqrt(sum f x / S)` at `e^40`. The fit fits the limit models on the caller's own amounts (a monetary
-//! scale of one; the center is formed in [`Wide`], so no amount needs dividing), and has none of it.
+//! at its fitted point by `sum f (k (1 - r) - 1) e_i` (a common rate; `q (r - 1) - 1` for no spend variation), for a
+//! large shape at most about `2^-53 sqrt(2 s S sum f x)` (Cauchy-Schwarz, with `sum f k (r - 1)^2` about `2 s D` and
+//! `s D <= S` at the root, since `-chi(z) < 1/z`): about `2e-12` per unit weight at `s = e^19` and one purchase per
+//! customer, and up to about `5e-8 sqrt(sum f x / S)` at `e^40`. The fit fits the limit models on the caller's own
+//! amounts (a monetary scale of one; the center is formed in [`Wide`], so no amount needs dividing), and has none of
+//! it.
 //!
 //! # The identification rule (derived here)
 //!
@@ -188,17 +187,17 @@
 //! With two different averages of positive weight the likelihood is bounded (derived here, a sketch). The density of
 //! `t = ln(x m / v)` under equation 1b is `e^(a t) (1 + e^t)^-(a + q) / B(a, q)` with `a = p x`, log-concave in `t`,
 //! with its mode at `ln(a / q)`; measured from that mode a history sits at `ln m - ln(p v / q)`, which does not
-//! depend on `x`, so two different averages sit at two different points of the centred scale, at least `delta / 2`
-//! from any common mode for `delta` the distance of their logarithms. A history's density (that of `m` is that of
-//! `t` divided by `m`) can grow without bound only where its spread, `trigamma(a) + trigamma(q)` in variance, goes to
-//! zero, which needs `q` and `a = p x` to grow; since the counts are fixed, `p` then grows for every history and all
-//! spreads fall together, with bounded ratios. A log-concave density with maximum `M` falls at least exponentially,
-//! at a rate proportional to `M`, away from its mode, so the history farther from the mode loses about `M delta`
-//! while every history gains at most `ln M`, and the total falls to minus infinity. On every other path to the edge
-//! the densities stay bounded: with `q` bounded the spread is at least `trigamma(q)`, with `p` bounded it is at least
-//! `trigamma(p max x)`, and these paths end at the two limit models, or at a density that goes to zero. Each limit
-//! model then has `D > 0` and one finite maximum ("The fit of a limit model"). The answer key checks both cases along
-//! the path `p = q -> inf` at high precision.
+//! depend on `x`, so two different averages sit at two different points of the centred scale, at least one of them
+//! `delta / 2` or farther from any common mode for `delta` the distance of their logarithms. A history's density (that
+//! of `m` is that of `t` divided by `m`) can grow without bound only where its spread, `trigamma(a) + trigamma(q)` in
+//! variance, goes to zero, which needs `q` and `a = p x` to grow; since the counts are fixed, `p` then grows for every
+//! history and all spreads fall together, with bounded ratios. A log-concave density with maximum `M` falls at least
+//! exponentially, at a rate proportional to `M`, away from its mode, so the history farther from the mode loses about
+//! `M delta` while every history gains at most `ln M`, and the total falls to minus infinity. On every other path to
+//! the edge the densities stay bounded: with `q` bounded the spread is at least `trigamma(q)`, with `p` bounded it is
+//! at least `trigamma(p max x)`, and these paths end at the two limit models, or at a density that goes to zero. Each
+//! limit model then has `D > 0` and one finite maximum ("The fit of a limit model"). The answer key checks both cases
+//! along the path `p = q -> inf` at high precision.
 //!
 //! Data in which every history has `x = 1` are not a special case: they are draws from one law, `m / v` beta prime
 //! with shapes `p` and `q`, and different parameters give different laws. The key checks an interior maximum with a
@@ -254,16 +253,16 @@
 //!    are typically of order `W / q` or `W / p` at the wall of the search, about `6e-6 W` at `e^12`, far above the
 //!    rounding of either total.
 //! 4. When the leader is higher than the search's point but fails the local-maximum test (`T >= 0`, or `T` not a
-//!    number), the rule returns [`Choice::RisesInward`], and no limit model is kept: a finite point of the full model
-//!    lies above the leader, so above the search's point and above the other limit model where that is within the
-//!    margin, and the search did not reach it. Status: `BoxLimited`, both when the search's point lies on a wall of
-//!    the search box, where the search stopped on its way toward that point or toward the limit, and when the screen
-//!    would accept the search's point as an interior maximum: the fit then knows of a point higher than the one it
-//!    returns, which it did not reach, and that point lies near the limit, so usually beyond the box. The checked
-//!    forecasts refuse. The alternative for an accepted interior point, `InteriorMaximum` (a local maximum, which that
-//!    status allows to be not the highest), is not chosen because the forecasts would then answer from a point the
-//!    fit knows is not the highest. The alternative, keeping the leader, is not chosen because it is not a maximum and
-//!    its parameters estimate nothing.
+//!    number), the rule returns [`Choice::RisesInward`], and no limit model is kept: near the leader a finite point of
+//!    the full model lies above the search's point, with `T > 0` also above the leader and above the other limit
+//!    model where that is within the margin, and the search did not reach it. Status: `BoxLimited`, both when the
+//!    search's point lies on a wall of the search box, where the search stopped on its way toward that point or toward
+//!    the limit, and when the screen would accept the search's point as an interior maximum: the fit then knows of a
+//!    point higher than the one it returns, which it did not reach, and that point lies near the limit, so usually
+//!    beyond the box. The checked forecasts refuse. The alternative for an accepted interior point, `InteriorMaximum`
+//!    (a local maximum, which that status allows to be not the highest), is not chosen because the forecasts would then
+//!    answer from a point the fit knows is not the highest. The alternative, keeping the leader, is not chosen because
+//!    it is not shown to be a maximum.
 //! 5. Otherwise the rule returns [`Choice::Limit`] with the leader: a local maximum of the full model with its limits,
 //!    strictly higher than the search's point. The other limit model takes no part in this step, whether or not it
 //!    is a local maximum: one that fails the test and is lower than the leader by more than the margin shows a point
@@ -407,7 +406,7 @@ fn wide_sum(terms: &[(f64, Wide)]) -> Option<Wide> {
 
 /// `phi(r - 1) = r - 1 - ln r` for `r = a / b`. Where `r` lies in `[1/2, 2]`, `a - b` is formed exactly on the
 /// significands at a common exponent (Sterbenz), so `r - 1` is rounded once; where `|r - 1| <= 1/2` the crate's
-/// series of `phi` is used. Elsewhere `phi` is at least `ln 2 - 1/2` and is formed from `r` and `ln r` directly; it
+/// series of `phi` is used. Elsewhere `phi` is at least `1/2 - ln(3/2)` and is formed from `r` and `ln r` directly; it
 /// is infinite where `r` overflows.
 fn deviance(a: Wide, b: Wide) -> f64 {
     let shift = a.exponent - b.exponent;
@@ -717,9 +716,8 @@ pub(crate) enum Choice {
     /// beyond the box. The fit keeps no limit model. No limit is named: the model at the end of its range need not be
     /// the limit near which the maximum lies.
     BeyondRange,
-    /// The leader is higher than the search's point but not a local maximum of the full model: a finite point lies
-    /// above it, which the search did not reach. The fit keeps no limit model. No limit is named, for the same
-    /// reason as under [`Choice::BeyondRange`].
+    /// The leader is higher than the search's point but not shown to be a local maximum of the full model. The fit
+    /// keeps no limit model. No limit is named, for the same reason as under [`Choice::BeyondRange`].
     RisesInward,
 }
 

@@ -178,15 +178,16 @@ fn clv_infinite_and_horizon_match_exact_rational_keys() {
 
 #[test]
 fn finite_horizon_converges_to_infinite_horizon() {
+    // Each missed purchase lowers the chance of returning. Three misses end the relationship.
     let p = TransitionMatrix::from_rows(&[
-        [0.55, 0.45, 0.0, 0.0],
-        [0.30, 0.0, 0.70, 0.0],
-        [0.15, 0.0, 0.0, 0.85],
+        [0.587, 0.413, 0.0, 0.0],
+        [0.274, 0.0, 0.726, 0.0],
+        [0.117, 0.0, 0.0, 0.883],
         [0.0, 0.0, 0.0, 1.0],
     ])
     .unwrap();
-    let rewards = [50.0, -3.0, -3.0, 0.0];
-    let d = 0.08;
+    let rewards = [51.27, -3.64, -3.64, 0.0];
+    let d = 0.081;
 
     for timing in [Timing::BeginningOfPeriod, Timing::EndOfPeriod] {
         let v_inf = clv_infinite(&p, &rewards, d, timing).unwrap();
@@ -523,15 +524,15 @@ fn customer_equity_and_elasticities_match_exact_rational_keys() {
 }
 
 #[test]
-fn retention_elasticity_matches_gupta_lehmann_closed_form_and_finite_difference() {
-    // Classic 2-state retention elasticity: (1 + d) / (1 + d - r) = 1.12 / 0.32 = 3.5.
-    let r = 0.80;
-    let d = 0.12;
+fn retention_elasticity_matches_the_two_state_formula_and_finite_difference() {
+    // Without acquisition costs, equity has the same elasticity as CLV, 1097 / 414.
+    let r = 0.683;
+    let d = 0.097;
     let p = TransitionMatrix::from_rows(&[[r, 1.0 - r], [0.0, 1.0]]).unwrap();
-    let rewards = [100.0, 0.0];
+    let rewards = [72.45, 0.0];
     let cohorts = [CohortAcquisition {
         period: 0,
-        count: 500.0,
+        count: 473.0,
         acquisition_cost: 0.0,
         value: CohortValue::State(0),
     }];
@@ -730,20 +731,20 @@ fn transition_matrix_validation_and_refusals() {
 
 #[test]
 fn clv_refusals_invalid_singular_ill_conditioned_and_overflow() {
-    let p_abs = TransitionMatrix::from_rows(&[[0.8, 0.2], [0.0, 1.0]]).unwrap();
+    let p_abs = TransitionMatrix::from_rows(&[[0.721, 0.279], [0.0, 1.0]]).unwrap();
     let p_erg = TransitionMatrix::from_rows(&[[0.7, 0.3], [0.4, 0.6]]).unwrap();
     let p_periodic = TransitionMatrix::from_rows(&[[0.0, 1.0], [1.0, 0.0]]).unwrap();
 
     // Bad discount rate.
     for bad_d in [-0.01, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
         assert_eq!(
-            clv_infinite(&p_abs, &[100.0, 0.0], bad_d, Timing::BeginningOfPeriod)
+            clv_infinite(&p_abs, &[54.83, 0.0], bad_d, Timing::BeginningOfPeriod)
                 .unwrap_err()
                 .kind(),
             ErrorKind::InvalidInput
         );
         assert_eq!(
-            clv_horizon(&p_abs, &[100.0, 0.0], bad_d, 5, Timing::BeginningOfPeriod)
+            clv_horizon(&p_abs, &[54.83, 0.0], bad_d, 5, Timing::BeginningOfPeriod)
                 .unwrap_err()
                 .kind(),
             ErrorKind::InvalidInput
@@ -752,13 +753,13 @@ fn clv_refusals_invalid_singular_ill_conditioned_and_overflow() {
 
     // Wrong rewards length and non-finite rewards.
     assert_eq!(
-        clv_infinite(&p_abs, &[100.0], 0.1, Timing::BeginningOfPeriod)
+        clv_infinite(&p_abs, &[54.83], 0.069, Timing::BeginningOfPeriod)
             .unwrap_err()
             .kind(),
         ErrorKind::InvalidInput
     );
     assert_eq!(
-        clv_infinite(&p_abs, &[f64::NAN, 0.0], 0.1, Timing::BeginningOfPeriod)
+        clv_infinite(&p_abs, &[f64::NAN, 0.0], 0.069, Timing::BeginningOfPeriod)
             .unwrap_err()
             .kind(),
         ErrorKind::InvalidInput
@@ -781,7 +782,7 @@ fn clv_refusals_invalid_singular_ill_conditioned_and_overflow() {
     );
     // 3. Absorbing state with nonzero reward.
     assert_eq!(
-        clv_infinite(&p_abs, &[100.0, 1.0], 0.0, Timing::BeginningOfPeriod)
+        clv_infinite(&p_abs, &[54.83, 1.0], 0.0, Timing::BeginningOfPeriod)
             .unwrap_err()
             .kind(),
         ErrorKind::NotConvergent
@@ -822,8 +823,8 @@ fn clv_refusals_invalid_singular_ill_conditioned_and_overflow() {
     assert_eq!(
         clv_horizon(
             &p_abs,
-            &[100.0, 0.0],
-            0.1,
+            &[54.83, 0.0],
+            0.069,
             MAX_HORIZON + 1,
             Timing::BeginningOfPeriod
         )
@@ -1169,11 +1170,11 @@ fn subnormal_churn_ill_conditioned_and_edge_cases() {
     }
 
     // `customer_equity_markov` with `horizon = Some(0)`.
-    let p_abs = TransitionMatrix::from_rows(&[[0.8, 0.2], [0.0, 1.0]]).unwrap();
+    let p_abs = TransitionMatrix::from_rows(&[[0.768, 0.232], [0.0, 1.0]]).unwrap();
     let eq_h0 = customer_equity_markov(
         &p_abs,
-        &[100.0, 0.0],
-        0.10,
+        &[44.37, 0.0],
+        0.119,
         Some(0),
         Timing::EndOfPeriod,
         &[CohortAcquisition {
@@ -1303,5 +1304,179 @@ mod numerical_boundaries {
             stationary_distribution(&p).unwrap_err().kind(),
             ErrorKind::NotIdentified
         );
+    }
+}
+
+/// Thirds typed with ten digits miss 1. They count as shares, also where the acquisition cost takes all but a millionth of
+/// the value. The key is worked out in fractions of the stored numbers.
+#[test]
+fn a_typed_state_distribution_counts_as_shares() {
+    use num_rational::BigRational;
+    use num_traits::ToPrimitive;
+    let exact = |v: f64| BigRational::from_float(v).unwrap();
+    let cohort = |value: CohortValue, cost: f64| CohortAcquisition {
+        period: 1,
+        count: 1000.0,
+        acquisition_cost: cost,
+        value,
+    };
+    let near = |a: f64, b: f64| assert!((a - b).abs() <= 2e-9 * b.abs(), "{a:?} {b:?}");
+    let typed = vec![0.3333333333; 3];
+    for level in [8.0, 8e3, 8e9] {
+        for spread in [0.0, 0.1, 3.0] {
+            let clvs = [level * (1.0 + spread), level, level * (1.0 - spread)];
+            let products = typed.iter().zip(&clvs).map(|(&p, &v)| exact(p) * exact(v));
+            let total: BigRational = typed.iter().map(|&p| exact(p)).sum();
+            let value = products.sum::<BigRational>() / total;
+            let cost = level * (1.0 - 1e-6);
+            let net = (&value - exact(cost)).to_f64().unwrap();
+            let by_shares = cohort(CohortValue::StateDistribution(typed.clone()), cost);
+            let direct = cohort(CohortValue::DirectClv(value.to_f64().unwrap()), cost);
+            let told = customer_equity(&[by_shares, direct], 0.0, Some(&clvs)).unwrap();
+            for part in &told.cohorts {
+                near(part.per_customer_clv, value.to_f64().unwrap());
+                near(part.discounted_equity, 1000.0 * net);
+            }
+            near(told.total_equity, 2000.0 * net);
+        }
+    }
+
+    // The retention elasticity uses the same shares.
+    let p = TransitionMatrix::from_rows(&[
+        [0.5, 0.25, 0.0, 0.25],
+        [0.25, 0.5, 0.125, 0.125],
+        [0.0, 0.25, 0.5, 0.25],
+        [0.0, 0.0, 0.0, 1.0],
+    ])
+    .unwrap();
+    let rewards = [100.0, 50.0, 20.0, 0.0];
+    let timing = Timing::BeginningOfPeriod;
+    let clvs = clv_infinite(&p, &rewards, 0.1, timing).unwrap();
+    let cost = (clvs[0] + clvs[1] + clvs[2]) / 3.0 * (1.0 - 1e-6);
+    let told = |third: f64| {
+        let value = CohortValue::StateDistribution(vec![third, third, third, 0.0]);
+        customer_equity_markov(&p, &rewards, 0.1, None, timing, &[cohort(value, cost)]).unwrap()
+    };
+    let (typed, thirds) = (told(0.3333333333), told(1.0 / 3.0));
+    near(typed.total_equity, thirds.total_equity);
+    near(
+        typed.elasticities.retention_elasticity.unwrap(),
+        thirds.elasticities.retention_elasticity.unwrap(),
+    );
+
+    // A distribution whose exact total rounds to 1 is used as it is: its value is the nearest number to the exact sum.
+    let start = [0.7, 0.2, 0.1, 0.0];
+    let mut kept = 0;
+    for steps in 0..20 {
+        let dist = state_distribution(&start, &p, steps).unwrap();
+        let total: BigRational = dist.iter().map(|&p| exact(p)).sum();
+        if total.to_f64() == Some(1.0) {
+            kept += 1;
+            let products = dist.iter().zip(&clvs).map(|(&p, &v)| exact(p) * exact(v));
+            let by_hand = products.sum::<BigRational>().to_f64().unwrap();
+            let value = CohortValue::StateDistribution(dist);
+            let told = customer_equity(&[cohort(value, 0.0)], 0.1, Some(&clvs)).unwrap();
+            assert_eq!(
+                told.cohorts[0].per_customer_clv.to_bits(),
+                by_hand.to_bits()
+            );
+        }
+    }
+    assert!(kept > 5, "{kept}");
+}
+
+/// Half a million equal cohorts keep a little more than a millionth of their gross value. The gross value less the
+/// acquisition cost is the equity.
+#[test]
+fn totals_of_many_cohorts_fit_each_other() {
+    let n = 500_001;
+    let cohort = CohortAcquisition {
+        period: 0,
+        count: 10.0,
+        acquisition_cost: 1234.558519,
+        value: CohortValue::DirectClv(1234.56),
+    };
+    let told = customer_equity(&vec![cohort; n], 0.0, None).unwrap();
+    let equity = 0.01481 * n as f64;
+    let by_hand = told.total_discounted_gross_value - told.total_discounted_acquisition_cost;
+    assert!((told.total_equity / equity - 1.0).abs() < 1e-8);
+    assert!((by_hand / equity - 1.0).abs() < 1e-8, "{by_hand} {equity}");
+}
+
+/// The mean of 250,002 equal state values is that value, also next to a cost that leaves a millionth of it.
+#[test]
+fn a_distribution_over_many_states_keeps_a_small_net() {
+    let mut dist = vec![4e-7; 250_002];
+    (dist[0], dist[1]) = (0.7, 0.2);
+    let clvs = vec![1_100_000.0; dist.len()];
+    let cohort = CohortAcquisition {
+        period: 0,
+        count: 1.0,
+        acquisition_cost: 1_099_998.75,
+        value: CohortValue::StateDistribution(dist),
+    };
+    let told = customer_equity(&[cohort], 0.0, Some(&clvs)).unwrap();
+    assert!(
+        (told.total_equity - 1.25).abs() < 1e-8,
+        "{}",
+        told.total_equity
+    );
+}
+
+/// Only a total that is too large itself is refused. One that was too large on the way, and is not in the end, is given.
+#[test]
+fn a_total_may_be_too_large_on_the_way() {
+    let cohorts = |values: &[f64]| -> Vec<CohortAcquisition> {
+        let cohort = |&v: &f64| CohortAcquisition {
+            period: 0,
+            count: 1.0,
+            acquisition_cost: 0.0,
+            value: CohortValue::DirectClv(v),
+        };
+        values.iter().map(cohort).collect()
+    };
+    let told = customer_equity(&cohorts(&[1.5e308, 1.5e308, -1.5e308]), 0.0, None).unwrap();
+    assert_eq!(told.total_equity, 1.5e308);
+    assert_eq!(told.total_discounted_gross_value, 1.5e308);
+    for values in [[1.5e308, 1.5e308], [-1.5e308, -1.5e308]] {
+        let refused = customer_equity(&cohorts(&values), 0.0, None).unwrap_err();
+        assert_eq!(refused.kind(), ErrorKind::OutOfRange);
+    }
+}
+
+/// One period, at the end of which half of the customers are left in every state: the equity is proportional to
+/// retention, so its elasticity is 1. Two large cohorts all but cancel, with 200,000 small ones between or before them.
+#[test]
+fn the_retention_elasticity_does_not_depend_on_the_order_of_the_cohorts() {
+    let p = TransitionMatrix::from_rows(&[
+        [0.5, 0.0, 0.0, 0.5],
+        [0.0, 0.5, 0.0, 0.5],
+        [0.0, 0.0, 0.5, 0.5],
+        [0.0, 0.0, 0.0, 1.0],
+    ])
+    .unwrap();
+    let cohort = |state, count| CohortAcquisition {
+        period: 0,
+        count,
+        acquisition_cost: 0.0,
+        value: CohortValue::State(state),
+    };
+    let mut cohorts = vec![cohort(0, 1_000_000.0)];
+    cohorts.extend(vec![cohort(2, 1.0); 200_000]);
+    cohorts.push(cohort(1, 1_000_020.0));
+    let mut moved = cohorts.clone();
+    moved.rotate_left(1);
+    for cohorts in [cohorts, moved] {
+        let told = customer_equity_markov(
+            &p,
+            &[2180.0, -2180.0, 0.24, 0.0],
+            0.0,
+            Some(1),
+            Timing::EndOfPeriod,
+            &cohorts,
+        )
+        .unwrap();
+        let elasticity = told.elasticities.retention_elasticity.unwrap();
+        assert!((elasticity - 1.0).abs() < 1e-12, "{elasticity}");
     }
 }

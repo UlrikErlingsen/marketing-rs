@@ -6,6 +6,7 @@
 #[path = "support/ets_stability_exact.rs"]
 mod exact;
 
+use marketing::Error;
 use marketing::ets::{Fit, FitOptions, FitReason, Model, State, Trend, fit_smoothing};
 use sha2::{Digest, Sha256};
 
@@ -273,7 +274,7 @@ fn a_fit_stopped_at_the_boundary_names_the_reason() {
 
 // Every output of a fit, as bits, for the digest below. Errors are formatted as `Error("...")` to match
 // the tuple-struct `Debug` form that the pinned digests were recorded with.
-fn record(hash: &mut Sha256, fit: &Result<Fit, marketing::Error>) {
+fn record(hash: &mut Sha256, fit: &Result<Fit, Error>) {
     let fit = match fit {
         Ok(fit) => fit,
         Err(e) => {
@@ -301,10 +302,11 @@ fn record(hash: &mut Sha256, fit: &Result<Fit, marketing::Error>) {
         bits(hash, v);
     }
     bits(hash, d.mean_negative_log_likelihood);
-    match &d.score {
-        Some(score) => score.iter().for_each(|&v| bits(hash, v)),
-        None => hash.update(b"no score"),
-    }
+    hash.update(if d.score.is_some() {
+        "score"
+    } else {
+        "no score"
+    });
     let filter = fit.filter();
     bits(hash, filter.sse());
     bits(hash, filter.log_likelihood().unwrap_or(f64::NAN));
@@ -317,44 +319,60 @@ fn record(hash: &mut Sha256, fit: &Result<Fit, marketing::Error>) {
     }
 }
 
-fn digest(trend: Trend, seasonal: bool) -> String {
-    let mut hash = Sha256::new();
+// Fit `g` of history `case`, of eighteen for each form.
+fn simulated_fit(trend: Trend, seasonal: bool, case: usize, g: usize) -> Result<Fit, Error> {
+    let (period, n) = [(4, 40), (7, 140), (12, 120), (52, 156), (4, 400), (12, 48)][case];
     let gains = [
         (0.375, 0.0625, 0.25),
         (0.75, 0.5, 0.125),
         (0.125, 0.03125, 0.5),
-    ];
-    for (case, &(period, n)) in [(4, 40), (7, 140), (12, 120), (52, 156), (4, 400), (12, 48)]
-        .iter()
-        .enumerate()
-    {
-        for (g, &gains) in gains.iter().enumerate() {
-            let phi = if g == 1 { 0.9375 } else { 1. };
-            let seed = 1000 * case as u64 + 10 * g as u64 + 7;
-            let (y, full) = simulate(seed, n, period, gains, phi);
-            let model = Model {
-                trend,
-                seasonal_period: seasonal.then_some(period),
-            };
-            let initial = State {
-                level: full.level,
-                trend: (trend != Trend::None).then_some(full.trend.unwrap()),
-                seasons: if seasonal { full.seasons } else { vec![] },
-                phase: 0,
-            };
-            record(
-                &mut hash,
-                &fit_smoothing(&y, model, &initial, FitOptions::default()),
-            );
+    ][g];
+    let phi = if g == 1 { 0.9375 } else { 1. };
+    let seed = 1000 * case as u64 + 10 * g as u64 + 7;
+    let (y, full) = simulate(seed, n, period, gains, phi);
+    let model = Model {
+        trend,
+        seasonal_period: seasonal.then_some(period),
+    };
+    let initial = State {
+        level: full.level,
+        trend: (trend != Trend::None).then_some(full.trend.unwrap()),
+        seasons: if seasonal { full.seasons } else { vec![] },
+        phase: 0,
+    };
+    fit_smoothing(&y, model, &initial, FitOptions::default())
+}
+
+// Two fits that were refused for a score by differences: form, history, gains and log likelihood.
+const REFUSED_BEFORE: [(Trend, usize, usize, f64); 2] = [
+    (Trend::Additive, 1, 2, -432.726_004_740_511_9),
+    (Trend::DampedAdditive, 4, 0, -1_231.720_473_285_274),
+];
+
+fn digest(trend: Trend, seasonal: bool) -> String {
+    let mut hash = Sha256::new();
+    for case in 0..6 {
+        for g in 0..3 {
+            if seasonal
+                || !REFUSED_BEFORE
+                    .iter()
+                    .any(|r| (r.0, r.1, r.2) == (trend, case, g))
+            {
+                record(&mut hash, &simulated_fit(trend, seasonal, case, g));
+            }
         }
     }
     hash.finalize().iter().map(|b| format!("{b:02x}")).collect()
 }
 
-// Digests of every output of the ANN, AAN, AAdN and ANA fits on eighteen
-// simulated histories each. The stability condition never binds for these
-// forms, whose fitted coefficients always let a past observation's effect
-// decay.
+// Digests of every output but the score of the ANN, AAN, AAdN and ANA fits on
+// eighteen simulated histories each. The stability condition never binds for
+// these forms, whose fitted coefficients always let a past observation's effect
+// decay. The digests come from this test, run on the code as it was when the
+// score was still taken by differences. That code refused two of the 72 fits
+// for the score alone. They have an answer now, so they are left out of the
+// digests and the next test checks them. `the_score_of_a_fit_is_the_exact_slope`
+// in `tests/support/ets_checks.rs` checks the score.
 #[test]
 fn the_four_other_forms_keep_every_output() {
     let digests = [
@@ -366,24 +384,55 @@ fn the_four_other_forms_keep_every_output() {
     let expected = [
         (
             "ANN",
-            "81a20b15d9d3181119d3739007a25297be41e6c6d784a1d3e63f830e3c9b4e2f",
+            "557981cd575fbc19f2009c5c035c2df58f315c5ed927ed739288a09340e00a8f",
         ),
         (
             "AAN",
-            "9a9b16e364ac1a47f12edacb7b37f1adbd6be13ad244160b6af82fc06009688d",
+            "23778a71772ff4ab322728834957e125bf10468720f83723d1298927faac6f2d",
         ),
         (
             "AAdN",
-            "20444fef71a2e9b56ce4454bef0404f09db496d2618982414cdf110a73002f9e",
+            "67d957bd55c62378b1d56c74b144a2e3290ad03f4e2e0b24a0d9a01440d5bd35",
         ),
         (
             "ANA",
-            "a8988f03834eaa8af5504de37088a560f780bfe8637fcac9ae9a3b740e340b76",
+            "cbf06305227ea91f82018b0756bd42bf6ed40fc53f3175dcf9f49d2001a352c6",
         ),
     ];
     for ((name, found), (_, expected)) in digests.iter().zip(expected) {
         assert_eq!(found, expected, "{name}: every digest {digests:?}");
     }
+}
+
+#[test]
+fn two_fits_with_an_unstable_score_have_an_answer() {
+    for (trend, case, g, log_likelihood) in REFUSED_BEFORE {
+        let fit = simulated_fit(trend, false, case, g).unwrap();
+        assert_eq!(fit.status(), marketing::FitStatus::InteriorMaximum);
+        assert!(fit.diagnostics().reasons.is_empty());
+        let found = fit.filter().log_likelihood().unwrap();
+        assert!((found - log_likelihood).abs() < 1e-10 * log_likelihood.abs());
+        assert_eq!(fit.forecast(12).unwrap().len(), 12);
+    }
+}
+
+// One of these histories has two peaks for AAN: one at a log likelihood of
+// -405.679 and a higher one at -404.601.
+#[test]
+fn the_higher_of_two_peaks_is_kept() {
+    let (y, full) = simulate(2027, 120, 12, (0.125, 0.03125, 0.5), 1.);
+    let model = Model {
+        trend: Trend::Additive,
+        seasonal_period: None,
+    };
+    let initial = State {
+        seasons: vec![],
+        ..full
+    };
+    let fit = fit_smoothing(&y, model, &initial, FitOptions::default()).unwrap();
+    let log_likelihood = fit.filter().log_likelihood().unwrap();
+    assert!(log_likelihood >= -404.6011, "{log_likelihood}");
+    assert!(fit.is_qualified(), "{:?}", fit.diagnostics());
 }
 
 /// A realistic hourly history in hundredths with a weekly season (168 hours):

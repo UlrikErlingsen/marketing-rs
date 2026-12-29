@@ -127,6 +127,7 @@
 //! ```
 
 use crate::Error;
+use crate::close_fit::{EndlessSum, same};
 
 /// Exponential-ceiling probability response curve mapping spend `x >= 0` to a probability in
 /// `[floor, ceiling]`:
@@ -178,11 +179,15 @@ impl CeilingCurve {
     /// Solves `observed_rate = ceiling * (1 - exp(-rate * spend))` via
     /// `rate = -ln(1 - observed_rate / ceiling) / spend`.
     ///
+    /// The observed rate must come from people like those the money will reach: the rate of warm leads can be too
+    /// high for all prospects.
+    ///
     /// # Errors
     ///
     /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `ceiling` is not in
-    /// `(0, 1]`, spend is nonpositive or nonfinite, or the observed rate is outside
-    /// `(0, ceiling)`. Returns `OutOfRange` if the calibrated rate is nonfinite or rounds to zero.
+    /// `(0, 1]`, spend is nonpositive or nonfinite, or the observed rate is outside `(0, ceiling)`
+    /// or differs from an end only by [rounding](crate::panel#predictor-precision). Returns
+    /// `OutOfRange` if the calibrated rate is nonfinite or rounds to zero.
     pub fn calibrate(ceiling: f64, spend: f64, observed_rate: f64) -> Result<Self, Error> {
         Self::calibrate_with_floor(0.0, ceiling, spend, observed_rate)
     }
@@ -194,7 +199,8 @@ impl CeilingCurve {
     ///
     /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `floor` is not in
     /// `[0, 1)`, the ceiling is outside `(floor, 1]`, spend is nonpositive or nonfinite, or the
-    /// observed rate is outside `(floor, ceiling)`. Returns `OutOfRange` if the calibrated rate
+    /// observed rate is outside `(floor, ceiling)` or differs from an end only by
+    /// [rounding](crate::panel#predictor-precision). Returns `OutOfRange` if the calibrated rate
     /// is nonfinite or rounds to zero.
     pub fn calibrate_with_floor(
         floor: f64,
@@ -215,9 +221,14 @@ impl CeilingCurve {
                 "calibration spend must be finite and positive",
             ));
         }
-        if !observed_rate.is_finite() || observed_rate <= floor || observed_rate >= ceiling {
+        if !observed_rate.is_finite()
+            || observed_rate <= floor
+            || observed_rate >= ceiling
+            || same(observed_rate, floor)
+            || same(observed_rate, ceiling)
+        {
             return Err(Error::invalid(
-                "observed_rate must lie strictly between floor and ceiling",
+                "observed_rate must lie between floor and ceiling and differ from both by more than rounding",
             ));
         }
         let span = ceiling - floor;
@@ -408,7 +419,8 @@ impl CustomerEquitySpec {
     /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) for invalid curves,
     /// nonfinite or nonpositive `recurring_margin`, nonfinite `initial_margin`, `discount_rate <= -1`,
     /// or `Horizon::Finite(0)`. Returns [`ErrorKind::NotConvergent`](crate::ErrorKind::NotConvergent)
-    /// for an infinite horizon when `discount_rate + (1 - retention.ceiling) <= 0`.
+    /// for an infinite horizon when `discount_rate + (1 - retention.ceiling)` is negative, zero or no more than
+    /// rounding.
     pub fn validate(&self) -> Result<(), Error> {
         self.acquisition.validate()?;
         validate_retention_problem(
@@ -444,12 +456,15 @@ pub struct ProspectEvaluation {
     pub customer_equity_per_prospect: f64,
     /// Average acquisition cost per acquired customer `A / a(A)` (`None` for zero rate or overflow).
     pub average_acquisition_cost: Option<f64>,
-    /// Average retention cost per retained customer `R / r(R)` (`None` for zero rate or overflow).
+    /// Average retention cost per retained customer: `R / r(R)` when `R` is spent on every active customer
+    /// ([`RetentionCostTiming::IncurredBeforeRenewal`]), and `R` when it is spent only on those who renew
+    /// ([`RetentionCostTiming::IncurredOnRetained`]). `None` for zero rate or overflow.
     pub average_retention_cost: Option<f64>,
     /// Marginal acquisition cost per additional acquired customer `1 / a'(A)` (`None` if overflow).
     pub marginal_acquisition_cost: Option<f64>,
     /// Ratio `AAC / ARC` when both average costs are positive and the quotient is finite
-    /// (Pfeifer 2005, equations (3) and (6)).
+    /// (Pfeifer 2005, equations (3) and (6)). `ARC` is [`Self::average_retention_cost`], so it depends on the
+    /// timing: `R / r(R)` before renewal, `R` on the retained.
     pub average_cost_ratio: Option<f64>,
 }
 
@@ -482,7 +497,9 @@ pub struct RetentionOptimum {
     pub retention_rate: f64,
     /// Discounted future CLV at the selected spend (`t >= 1`, excluding `initial_margin`).
     pub future_clv: f64,
-    /// Average retention cost per retained customer `R* / r(R*)` (`None` for zero rate or overflow).
+    /// Average retention cost per retained customer: `R* / r(R*)` with
+    /// [`RetentionCostTiming::IncurredBeforeRenewal`], and `R*` with
+    /// [`RetentionCostTiming::IncurredOnRetained`]. `None` for zero rate or overflow.
     pub average_retention_cost: Option<f64>,
     /// `true` when the reported spend is zero, including rounding to zero.
     pub at_zero_boundary: bool,
@@ -620,9 +637,11 @@ fn validate_retention_problem(
     }
     match horizon {
         Horizon::Infinite => {
-            if discount_rate + (1.0 - retention.ceiling) <= 0.0 {
+            if discount_rate + (1.0 - retention.ceiling) <= 0.0
+                || EndlessSum::of(retention.ceiling, 0.0, discount_rate) != EndlessSum::Decided
+            {
                 return Err(Error::not_convergent(
-                    "infinite-horizon series diverges when retention ceiling is at least 1 + discount_rate",
+                    "an infinite horizon needs a retention ceiling below 1 + discount_rate, by more than rounding",
                 ));
             }
         }
@@ -723,7 +742,7 @@ fn future_clv_and_deriv_unchecked(
         Horizon::Infinite => {
             if denom <= 0.0 {
                 return Err(Error::not_convergent(
-                    "infinite-horizon series diverges at this retention spend",
+                    "an infinite horizon needs retention below 1 + discount_rate at this retention spend, by more than rounding",
                 ));
             }
             match timing {
@@ -776,7 +795,7 @@ fn future_clv_and_deriv_unchecked(
 /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) for invalid parameters or
 /// negative/nonfinite `retention_spend`, [`ErrorKind::NotConvergent`](crate::ErrorKind::NotConvergent)
 /// when the infinite-horizon denominator (discount rate plus the separately computed
-/// nonrenewal probability) is nonpositive, or
+/// nonrenewal probability) is nonpositive or no more than rounding, or
 /// [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) on numerical overflow.
 pub fn future_clv(
     retention: &CeilingCurve,
@@ -803,6 +822,19 @@ pub fn future_clv(
     if !retention_spend.is_finite() || retention_spend < 0.0 {
         return Err(Error::invalid(
             "retention_spend must be finite and nonnegative",
+        ));
+    }
+    // Only a negative rate cancels against the share that leaves, and then rounding can hide that nothing is left.
+    if horizon == Horizon::Infinite
+        && discount_rate < 0.0
+        && EndlessSum::of(
+            retention.eval_unchecked(retention_spend),
+            0.0,
+            discount_rate,
+        ) != EndlessSum::Decided
+    {
+        return Err(Error::not_convergent(
+            "an infinite horizon needs retention below 1 + discount_rate at this retention spend, by more than rounding",
         ));
     }
     let (v, _) = future_clv_and_deriv_unchecked(
@@ -849,6 +881,18 @@ pub fn evaluate_prospect_equity(
     build_prospect_evaluation(spec, acquisition_spend, retention_spend, f_clv)
 }
 
+/// What one retained customer costs in retention spend, or `None` when nobody is retained or the cost overflows.
+fn average_retention_cost(timing: RetentionCostTiming, spend: f64, rate: f64) -> Option<f64> {
+    if rate <= 0.0 {
+        return None;
+    }
+    let cost = match timing {
+        RetentionCostTiming::IncurredBeforeRenewal => spend / rate,
+        RetentionCostTiming::IncurredOnRetained => spend,
+    };
+    cost.is_finite().then_some(cost)
+}
+
 fn build_prospect_evaluation(
     spec: &CustomerEquitySpec,
     acquisition_spend: f64,
@@ -869,12 +913,7 @@ fn build_prospect_evaluation(
     } else {
         None
     };
-    let arc = if ret_rate > 0.0 {
-        let v = retention_spend / ret_rate;
-        v.is_finite().then_some(v)
-    } else {
-        None
-    };
+    let arc = average_retention_cost(spec.retention_cost_timing, retention_spend, ret_rate);
     let acq_deriv = spec.acquisition.deriv_unchecked(acquisition_spend);
     let mac = if acq_deriv > 0.0 {
         let v = 1.0 / acq_deriv;
@@ -908,12 +947,15 @@ fn build_prospect_evaluation(
 /// Closed-form optimal acquisition spend `A* >= 0` maximizing `a(A) * customer_value - A`
 /// (Pfeifer 2005, equation (11); background reference: Blattberg & Deighton 1996, not opened).
 ///
-/// Because `a(A)` is strictly concave, the global optimum is:
+/// Because `a(A)` is strictly concave, the global optimum for a `customer_value` above 0 is:
 ///
 /// `A* = max(0, ln(rate * (ceiling - floor) * customer_value) / rate)`.
 ///
 /// When `customer_value <= 0` or `rate * (ceiling - floor) * customer_value <= 1`, optimal spend
 /// is `0.0` (`at_zero_boundary = true`).
+///
+/// When the first unit of spend earns exactly its cost on paper, the last digit of the stored product decides
+/// whether the spend is 0 or a last digit above it.
 ///
 /// # Errors
 ///
@@ -1226,11 +1268,14 @@ where
 /// candidates are compared with the grid points and both ends. A maximum narrower than the grid
 /// spacing can be missed.
 ///
+/// When the first unit of spend earns exactly its cost on paper, the last digit of the stored product decides
+/// whether the spend is 0 or a last digit above it.
+///
 /// # Errors
 ///
 /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) for invalid parameters,
 /// [`ErrorKind::NotConvergent`](crate::ErrorKind::NotConvergent) if `horizon == Horizon::Infinite`
-/// and `discount_rate + (1 - retention.ceiling) <= 0`, or
+/// and `discount_rate + (1 - retention.ceiling)` is negative, zero or no more than rounding, or
 /// [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) on overflow.
 pub fn optimal_retention_spend(
     retention: &CeilingCurve,
@@ -1294,12 +1339,7 @@ pub fn optimal_retention_spend(
         spend,
     )?;
     let ret_rate = retention.eval_unchecked(spend);
-    let arc = if ret_rate > 0.0 {
-        let v = spend / ret_rate;
-        v.is_finite().then_some(v)
-    } else {
-        None
-    };
+    let arc = average_retention_cost(timing, spend, ret_rate);
 
     Ok(RetentionOptimum {
         spend,
@@ -1370,6 +1410,9 @@ pub fn optimize_unconstrained(spec: &CustomerEquitySpec) -> Result<JointOptimum,
 /// The portfolio objective is:
 ///
 /// `CE_total(A, R) = N_p * [a(A) * (m_0 + future_clv(R)) - A] + N_e * future_clv(R)`.
+///
+/// With [`RetentionCostTiming::IncurredOnRetained`] the budget `N_e * R` is a reserve for the case that every
+/// existing customer renews: the payment to expect is only `N_e * R * r(R)`.
 ///
 /// When `total_budget` covers the computed unconstrained outlay `N_p * A* + N_e * R*`, the
 /// unconstrained plan (with acquisition spend zero for no prospects) is returned with `budget_binding = false` and `shadow_price = 0.0`.
@@ -1551,19 +1594,23 @@ pub fn optimize_constrained_budget(
             ((total_budget - existing_customers * r_bound) / prospects).max(0.0),
         )
     };
-    if a_bound > 0.0 && a_bound <= 1e-10 * a_max {
-        let (v_c, (da_c, dr_c)) =
-            eval_portfolio_ce_and_partials(spec, prospects, existing_customers, 0.0, r_max)?;
-        if dr_c > da_c && v_c >= v_bound - 1e-14 * (1.0 + v_bound.abs()) {
-            r_bound = r_max;
-            a_bound = 0.0;
+    // The search compares totals, which cannot see a crumb on the other use. A corner takes the place of a plan inside
+    // that is no better but for rounding, when at the corner the use that has the budget earns more than the other.
+    let no_better = |corner: f64| corner >= v_bound - 1e-14 * (total_budget + v_bound.abs());
+    if a_bound > 0.0 && r_bound > 0.0 {
+        let corner = |a: f64, r: f64| {
+            eval_portfolio_ce_and_partials(spec, prospects, existing_customers, a, r)
+        };
+        let (v_acq, (acq_at_acq, ret_at_acq)) = corner(a_max, 0.0)?;
+        if acq_at_acq > ret_at_acq && no_better(v_acq) {
+            (a_bound, r_bound) = (a_max, 0.0);
         }
-    } else if r_bound > 0.0 && r_bound <= 1e-10 * r_cap {
-        let (v_c, (da_c, dr_c)) =
-            eval_portfolio_ce_and_partials(spec, prospects, existing_customers, a_max, 0.0)?;
-        if da_c > dr_c && v_c >= v_bound - 1e-14 * (1.0 + v_bound.abs()) {
-            r_bound = 0.0;
-            a_bound = a_max;
+        // Beyond its unconstrained optimum retention earns nothing.
+        if r_cap == r_max {
+            let (v_ret, (acq_at_ret, ret_at_ret)) = corner(0.0, r_max)?;
+            if ret_at_ret > acq_at_ret && no_better(v_ret) {
+                (a_bound, r_bound) = (0.0, r_max);
+            }
         }
     }
 
@@ -1618,17 +1665,12 @@ pub fn optimize_constrained_budget(
     let shadow = if binding {
         let (_, (d_ce_d_acq_budget, d_ce_d_ret_budget)) =
             eval_portfolio_ce_and_partials(spec, prospects, existing_customers, best_a, best_r)?;
-        // Shadow price lambda = max marginal return of the active decision variable(s).
         if best_a > 0.0 && best_r > 0.0 {
-            // At an interior solution both marginal returns agree.
-            // Dividing the residual of dCLV/dR by a tiny customer base
-            // amplifies roundoff, so use the acquisition derivative.
+            // Inside, both uses earn the same. With few existing customers the rounding of the retention side is
+            // multiplied by the prospects for each of them, so the acquisition side stands for both.
             d_ce_d_acq_budget.max(0.0)
-        } else if best_a > 0.0 {
-            d_ce_d_acq_budget.max(0.0)
-        } else if best_r > 0.0 {
-            d_ce_d_ret_budget.max(0.0)
         } else {
+            // One more unit of budget goes to the use that earns more.
             d_ce_d_acq_budget.max(d_ce_d_ret_budget).max(0.0)
         }
     } else {
@@ -1801,6 +1843,9 @@ pub fn return_on_marketing(
 /// 1. The reallocation returned by the constrained search for the same total current budget
 ///    `B_curr = prospects * A + existing_customers * R`, and
 /// 2. The allocation returned by the unconstrained search.
+///
+/// With [`RetentionCostTiming::IncurredOnRetained`] that budget is a reserve for the case that every existing
+/// customer renews, as in [`optimize_constrained_budget`].
 ///
 /// Also reports the marginal portfolio customer equity per additional unit spent on acquisition
 /// versus retention at the current policy.

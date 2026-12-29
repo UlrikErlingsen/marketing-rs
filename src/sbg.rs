@@ -16,10 +16,8 @@
 //! parameter sums and nonfinite calculated values are refused. Lifetime
 //! includes the initial period and is unbounded when alpha <= 1; that answer
 //! is `None`. A fit whose status is [`FitStatus::InteriorMaximum`] carries the
-//! covariance of its log parameters ([`Fit::log_covariance`]) when its Hessian
-//! passes the tests that its documentation names; otherwise it is `None`, also
-//! for some such fits, while the forecast methods still answer. This module
-//! forms no confidence intervals from it.
+//! covariance of its log parameters ([`Fit::log_covariance`]); under every other
+//! status it is `None`. This module forms no confidence intervals from it.
 //!
 //! Renewal indices are added to the shapes in a form that keeps a tiny `beta`
 //! or `alpha + beta`. A survival or retention value is refused when it is zero
@@ -42,7 +40,7 @@
 //! Interactive Marketing* 43, 1–16, <https://doi.org/10.1016/j.intmar.2018.01.002>,
 //! is cited as further reading only.
 //!
-//! The shapes `alpha = 0.704, beta = 1.182` in the measurements of this module
+//! The shapes `alpha = 0.704, beta = 1.182` in the examples of this module
 //! are the estimates for the Regular segment, first reported in Fader and Hardie
 //! (2007), the source above (p. 9 of the May 2006 working paper, page 11 of the
 //! PDF file).
@@ -111,8 +109,8 @@
 //!    A limit model that these rules name is the highest value of the
 //!    likelihood over every beta law and every limit. The fit keeps it without
 //!    comparing totals: where the search ran toward that limit, its total can
-//!    differ from the limit model's only in the last bits, in either direction,
-//!    and an interior maximum can be higher than common churn by less than the
+//!    fall short of the limit model's or differ from it only in the last bits, in
+//!    either direction, and an interior maximum can be higher than common churn by less than the
 //!    rounding of the totals (the cohort `[1000000000, 500000000, 250000001]`
 //!    has its maximum at `alpha = beta = 124999999.5`, outside the box, and is
 //!    [`FitStatus::BoxLimited`]; there a comparison of totals in binary64
@@ -159,7 +157,13 @@
 //! search point and [`Fit::search_log_likelihood`] is their total. They are
 //! estimates under `InteriorMaximum` only. For an interior fit with two
 //! renewals, the last step solves for both shapes directly from the survivor
-//! counts. This keeps an exact `alpha = 1` at the lifetime threshold. Under
+//! counts. This keeps an exact `alpha = 1` at the lifetime threshold. With more
+//! renewals, two Newton steps from the search point show how close `alpha` is
+//! to 1. Within `1e-3` the fit takes both shapes from those steps, because the
+//! lifetime divides by `alpha - 1`, and within `1e-6` it takes `alpha = 1`, where
+//! the lifetime has no bound. An `alpha` further above 1 is that of the search.
+//! With a churn of a few tenths of a percent a period it can miss by `1e-4`, and
+//! a lifetime of a million periods then by a tenth. Under
 //! `AtModelLimit` the estimate is [`Fit::limit_model`], with its own fitted
 //! parameter, and [`Fit::log_likelihood`] is its total; [`Fit::parameters`]
 //! are where the search stopped, often on the way to that limit. Under the
@@ -167,10 +171,9 @@
 //! an estimate. [`Fit::converged`] is `true` exactly when the status is
 //! `InteriorMaximum`, and only then can [`Fit::log_covariance`] be present. The
 //! checked forecasts ([`Fit::survival`], [`Fit::retention`],
-//! [`Fit::expected_lifetime`] and the others) answer under `InteriorMaximum`
-//! from [`Fit::parameters`] and under `AtModelLimit` from [`Fit::limit_model`],
-//! with a warning that names the limit ("Forecasts at a model limit" below),
-//! and refuse under every other status.
+//! [`Fit::expected_lifetime`] and the others) answer only under `InteriorMaximum`,
+//! from [`Fit::parameters`], and under `AtModelLimit`, from [`Fit::limit_model`],
+//! with a warning that names the limit ("Forecasts at a model limit" below).
 //!
 //! What the rules do not test. The fit runs no further search. Under the
 //! exact rules of two periods with anyone at risk, the status follows from the
@@ -241,9 +244,9 @@
 //! Every checked forecast of a [`Fit`] ([`Fit::survival`], [`Fit::retention`],
 //! [`Fit::expected_lifetime`], [`Fit::duration_probability`],
 //! [`Fit::discounted_lifetime`], [`Fit::discounted_remaining_lifetime`] and
-//! [`Fit::discounted_series`]) returns a [`FitForecast`]: the value, and a
+//! [`Fit::discounted_series`]) that answers returns a [`FitForecast`]: the value, and a
 //! warning. Under [`FitStatus::InteriorMaximum`] the value is that of the free
-//! function of the same name at [`Fit::parameters`], bit for bit, and the
+//! function of the same name at [`Fit::parameters`], and the
 //! warning is `None`. Under [`FitStatus::AtModelLimit`] the value is that of the
 //! kept [`Fit::limit_model`], from that model's own parameter, never from
 //! [`Fit::parameters`], and the warning names the limit. Under every other
@@ -439,7 +442,7 @@ impl Parameters {
 }
 #[derive(Debug, Clone)]
 /// A bounded maximum-likelihood attempt. Its fields are private, so that a fit cannot be edited into one
-/// that qualifies; read them with the methods, and use the checked forecast methods, which answer at an interior
+/// that qualifies; read them with the methods, and use the checked forecast methods, which answer only at an interior
 /// maximum and, with a warning, at a model limit ("Forecasts at a model limit" in the module documentation).
 ///
 /// ```compile_fail
@@ -467,7 +470,7 @@ pub struct Diagnostics {
     /// The side of the search box of `ln alpha` and `ln beta`, from -12 to 12; a coordinate within 1e-4 of a
     /// bound counts as at it.
     pub bounds: [crate::Bound; 2],
-    /// The number of likelihood evaluations of the search, the covariance excluded.
+    /// The number of likelihood evaluations of the search.
     pub evaluations: usize,
 }
 fn finite(value: f64) -> Result<f64, crate::Error> {
@@ -566,11 +569,7 @@ pub fn survival(p: Parameters, period: u32) -> Result<f64, crate::Error> {
 /// This function takes supplied parameters and does not check a fit. For fitted parameters use
 /// [`Fit::retention`], which refuses a fit that did not qualify.
 ///
-/// One division at every period, so the cost does not depend on `period`. On
-/// six parameter sets (`alpha, beta` = `2, 7`; `0.704, 1.182` (the Regular
-/// segment estimates of Fader and Hardie 2007); `0.5, 2`; `5.5, 0.75`;
-/// `40, 160`; `1.5, 40`) at periods 1 to `u32::MAX`, the largest relative
-/// error was 1.2e-16 (2026-11-12, against mpmath at 50 digits).
+/// One division at every period, so the cost does not depend on `period`.
 pub fn retention(p: Parameters, period: u32) -> Result<f64, crate::Error> {
     p.validate()?;
     if period == 0 {
@@ -754,12 +753,13 @@ pub fn log_likelihood(p: Parameters, s: &[u64]) -> Result<f64, crate::Error> {
 ///
 /// When [`Fit::status`] reports [`FitStatus::AtModelLimit`] with [`ModelLimit::CommonDropout`] or
 /// [`FitStatus::BoxLimited`] with one log-shape of [`alpha`](Parameters::alpha) or [`beta`](Parameters::beta) at the
-/// upper bound and none at the lower bound, the heterogeneity of churn is not identified. Large shapes make the churn
-/// probability nearly the same for every customer: its variance is `m (1 - m) / (alpha + beta + 1)`, with mean churn
-/// `m = alpha / (alpha + beta)` (derived here from the moments of the beta distribution). Such a fit is consistent
-/// with constant churn, and the cohort cannot tell constant churn from mild differences between customers. It does not
-/// show that churn is the same for every customer. [`geometric_baseline`] fits the constant-churn model to the same
-/// cohort. A log-shape at the lower bound means the opposite: churn probabilities piled up near zero and one.
+/// upper bound and none at the lower bound, the fitted differences in churn between customers are small. Large shapes
+/// make the churn probability nearly the same for every customer: its variance is `m (1 - m) / (alpha + beta + 1)`,
+/// with mean churn `m = alpha / (alpha + beta)` (derived here from the moments of the beta distribution). Such a fit
+/// does not show that churn is the same for every customer: the
+/// [`heterogeneity_test`](MeanPolarizationFit::heterogeneity_test) of [`fit_mean_polarization`] weighs the evidence.
+/// [`geometric_baseline`] fits the constant-churn model to the same cohort. A log-shape at the lower bound means the
+/// opposite: churn probabilities piled up near zero and one.
 pub fn fit(s: &[u64]) -> Result<Fit, crate::Error> {
     validate(s)?;
     if s.len() > likelihood_precision::MAX_PERIODS + 1 {
@@ -796,6 +796,9 @@ pub fn fit(s: &[u64]) -> Result<Fit, crate::Error> {
             let p = exact.parameters;
             evaluations += 1;
             (p, [p.alpha.ln(), p.beta.ln()], log_likelihood(p, s)?)
+        } else if converged && let Some(near) = near_one(solution.x, s) {
+            evaluations += 1;
+            near
         } else {
             (
                 Parameters::from_log(solution.x),
@@ -805,7 +808,7 @@ pub fn fit(s: &[u64]) -> Result<Fit, crate::Error> {
         };
     let bounds = crate::Bound::of(point, limits::SEARCH_BOX, 1e-4, true);
     let log_covariance = if converged {
-        optimizer::covariance(point, |z| objective(z) * n, 1.)
+        screen::covariance(parameters, s)
     } else {
         None
     };
@@ -822,6 +825,25 @@ pub fn fit(s: &[u64]) -> Result<Fit, crate::Error> {
         },
     })
 }
+
+/// The maximum by two Newton steps from the point `z` of the search, its logarithms and its log likelihood, when its
+/// `alpha` lies within `1e-3` of 1. The lifetime divides by `alpha - 1`, and the search compares only likelihoods, which
+/// near their maximum differ by less than their rounding. An `alpha` within `1e-6` of 1 is 1.
+fn near_one(z: [f64; 2], s: &[u64]) -> Option<(Parameters, [f64; 2], f64)> {
+    let mut z = screen::after_two_steps(z, s)?;
+    let away = (z[0].exp() - 1.).abs();
+    if away > 1e-3 {
+        return None;
+    }
+    if away <= ONE {
+        z[0] = 0.;
+    }
+    let p = Parameters::from_log(z);
+    Some((p, z, log_likelihood(p, s).ok()?))
+}
+
+/// How close to 1 a fitted `alpha` counts as 1. Then the lifetime has no bound.
+const ONE: f64 = 1e-6;
 
 /// The search's stopping tolerance on a total log likelihood `total` of a cohort of `initial` customers:
 /// `1e-10 (1 + |c|)` on the mean cost `c = -total / initial`, times `initial`.
@@ -959,7 +981,7 @@ const NO_LIMIT_MODEL: &str = "The sBG fit names a model limit but does not hold 
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct FitForecast<T> {
     /// The forecast. Under [`FitStatus::InteriorMaximum`] it is that of the free function of the same name at
-    /// [`Fit::parameters`], bit for bit; under [`FitStatus::AtModelLimit`] it is that of [`Fit::limit_model`], from
+    /// [`Fit::parameters`]. Under [`FitStatus::AtModelLimit`] it is that of [`Fit::limit_model`], from
     /// that model's own parameter ("Forecasts at a model limit" in the module documentation).
     pub value: T,
     /// `None` for a forecast at an interior maximum. Under [`FitStatus::AtModelLimit`], the limit that the status
@@ -1024,18 +1046,24 @@ impl Fit {
     /// negative total log likelihood in the log parameters, the observed
     /// information.
     ///
-    /// The Hessian comes from central differences of the log likelihood with
-    /// step `1e-3` in each log parameter, and is inverted through a Cholesky
-    /// factorisation. `None` unless [`Fit::status`] is
-    /// [`FitStatus::InteriorMaximum`], when a difference meets a likelihood
-    /// that cannot be calculated, or when a Cholesky pivot is not finite or is
-    /// at most `1e-8`, so that the Hessian is not positive definite by that
-    /// test. A pivot just above `1e-8` can still give a covariance with very
-    /// large entries. The finite differences make the matrix an approximation;
-    /// its accuracy is not bounded here. The status itself is decided with the
-    /// exact Hessian ("The status of a fit" in the module documentation); the
-    /// covariance does not use it, and its values come from the finite
-    /// differences above.
+    /// It comes from the exact second derivatives, in a form that keeps its
+    /// digits when the two parameters are almost impossible to tell apart. On
+    /// the answer key `tests/fixtures/sbg_exact_covariance` in the crate's
+    /// repository every entry agrees with the exact value at the returned
+    /// parameters to 1 part in 10 billion.
+    ///
+    /// Very large entries mean that the customers hardly differ in their churn:
+    /// many pairs of `alpha` and `beta` then fit the cohort almost equally well,
+    /// and the cohort cannot tell the two parameters apart. The mean churn
+    /// `alpha / (alpha + beta)` can still be well determined.
+    ///
+    /// `Some` when [`Fit::status`] is [`FitStatus::InteriorMaximum`] and `None`
+    /// under every other status. One exception remains: `None` when rounding
+    /// leaves the curvature of the likelihood at zero or below in some
+    /// direction.
+    ///
+    /// With three or more renewals the search stops close to the maximum, not
+    /// exactly on it, and the covariance is the one at that point.
     ///
     /// Abraham Wald (1943), "Tests of Statistical Hypotheses Concerning Several
     /// Parameters When the Number of Observations is Large", *Transactions of
@@ -1061,9 +1089,7 @@ impl Fit {
     }
     /// The total log likelihood at [`Fit::parameters`], including the final two-renewal refinement when applicable.
     /// It equals [`Fit::log_likelihood`] when [`Fit::limit_model`] is `None`.
-    /// With a kept limit model it is at most that model's total up to rounding: the two come from different
-    /// arithmetic, and where the search ran toward the limit they can differ only in their last bits, in either
-    /// direction.
+    /// With a kept limit model it is at most that model's total, up to rounding.
     pub fn search_log_likelihood(&self) -> f64 {
         self.search_log_likelihood
     }
@@ -1147,7 +1173,8 @@ impl Fit {
         )
     }
     /// [`expected_lifetime`], from the fit, after the check of [`Fit::survival`]; `None` when the expected lifetime is
-    /// unbounded.
+    /// unbounded. With three or more renewals a search finds `alpha`, and one within `1e-6` of 1 counts as 1, which is
+    /// unbounded. Two renewals are solved exactly from the counts.
     ///
     /// At a limit: `1 / p` under common churn, `None` under no churn and polarized churn. Under churn at once it
     /// refuses with "The sBG limit model of churn at once does not determine an undiscounted lifetime: ...". A

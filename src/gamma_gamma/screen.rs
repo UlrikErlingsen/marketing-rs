@@ -114,11 +114,10 @@
 //! solver ends early leaves the search's point, which only the search's tolerance describes.
 //!
 //! **The wall margin** is `1e-5` in the log parameters. The search clamps every vertex into the box, and it stops only
-//! when its vertices lie within `1e-6` of each other, so a search whose maximum lies beyond a wall ends with that
+//! when its vertices lie within `1e-6` of the best one, so a search whose maximum lies beyond a wall ends with that
 //! coordinate within `1e-6` of the wall; `1e-5` is ten times that. It is the margin within which the fit has always
-//! called a coordinate at a bound and within which the polish does not run, so every converged point that the polish
-//! leaves alone because of a wall is a point that the wall test examines, and every point the polish moved lies more
-//! than `1e-5` inside and is judged by the Newton screen. A real interior maximum within `1e-5` of a wall is still an
+//! called a coordinate at a bound and within which the polish does not start. A point that the polish moved is judged
+//! by the Newton screen. A real interior maximum within `1e-5` of a wall is still an
 //! interior maximum: the Newton screen comes first.
 //!
 //! What the screen does not test: whether a higher point lies elsewhere in the box, and whether a limit model is
@@ -155,6 +154,7 @@ use super::{BOUNDS, Parameters, Wide, chi, chi_prime, log_scaled, scale, split, 
 use crate::StallReason;
 use crate::fit_screen;
 pub(crate) use crate::fit_screen::Screen;
+use crate::parallel;
 
 /// The score and the Hessian of the weighted mean log likelihood in `(ln p, ln q, ln v)`.
 pub(crate) type Derivatives = fit_screen::Derivatives<3>;
@@ -259,6 +259,9 @@ fn row(
     Some((g, h))
 }
 
+/// A rough time of one [`row`] in nanoseconds. It only decides how many threads the sum starts.
+const ROW_COST: u64 = 300;
+
 /// The score and the Hessian of the weighted mean log likelihood `sum f l` at the parameters `p`, over the rows
 /// `(x, m, f)` of the fit's objective, summed in row order. Every entry is `NaN` when a row's terms cannot be formed.
 pub(crate) fn derivatives_at(p: Parameters, rows: &[(f64, Wide, f64)]) -> Derivatives {
@@ -266,19 +269,25 @@ pub(crate) fn derivatives_at(p: Parameters, rows: &[(f64, Wide, f64)]) -> Deriva
     let mut hessian = [[0.; 3]; 3];
     let chi_q = chi(p.q);
     let prime_q = chi_prime(p.q);
-    for &(x, m, fraction) in rows {
-        let Some((g, h)) = row(p, x, m, chi_q, prime_q) else {
-            return Derivatives {
-                score: [f64::NAN; 3],
-                hessian: [[f64::NAN; 3]; 3],
-            };
-        };
-        for i in 0..3 {
-            score[i] += fraction * g[i];
-            for j in 0..3 {
-                hessian[i][j] += fraction * h[i][j];
+    let formed = parallel::try_fold(
+        rows.len(),
+        ROW_COST,
+        |i| row(p, rows[i].0, rows[i].1, chi_q, prime_q).ok_or(()),
+        |k, (g, h)| {
+            let fraction = rows[k].2;
+            for i in 0..3 {
+                score[i] += fraction * g[i];
+                for j in 0..3 {
+                    hessian[i][j] += fraction * h[i][j];
+                }
             }
-        }
+        },
+    );
+    if formed.is_err() {
+        return Derivatives {
+            score: [f64::NAN; 3],
+            hessian: [[f64::NAN; 3]; 3],
+        };
     }
     Derivatives { score, hessian }
 }

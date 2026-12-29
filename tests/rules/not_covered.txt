@@ -1,0 +1,2 @@
+# Public functions and methods without a generated rule, one path per line, in sorted order.
+# While a path stands here, `python3 tests/rules/record.py --complete` fails.

@@ -332,6 +332,41 @@ fn rule_based_algebraic_relationships_and_limits() {
 }
 
 #[test]
+fn markov_order_one_matches_the_hand_calculation() {
+    // Journeys chosen for this test. The answers are solved by hand in fractions, with the removal
+    // effect of Anderl et al. (2016), Section 4.3: the drop in the chance of conversion. This crate
+    // divides that drop by the baseline, here 3/5.
+    let journeys = [
+        Journey::new(vec![1, 0], true, 1.0),
+        Journey::new(vec![0, 3], true, 1.0),
+        Journey::new(vec![3], true, 1.0),
+        Journey::new(vec![1, 0, 3], false, 0.0),
+        Journey::new(vec![2], false, 0.0),
+    ];
+    let got = markov_attribution(&journeys, 4, 1).unwrap();
+    assert_close(got.baseline_conversion_rate, 0.6, 1e-14, "baseline");
+    let effects: Vec<f64> = got.removal_effects.iter().map(|re| re * 0.6).collect();
+    assert_vec_close(&effects, &[7. / 15., 14. / 45., 0., 0.4], 1e-14, "effects");
+    let shares = [21. / 53., 14. / 53., 0., 18. / 53.];
+    assert_vec_close(&got.channel_shares, &shares, 1e-14, "shares");
+}
+
+#[test]
+fn markov_higher_orders_remove_every_state_with_the_channel() {
+    // A convention of this crate. For the paths A > C and B > C, Anderl et al. (2016) would average
+    // over the states that end in a channel and give one third each at order 2.
+    let journeys = [
+        Journey::new(vec![0, 2], true, 1.0),
+        Journey::new(vec![1, 2], true, 1.0),
+    ];
+    for order in [1, 2] {
+        let got = markov_attribution(&journeys, 3, order).unwrap();
+        assert_vec_close(&got.removal_effects, &[0.5, 0.5, 1.0], 1e-14, "effects");
+        assert_vec_close(&got.channel_shares, &[0.25, 0.25, 0.5], 1e-14, "shares");
+    }
+}
+
+#[test]
 fn markov_handles_three_cycle_self_loops_unreachable_and_scaling_invariance() {
     // 3-cycle 0 -> 1 -> 2 -> 0 with exits to Conversion and Null, plus unreachable channel 3.
     let journeys = vec![

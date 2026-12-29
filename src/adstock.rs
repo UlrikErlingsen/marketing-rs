@@ -3,8 +3,9 @@
 //! [`geometric_adstock`] returns `A[t] = x[t] + r * A[t-1]` for the periods `t = 0, 1, ...` of an
 //! input series `x`, with `A[-1] = 0` and retention `r`. [`adstock_rows`] does the same for several
 //! rows of equal length, each with its own retention. [`adstock_half_life`] returns the number of
-//! periods `h` with `r^h = 1/2`. The caller supplies the retention. This module estimates nothing,
-//! and it computes no sales response, uncertainty or attribution. Results have the unit of the input.
+//! periods `h` with `r^h = 1/2`, and 0 for a retention of 0. The caller supplies the retention. This
+//! module estimates nothing, and it computes no sales response, uncertainty or attribution. Results
+//! have the unit of the input.
 //!
 //! # Source and conventions
 //!
@@ -30,21 +31,21 @@
 //!   range for `lambda` excludes 1; his restatement of the condition on page 351 prints
 //!   `0 < lambda <= 1`. Periods must be complete and of equal length, and a zero input is an observed
 //!   zero, not a missing value.
-//! - Derived here: the half-life `h` solves `r^h = 1/2`, so `h = ln(1/2) / ln(r)`. An input's weight
-//!   at age `h`, relative to its weight at age 0, is `r^h = 1/2`.
+//! - Derived here: for `r` above 0 the half-life `h` solves `r^h = 1/2`, so `h = ln(1/2) / ln(r)`.
+//!   An input's weight at age `h`, relative to its weight at age 0, is `r^h = 1/2`.
 //! - Stated by Clarke, pages 346 and 348: a duration interval is the number of periods in which a
 //!   share `p` of the cumulative effect of one advertising input has occurred, the share being the
 //!   sum of the weights so far over the sum of all weights. Equation (5) on page 348 is for a model
 //!   with one more lagged advertising term. The text below it gives the pure geometric case as
 //!   `log(1 - p) / log(lambda)`. Clarke uses the value without rounding it to a whole number.
-//! - Derived here: the half-life equals Clarke's duration interval at `p = 1/2`. Counting the input's
-//!   own period as the first, the weights of the first `n` periods sum to `(1 - r^n) / (1 - r)` and
-//!   all weights to `1 / (1 - r)`, so the cumulative share is `1 - r^n`, which is 1/2 at `n = h`.
-//!   Clarke's pure geometric expression gives this share when the input's own period is counted as
-//!   the first, which is the count used here; the steps printed on page 348 do not all use the same
-//!   count. The half-life therefore has two readings: the age at which an input's weight has halved
-//!   (derived here), and Clarke's number of periods in which half of the input's cumulative effect
-//!   has occurred.
+//! - Derived here: for `r` above 0 the half-life equals Clarke's duration interval at `p = 1/2`.
+//!   Counting the input's own period as the first, the weights of the first `n` periods sum to `(1 -
+//!   r^n) / (1 - r)` and all weights to `1 / (1 - r)`, so the cumulative share is `1 - r^n`, which is
+//!   1/2 at `n = h`. Clarke's pure geometric expression gives this share when the input's own period
+//!   is counted as the first, which is the count used here; the steps printed on page 348 do not all
+//!   use the same count. The half-life therefore has two readings: the age at which an input's weight
+//!   has halved (derived here), and Clarke's number of periods in which half of the input's
+//!   cumulative effect has occurred.
 //! - Conventions of this crate: the half-life is 0 at retention 0, and retention 1 is refused.
 //! - Stated by Clarke, page 346 (the data interval), Table 2 on page 351, and pages 351, 353 and 355
 //!   to 356: a retention estimated from data belongs to the length of the data interval. In his
@@ -86,7 +87,7 @@
 //! (`n` counts from 1) and `A[n]` the exact value of the recurrence on the same inputs. A product
 //! whose exact value is at least 2^-1022 has a relative error of at most `u`. A product whose exact
 //! value is below 2^-1022 has an absolute error of at most 2^-1075, half the spacing of subnormal
-//! numbers; its relative error is not bounded. A sum has a relative error of at most `u`, and a sum
+//! numbers; its relative error can be as large as 1. A sum has a relative error of at most `u`, and a sum
 //! below 2^-1022 is exact, because both terms are multiples of 2^-1074. Every term is nonnegative and
 //! `r <= 1`, so by induction on `n`
 //! `|B[n] - A[n]| <= ((1 + u)^(2n) - 1) * A[n] + k * (1 + u)^(2n) * 2^-1075`,
@@ -99,11 +100,11 @@
 //! The answer key in the crate's repository checks every returned value of its series against this
 //! bound in exact rational arithmetic.
 //!
-//! [`adstock_half_life`] computes `ln(0.5) / ln(r)`: two logarithms from the platform's math library
-//! and one rounded division. Its accuracy follows that library, and this module promises no bound
-//! for it. From `r = 2^-1074` to `r = 1 - 2^-53` the logarithm of `r` lies between about -744.4 and
-//! -1.1e-16, so the half-life lies between about 9.3e-4 and 6.2e15. The answer key in the crate's
-//! repository checks both ends.
+//! For `r` above 0, [`adstock_half_life`] computes `ln(0.5) / ln(r)`: two logarithms from the
+//! platform's math library and one rounded division. Its accuracy follows that library, and this
+//! module promises no bound for it. From `r = 2^-1074` to `r = 1 - 2^-53` the logarithm of `r` lies
+//! between about -744.4 and -1.1e-16, so the half-life lies between about 9.3e-4 and 6.2e15. The
+//! answer key in the crate's repository checks both ends.
 //!
 //! ```
 //! use marketing::adstock::{adstock_half_life, adstock_rows, geometric_adstock};
@@ -255,13 +256,14 @@ pub fn adstock_rows(rows: &[&[f64]], retentions: &[f64]) -> Result<Vec<Vec<f64>>
     Ok(output)
 }
 
-/// Return the half-life in periods, `ln(1/2) / ln(retention)`, for retention from 0 up to but not
-/// including 1.
+/// Return the half-life in periods: `ln(1/2) / ln(retention)` for a retention above 0 and below 1,
+/// and 0 for a retention of 0.
 ///
-/// An input's weight at this age is half its weight at age 0, with the input's own period at age 0.
-/// The value is also the number of periods in which half of the input's cumulative effect has
-/// occurred, counting the input's own period as the first. Retention 0, or negative zero, returns 0.
-/// The module documentation gives the source of each reading and the range of the result.
+/// For a retention above 0, an input's weight at this age is half its weight at age 0, with the
+/// input's own period at age 0. The value is also the number of periods in which half of the input's
+/// cumulative effect has occurred, counting the input's own period as the first. Negative zero
+/// counts as 0. The module documentation gives the source of each reading and the range of the
+/// result.
 ///
 /// # Errors
 ///

@@ -1,0 +1,17 @@
+[
+  {"records": 30, "rate": 0.02, "absent": 0.7397, "too_low": 0.0, "too_high": 1.2e-05},
+  {"records": 100, "rate": 0.02, "absent": 0.366032, "too_low": 0.0, "too_high": 0.000535},
+  {"records": 500, "rate": 0.02, "absent": 0.00657, "too_low": 0.116815, "too_high": 0.005208},
+  {"records": 1000, "rate": 0.02, "absent": 4.3e-05, "too_low": 0.066096, "too_high": 0.006905},
+  {"records": 5000, "rate": 0.02, "absent": 0.0, "too_low": 0.033293, "too_high": 0.016791},
+  {"records": 30, "rate": 0.05, "absent": 0.467884, "too_low": 0.0, "too_high": 0.000825},
+  {"records": 100, "rate": 0.05, "absent": 0.079517, "too_low": 0.0, "too_high": 0.003702},
+  {"records": 500, "rate": 0.05, "absent": 3e-06, "too_low": 0.067393, "too_high": 0.008573},
+  {"records": 1000, "rate": 0.05, "absent": 0.0, "too_low": 0.036014, "too_high": 0.013477},
+  {"records": 5000, "rate": 0.05, "absent": 0.0, "too_low": 0.035968, "too_high": 0.01866},
+  {"records": 30, "rate": 0.2, "absent": 0.042391, "too_low": 0.141304, "too_high": 0.007784},
+  {"records": 100, "rate": 0.2, "absent": 2.7e-05, "too_low": 0.05755, "too_high": 0.010007},
+  {"records": 500, "rate": 0.2, "absent": 0.0, "too_low": 0.03934, "too_high": 0.017972},
+  {"records": 1000, "rate": 0.2, "absent": 0.0, "too_low": 0.029927, "too_high": 0.017257},
+  {"records": 5000, "rate": 0.2, "absent": 0.0, "too_low": 0.027018, "too_high": 0.021112}
+]

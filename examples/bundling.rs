@@ -31,24 +31,25 @@ use marketing::bundling::{
 };
 
 fn main() -> Result<(), marketing::Error> {
+    // The two groups with a strong preference for one good value the other below cost.
     let profiles = [
-        ReservationProfile::weighted(10.0, 1.0, 100.0),
-        ReservationProfile::weighted(6.0, 6.0, 100.0),
-        ReservationProfile::weighted(1.0, 10.0, 100.0),
+        ReservationProfile::weighted(14.375, 1.125, 83.0),
+        ReservationProfile::weighted(8.625, 9.25, 127.0),
+        ReservationProfile::weighted(1.875, 13.375, 109.0),
     ];
-    let costs = UnitCosts::additive(2.0, 2.0);
+    let costs = UnitCosts::additive(2.875, 3.125);
     let cmp = compare_bundling_strategies(&profiles, costs)?;
 
     println!("=== Two-Good Commodity Bundling (Adams & Yellen 1976) ===");
     println!(
-        "Pure Components: profit = {:.0}, CS = {:.0}, DWL = {:.0}, menu = {:?}",
+        "Pure Components: profit = {}, CS = {}, DWL = {}, menu = {:?}",
         cmp.pure_components.profit,
         cmp.pure_components.consumer_surplus,
         cmp.pure_components.deadweight_loss,
         cmp.pure_components.menu
     );
     println!(
-        "Pure Bundling:   profit = {:.0}, CS = {:.0}, DWL = {:.0}, inclusion_ineff_w = {:.0}, menu = {:?}",
+        "Pure Bundling:   profit = {}, CS = {}, DWL = {}, inclusion_ineff_w = {}, menu = {:?}",
         cmp.pure_bundling.profit,
         cmp.pure_bundling.consumer_surplus,
         cmp.pure_bundling.deadweight_loss,
@@ -56,7 +57,7 @@ fn main() -> Result<(), marketing::Error> {
         cmp.pure_bundling.menu
     );
     println!(
-        "Mixed Bundling:  profit = {:.0}, CS = {:.0}, DWL = {:.0}, menu = {:?}",
+        "Mixed Bundling:  profit = {}, CS = {}, DWL = {}, menu = {:?}",
         cmp.mixed_bundling.profit,
         cmp.mixed_bundling.consumer_surplus,
         cmp.mixed_bundling.deadweight_loss,
@@ -77,10 +78,16 @@ fn main() -> Result<(), marketing::Error> {
         u_loss.acquisition_utility, u_loss.transaction_utility, u_loss.total_utility
     );
 
-    let savings = bundle_perceived_savings(95.0, &[60.0, 40.0], &[50.0, 45.0], 80.0, params)?;
+    let savings = bundle_perceived_savings(
+        111.625,
+        &[78.875, 41.375],
+        &[67.625, 47.625],
+        97.125,
+        params,
+    )?;
     println!("\n=== Bundle Perceived Savings ===");
     println!(
-        "Individual savings = {:.1} (TU = {:+.1}), additional bundle savings = {:.1} (TU = {:+.1}), total value = {:.1}",
+        "Individual savings = {} (TU = {:+}), additional bundle savings = {} (TU = {:+}), total value = {}",
         savings.individual_item_savings,
         savings.individual_transaction_utility,
         savings.additional_bundle_savings,

@@ -126,7 +126,7 @@ fn synthetic_subscriptions(cohort_start: i64, n_subscribers: usize) -> Vec<Subsc
         let mut end_day = None;
         while period <= 12 {
             if rng.uniform() < theta {
-                end_day = Some(cohort_start + period * 30 - 1);
+                end_day = Some(cohort_start + period * 30);
                 break;
             }
             period += 1;

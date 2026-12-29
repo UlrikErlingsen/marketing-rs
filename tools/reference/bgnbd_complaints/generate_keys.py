@@ -26,8 +26,8 @@
 Covers:
 1. Van Oest & Knox (2011) 10-parameter BG/NBD with same-day and lagged complaints
    (IJRM 28(1), 30-37; Erratum IJRM 28(3), 280).
-2. The 4-parameter MBG/NBD as this crate defines it (Batislam, Denizel & Filiztekin 2007 and
-   Wagner & Hoppe 2008 are cited as bibliographic references only; neither was opened).
+2. The 4-parameter MBG/NBD as this crate defines it (Batislam, Denizel & Filiztekin 2007;
+   conditional expected purchases as corrected by Wagner & Hoppe 2008, eq. (2), p. 225).
 
 Two routes, both in binary64 with Python's `math` module, are compared before emitting the
 fixture JSON:

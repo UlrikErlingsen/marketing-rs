@@ -11,7 +11,7 @@ Computes all quantities independently with NumPy and SciPy on synthetic datasets
 - Variance Inflation Factors diag(R_{XX}^{-1}).
 - Relative weights (Johnson 2000, not opened) as src/driver.rs defines them, via
   scipy.linalg.eigh symmetric square root.
-- Exact LMG / Shapley R^2 decomposition (Lindeman, Merenda, and Gold 1980, not opened;
+- Exact LMG / Shapley R^2 decomposition (Lindeman, Merenda, and Gold 1980;
   Groemping 2006)
   via the exact 2^p subset formula, cross-checked against exhaustive p! permutation averaging
   for every case with p <= 6.
@@ -180,7 +180,7 @@ def johnson_relative_weights(r_xx: np.ndarray, r_xy: np.ndarray) -> dict:
 
 
 def shapley_r_squared(r_xx: np.ndarray, r_xy: np.ndarray, verify_permutations: bool) -> dict:
-    """Exact LMG / Shapley R^2 decomposition (Lindeman, Merenda & Gold 1980, not opened; Groemping 2006)."""
+    """Exact LMG / Shapley R^2 decomposition (Lindeman, Merenda & Gold 1980; Groemping 2006)."""
     p = len(r_xy)
     r2_cache = np.zeros(1 << p, dtype=np.float64)
     for mask in range(1, 1 << p):

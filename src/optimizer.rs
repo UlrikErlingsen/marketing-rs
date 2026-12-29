@@ -88,11 +88,10 @@ fn power_of_two_floor(v: f64) -> f64 {
 /// when the two are equal it is that value itself. For unit weights this is the ordinary median, the middle value
 /// or the mean of the two middle values, and when every positive weight is the same it is computed as that
 /// ordinary median, with no sum of weights. Otherwise, before the sums every weight is divided by the largest power
-/// of two that
-/// is at most the largest weight, which is exact, so integer weights below 2^53 in total give exact cumulative
-/// sums: a weight of `w` then gives the median of `w` copies of weight one (the median only; a fit's sums still
-/// round differently), and multiplying every weight by a power
-/// of two changes nothing while no weight leaves the normal range.
+/// of two that is at most the largest weight, which is exact, so integer weights below 2^53 in total give exact
+/// cumulative sums: a weight of `w` then gives the median of `w` copies of weight one (the median only; a fit's sums
+/// still round differently), and multiplying every weight by a power of two changes nothing while no weight leaves
+/// the normal range. Other cumulative weights are rounded.
 pub(crate) fn weighted_median(values: &[(f64, f64)]) -> f64 {
     let positive: Vec<&(f64, f64)> = values.iter().filter(|v| v.1 > 0.).collect();
     // Equal weights, unit weights included: the ordinary median of the values, the middle value or the mean of
@@ -104,7 +103,7 @@ pub(crate) fn weighted_median(values: &[(f64, f64)]) -> f64 {
         return if n % 2 == 1 {
             v[n / 2]
         } else {
-            (v[n / 2 - 1] + v[n / 2]) / 2.
+            f64::midpoint(v[n / 2 - 1], v[n / 2])
         };
     }
     let largest = values.iter().map(|v| v.1).fold(0., f64::max);
@@ -133,7 +132,7 @@ pub(crate) fn weighted_median(values: &[(f64, f64)]) -> f64 {
     if lower == upper {
         lower
     } else {
-        (lower + upper) / 2.
+        f64::midpoint(lower, upper)
     }
 }
 
@@ -293,78 +292,6 @@ fn try_search<const N: usize, E>(
     Ok(best)
 }
 
-/// Inverse of the Hessian of `scale * objective` at `center`, from central
-/// differences of `objective` with step `1e-3` in every coordinate.
-///
-/// The Hessian of `objective` is factorised by its own Cholesky loop, not by
-/// `crate::cholesky`. A pivot `v` that is not finite, or whose product
-/// `v * scale` is at most `1e-8`, returns `None`, and so does a Hessian that is
-/// not positive definite in that sense. The inverse is formed column by column
-/// with two triangular solves, and each entry is divided by `scale` last. With
-/// `scale = 1` this is the inverse of the Hessian of `objective` itself. A
-/// weighted fit passes its objective on the scale of weights divided by the
-/// largest weight, and that largest weight as `scale`: multiplying every weight
-/// by a power of two then changes no pivot decision and divides every entry by
-/// that power exactly, as long as nothing overflows or becomes subnormal.
-pub(crate) fn covariance<const N: usize>(
-    center: [f64; N],
-    mut objective: impl FnMut([f64; N]) -> f64,
-    scale: f64,
-) -> Option<[[f64; N]; N]> {
-    let h = 1e-3;
-    let base = objective(center);
-    let mut matrix = [[0.; N]; N];
-    for i in 0..N {
-        let (mut plus, mut minus) = (center, center);
-        plus[i] += h;
-        minus[i] -= h;
-        matrix[i][i] = (objective(plus) - 2. * base + objective(minus)) / (h * h);
-        for j in 0..i {
-            let (mut pp, mut pm, mut mp, mut mm) = (center, center, center, center);
-            pp[i] += h;
-            pp[j] += h;
-            pm[i] += h;
-            pm[j] -= h;
-            mp[i] -= h;
-            mp[j] += h;
-            mm[i] -= h;
-            mm[j] -= h;
-            let v = (objective(pp) - objective(pm) - objective(mp) + objective(mm)) / (4. * h * h);
-            matrix[i][j] = v;
-            matrix[j][i] = v;
-        }
-    }
-    let mut lower = [[0.; N]; N];
-    for i in 0..N {
-        for j in 0..=i {
-            let v = matrix[i][j] - (0..j).map(|k| lower[i][k] * lower[j][k]).sum::<f64>();
-            if i == j {
-                if !v.is_finite() || v * scale <= 1e-8 {
-                    return None;
-                }
-                lower[i][j] = v.sqrt();
-            } else {
-                lower[i][j] = v / lower[j][j];
-            }
-        }
-    }
-    let mut columns = [[0.; N]; N];
-    for (col, column) in columns.iter_mut().enumerate() {
-        let (mut y, mut x) = ([0.; N], [0.; N]);
-        for i in 0..N {
-            y[i] = (f64::from(i == col) - (0..i).map(|k| lower[i][k] * y[k]).sum::<f64>())
-                / lower[i][i];
-        }
-        for i in (0..N).rev() {
-            x[i] = (y[i] - (i + 1..N).map(|k| lower[k][i] * x[k]).sum::<f64>()) / lower[i][i];
-        }
-        *column = x;
-    }
-    Some(std::array::from_fn(|i| {
-        std::array::from_fn(|j| columns[j][i] / scale)
-    }))
-}
-
 #[cfg(test)]
 mod tests {
     /// The ordinary median, as the BG/NBD fit computed it before weights entered its starting values.
@@ -412,6 +339,18 @@ mod tests {
     // Only weights that are equal by bits take the ordinary median. Here the first weight is one half unit in
     // the last place below 1: the total 2 - 2^-53 rounds to 2, the first value's cumulative weight stays below
     // the half, and the weighted median is the second value. The ordinary median would be 15.
+    #[test]
+    fn the_median_of_two_values_near_the_largest_number_is_finite() {
+        let mean = 1.25e308;
+        for pair in [
+            [(1e308, 1.), (1.5e308, 1.)],
+            [(1e308, 1.), (1.5e308, 1.)].map(|(v, w)| (v, w / 3.)),
+        ] {
+            assert_eq!(super::weighted_median(&pair), mean);
+        }
+        let split = [(1e308, 2.), (1.5e308, 1.), (1.6e308, 1.)];
+        assert_eq!(super::weighted_median(&split), mean);
+    }
     #[test]
     fn nearly_equal_weights_take_the_weighted_median() {
         assert_eq!(
@@ -477,88 +416,6 @@ mod tests {
             assert!(!solution.converged);
             assert!(!solution.cost.is_finite());
         }
-    }
-
-    // For a quadratic objective 0.5 z'Az the central differences equal A up to
-    // rounding, so the covariance is the inverse of A.
-    fn quadratic(a: [[f64; 2]; 2]) -> impl FnMut([f64; 2]) -> f64 {
-        move |z| 0.5 * (a[0][0] * z[0] * z[0] + 2. * a[0][1] * z[0] * z[1] + a[1][1] * z[1] * z[1])
-    }
-
-    #[test]
-    fn covariance_inverts_the_hessian_of_a_quadratic() {
-        let a = [[4., 1.], [1., 3.]];
-        let inverse = [[3. / 11., -1. / 11.], [-1. / 11., 4. / 11.]];
-        let c = super::covariance([0.25, -0.5], quadratic(a), 1.).unwrap();
-        for i in 0..2 {
-            for j in 0..2 {
-                assert!((c[i][j] - inverse[i][j]).abs() <= 1e-9, "{c:?}");
-            }
-        }
-    }
-
-    #[test]
-    fn covariance_refuses_a_pivot_at_or_below_the_threshold() {
-        // The second pivot of diag(1, s) is s; the threshold is 1e-8.
-        assert!(super::covariance([0., 0.], quadratic([[1., 0.], [0., 2e-8]]), 1.).is_some());
-        assert!(super::covariance([0., 0.], quadratic([[1., 0.], [0., 0.5e-8]]), 1.).is_none());
-        // The first pivot.
-        assert!(super::covariance([0., 0.], quadratic([[0.5e-8, 0.], [0., 1.]]), 1.).is_none());
-        // Not positive definite: the second pivot is 1 - 4 < 0.
-        assert!(super::covariance([0., 0.], quadratic([[1., 2.], [2., 1.]]), 1.).is_none());
-        // A pivot of exactly 1e-8 refuses and the next number above answers. The
-        // objective is 0 at the center and `x` one step away, so the pivot is
-        // (x + x) / (h * h) with h = 1e-3, as the routine computes it.
-        let h: f64 = 1e-3;
-        let pivot = |x: f64| (x - 2. * 0. + x) / (h * h);
-        let mut x = 0.5e-8 * (h * h);
-        while pivot(x) < 1e-8 {
-            x = f64::from_bits(x.to_bits() + 1);
-        }
-        while pivot(x) > 1e-8 {
-            x = f64::from_bits(x.to_bits() - 1);
-        }
-        assert_eq!(pivot(x), 1e-8);
-        let step = |x: f64| move |z: [f64; 1]| if z[0] == 0. { 0. } else { x };
-        assert!(super::covariance([0.], step(x), 1.).is_none());
-        let mut above = x;
-        while pivot(above) == 1e-8 {
-            above = f64::from_bits(above.to_bits() + 1);
-        }
-        assert!(super::covariance([0.], step(above), 1.).is_some());
-        // A nonfinite objective value.
-        assert!(
-            super::covariance(
-                [0., 0.],
-                |z: [f64; 2]| if z[0] > 0. { f64::INFINITY } else { 0. },
-                1.
-            )
-            .is_none()
-        );
-    }
-
-    // The scale multiplies the Hessian: the pivot test applies to `v * scale`
-    // and every entry is divided by the scale.
-    #[test]
-    fn covariance_applies_the_scale_to_the_pivot_test_and_the_entries() {
-        let a = [[4., 1.], [1., 3.]];
-        let unscaled = super::covariance([0.25, -0.5], quadratic(a), 1.).unwrap();
-        for scale in [0.75, 3., 1e300] {
-            let c = super::covariance([0.25, -0.5], quadratic(a), scale).unwrap();
-            for i in 0..2 {
-                for j in 0..2 {
-                    assert_eq!(c[i][j].to_bits(), (unscaled[i][j] / scale).to_bits());
-                }
-            }
-        }
-        // diag(1, 2e-8) answers at scale 1. Its second pivot times 0.25 is
-        // below 1e-8, and times 1e10 a pivot of 0.5e-8 is far above it.
-        let thin = quadratic([[1., 0.], [0., 2e-8]]);
-        assert!(super::covariance([0., 0.], thin, 0.25).is_none());
-        let thinner = quadratic([[1., 0.], [0., 0.5e-8]]);
-        assert!(super::covariance([0., 0.], thinner, 1e10).is_some());
-        // A pivot whose product with the scale overflows is not refused.
-        assert!(super::covariance([0., 0.], quadratic(a), f64::MAX).is_some());
     }
 
     #[test]

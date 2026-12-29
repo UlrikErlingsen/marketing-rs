@@ -343,9 +343,9 @@ fn serde_round_trip_pricing_conjoint_bass_reach_allocation_attribution() {
     );
 
     let bass_p = bass::BassParams {
-        p: 0.03,
-        q: 0.38,
-        m: 10_000.0,
+        p: 0.0467,
+        q: 0.4931,
+        m: 13_879.0,
     };
     let bass_p_rt = round_trip(&bass_p);
     assert_bits_eq(bass_p_rt.p, bass_p.p, "BassParams p");
@@ -441,9 +441,10 @@ fn serde_round_trip_experiment_funnel_targeting_recommend_driver_measure_cluster
         "KaplanMeierResult rmst(4.0)",
     );
 
+    // A cross-class tie gives half credit in one of the twelve pairs.
     let roc = targeting::auroc_and_gini(
-        &[0.1, 0.4, 0.35, 0.8, 0.9],
-        &[false, false, true, true, true],
+        &[0.583, 0.271, 0.842, 0.139, 0.583, 0.713, 0.327],
+        &[true, false, true, false, false, false, true],
     )
     .unwrap();
     let roc_rt = round_trip(&roc);
@@ -627,11 +628,11 @@ fn round_trip_bundling() {
     use marketing::bundling;
 
     let profiles = [
-        bundling::ReservationProfile::additive(10.0, 1.0),
-        bundling::ReservationProfile::additive(6.0, 6.0),
-        bundling::ReservationProfile::additive(1.0, 10.0),
+        bundling::ReservationProfile::additive(14.375, 1.125),
+        bundling::ReservationProfile::additive(8.625, 9.25),
+        bundling::ReservationProfile::additive(1.875, 13.375),
     ];
-    let costs = bundling::UnitCosts::additive(2.0, 2.0);
+    let costs = bundling::UnitCosts::additive(2.875, 3.125);
     let cmp = bundling::compare_bundling_strategies(&profiles, costs).unwrap();
     let cmp_rt = round_trip(&cmp);
     assert_bits_eq(
@@ -650,8 +651,14 @@ fn round_trip_bundling() {
         "TransactionUtilityResult total",
     );
 
-    let bd = bundling::bundle_perceived_savings(95.0, &[60.0, 40.0], &[50.0, 45.0], 80.0, params)
-        .unwrap();
+    let bd = bundling::bundle_perceived_savings(
+        111.625,
+        &[78.875, 41.375],
+        &[67.625, 47.625],
+        97.125,
+        params,
+    )
+    .unwrap();
     let bd_rt = round_trip(&bd);
     assert_bits_eq(
         bd_rt.total_perceived_value,

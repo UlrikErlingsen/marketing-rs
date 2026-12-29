@@ -446,4 +446,4 @@ fn covariance_key_is_unchanged() {
     assert!(files.contains_key("inputs.json") && files.contains_key("expected.json"));
 }
 const COVARIANCE_KEY_SEAL: &str =
-    "ee3c163341f805f7f3e4416f9cd1f26298b5b3b47fc405d81e4dc7fa6cbdf77c";
+    "c72964187207d63eb10d811552b02d8a0a82e2d4792a6276745322e03c07194d";

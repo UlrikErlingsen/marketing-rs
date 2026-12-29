@@ -45,15 +45,15 @@
 //! `Posterior::credible_interval` applies the same guard to the front factor of
 //! its tail evaluation.
 //!
-//! When the guard refuses, `Predictive::moments` still answers. Other outputs
-//! refuse when a result is not finite or falls outside its valid range, for
-//! example a variance that rounds to zero.
+//! When the guard refuses, `Predictive::moments` can still answer. Other outputs refuse when a
+//! result is not finite or falls outside its valid range, for example a variance that rounds to
+//! zero.
 //!
 //! For [`Posterior::credible_interval`], sample sizes with a uniform `Beta(1, 1)`
 //! prior meet this tail guard early at large counts: at 1,500,000 trials it answers
-//! at a 0.67% success rate and refuses at 20% or more; at 2,000,000 trials it refuses
-//! at 0.2% or more; from 3,000,000 trials it refuses at every tested rate. A refusal
-//! does not mean there is anything wrong with the data.
+//! at a 0.67% success rate and refuses at 20%; at 2,000,000 trials it refuses at 0.2%; from
+//! 3,000,000 trials it refuses at every tested rate. A refusal does not mean there is anything
+//! wrong with the data.
 //!
 //! # Sources
 //!
@@ -263,6 +263,9 @@ impl Posterior {
     }
     /// Central equal-tailed interval for the rate. Both tails must be supported.
     ///
+    /// Counts are whole numbers, so a 95% interval can miss the true rate a little more or less often than 5%: see
+    /// [How far to trust a small sample](crate#how-far-to-trust-a-small-sample).
+    ///
     /// # Errors
     ///
     /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `coverage`
@@ -395,7 +398,8 @@ impl Predictive {
     /// `successes > self.trials()`, and
     /// [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) if
     /// the worst-case rounding bound `32 * f64::EPSILON * (1 + scale)` exceeds `1e-8` or
-    /// the computed log mass is nonfinite or nonnegative.
+    /// the computed log mass is nonfinite or, with at least one trial, nonnegative. With no trials
+    /// it is 0.
     pub fn log_pmf(self, successes: u64) -> Result<f64, Error> {
         validate_counts(successes, self.trials)?;
         if self.trials == 0 {
@@ -629,7 +633,7 @@ fn gamma_over_factorial(shape: f64, count: u64) -> LogValue {
 // With `v = x / (2 + x)`, `ln((1 + v) / (1 - v)) - 2v / (1 - v)` expands to
 // `-2 * sum_{m >= 1} (v^(2m) + (2m / (2m + 1)) * v^(2m + 1))`, where every
 // term has the same sign for `x > 0`.
-fn ln1pm(x: f64) -> f64 {
+pub(crate) fn ln1pm(x: f64) -> f64 {
     if x.abs() <= 0.5 {
         let v = x / (2.0 + x);
         let v2 = v * v;

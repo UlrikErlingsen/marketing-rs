@@ -31,12 +31,12 @@ tolerances are 1e-10 to 1e-13. The CUPED variance ratio is checked against
 Usage:
     python3 tools/reference/experiment/generate_keys.py
 
-Writes tests/fixtures/experiment_keys.json with no machine-local paths or
-identifiers.
+Writes tests/fixtures/experiment_keys.json and its SHA-256 seal.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -829,11 +829,18 @@ def main() -> None:
     ]
 
     multiplicity_cases = [
-        ("unsorted_four", multiplicity_mp([0.04, 0.01, 0.03, 0.20])),
+        # Sorting moves all four entries. Holm and BH pool the middle ranks
+        # in opposite directions and must restore the input order.
+        ("unsorted_four", multiplicity_mp([0.0639, 0.1877, 0.0127, 0.0461])),
         ("single_value", multiplicity_mp([0.037])),
         ("ties_and_boundaries", multiplicity_mp([0.02, 0.0, 0.02, 1.0, 0.05, 0.02])),
         ("all_equal", multiplicity_mp([0.04, 0.04, 0.04, 0.04])),
-        ("non_monotone_raw", multiplicity_mp([0.001, 0.008, 0.039, 0.041, 0.042, 0.06, 0.074, 0.205, 0.212, 0.216])),
+        # The close pairs make both raw adjustments fall at ranks three,
+        # six and nine, exercising more than one monotonicity correction.
+        ("non_monotone_raw", multiplicity_mp([
+            0.0028, 0.0153, 0.0166, 0.0331, 0.0635,
+            0.0671, 0.1193, 0.1727, 0.1811, 0.2837,
+        ])),
         ("clamped_to_one", multiplicity_mp([0.3, 0.5, 0.8, 0.95])),
     ]
 
@@ -883,8 +890,15 @@ def main() -> None:
     }
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote {OUT_PATH.relative_to(ROOT)} cleanly.")
+    raw = (json.dumps(payload, indent=2) + "\n").encode("utf-8")
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    seal = {
+        "raw_sha256": hashlib.sha256(raw).hexdigest(),
+        "payload_sha256": hashlib.sha256(canonical).hexdigest(),
+    }
+    OUT_PATH.write_bytes(raw)
+    OUT_PATH.with_suffix(".seal.json").write_text(json.dumps(seal, indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote {OUT_PATH.relative_to(ROOT)} and its seal.")
 
 
 if __name__ == "__main__":

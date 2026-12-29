@@ -32,7 +32,7 @@ Sources:
   - L. S. Shapley (1953), "A Value for n-Person Games", in H. W. Kuhn and A. W. Tucker (eds.),
     Contributions to the Theory of Games, Vol. II, Annals of Mathematics Studies 28,
     Princeton University Press.
-  - E. Anderl, I. Becker, F. von Wangenheim, and J. H. Schumann (2016, not opened), "Mapping the customer
+  - E. Anderl, I. Becker, F. von Wangenheim, and J. H. Schumann (2016), "Mapping the customer
     journey: Lessons learned from graph-based online attribution modeling", International
     Journal of Research in Marketing 33(3), 457-474.
 
@@ -657,17 +657,21 @@ def build_rule_cases() -> list[dict]:
 def build_markov_cases() -> list[dict]:
     specs = [
         {
-            "name": "classic_three_channel_order1",
+            # Channel 2 can convert directly or lead through 0 or 1. Both
+            # outcomes occur on the same path, so removals must use transitions.
+            "name": "direct_and_assisted_conversions_order1",
             "n_channels": 3,
             "order": 1,
             "journeys": [
-                {"channels": [0, 1], "converted": True, "value": "100", "timestamps": None},
-                {"channels": [0, 2], "converted": True, "value": "150", "timestamps": None},
-                {"channels": [0, 1, 2], "converted": True, "value": "200", "timestamps": None},
-                {"channels": [1], "converted": True, "value": "50", "timestamps": None},
-                {"channels": [1, 2], "converted": False, "value": "0", "timestamps": None},
-                {"channels": [2], "converted": False, "value": "0", "timestamps": None},
-                {"channels": [0, 2], "converted": False, "value": "0", "timestamps": None},
+                {"channels": [2, 0, 1], "converted": True, "value": "137.25", "timestamps": None},
+                {"channels": [0, 1], "converted": True, "value": "89.375", "timestamps": None},
+                {"channels": [2], "converted": True, "value": "211.625", "timestamps": None},
+                {"channels": [2, 1], "converted": True, "value": "64.875", "timestamps": None},
+                {"channels": [0], "converted": True, "value": "153.125", "timestamps": None},
+                {"channels": [0, 1], "converted": False, "value": "0", "timestamps": None},
+                {"channels": [1], "converted": False, "value": "0", "timestamps": None},
+                {"channels": [2, 0], "converted": False, "value": "0", "timestamps": None},
+                {"channels": [2, 1], "converted": False, "value": "0", "timestamps": None},
             ],
         },
         {

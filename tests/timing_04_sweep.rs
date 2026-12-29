@@ -583,7 +583,8 @@ fn sweep_04_module_timings() {
             let alpha_e = (e % 10) as f64 * 0.5;
             (0..20).map(move |t| {
                 let x1 = (t as f64) * 0.2 + (e % 7) as f64;
-                let x2 = ((e + t) % 5) as f64;
+                // Its mean differs between the entities, as the comparison needs.
+                let x2 = ((e + t * t) % 5) as f64;
                 panel::PanelObservation {
                     entity_id: e,
                     y: alpha_e + 1.5 * x1 - 0.8 * x2 + 0.1 * ((e * t) % 11) as f64,

@@ -280,12 +280,11 @@ pub(crate) fn forecast(
     }
     // Below the normal range the probability keeps only an absolute accuracy; the product is then formed from the
     // logarithms, so that it keeps its relative accuracy where it is itself a normal number.
-    let expected_purchases =
-        if alive >= f64::MIN_POSITIVE || alive == 0. || expected_if_active == 0. {
-            alive * expected_if_active
-        } else {
-            (log_alive + expected_if_active.ln()).exp()
-        };
+    let expected_purchases = if alive >= f64::MIN_POSITIVE || expected_if_active == 0. {
+        alive * expected_if_active
+    } else {
+        (log_alive + expected_if_active.ln()).exp()
+    };
     Ok(Prediction {
         probability_active: alive,
         expected_if_active,

@@ -243,8 +243,8 @@ pub(crate) struct Wall {
 /// counted histories and `C` the same sum over the counted cancellations. It is strictly concave in `ln r`, so its
 /// maximiser is `r = D / M` and its maximum `D (ln D - 1 - ln alpha - ln M) - C`. Each logarithm is taken on its own,
 /// so that the mean stays finite where `alpha M` would fall below the normal range. With a counted cancellation at
-/// `t = 0` the likelihood rises without bound as `alpha` falls, and a point the fit keeps whose mean is not strictly
-/// above this one is not the highest point of its box ([`wall_wins`]).
+/// `t = 0` the likelihood rises without bound as `alpha` falls, so a point the fit keeps counts as a maximum only when
+/// its mean is strictly above this one ([`wall_wins`]).
 pub(crate) fn wall(
     histories: &[History],
     shares: &[f64],

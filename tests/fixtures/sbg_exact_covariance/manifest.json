@@ -1,0 +1,24 @@
+{
+  "licence": "The data in this folder were generated for this crate and are under MIT OR Apache-2.0.",
+  "generator": "tools/reference/sbg_exact_covariance/generate.py",
+  "generator_sha256": "25148c70a2b11e7181bcac142b8b54a72de093489e873ad1cb100bc6212438cd",
+  "mpmath": "1.4.1",
+  "files": {
+    "LICENSE-APACHE": {
+      "bytes": 9723,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    "LICENSE-MIT": {
+      "bytes": 1078,
+      "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+    },
+    "README.md": {
+      "bytes": 1270,
+      "sha256": "00fe54a30dc541d13a6696626674fecf2bf929b6721ce99b0d94c78cad507e8c"
+    },
+    "key.json": {
+      "bytes": 12937,
+      "sha256": "8c7b0b917e143a8f7dec9172d08de61b8fb969d92e381ca4f7959769ee7fe554"
+    }
+  }
+}

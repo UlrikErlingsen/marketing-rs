@@ -365,3 +365,165 @@ fn anova_and_did_refusals() {
         ErrorKind::NotIdentified
     );
 }
+
+/// Rows of stores in two periods. Each store is given as (treated, records before, records after).
+fn store_rows(stores: &[(bool, &[f64], &[f64])]) -> Vec<DidObservation> {
+    let mut rows = Vec::new();
+    for (id, &(treated, before, after)) in (0..).zip(stores) {
+        for (post, outcomes) in [(false, before), (true, after)] {
+            rows.extend(outcomes.iter().map(|&outcome| DidObservation {
+                outcome,
+                treated,
+                post,
+                cluster_id: Some(id),
+            }));
+        }
+    }
+    rows
+}
+
+/// One store in an arm adds up to zero around its own means, so its arm would add nothing to the variance. Five
+/// other stores with real changes do not replace the missing one, in either arm.
+#[test]
+fn one_cluster_in_an_arm_has_no_clustered_error() {
+    let changes = [-10.0, -1.0, 0.0, 0.0, 1.0, 10.0];
+    for alone in 0..6 {
+        for treated_alone in [true, false] {
+            let records: Vec<_> = (changes.iter())
+                .map(|d| ([99.0, 101.0], [99.0 + d, 101.0 + d]))
+                .collect();
+            let stores: Vec<_> = (records.iter().enumerate())
+                .map(|(i, (before, after))| {
+                    ((i == alone) == treated_alone, &before[..], &after[..])
+                })
+                .collect();
+            let mut rows = store_rows(&stores);
+            let e = difference_in_differences(&rows, DidSeMethod::ClusterCr1, 0.95).unwrap_err();
+            assert_eq!(e.kind(), ErrorKind::NotIdentified);
+            assert!(e.to_string().contains("clusters in each arm"), "{e}");
+            // A second store in the arm is enough for an answer.
+            rows.extend(
+                store_rows(&[(treated_alone, &[98.0, 101.0], &[97.0, 104.0])])
+                    .into_iter()
+                    .map(|row| DidObservation {
+                        cluster_id: Some(99),
+                        ..row
+                    }),
+            );
+            assert!(difference_in_differences(&rows, DidSeMethod::ClusterCr1, 0.95).is_ok());
+        }
+    }
+}
+
+/// Three stores in each arm, and one arm has rows of a single store in one period. Its residuals add up to zero in that
+/// cell, which then adds nothing to the variance. 0.4.1 answered.
+#[test]
+fn one_cluster_in_a_period_has_no_clustered_error() {
+    let records = [
+        ([99.0, 101.0], [98.0, 105.0]),
+        ([90.0, 97.0], [94.0, 96.0]),
+        ([110.0, 104.0], [107.0, 108.0]),
+        ([95.0, 99.0], [101.0, 106.0]),
+        ([103.0, 100.0], [102.0, 111.0]),
+        ([92.0, 98.0], [99.0, 97.0]),
+    ];
+    let stores: Vec<_> = (records.iter().enumerate())
+        .map(|(i, (before, after))| (i >= 3, &before[..], &after[..]))
+        .collect();
+    let all = store_rows(&stores);
+    let answer = |rows: &[DidObservation], method| difference_in_differences(rows, method, 0.95);
+    assert!(answer(&all, DidSeMethod::ClusterCr1).is_ok());
+    for (treated, post) in [(false, false), (false, true), (true, false), (true, true)] {
+        let first = if treated { 3 } else { 0 };
+        let without = |gone: &[u64]| -> Vec<DidObservation> {
+            (all.iter().copied())
+                .filter(|r| r.post != post || !gone.contains(&r.cluster_id.unwrap()))
+                .collect()
+        };
+        let one = without(&[first + 1, first + 2]);
+        let e = answer(&one, DidSeMethod::ClusterCr1).unwrap_err();
+        assert_eq!(e.kind(), ErrorKind::NotIdentified, "{treated} {post}");
+        assert!(e.to_string().contains("in each period"), "{e}");
+        // Rows that count as units of their own still get an answer.
+        assert!(answer(&one, DidSeMethod::Hc2).is_ok());
+        assert!(answer(&one, DidSeMethod::Hc3).is_ok());
+        // Two stores in every arm and period are enough, also when they are not the same two.
+        assert!(answer(&without(&[first]), DidSeMethod::ClusterCr1).is_ok());
+    }
+}
+
+/// A region with treated and control rows counts in both arms.
+#[test]
+fn a_cluster_counts_in_each_arm_where_it_has_rows() {
+    let region = |id: u64, treated: bool, shift: f64| {
+        store_rows(&[(treated, &[10.0, 12.0], &[11.0 + shift, 14.0 - shift / 3.0])])
+            .into_iter()
+            .map(move |row| DidObservation {
+                cluster_id: Some(id),
+                ..row
+            })
+    };
+    let mut rows: Vec<_> = region(1, false, 0.0).chain(region(1, true, 2.0)).collect();
+    rows.extend(region(2, false, 1.0));
+    let refused = difference_in_differences(&rows, DidSeMethod::ClusterCr1, 0.95).unwrap_err();
+    assert_eq!(refused.kind(), ErrorKind::NotIdentified);
+    rows.extend(region(2, true, 5.0));
+    let r = difference_in_differences(&rows, DidSeMethod::ClusterCr1, 0.95).unwrap();
+    assert_eq!(r.num_clusters, Some(2));
+}
+
+/// The shares in the text: stores without any effect, each with its own level, its own change and four records in
+/// each period. Clustered errors reach their level with many stores in both arms only. HC2 takes every record for an
+/// independent one, so it is far off in both directions.
+#[test]
+fn few_clusters_and_repeated_records_miss_the_level() {
+    let mut state = 11_u64;
+    let mut normal = || {
+        let mut uniform = || {
+            state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
+            let mut z = state;
+            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+            (((z ^ (z >> 31)) >> 11) as f64 + 0.5) / (1_u64 << 53) as f64
+        };
+        (-2.0 * uniform().ln()).sqrt() * (std::f64::consts::TAU * uniform()).cos()
+    };
+    let samples = 1000;
+    // Treated stores, all stores, spread of the levels, method, and the share with p < 0.05 in percent.
+    for (treated, stores, level, method, percent) in [
+        (2, 20, 5.0, DidSeMethod::ClusterCr1, 25.0),
+        (3, 20, 5.0, DidSeMethod::ClusterCr1, 15.0),
+        (5, 20, 5.0, DidSeMethod::ClusterCr1, 8.5),
+        (10, 20, 5.0, DidSeMethod::ClusterCr1, 5.5),
+        (3, 6, 5.0, DidSeMethod::ClusterCr1, 7.5),
+        (10, 20, 5.0, DidSeMethod::Hc2, 0.0),
+        (10, 20, 0.0, DidSeMethod::Hc2, 28.0),
+    ] {
+        let mut below = 0;
+        for _ in 0..samples {
+            let mut rows = Vec::new();
+            for id in 0..stores {
+                let (base, change) = (100.0 + level * normal(), normal());
+                for post in [false, true] {
+                    for _ in 0..4 {
+                        rows.push(DidObservation {
+                            outcome: base + if post { change } else { 0.0 } + 0.5 * normal(),
+                            treated: id < treated,
+                            post,
+                            cluster_id: Some(id),
+                        });
+                    }
+                }
+            }
+            let r = difference_in_differences(&rows, method, 0.95).unwrap();
+            below += u32::from(r.p_value < 0.05);
+        }
+        let share = f64::from(below) / 10.0;
+        // Four standard errors of the simulation, and half a point.
+        let room = 0.5 + 4.0 * (percent * (100.0 - percent) / f64::from(samples)).sqrt();
+        assert!(
+            (share - percent).abs() < room,
+            "{treated} of {stores}, {method:?}: {share}"
+        );
+    }
+}

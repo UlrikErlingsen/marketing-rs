@@ -23,6 +23,12 @@
 //!     adjustment `Y_cuped = Y - theta * (X - mean(X))` using pooled
 //!     `theta = Cov(Y, X) / Var(X)`, reporting both the variance-reduction
 //!     factor `1 - rho^2` and Welch inference on the adjusted metric.
+//!     CUPED and Lin ANCOVA recheck nearly constant adjusted outcomes by
+//!     multiplying out the slope denominator before subtracting. A small
+//!     spread in the stored observations counts, unless rounding explains it
+//!     (see "When an error is zero"). If products in this check
+//!     fall below `1e-290` after scaling each column by a power of two,
+//!     the test can return `InsufficientPrecision`.
 //!   - [`lin_ancova_test`]: Lin (2013) interacted OLS ANCOVA
 //!     `Y = alpha + tau * T + beta * (X - mean(X)) + gamma * T * (X - mean(X)) + eps`
 //!     with MacKinnon and White (1985) HC2 or HC3 heteroskedasticity-robust
@@ -56,6 +62,50 @@
 //!     Two-sample normal-approximation sample size and inverse minimum
 //!     detectable effect for continuous metrics (this crate's formula; Cohen 1988, not
 //!     opened, is cited as background).
+//! - **Other designs, each with its sources on its own page:**
+//!   - [`incremental_roas`]: return on ad spend from an experiment.
+//!   - [`switchback_zero_carryover`]: one unit that switches between treatment and control over time.
+//!   - [`lee_bounds`]: bounds when treatment changes who is observed.
+//!   - [`callaway_santanna_att`] and [`sun_abraham_event_study`]: treatment that starts at different times.
+//!   - [`msprt_normal_trajectory`], [`msprt_two_sample_trajectory`], [`normal_mixture_confidence_sequence`] and
+//!     [`bounded_confidence_sequence`]: experiments that are read while they run.
+//!
+//! # When an error is zero
+//!
+//! [`lin_ancova_test`], [`cuped_test`] and [`difference_in_differences`] with clusters combine numbers
+//! before they know whether there is any error to test against. When that error is zero they refuse with
+//! `NotIdentified`. They ask this of the numbers as typed. For calculated numbers an error that rounding
+//! explains counts as zero, however small it is. Everything they report follows the stored numbers, so an
+//! error that comes out as zero from the stored numbers is refused too.
+//!
+//! The first two ask the same of the covariate before they calculate a slope: a covariate that varies by
+//! rounding alone has none. A discount of 1.50 in every row, calculated as list price less sale price, is
+//! the same in every row. [`cuped_test`] then gives the answer without the covariate, and
+//! [`lin_ancova_test`] refuses.
+//!
+//! - **Typed numbers decide exactly.** Numbers count as typed when one power of ten makes all of them
+//!   whole and a step of the last decimal is at least four last digits of the largest, or 1,000 with
+//!   more than six decimals. Whole numbers count up to `2^53`. No tolerance takes part, so one unit
+//!   among millions is a real error. So `Y = X + 0.1` typed in tenths is refused just like
+//!   `Y = 10 X + 1` in whole numbers.
+//! - **Calculated numbers**, such as thirds, a price times 1.1 or `total - 1000`: rounding explains
+//!   what is left when it is no more than four last digits of the numbers. When all numbers of a column
+//!   are multiples of one coarser binary step, that step takes the place of the last digit. A real
+//!   difference as small as that is refused too. A covariate is constant by the rule of the
+//!   regressions, when all its values lie within `1e-12` of the largest one: see
+//!   [Predictor precision](crate::panel#predictor-precision).
+//! - **Known limits.** Numbers in single precision, and a calculated column that lost digits in a step
+//!   its stored numbers no longer show, such as `(total - 1000) * rate`, can still be answered with an
+//!   error of rounding, and single precision can hide a real difference of a few of its last digits.
+//!   A fixed amount far below the numbers it was calculated from, such as 2.00 off prices near 10,000,
+//!   can still get a slope. Round such numbers to the decimals that were meant.
+//!
+//! The outcomes of one arm follow the rule of the covariate in every test that works out their spread:
+//! [`welch_t_test`], [`anova_one_way`], [`welch_anova`], [`cuped_test`], [`lin_ancova_test`],
+//! [`difference_in_differences`] and [`callaway_santanna_att`]. Typed numbers that differ are a real
+//! difference. Calculated ones that rounding explains are one value, so arms of a calculated 1.50 and 2.50
+//! get the refusal of the typed ones. Numbers that are all above `2^53` in magnitude have no decimals. They
+//! stay as stored, and any difference between them counts.
 //!
 //! # Sources and conventions
 //!
@@ -104,8 +154,11 @@
 //!   covariance matrix estimators with improved finite sample properties",
 //!   *Journal of Econometrics* 29(3), 305-325,
 //!   <https://doi.org/10.1016/0304-4076(85)90158-7> (HC2 `1 / (1 - h_i)`).
-//! - Davidson, R. and MacKinnon, J. G. (1993, not opened), *Estimation and Inference in
-//!   Econometrics*, Oxford University Press.
+//! - Davidson, R. and MacKinnon, J. G. (1993), *Estimation and Inference in Econometrics*,
+//!   Oxford University Press, Section 16.3, p. 554, eq. (16.16) (HC3 `1 / (1 - h_i)^2`, an
+//!   approximation to the jackknife). Read in the authors' corrected PDF of September 2021,
+//!   <https://econ.queensu.ca/pub/dm-book/EIE-davidson-mackinnon-2021.pdf>, which keeps the page
+//!   numbers of the printed book.
 //! - Bertrand, M., Duflo, E., and Mullainathan, S. (2004), "How Much Should We
 //!   Trust Differences-in-Differences Estimates?", *Quarterly Journal of
 //!   Economics* 119(1), 249-275, <https://doi.org/10.1162/003355304772839588>.
@@ -142,7 +195,10 @@
 //! - In [`difference_in_differences`], each of the four `(treated, post)` cells
 //!   must contain at least 2 observations. Under [`DidSeMethod::ClusterCr1`],
 //!   every observation must provide a `cluster_id` with at least 2 distinct
-//!   clusters, and inference uses `df = num_clusters - 1`.
+//!   clusters in each cell, and inference uses `df = num_clusters - 1`. With few clusters in an arm
+//!   the clustered error can be too small: with 2 treated stores among 20 and no effect, 25% of
+//!   simulated samples have a p-value below 0.05. HC2 and HC3 take each row for an independent one,
+//!   also two rows of one store.
 //!
 //! ```
 //! use marketing::experiment::{
@@ -193,8 +249,37 @@
 // SOFTWARE.
 
 use crate::Error;
+mod adjustment;
+pub(crate) mod typed;
+use crate::bgbb::dd::{self, Dd};
+use crate::close_fit::add_up_to_one;
+use crate::exact_sum::{
+    CountedSum, ExactSum, exact_change_diff, exact_mean_diff, storage_rounding, whole_number,
+};
+use crate::products::{RowSum, row_sum};
+use adjustment::{Adjustment, Cells, weight_is_zero};
 use std::collections::BTreeMap;
 use std::f64::consts::{FRAC_1_SQRT_2, FRAC_2_SQRT_PI, PI};
+use typed::{
+    allowance, does_not_vary, leveled, one_allowance, own_allowance, shared_rounding, whole_steps,
+};
+
+mod sequential;
+pub use sequential::{
+    BoundedCsInput, ConfidenceSequenceResult, ConfidenceSequenceStep, MAX_SEQUENTIAL_STEPS,
+    MsprtNormalStepInput, MsprtNormalTrajectoryInput, MsprtStepResult, MsprtTrajectory,
+    MsprtTrajectoryStep, MsprtTwoSampleInput, NormalMixtureCsInput, OptimalRhoInput,
+    bounded_confidence_sequence, msprt_normal_step, msprt_normal_trajectory,
+    msprt_two_sample_trajectory, normal_mixture_confidence_sequence, optimal_normal_mixture_rho,
+};
+
+mod staggered;
+pub use staggered::{
+    CalendarTimeAtt, CallawaySantAnnaResult, CohortAggregateAtt, EventTimeAtt, GroupTimeAtt,
+    MAX_STAGGERED_CELL_WORK, MAX_STAGGERED_CELLS, MAX_STAGGERED_OBSERVATIONS,
+    StaggeredControlGroup, StaggeredObservation, SunAbrahamCohortEffect, SunAbrahamControl,
+    SunAbrahamEventTimeEffect, SunAbrahamResult, callaway_santanna_att, sun_abraham_event_study,
+};
 
 /// Result of [`wilson_interval`]: Wilson (1927) score confidence interval for
 /// a single binomial proportion.
@@ -236,7 +321,7 @@ pub struct TwoProportionTest {
     pub pooled_rate: f64,
     /// Pooled null standard error `sqrt(p_pool * (1 - p_pool) * (1/n1 + 1/n2))`.
     pub pooled_se: f64,
-    /// Two-sample pooled z-test statistic `(p2 - p1) / pooled_se`.
+    /// Two-sample pooled z-test statistic `(p2 - p1) / pooled_se`, or 0 when `pooled_se` is zero.
     pub z_statistic: f64,
     /// Two-sided p-value of the pooled z-test.
     pub p_value: f64,
@@ -244,7 +329,8 @@ pub struct TwoProportionTest {
     pub chi_square_statistic: f64,
     /// Upper-tail p-value of the Pearson chi-square statistic (`df = 1`).
     pub chi_square_p_value: f64,
-    /// Log-likelihood ratio G-test statistic (`2 * sum O * ln(O / E)`, `df = 1`).
+    /// Log-likelihood ratio G-test statistic (`2 * sum O * ln(O / E)` over the cells with `O > 0`,
+    /// `df = 1`).
     pub g_statistic: f64,
     /// Upper-tail p-value of the G-test statistic (`df = 1`).
     pub g_p_value: f64,
@@ -367,7 +453,7 @@ pub enum RobustSe {
     /// MacKinnon and White (1985) HC2 estimator, weighting each squared
     /// residual by `1 / (1 - h_i)`.
     Hc2,
-    /// Approximate jackknife HC3 estimator,
+    /// Approximate jackknife HC3 estimator (Davidson and MacKinnon 1993, p. 554, eq. 16.16),
     /// weighting each squared residual by `1 / (1 - h_i)^2`.
     Hc3,
 }
@@ -434,6 +520,9 @@ pub struct SampleSize {
 ///
 /// Handles boundary counts (`successes == 0` and `successes == trials`) and
 /// large `u64` counts cleanly without catastrophic cancellation.
+///
+/// Counts are whole numbers, so a 95% interval can miss the true share a little more or less often than 5%: see
+/// [How far to trust a small sample](crate#how-far-to-trust-a-small-sample).
 ///
 /// # Errors
 ///
@@ -548,8 +637,15 @@ fn wilson_interval_with_deltas(
 ///
 /// The Newcombe (1998, not opened) interval is clipped to `[-1, 1]`.
 /// Very narrow intervals can round to a single value.
-/// When both arms have `0%` or both have `100%` conversions, the test
-/// statistics are `0.0` and their p-values are `1.0`.
+/// When both arms have `0%` or both have `100%` conversions, `pooled_se` and the test
+/// statistics are `0.0` and the p-values are `1.0`. This does not show that the rates are
+/// equal: the interval, which does not use `pooled_se`, says how far apart they can be.
+///
+/// All three p-values need several conversions in each arm. With 1% in both and arms of 100 and 10,
+/// `p_value` is below 0.05 in 7 of 100 samples and `g_p_value` in 4. With 2% and arms of 1,000 and 100
+/// it is 4 and 9. With 5% in both and equal arms of 30, `g_p_value` is below 0.05 in 8 of 100: see
+/// [How far to trust a small sample](crate#how-far-to-trust-a-small-sample). Several rows of one person do not count
+/// as several people: see [Rows that belong together](crate#rows-that-belong-together).
 ///
 /// # Errors
 ///
@@ -717,9 +813,17 @@ fn g_cell_term(obs: u64, expected: f64, diff: f64) -> f64 {
 /// mismatch (SRM) across two or more experiment arms (Pearson 1900; Fabijan
 /// et al. 2019).
 ///
+/// The sums of the expected shares and of the contributions to the statistic keep rounding remainders.
+///
 /// The entries of `expected_shares` must be strictly positive and sum to `1.0`
 /// within `1e-6` (they are normalized by their sum so repeating decimals such
 /// as `[1.0 / 3.0; 3]` incur no drift).
+///
+/// The p-value needs several expected customers in every arm. With a planned split of 99 to 1 and no
+/// mismatch it is below 0.05 in 10 of 100 samples of 10 customers, 8 of 100 customers and 4 of 500: see
+/// [How far to trust a small sample](crate#how-far-to-trust-a-small-sample).
+///
+/// See [Rows that belong together](crate#rows-that-belong-together).
 ///
 /// # Errors
 ///
@@ -766,16 +870,17 @@ pub fn sample_ratio_mismatch(
         ));
     }
 
-    let mut share_sum = 0.0;
+    let mut share_sum = RowSum::default();
     for &s in expected_shares {
         if !s.is_finite() || s <= 0.0 {
             return Err(Error::invalid(
                 "All expected shares must be finite and strictly positive.",
             ));
         }
-        share_sum += s;
+        share_sum.add(s);
     }
-    if !share_sum.is_finite() || (share_sum - 1.0).abs() > 1e-6 {
+    let share_sum = share_sum.total();
+    if !add_up_to_one(expected_shares, 1e-6) {
         return Err(Error::invalid("Expected shares must sum to 1.0."));
     }
 
@@ -790,18 +895,19 @@ pub fn sample_ratio_mismatch(
     let total_f = total as f64;
     let mut observed_shares = Vec::with_capacity(observed.len());
     let mut expected_counts = Vec::with_capacity(observed.len());
-    let mut statistic = 0.0;
+    let mut statistic = RowSum::default();
 
     for (&obs, &share) in observed.iter().zip(expected_shares.iter()) {
         let norm_share = share / share_sum;
         let obs_f = obs as f64;
         let exp_f = total_f * norm_share;
         let diff = obs_f - exp_f;
-        statistic += (diff * diff) / exp_f;
+        statistic.add((diff * diff) / exp_f);
         observed_shares.push(obs_f / total_f);
         expected_counts.push(exp_f);
     }
 
+    let statistic = statistic.total();
     if !statistic.is_finite() {
         return Err(Error::out_of_range(
             "Chi-square statistic overflowed binary64.",
@@ -829,9 +935,18 @@ pub fn sample_ratio_mismatch(
 /// freedom, Student-t two-sided p-value, and two-sided confidence
 /// interval.
 ///
+/// Each sample mean comes from the exact sum. Equal amounts in a different order
+/// give a difference of zero. The variance uses the low part of the mean as well.
+///
 /// One group may have zero sample variance as long as the other group has
 /// positive sample variance (in which case `df` reduces cleanly to
 /// `n_nonzero - 1`).
+///
+/// Few customers in one arm and many in the other are a risk when a few customers buy most. Without any
+/// effect the p-value was below 0.05 in 17 of 100 simulated samples of such spending with arms of 100
+/// and 10, and in 2 with arms of 10 and 10: see
+/// [How far to trust a small sample](crate#how-far-to-trust-a-small-sample). Every row counts as
+/// another customer: see [Rows that belong together](crate#rows-that-belong-together).
 ///
 /// # Errors
 ///
@@ -873,9 +988,26 @@ pub fn welch_t_test(
 
     let (control_mean, _, control_variance, c_err) = mean_ss_and_variance(control)?;
     let (treatment_mean, _, treatment_variance, t_err) = mean_ss_and_variance(treatment)?;
+    welch_from_moments(
+        [control.len(), treatment.len()],
+        [control_mean, treatment_mean],
+        [control_variance, treatment_variance],
+        (treatment_mean - control_mean) + (t_err - c_err),
+        confidence,
+    )
+}
 
-    let n_c = control.len() as f64;
-    let n_t = treatment.len() as f64;
+/// Welch's test from the sizes, means and variances of the control and the treatment group and the
+/// difference of the means, which can be known better than the means themselves.
+fn welch_from_moments(
+    [control_n, treatment_n]: [usize; 2],
+    [control_mean, treatment_mean]: [f64; 2],
+    [control_variance, treatment_variance]: [f64; 2],
+    difference: f64,
+    confidence: f64,
+) -> Result<WelchTTest, Error> {
+    let n_c = control_n as f64;
+    let n_t = treatment_n as f64;
     let se_c_sq = control_variance / n_c;
     let se_t_sq = treatment_variance / n_t;
     let se_sq = se_c_sq + se_t_sq;
@@ -886,7 +1018,7 @@ pub fn welch_t_test(
     }
     if se_sq == 0.0 {
         return Err(Error::not_identified(
-            "Welch t-test requires positive variance in at least one group.",
+            "Welch t-test requires values that vary by more than rounding in at least one group.",
         ));
     }
 
@@ -901,7 +1033,6 @@ pub fn welch_t_test(
         ));
     }
 
-    let difference = (treatment_mean - control_mean) + (t_err - c_err);
     let standard_error = se_sq.sqrt();
     let t_statistic = difference / standard_error;
     if !difference.is_finite() || !t_statistic.is_finite() {
@@ -926,8 +1057,8 @@ pub fn welch_t_test(
         treatment_mean,
         control_variance,
         treatment_variance,
-        control_n: control.len(),
-        treatment_n: treatment.len(),
+        control_n,
+        treatment_n,
         difference,
         standard_error,
         t_statistic,
@@ -943,6 +1074,8 @@ pub fn welch_t_test(
 /// reduction (Deng, Xu, Kohavi, and Walker 2013) followed by Welch's t-test on
 /// the adjusted metric.
 ///
+/// The variance calculation keeps the rounding remainders when adding squared residuals.
+///
 /// Computes the pooled covariate coefficient `theta = Cov(Y, X) / Var(X)` over
 /// the combined control and treatment sample, forms
 /// `Y_cuped = Y - theta * (X - mean(X))`, and runs [`welch_t_test`] on
@@ -950,9 +1083,12 @@ pub fn welch_t_test(
 /// sample variance satisfies the following identity in real arithmetic
 /// `Var(Y_cuped) / Var(Y) = 1 - rho^2`.
 ///
-/// When the pre-experiment covariate `X` is constant (`Var(X) == 0`), the
-/// routine falls back cleanly to `theta = 0.0`, `correlation = 0.0`,
-/// `variance_reduction_ratio = 1.0`, and the unadjusted Welch t-test.
+/// When the pre-experiment covariate `X` is constant (`Var(X) == 0`) or varies
+/// by rounding alone, the routine falls back cleanly to `theta = 0.0`,
+/// `correlation = 0.0`, `variance_reduction_ratio = 1.0`, and the unadjusted
+/// Welch t-test.
+///
+/// Every row counts as independent: see [Rows that belong together](crate#rows-that-belong-together).
 ///
 /// # Errors
 ///
@@ -962,7 +1098,12 @@ pub fn welch_t_test(
 ///   `(y, x)` lengths within either arm, fewer than 2 observations in either
 ///   arm, any non-finite value, or `confidence` outside `(0, 1)`.
 /// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified): both arms
-///   have zero sample variance after CUPED adjustment.
+///   have zero sample variance after CUPED adjustment. In each arm this requires
+///   `(y_i - y_j) S_xx = (x_i - x_j) S_xy` for every pair, using pooled centered
+///   sums of products. It is asked of the numbers as typed, and rounding in calculated numbers is
+///   allowed for: see [When an error is zero](crate::experiment#when-an-error-is-zero).
+///   For constant X the rule of [`welch_t_test`] applies, where the outcomes of
+///   an arm that vary by rounding alone are one value.
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange): intermediate
 ///   statistics overflow binary64.
 /// - [`ErrorKind::NotConvergent`](crate::ErrorKind::NotConvergent): the
@@ -1008,26 +1149,25 @@ pub fn cuped_test(
         return Err(Error::invalid("All covariate values must be finite."));
     }
 
+    let stored = [[control_y, treatment_y], [control_x, treatment_x]];
+    let [y, x] = stored.map(leveled);
+    let [control_y, treatment_y] = y.each_ref().map(|arm| &arm[..]);
+    let [control_x, treatment_x] = x.each_ref().map(|arm| &arm[..]);
+
     let n_c = control_y.len();
     let n_t = treatment_y.len();
     let n_total = (n_c + n_t) as f64;
 
-    let mean_cy = compensated_mean(control_y)?;
-    let mean_ty = compensated_mean(treatment_y)?;
-    let unadjusted_difference = mean_ty - mean_cy;
-    if !unadjusted_difference.is_finite() {
-        return Err(Error::out_of_range(
-            "Unadjusted mean difference overflowed binary64.",
-        ));
-    }
+    let unadjusted_difference = exact_mean_diff(
+        treatment_y,
+        control_y,
+        "Unadjusted mean difference overflowed binary64.",
+    )?;
 
     let x_bar = compensated_mean_two(control_x, treatment_x)?;
     let y_bar = compensated_mean_two(control_y, treatment_y)?;
 
-    let x_const = control_x
-        .iter()
-        .chain(treatment_x.iter())
-        .all(|&v| v == control_x[0]);
+    let x_const = does_not_vary([control_x, treatment_x]);
     let y_const = control_y
         .iter()
         .chain(treatment_y.iter())
@@ -1066,20 +1206,42 @@ pub fn cuped_test(
     let scale_x = 2.0_f64.powi(shift_x);
     let scale_y = 2.0_f64.powi(shift_y);
 
-    let mut su_xx = 0.0;
-    let mut su_yy = 0.0;
-    let mut su_xy = 0.0;
-    for (&y, &x) in control_y
-        .iter()
-        .zip(control_x.iter())
-        .chain(treatment_y.iter().zip(treatment_x.iter()))
-    {
-        let dx = if x_const { 0.0 } else { (x - x_bar) * scale_x };
-        let dy = if y_const { 0.0 } else { (y - y_bar) * scale_y };
-        su_xx += dx * dx;
-        su_yy += dy * dy;
-        su_xy += dx * dy;
-    }
+    // Distances from the pooled means with about 32 digits, in units near the largest of each.
+    // Outcomes that are a multiple of the covariate then leave zero after the adjustment, and not
+    // the rounding of the two means and of theta.
+    let pooled = |parts: [&[f64]; 2], is_const: bool, scale: f64| -> Vec<Dd> {
+        let first = parts[0][0];
+        let mut steps: Vec<Dd> = parts
+            .into_iter()
+            .flatten()
+            .map(|&v| {
+                if is_const {
+                    return dd::ZERO;
+                }
+                let step = dd::two_diff(v, first);
+                Dd {
+                    hi: step.hi * scale,
+                    lo: step.lo * scale,
+                }
+            })
+            .collect();
+        let sum = steps.iter().fold(dd::ZERO, |sum, &d| dd::add(sum, d));
+        let mean = dd::div(sum, Dd::from_f64(n_total));
+        for d in &mut steps {
+            *d = dd::sub(*d, mean);
+        }
+        steps
+    };
+    let dx = pooled([control_x, treatment_x], x_const, scale_x);
+    let dy = pooled([control_y, treatment_y], y_const, scale_y);
+    let products = |a: &[Dd], b: &[Dd]| {
+        a.iter()
+            .zip(b)
+            .fold(dd::ZERO, |sum, (&a, &b)| dd::add(sum, dd::mul(a, b)))
+    };
+    let su_xx = products(&dx, &dx);
+    let su_yy = products(&dy, &dy).hi;
+    let su_xy = products(&dx, &dy);
 
     let inv_scale_y = 2.0_f64.powi(-shift_y);
     let unadjusted_variance = if y_const || su_yy == 0.0 {
@@ -1092,73 +1254,129 @@ pub fn cuped_test(
             "Pooled covariance sums overflowed binary64.",
         ));
     }
-    let (theta, correlation) = if x_const || y_const || su_xx == 0.0 || su_yy == 0.0 {
-        (0.0, 0.0)
-    } else {
-        let exp_diff = shift_x - shift_y;
-        let half = exp_diff / 2;
-        let th = ((su_xy / su_xx) * 2.0_f64.powi(half)) * 2.0_f64.powi(exp_diff - half);
-        let rho = ((su_xy / su_xx.sqrt()) / su_yy.sqrt()).clamp(-1.0, 1.0);
-        if !th.is_finite() || !rho.is_finite() {
-            return Err(Error::out_of_range(
-                "CUPED adjustment parameter overflowed binary64.",
-            ));
-        }
-        (th, rho)
-    };
+    let (scaled_theta, theta, correlation) =
+        if x_const || y_const || su_xx.hi == 0.0 || su_yy == 0.0 {
+            (dd::ZERO, 0.0, 0.0)
+        } else {
+            let exp_diff = shift_x - shift_y;
+            let half = exp_diff / 2;
+            let ratio = dd::div(su_xy, su_xx);
+            let th = (ratio.hi * 2.0_f64.powi(half)) * 2.0_f64.powi(exp_diff - half);
+            let rho = ((su_xy.hi / su_xx.hi.sqrt()) / su_yy.sqrt()).clamp(-1.0, 1.0);
+            if !th.is_finite() || !rho.is_finite() {
+                return Err(Error::out_of_range(
+                    "CUPED adjustment parameter overflowed binary64.",
+                ));
+            }
+            (ratio, th, rho)
+        };
 
-    let mut control_cuped = Vec::with_capacity(n_c);
-    for (&y, &x) in control_y.iter().zip(control_x.iter()) {
-        let yc = y - theta * (x - x_bar);
-        if !yc.is_finite() {
-            return Err(Error::out_of_range(
-                "CUPED-adjusted outcome overflowed binary64.",
-            ));
-        }
-        control_cuped.push(yc);
-    }
-    let mut treatment_cuped = Vec::with_capacity(n_t);
-    for (&y, &x) in treatment_y.iter().zip(treatment_x.iter()) {
-        let yc = y - theta * (x - x_bar);
-        if !yc.is_finite() {
-            return Err(Error::out_of_range(
-                "CUPED-adjusted outcome overflowed binary64.",
-            ));
-        }
-        treatment_cuped.push(yc);
-    }
-
-    let yc_bar = compensated_mean_two(&control_cuped, &treatment_cuped)?;
-    let mut max_dyc = 0.0_f64;
-    for &yc in control_cuped.iter().chain(treatment_cuped.iter()) {
-        max_dyc = max_dyc.max((yc - yc_bar).abs());
-    }
-    if !max_dyc.is_finite() {
-        return Err(Error::out_of_range(
-            "CUPED-adjusted variance overflowed binary64.",
-        ));
-    }
-    let cuped_variance = if max_dyc == 0.0 {
-        0.0
-    } else {
-        let shift_yc = (-max_dyc.log2().floor() as i32).clamp(-1020, 1020);
-        let scale_yc = 2.0_f64.powi(shift_yc);
-        let inv_yc = 2.0_f64.powi(-shift_yc);
-        let su_cuped: f64 = control_cuped
-            .iter()
-            .chain(treatment_cuped.iter())
-            .map(|&yc| {
-                let d = (yc - yc_bar) * scale_yc;
-                d * d
-            })
-            .sum();
-        let var = ((su_cuped / (n_total - 1.0)) * inv_yc) * inv_yc;
-        if !var.is_finite() {
+    // The means and variances come from the adjusted outcomes with all their digits.
+    let adjusted: Vec<(Dd, f64)> = dx
+        .iter()
+        .zip(&dy)
+        .map(|(&dx, &dy)| {
+            let part = dd::mul(scaled_theta, dx);
+            (dd::sub(dy, part), dy.hi.abs() + part.hi.abs())
+        })
+        .collect();
+    let parts = adjusted.iter().fold(0.0_f64, |max, a| max.max(a.1));
+    let in_units = |variance: f64| -> Result<f64, Error> {
+        let own = (variance * inv_scale_y) * inv_scale_y;
+        if !own.is_finite() {
             return Err(Error::out_of_range(
                 "CUPED-adjusted variance overflowed binary64.",
             ));
         }
-        var
+        if variance > 0.0 && own < f64::MIN_POSITIVE {
+            return Err(Error::below_normal_unvalued(
+                "Sample variance is below the normal binary64 range.",
+            ));
+        }
+        Ok(own)
+    };
+    // The mean of some adjusted outcomes, and their variance.
+    let moments = |values: &[(Dd, f64)]| {
+        let first = values[0].0;
+        let steps = || values.iter().map(|v| dd::sub(v.0, first));
+        let sum = steps().fold(dd::ZERO, dd::add);
+        let mean = dd::div(sum, Dd::from_f64(values.len() as f64));
+        let squares = steps().fold(dd::ZERO, |sum, step| {
+            let d = dd::sub(step, mean);
+            dd::add(sum, dd::mul(d, d))
+        });
+        (dd::add(first, mean), squares.hi / (values.len() - 1) as f64)
+    };
+    let (welch, cuped_variance) = if x_const {
+        (
+            welch_t_test(control_y, treatment_y, confidence)?,
+            unadjusted_variance,
+        )
+    } else {
+        let (control_mean, vc) = moments(&adjusted[..n_c]);
+        let (treatment_mean, vt) = moments(&adjusted[n_c..]);
+        let mut gap = dd::sub(treatment_mean, control_mean).hi * inv_scale_y;
+        // A small range or contrast triggers re-evaluation, never a zero.
+        let small = |values: &[(Dd, f64)]| {
+            let (mut lo, mut hi) = (values[0].0, values[0].0);
+            for &(v, _) in values {
+                if dd::sub(v, lo).hi < 0. {
+                    lo = v;
+                }
+                if dd::sub(v, hi).hi > 0. {
+                    hi = v;
+                }
+            }
+            dd::sub(hi, lo).hi <= 1e-18 * parts
+        };
+        let (control_variance, treatment_variance, cuped_variance) = if small(&adjusted[..n_c])
+            || small(&adjusted[n_c..])
+            || gap.abs() <= 1e-18 * parts * inv_scale_y
+        {
+            let fit = Adjustment::new(&[(control_x, control_y), (treatment_x, treatment_y)])?;
+            gap = fit.gap(control_x, control_y, treatment_x, treatment_y)?;
+            let variance = |x: &[f64], y: &[f64]| -> Result<f64, Error> {
+                let residuals = fit.residuals(x, y)?;
+                let sum = row_sum(residuals.iter().map(|&r| (r * scale_y).powi(2)));
+                if sum == 0. && residuals.iter().any(|&r| r != 0.) {
+                    return Err(crate::close_fit::unresolved());
+                }
+                in_units(sum / (x.len() - 1) as f64)
+            };
+            let vc = variance(control_x, control_y)?;
+            let vt = variance(treatment_x, treatment_y)?;
+            let (a, b) = (n_c as f64, n_t as f64);
+            let pooled = ((a - 1.) / (n_total - 1.)) * vc
+                + ((b - 1.) / (n_total - 1.)) * vt
+                + (a * b / n_total / (n_total - 1.)) * gap * gap;
+            if !pooled.is_finite() {
+                return Err(Error::out_of_range("CUPED variance overflowed."));
+            }
+            (vc, vt, pooled)
+        } else {
+            (
+                in_units(vc)?,
+                in_units(vt)?,
+                in_units(moments(&adjusted).1)?,
+            )
+        };
+        let arms = [[control_y, treatment_y], [control_x, treatment_x]];
+        if cuped_arms_are_constant(arms, stored, theta)? {
+            return Err(Error::not_identified(
+                "CUPED requires adjusted outcomes that vary by more than rounding in at least one group.",
+            ));
+        }
+        let welch = welch_from_moments(
+            [n_c, n_t],
+            [
+                control_mean.hi * inv_scale_y,
+                treatment_mean.hi * inv_scale_y,
+            ],
+            [control_variance, treatment_variance],
+            gap,
+            confidence,
+        )?;
+        (welch, cuped_variance)
     };
     let variance_reduction_ratio = if unadjusted_variance == 0.0 {
         1.0
@@ -1166,8 +1384,6 @@ pub fn cuped_test(
         (cuped_variance / unadjusted_variance).clamp(0.0, 1.0)
     };
     let variance_reduction_fraction = (1.0 - variance_reduction_ratio).clamp(0.0, 1.0);
-
-    let welch = welch_t_test(&control_cuped, &treatment_cuped, confidence)?;
 
     Ok(CupedTest {
         unadjusted_difference,
@@ -1190,28 +1406,142 @@ pub fn cuped_test(
     })
 }
 
+/// Whether the adjusted outcomes `y - theta * x` are the same all through each arm, for a covariate
+/// that varies. Typed numbers decide exactly, for calculated ones rounding has to explain all of it.
+/// `stored` holds the outcomes and covariates as they came, which show their rounding.
+fn cuped_arms_are_constant(
+    [y, x]: [[&[f64]; 2]; 2],
+    stored: [[&[f64]; 2]; 2],
+    theta: f64,
+) -> Result<bool, Error> {
+    if let (Some(y), Some(x)) = (whole_steps(y), whole_steps(x)) {
+        return typed_arms_are_constant(&y.lists, &x.lists);
+    }
+    let line = ArmLine::new(&y.concat(), &x.concat());
+    let left: Vec<Dd> = (line.dxs.iter().zip(&line.dys))
+        .map(|(&dx, &dy)| dd::sub(dy, dd::mul(line.beta, dx)))
+        .collect();
+    let [own_y, own_x] = stored.map(|arms| arms.map(own_allowance).concat());
+    let own: Vec<f64> = (own_y.iter().zip(&own_x))
+        .map(|(y, x)| y + theta.abs() * x)
+        .collect();
+    let s_xx = line.s_xx.hi;
+    let dx = |i: usize| line.dxs[i].hi;
+    // Rounding of a calculated covariate also turns the line by its product with the residuals.
+    let turn = match whole_steps(stored[1]) {
+        Some(_) => 0.0,
+        None => row_sum(own_x.iter().zip(&left).map(|(x, e)| x * e.hi.abs())) / s_xx,
+    };
+    let slope: f64 = turn + row_sum((0..own.len()).map(|i| dx(i).abs() * own[i])) / s_xx;
+    let farthest = line.dxs.iter().map(|d| d.hi.abs()).fold(0.0, f64::max);
+    let limit = allowance(&stored[0], theta, &stored[1]) + turn * farthest;
+    let n_control = y[0].len();
+    for arm in [0..n_control, n_control..left.len()] {
+        let n = arm.len() as f64;
+        let sum = left[arm.clone()]
+            .iter()
+            .fold(dd::ZERO, |sum, &e| dd::add(sum, e));
+        let mean = dd::div(sum, Dd::from_f64(n));
+        let center = row_sum(arm.clone().map(dx)) / n;
+        // The rows of an arm are the same when one value lies within the rounding of each of them.
+        let (mut low, mut high) = (f64::NEG_INFINITY, f64::INFINITY);
+        for i in arm {
+            let distance = dd::sub(left[i], mean).hi;
+            let rounding = own[i] + slope * (dx(i) - center).abs();
+            if distance.is_nan() || rounding.is_nan() || distance.abs() > limit {
+                return Ok(false);
+            }
+            low = low.max(distance - rounding);
+            high = high.min(distance + rounding);
+        }
+        if low > high {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+/// The same question for whole steps, without rounding. In an arm without spread all rows lie in one
+/// direction from the first, and one of them then stands for all.
+fn typed_arms_are_constant(y: &[Vec<f64>; 2], x: &[Vec<f64>; 2]) -> Result<bool, Error> {
+    let mut directions = Vec::new();
+    for (y, x) in y.iter().zip(x) {
+        let step = |i: usize| (x[i] as i128 - x[0] as i128, y[i] as i128 - y[0] as i128);
+        let Some(far) = (1..x.len()).find(|&i| step(i) != (0, 0)) else {
+            continue;
+        };
+        let (a, b) = step(far);
+        // Whole steps stay below 2^53, so these products have room.
+        if (far..x.len()).any(|i| step(i).0 * b != step(i).1 * a) {
+            return Ok(false);
+        }
+        directions.push([(x[0], y[0]), (x[far], y[far])]);
+    }
+    let fit = Adjustment::new(&[(&x[0], &y[0]), (&x[1], &y[1])])?;
+    for [first, far] in directions {
+        if !fit.is_same(first, far)? {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
 /// Fits Lin's (2013) interacted OLS ANCOVA model
 /// `Y = alpha + tau * T + beta * (X - mean(X)) + gamma * T * (X - mean(X)) + eps`
 /// with HC2 (MacKinnon and White 1985) or HC3
 /// heteroskedasticity-robust standard errors.
 ///
+/// The variance calculation keeps the rounding remainders when adding squared residuals.
+///
 /// Inference uses the Student-t distribution with residual degrees of freedom
 /// `df = control_n + treatment_n - 4`.
+///
+/// The covariate must be measured before the start. One that the campaign itself moved takes the effect away or turns
+/// it round.
+///
+/// With 100 customers against 10 and no effect, the p-value was below 0.05 in 8 of 100 simulated
+/// samples with `Hc2` and in 6 with `Hc3`. Use `Hc3` when one arm is small: see
+/// [How far to trust a small sample](crate#how-far-to-trust-a-small-sample).
+///
+/// Every row counts as independent: see [Rows that belong together](crate#rows-that-belong-together).
 ///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput): mismatched
 ///   `(y, x)` lengths, fewer than 3 observations in either arm, any non-finite
 ///   value, or `confidence` outside `(0, 1)`.
-/// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified): zero
-///   covariate variance in either arm, an observation with leverage `>= 1 - 1e-12`
-///   where HC2/HC3 is undefined, or a robust standard error indistinguishable from zero.
+/// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified): a
+///   covariate that is constant in either arm or varies there by rounding alone, an observation with leverage `>= 1 - 1e-12`
+///   (HC2/HC3 is undefined at 1), or a robust standard error of zero in both arms. An arm has one when its outcomes lie
+///   exactly on a line, or when every row off its line has no weight in the arm's prediction at the pooled mean of the
+///   covariate. See "When an arm has no error" below;
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange): intermediate
 ///   statistics overflow binary64.
 /// - [`ErrorKind::NotConvergent`](crate::ErrorKind::NotConvergent): the
 ///   incomplete-beta continued fraction for the Student-t tail fails to converge.
 ///
 /// A numerical failure in the quantile or tail calculation gives `InsufficientPrecision`.
+///
+/// # When an arm has no error
+///
+/// The robust error of an arm is zero when no row has both a residual and a weight. The question is
+/// asked of the numbers as typed, as [When an error is zero](crate::experiment#when-an-error-is-zero)
+/// says. The covariates of both arms are taken together, the outcomes of each arm by themselves. When
+/// one of the two is calculated, rounding is allowed for:
+///
+/// - A residual counts as zero when rounding explains it. Rounding of a calculated covariate can also
+///   turn the line, by its product with the residuals of the other rows.
+/// - A weight counts as zero up to what one last digit of a calculated covariate can explain plus
+///   `1e-11` of the average weight `1 / n` of the arm, because a long running total is off by more than
+///   one last digit.
+///
+/// When the stored values of the covariate make the variance zero, the test refuses, also when the
+/// typed decimals would not.
+///
+/// All other results follow the stored numbers. A time stamp in seconds since 1970 is stored in steps
+/// of about a quarter of a microsecond, so a difference of one microsecond can be stored wrong by a
+/// fifth. Give such a covariate from a nearby start instead, such as microseconds since the campaign
+/// began. Subtracting the start from the stored time stamps comes too late.
 ///
 /// # Examples
 ///
@@ -1264,28 +1594,53 @@ pub fn lin_ancova_test(
         ));
     }
 
-    let x_bar_all = compensated_mean_two(control_x, treatment_x)?;
+    let [y_arms, x_arms] = [[control_y, treatment_y], [control_x, treatment_x]].map(leveled);
+    let [control_y, treatment_y] = y_arms.each_ref().map(|arm| &arm[..]);
+    let [control_x, treatment_x] = x_arms.each_ref().map(|arm| &arm[..]);
+
+    let x_bar_all = dd::add_f64(mean_from_first(&[control_x, treatment_x]), control_x[0]);
     let y_bar_all = compensated_mean_two(control_y, treatment_y)?;
 
-    let (alpha_0, beta_0, var_0, rss_0) =
-        lin_arm_ols_hc(control_y, control_x, x_bar_all, robust_se)?;
-    let (alpha_1, beta_1, var_1, rss_1) =
-        lin_arm_ols_hc(treatment_y, treatment_x, x_bar_all, robust_se)?;
+    let steps = whole_steps([control_x, treatment_x]);
+    let steps = steps.as_ref().map(|s| [&s.lists[0][..], &s.lists[1]]);
+    let (alpha_0, beta_0, var_0, rss_0, no_error_0) = lin_arm_ols_hc(
+        control_y,
+        [control_x, treatment_x],
+        steps,
+        x_bar_all,
+        robust_se,
+    )?;
+    let steps = steps.map(|[control, treatment]| [treatment, control]);
+    let (alpha_1, beta_1, var_1, rss_1, no_error_1) = lin_arm_ols_hc(
+        treatment_y,
+        [treatment_x, control_x],
+        steps,
+        x_bar_all,
+        robust_se,
+    )?;
 
-    let estimate = alpha_1 - alpha_0;
+    let mut estimate = dd::sub(alpha_1, alpha_0).hi;
     let var_tau = var_0 + var_1;
     if !estimate.is_finite() || !var_tau.is_finite() {
         return Err(Error::out_of_range(
             "Lin ANCOVA estimate or variance overflowed binary64.",
         ));
     }
-    if var_tau <= 0.0 {
+    if no_error_0 && no_error_1 || var_tau == 0.0 {
         return Err(Error::not_identified(
             "Lin ANCOVA requires positive residual variance.",
         ));
     }
 
     let standard_error = var_tau.sqrt();
+    let scale = control_y
+        .iter()
+        .chain(treatment_y)
+        .map(|v| v.abs())
+        .fold(0., f64::max);
+    if estimate.abs().max(standard_error) <= 1e-18 * scale {
+        estimate = Adjustment::lin_gap(control_x, control_y, treatment_x, treatment_y)?;
+    }
     let t_statistic = estimate / standard_error;
     if !t_statistic.is_finite() {
         return Err(Error::out_of_range(
@@ -1318,11 +1673,12 @@ pub fn lin_ancova_test(
         }
     }
     let r_squared = if max_abs > 0.0 {
-        let mut tss_scaled = 0.0;
+        let mut tss_scaled = RowSum::default();
         for &y in control_y.iter().chain(treatment_y.iter()) {
             let s = (y - y_bar_all) / max_abs;
-            tss_scaled += s * s;
+            tss_scaled.add(s * s);
         }
+        let tss_scaled = tss_scaled.total();
         let rss_scaled = (rss_0 / max_abs) / max_abs + (rss_1 / max_abs) / max_abs;
         (1.0 - rss_scaled / tss_scaled).clamp(0.0, 1.0)
     } else {
@@ -1347,88 +1703,244 @@ pub fn lin_ancova_test(
     })
 }
 
+/// The least squares line of one arm, with about 32 digits.
+struct ArmLine {
+    dxs: Vec<Dd>,
+    dys: Vec<Dd>,
+    x_bar: Dd,
+    y_bar: Dd,
+    s_xx: Dd,
+    s_xy: Dd,
+    beta: Dd,
+}
+
+impl ArmLine {
+    fn new(y: &[f64], x: &[f64]) -> Self {
+        let (dxs, x_bar) = centered(x);
+        let (dys, y_bar) = centered(y);
+        let (mut s_xx, mut s_xy) = (dd::ZERO, dd::ZERO);
+        for (&dx, &dy) in dxs.iter().zip(&dys) {
+            s_xx = dd::add(s_xx, dd::mul(dx, dx));
+            s_xy = dd::add(s_xy, dd::mul(dx, dy));
+        }
+        let beta = dd::div(s_xy, s_xx);
+        Self {
+            dxs,
+            dys,
+            x_bar,
+            y_bar,
+            s_xx,
+            s_xy,
+            beta,
+        }
+    }
+
+    /// The residuals of the numbers that made this line, exact where all of them are tiny.
+    fn residuals(&self, y: &[f64], x: &[f64]) -> Result<Vec<f64>, Error> {
+        let size = self.dys.iter().map(|d| d.hi.abs()).fold(0., f64::max);
+        let rows = self.dxs.iter().zip(&self.dys);
+        let left = rows.map(|(&dx, &dy)| dd::sub(dy, dd::mul(self.beta, dx)).hi);
+        let left: Vec<f64> = left.collect();
+        if left.iter().all(|e| e.abs() <= 1e-18 * size) {
+            return Adjustment::new(&[(x, y)])?.residuals(x, y);
+        }
+        Ok(left)
+    }
+}
+
 /// Fits one arm's block of Lin (2013)'s interacted OLS:
-/// `Y_i = alpha_g + beta_g * (X_i - x_bar_all) + e_i`, returning
-/// `(alpha_g, beta_g, var_hc(alpha_g), rss_g)`.
+/// `Y_i = alpha_g + beta_g * (X_i - x_bar_all) + e_i`. `x_steps` holds the covariates of this arm and
+/// the other one in whole steps, if they were typed in decimals. Returns
+/// `(alpha_g, beta_g, var_hc(alpha_g), rss_g)` and whether that variance is zero or only rounding.
 fn lin_arm_ols_hc(
     y: &[f64],
-    x: &[f64],
-    x_bar_all: f64,
+    [x, other_x]: [&[f64]; 2],
+    x_steps: Option<[&[f64]; 2]>,
+    x_bar_all: Dd,
     robust_se: RobustSe,
-) -> Result<(f64, f64, f64, f64), Error> {
-    let n_f = y.len() as f64;
-    let y_bar = compensated_mean(y)?;
-    let x_bar = compensated_mean(x)?;
+) -> Result<(Dd, f64, f64, f64, bool), Error> {
+    let n = Dd::from_f64(y.len() as f64);
 
-    let mut s_xx = 0.0;
-    let mut s_xy = 0.0;
-    for (&yi, &xi) in y.iter().zip(x.iter()) {
-        let dx = xi - x_bar;
-        let dy = yi - y_bar;
-        s_xx += dx * dx;
-        s_xy += dx * dy;
-    }
-    if !s_xx.is_finite() || !s_xy.is_finite() {
+    // About 32 digits throughout. An observation with leverage 1 and an arm that lies on a line
+    // are refused below, and the rounding of a mean at a high level would hide both.
+    let stored = ArmLine::new(y, x);
+    let dxs = &stored.dxs;
+    let (x_bar, y_bar, s_xx, beta) = (stored.x_bar, stored.y_bar, stored.s_xx, stored.beta);
+    if !s_xx.hi.is_finite() || !stored.s_xy.hi.is_finite() {
         return Err(Error::out_of_range(
             "Lin ANCOVA arm sums overflowed binary64.",
         ));
     }
-    if s_xx == 0.0 {
+    if s_xx.hi == 0.0 {
         return Err(Error::not_identified(
             "Lin ANCOVA requires positive covariate variance in both arms.",
         ));
     }
 
-    let beta = s_xy / s_xx;
-    let z_bar = x_bar - x_bar_all;
-    let alpha = y_bar - beta * z_bar;
-    if !beta.is_finite() || !alpha.is_finite() {
+    let z_bar = dd::sub(x_bar, x_bar_all);
+    let alpha = dd::sub(y_bar, dd::mul(beta, z_bar));
+    if !beta.hi.is_finite() || !alpha.hi.is_finite() {
         return Err(Error::out_of_range(
             "Lin ANCOVA arm coefficients overflowed binary64.",
         ));
     }
 
-    let inv_n = 1.0 / n_f;
-    let z_over_sxx = z_bar / s_xx;
-    let mut var_hc = 0.0;
-    let mut rss = 0.0;
-    let mut resolved = false;
-    for (&yi, &xi) in y.iter().zip(x.iter()) {
-        let dx = xi - x_bar;
-        let resid = (yi - y_bar) - beta * dx;
-        // Both fitted terms are rounded. An exactly affine arm can leave
-        // a few ulps of residual even though its sandwich contribution is zero.
-        let magnitude = (yi - y_bar).abs().max((beta * dx).abs());
-        resolved |= resid.abs() > 8.0 * f64::EPSILON * n_f * magnitude;
+    let inv_n = dd::div(dd::ONE, n);
+    let z_over_sxx = dd::div(z_bar, s_xx);
+    let mut var_hc = RowSum::default();
+    let mut rss = RowSum::default();
+    let mut weights = Vec::with_capacity(y.len());
+    let residuals = stored.residuals(y, x)?;
+    for (&dx, &resid) in dxs.iter().zip(&residuals) {
         let e2 = resid * resid;
-        rss += e2;
+        rss.add(e2);
 
-        let h = inv_n + (dx * dx) / s_xx;
-        let one_minus_h = 1.0 - h;
+        let share = dd::div(dd::mul(dx, dx), s_xx);
+        let one_minus_h = dd::sub(dd::sub(dd::ONE, inv_n), share).hi;
         if !one_minus_h.is_finite() || one_minus_h <= 1e-12 {
             return Err(Error::not_identified(
-                "Lin ANCOVA HC2/HC3 is undefined when an observation has leverage 1.",
+                "Lin ANCOVA HC2/HC3 needs every observation to have a leverage below 1 by more than 1e-12.",
             ));
         }
 
         // First row of (X_g' X_g)^(-1) X_g': weight w_i for intercept alpha_g at x_bar_all.
-        let w = inv_n - z_over_sxx * dx;
+        let w = dd::sub(inv_n, dd::mul(z_over_sxx, dx)).hi;
         let denom = match robust_se {
             RobustSe::Hc2 => one_minus_h,
             RobustSe::Hc3 => one_minus_h * one_minus_h,
         };
-        var_hc += (w * w * e2) / denom;
+        var_hc.add((w * w * e2) / denom);
+        weights.push(w.abs());
     }
 
+    let rss = rss.total();
+    let var_hc = var_hc.total();
     if !var_hc.is_finite() || !rss.is_finite() {
         return Err(Error::out_of_range(
             "Lin ANCOVA robust variance overflowed binary64.",
         ));
     }
-    if !resolved {
-        return Ok((alpha, beta, 0.0, 0.0));
+    let y_steps = whole_steps([y]);
+    let no_error = var_hc == 0.0
+        || match (&y_steps, x_steps) {
+            (Some(ys), Some(arms)) => {
+                let fit = Adjustment::new(&[(arms[0], &ys.lists[0])])?;
+                let on_line = fit.on_line(arms[0], &ys.lists[0])?;
+                only_without_weight(on_line, arms, [x, other_x])?
+            }
+            _ => {
+                let ys = y_steps.as_ref().map_or(y, |s| &s.lists[0]);
+                let arms = x_steps.unwrap_or([x, other_x]);
+                let residuals = if y_steps.is_some() || x_steps.is_some() {
+                    ArmLine::new(ys, arms[0]).residuals(ys, arms[0])?
+                } else {
+                    residuals
+                };
+                let most = residuals.iter().fold(0.0_f64, |most, e| most.max(e.abs()));
+                // One column can be calculated from the stored values of the other, so both count.
+                let per_unit = y_steps.as_ref().map_or(1.0, |s| s.per_unit);
+                let explained = per_unit * allowance(&[y], beta.hi, &[x, other_x]);
+                // The residuals carry about 32 digits, and all of them where they are tiny.
+                let size = |v: &[f64]| v.iter().fold(0.0_f64, |most, v| most.max(v.abs()));
+                let noise = 1e-28 * per_unit * (size(y) + beta.hi.abs() * size(x));
+                let limit = explained + noise.min(1e-6 * most);
+                // Rounding of a calculated covariate turns the line by its product with the residuals.
+                let (own_y, own_x) = (own_allowance(y), own_allowance(x));
+                let turn = if x_steps.is_some() {
+                    0.0
+                } else {
+                    let all = row_sum(residuals.iter().zip(&own_x).map(|(e, x)| e.abs() * x));
+                    all / s_xx.hi
+                };
+                // What the rounding of its own numbers and of the line leaves in each row.
+                let own: Vec<f64> = (own_y.iter().zip(&own_x))
+                    .map(|(y, x)| per_unit * (y + beta.hi.abs() * x))
+                    .collect();
+                let level = limit - explained + row_sum(own.iter().copied()) / own.len() as f64;
+                let slope: f64 = row_sum((own.iter().zip(dxs)).map(|(o, dx)| o * dx.hi.abs()));
+                let slope = slope / s_xx.hi;
+                let on_line = (residuals.iter().zip(dxs).zip(&own)).map(|((e, dx), own)| {
+                    let turned = turn * dx.hi.abs();
+                    e.abs() <= turned + limit.min(own + level + slope * dx.hi.abs())
+                });
+                if x_steps.is_some() {
+                    only_without_weight(on_line.map(Ok), arms, [x, other_x])?
+                } else {
+                    let off_line = (x.iter().zip(&weights).zip(on_line))
+                        .filter(|(_, on_line)| !on_line)
+                        .map(|((&x, &w), _)| (x, w));
+                    let center = [x_bar.hi, z_bar.hi, s_xx.hi];
+                    without_calculated_weight(off_line, arms, center)
+                }
+            }
+        };
+    Ok((alpha, beta.hi, var_hc, rss, no_error))
+}
+
+/// Whether no row off the line of an arm has weight in the arm's prediction, for covariates in whole
+/// steps, without rounding. `arms` holds the covariates of this arm and of the other one in steps, and
+/// `stored` as they came. The weight is linear in the covariate and so is zero at one value only. It also
+/// counts as zero when the stored covariates make it exactly zero, because no error is left then.
+fn only_without_weight(
+    on_line: impl Iterator<Item = Result<bool, Error>>,
+    arms: [&[f64]; 2],
+    stored: [&[f64]; 2],
+) -> Result<bool, Error> {
+    let mut off = None;
+    for (row, on_line) in on_line.enumerate() {
+        if on_line? {
+            continue;
+        }
+        let first = *off.get_or_insert(row);
+        if arms[0][first] != arms[0][row] {
+            return Ok(false);
+        }
     }
-    Ok((alpha, beta, var_hc, rss))
+    let Some(row) = off else {
+        return Ok(true);
+    };
+    Ok(weight_is_zero(arms, arms[0][row])? || weight_is_zero(stored, stored[0][row])?)
+}
+
+/// The same question for calculated covariates. Each row off the line comes as covariate and size of
+/// its weight, and `[mean, gap, s_xx]` describes this arm. A weight counts as zero up to what one last
+/// digit of the stored values can explain plus the error of a long running total.
+fn without_calculated_weight(
+    off_line: impl Iterator<Item = (f64, f64)>,
+    arms: [&[f64]; 2],
+    [mean, gap, s_xx]: [f64; 3],
+) -> bool {
+    let Some((at, weight)) = off_line.max_by(|p, q| p.1.total_cmp(&q.1)) else {
+        return true;
+    };
+    let n = arms[0].len() as f64;
+    let from_mean = at - mean;
+    let shared = arms.map(shared_rounding);
+    // No rounding explains more than this, and ordinary weights are far above it.
+    let widest = allowance(&[], 1.0, &arms) / 8.0;
+    let bound = from_mean.abs() + gap.abs() * (1.0 + from_mean.abs() * (n / s_xx).sqrt());
+    if weight > 4.0 * widest * bound / s_xx + 1e-11 / n {
+        return false;
+    }
+    // To first order in the rounding of the stored values. Equal values share one rounding.
+    let mut counts = BTreeMap::<u64, [f64; 2]>::new();
+    for (arm, xs) in arms.iter().enumerate() {
+        for x in *xs {
+            counts.entry((x + 0.0).to_bits()).or_default()[arm] += 1.0;
+        }
+    }
+    let all = n + arms[1].len() as f64;
+    let explained = row_sum(counts.iter().map(|(&bits, &[here, there])| {
+        let x = f64::from_bits(bits);
+        let own = if x == at { 1.0 } else { 0.0 };
+        let part_of = |rows: f64, shared: f64| if rows > 0.0 { shared } else { 0.0 };
+        let shared = part_of(here, shared[0]).max(part_of(there, shared[1]));
+        storage_rounding(x).max(shared)
+            * (from_mean * (here / n - (here + there) / all) + gap * (own - here / n)
+                - 2.0 * gap * from_mean / s_xx * here * (x - mean))
+                .abs()
+    }));
+    weight <= 2.0 * explained / s_xx + 1e-11 / n
 }
 
 // ===========================================================================
@@ -1437,6 +1949,8 @@ fn lin_arm_ols_hc(
 
 /// Computes Bonferroni family-wise error rate (FWER) adjusted p-values
 /// `min(m * p_i, 1.0)` (Dunn 1961), preserving original order.
+///
+/// A p-value is [compared as stored](crate#numbers-as-stored) with 1.
 ///
 /// # Errors
 ///
@@ -1468,6 +1982,8 @@ pub fn bonferroni_adjust(p_values: &[f64]) -> Result<Vec<f64>, Error> {
 /// For sorted p-values `p_(1) <= ... <= p_(m)`, the adjusted p-values are
 /// `p_adj_(k) = min(1, max_{j <= k} (m - j + 1) * p_(j))`.
 ///
+/// A p-value is [compared as stored](crate#numbers-as-stored) with 1.
+///
 /// # Errors
 ///
 /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if
@@ -1476,11 +1992,12 @@ pub fn bonferroni_adjust(p_values: &[f64]) -> Result<Vec<f64>, Error> {
 /// ```
 /// use marketing::experiment::holm_bonferroni_adjust;
 ///
-/// let adj = holm_bonferroni_adjust(&[0.04, 0.01, 0.03, 0.20])?;
-/// assert!((adj[1] - 0.04).abs() < 1e-15);
-/// assert!((adj[2] - 0.09).abs() < 1e-15);
-/// assert!((adj[0] - 0.09).abs() < 1e-15);
-/// assert!((adj[3] - 0.20).abs() < 1e-15);
+/// // Holm raises the third ranked value to match the second.
+/// let adj = holm_bonferroni_adjust(&[0.0639, 0.1877, 0.0127, 0.0461])?;
+/// assert!((adj[0] - 0.1383).abs() < 1e-15);
+/// assert!((adj[1] - 0.1877).abs() < 1e-15);
+/// assert!((adj[2] - 0.0508).abs() < 1e-15);
+/// assert!((adj[3] - 0.1383).abs() < 1e-15);
 /// # Ok::<(), marketing::Error>(())
 /// ```
 pub fn holm_bonferroni_adjust(p_values: &[f64]) -> Result<Vec<f64>, Error> {
@@ -1506,6 +2023,8 @@ pub fn holm_bonferroni_adjust(p_values: &[f64]) -> Result<Vec<f64>, Error> {
 /// For sorted p-values `p_(1) <= ... <= p_(m)`, the adjusted q-values are
 /// `q_(k) = min(1, min_{j >= k} (m / j) * p_(j))`.
 ///
+/// A p-value is [compared as stored](crate#numbers-as-stored) with 1.
+///
 /// # Errors
 ///
 /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if
@@ -1514,11 +2033,12 @@ pub fn holm_bonferroni_adjust(p_values: &[f64]) -> Result<Vec<f64>, Error> {
 /// ```
 /// use marketing::experiment::benjamini_hochberg_adjust;
 ///
-/// let q = benjamini_hochberg_adjust(&[0.04, 0.01, 0.03, 0.20])?;
-/// assert!((q[1] - 0.04).abs() < 1e-15);
-/// assert!((q[2] - 0.05333333333333334).abs() < 1e-15);
-/// assert!((q[0] - 0.05333333333333334).abs() < 1e-15);
-/// assert!((q[3] - 0.20).abs() < 1e-15);
+/// // The second ranked value falls to match the third.
+/// let q = benjamini_hochberg_adjust(&[0.0639, 0.1877, 0.0127, 0.0461])?;
+/// assert!((q[0] - 0.0852).abs() < 1e-15);
+/// assert!((q[1] - 0.1877).abs() < 1e-15);
+/// assert!((q[2] - 0.0508).abs() < 1e-15);
+/// assert!((q[3] - 0.0852).abs() < 1e-15);
 /// # Ok::<(), marketing::Error>(())
 /// ```
 pub fn benjamini_hochberg_adjust(p_values: &[f64]) -> Result<Vec<f64>, Error> {
@@ -1621,6 +2141,11 @@ pub fn sample_size_proportions(
 /// Solves
 /// `n_control_exact = ((z_{1 - alpha/2} + z_power) * std_dev / mde)^2 * (1 + 1 / allocation_ratio)`
 /// and `n_treatment_exact = allocation_ratio * n_control_exact`.
+///
+/// The size is for a normal test with a known standard deviation. [`welch_t_test`] estimates it and
+/// finds less in small arms. For a difference of 3, 2, 1 and 0.5 standard deviations and a power of 80%
+/// the answer is 2, 4, 16 and 63 per arm, and that test found the difference in 20%, 61%, 78% and 80% of simulated
+/// samples. Plan at least 16 per arm for it.
 ///
 /// # Errors
 ///
@@ -1770,6 +2295,10 @@ pub fn minimum_detectable_effect_proportions(
 ///
 /// Closed-form inverse of the continuous equation behind [`sample_size_means`]:
 /// `mde = (z_{1 - alpha/2} + z_power) * std_dev * sqrt(1 / n_control + 1 / n_treatment)`.
+///
+/// The formula takes the normal curve in place of Student's t, so small groups miss the promised power: at a stated
+/// 80%, Welch's test at a level of 5% has 18% with 2 per group, 66% with 5, 77% with 16 and 79% with 63. Below about
+/// 30 per group, the effect must be larger than the answer.
 ///
 /// # Errors
 ///
@@ -1968,14 +2497,15 @@ pub struct DidObservation {
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub enum DidSeMethod {
     /// MacKinnon and White (1985) HC2 heteroskedasticity-robust standard error
-    /// (`Var_HC2 = sum_c s_c^2 / n_c`, `df = N - 4`).
+    /// (`Var_HC2 = sum_c s_c^2 / n_c`, `df = N - 4`). Every row counts as independent.
     Hc2,
     /// Approximate jackknife HC3 heteroskedasticity-robust
-    /// standard error (`Var_HC3 = sum_c s_c^2 / (n_c - 1)`, `df = N - 4`).
+    /// standard error (`Var_HC3 = sum_c s_c^2 / (n_c - 1)`, `df = N - 4`). Every row counts as independent.
     Hc3,
     /// One-way cluster-robust CR1 standard error with small-sample adjustment
     /// `(G / (G - 1)) * ((N - 1) / (N - 4))` and `df = G - 1`
-    /// (Bertrand, Duflo, and Mullainathan 2004).
+    /// (Bertrand, Duflo, and Mullainathan 2004). It needs at least 2 clusters in each arm in each period, and can be
+    /// too small with few of them: see [`difference_in_differences`].
     ClusterCr1,
 }
 
@@ -2034,6 +2564,13 @@ pub struct DidResult {
 /// independent groups, returning the F-test, upper-tail p-value,
 /// `eta^2`, and Hays (1963, not opened) `omega^2`.
 ///
+/// Each group mean comes from the exact sum. Sums of squares keep the rounding remainders.
+///
+/// The groups must have the same spread. With unequal spread and unequal sizes the p-value is wrong: use
+/// [`welch_anova`].
+///
+/// Every row counts as independent: see [Rows that belong together](crate#rows-that-belong-together).
+///
 /// # Errors
 ///
 /// - [`ErrorKind::BelowNormal`](crate::ErrorKind::BelowNormal) if a positive sample variance falls below the normal binary64 range.
@@ -2072,7 +2609,7 @@ pub fn anova_one_way(groups: &[&[f64]]) -> Result<OneWayAnovaResult, Error> {
     let mut summaries = Vec::with_capacity(groups.len());
     let mut corrections = Vec::with_capacity(groups.len());
     let mut total_n: usize = 0;
-    let mut ss_within = 0.0_f64;
+    let mut ss_within = RowSum::default();
 
     for &g in groups {
         validate_sample(g)?;
@@ -2081,8 +2618,8 @@ pub fn anova_one_way(groups: &[&[f64]]) -> Result<OneWayAnovaResult, Error> {
         total_n = total_n
             .checked_add(g.len())
             .ok_or_else(|| Error::out_of_range("Total sample size overflowed usize."))?;
-        ss_within += ss;
-        if !ss_within.is_finite() {
+        ss_within.add(ss);
+        if !ss_within.total().is_finite() {
             return Err(Error::out_of_range(
                 "Within-group sum of squares overflowed binary64.",
             ));
@@ -2094,16 +2631,18 @@ pub fn anova_one_way(groups: &[&[f64]]) -> Result<OneWayAnovaResult, Error> {
         });
     }
 
+    let ss_within = ss_within.total();
     let num_groups = summaries.len();
     let df_between = num_groups - 1;
     let df_within = total_n - num_groups;
 
     // Shift-invariant grand mean and between-group sum of squares.
     let anchor = summaries[0].mean;
-    let mut weighted_offset_num = 0.0_f64;
+    let mut weighted_offset_num = RowSum::default();
     for (s, &correction) in summaries.iter().zip(&corrections) {
-        weighted_offset_num += (s.n as f64) * ((s.mean - anchor) + correction);
+        weighted_offset_num.add((s.n as f64) * ((s.mean - anchor) + correction));
     }
+    let weighted_offset_num = weighted_offset_num.total();
     let grand_offset = weighted_offset_num / (total_n as f64);
     let grand_mean = anchor + grand_offset;
     if !grand_offset.is_finite() || !grand_mean.is_finite() {
@@ -2112,11 +2651,12 @@ pub fn anova_one_way(groups: &[&[f64]]) -> Result<OneWayAnovaResult, Error> {
         ));
     }
 
-    let mut ss_between = 0.0_f64;
+    let mut ss_between = RowSum::default();
     for (s, &correction) in summaries.iter().zip(&corrections) {
         let diff = ((s.mean - anchor) + correction) - grand_offset;
-        ss_between += (s.n as f64) * diff * diff;
+        ss_between.add((s.n as f64) * diff * diff);
     }
+    let ss_between = ss_between.total();
     let ss_total = ss_between + ss_within;
     if !ss_between.is_finite() || !ss_total.is_finite() {
         return Err(Error::out_of_range(
@@ -2167,9 +2707,17 @@ pub fn anova_one_way(groups: &[&[f64]]) -> Result<OneWayAnovaResult, Error> {
 /// Welch's (1951, not opened) heteroskedastic one-way ANOVA across two or more independent
 /// groups with unequal population variances.
 ///
+/// Each group mean comes from the exact sum. Sums of squares keep the rounding remainders.
+///
 /// In real arithmetic for `k = 2` groups, `f_statistic` equals the square of the Welch two-sample
 /// t-statistic ([`welch_t_test`]), `df2` equals the Welch-Satterthwaite degrees
 /// of freedom, and `p_value` equals the two-sided Welch t-test p-value.
+///
+/// The p-value needs more than a few rows in each group. With ten equal groups it was below 0.05 in 14
+/// of 100 simulated samples with 3 rows in each, 6 with 10 and 5 with 30: see
+/// [How far to trust a small sample](crate#how-far-to-trust-a-small-sample).
+///
+/// Every row counts as independent: see [Rows that belong together](crate#rows-that-belong-together).
 ///
 /// # Errors
 ///
@@ -2216,7 +2764,7 @@ pub fn welch_anova(groups: &[&[f64]]) -> Result<WelchAnovaResult, Error> {
         corrections.push(correction);
         if variance <= 0.0 {
             return Err(Error::not_identified(
-                "Welch ANOVA requires positive sample variance in every group.",
+                "Welch ANOVA requires values that vary by more than rounding in every group.",
             ));
         }
         let var_mean = variance / (g.len() as f64);
@@ -2244,13 +2792,14 @@ pub fn welch_anova(groups: &[&[f64]]) -> Result<WelchAnovaResult, Error> {
     // overflow or underflow when variances have extreme scale.
     let min_var_mean = var_means.iter().copied().fold(f64::INFINITY, f64::min);
     let rel_weights: Vec<f64> = var_means.iter().map(|&vm| min_var_mean / vm).collect();
-    let rel_weight_sum: f64 = rel_weights.iter().sum();
+    let rel_weight_sum = row_sum(rel_weights.iter().copied());
 
     let anchor = summaries[0].mean;
-    let mut weighted_offset = 0.0_f64;
+    let mut weighted_offset = RowSum::default();
     for ((s, &rw), &correction) in summaries.iter().zip(rel_weights.iter()).zip(&corrections) {
-        weighted_offset += (rw / rel_weight_sum) * ((s.mean - anchor) + correction);
+        weighted_offset.add((rw / rel_weight_sum) * ((s.mean - anchor) + correction));
     }
+    let weighted_offset = weighted_offset.total();
     let weighted_mean = anchor + weighted_offset;
     if !weighted_offset.is_finite() || !weighted_mean.is_finite() {
         return Err(Error::out_of_range(
@@ -2258,30 +2807,29 @@ pub fn welch_anova(groups: &[&[f64]]) -> Result<WelchAnovaResult, Error> {
         ));
     }
 
-    let mut sum_scaled_sq = 0.0_f64;
+    let mut sum_scaled_sq = RowSum::default();
     for ((s, &vm), &correction) in summaries.iter().zip(var_means.iter()).zip(&corrections) {
         let diff = ((s.mean - anchor) + correction) - weighted_offset;
         let u = diff / vm.sqrt();
-        sum_scaled_sq += u * u;
+        sum_scaled_sq.add(u * u);
     }
+    let sum_scaled_sq = sum_scaled_sq.total();
     if !sum_scaled_sq.is_finite() {
         return Err(Error::out_of_range(
             "Welch ANOVA numerator overflowed binary64.",
         ));
     }
 
-    // Cancellation-free 1 - w_j / W = (sum_{m != j} rel_w_m) / rel_weight_sum.
-    let mut lambda_sum = 0.0_f64;
-    for (j, summary) in summaries.iter().enumerate() {
-        let mut other_sum = 0.0_f64;
-        for (m, &rw) in rel_weights.iter().enumerate() {
-            if m != j {
-                other_sum += rw;
-            }
-        }
-        let one_minus_p = other_sum / rel_weight_sum;
-        lambda_sum += (one_minus_p * one_minus_p) / ((summary.n - 1) as f64);
+    // Subtract before rounding. This also avoids a quadratic scan of the other groups.
+    let all_weights = ExactSum::from_finite(rel_weights.iter().copied());
+    let mut lambda_sum = RowSum::default();
+    for (&rw, summary) in rel_weights.iter().zip(&summaries) {
+        let mut others = all_weights.clone();
+        others.add(-rw);
+        let one_minus_p = others.sum("Welch weights overflowed binary64.")? / rel_weight_sum;
+        lambda_sum.add((one_minus_p * one_minus_p) / ((summary.n - 1) as f64));
     }
+    let lambda_sum = lambda_sum.total();
     let lambda = (3.0 / (k_f * k_f - 1.0)) * lambda_sum;
     if !lambda.is_finite() || lambda <= 0.0 {
         return Err(Error::out_of_range(
@@ -2317,12 +2865,36 @@ pub fn welch_anova(groups: &[&[f64]]) -> Result<WelchAnovaResult, Error> {
 /// (MacKinnon and White 1985), approximate jackknife HC3, or one-way CR1 cluster-robust standard errors (Bertrand,
 /// Duflo, and Mullainathan 2004).
 ///
+/// The check for a constant score keeps rounding remainders in the allowances for each cell.
+///
 /// The canonical 2x2 specification is equivalent to the saturated four-cell
 /// regression `Y = beta_0 + beta_1 * D + beta_2 * Post + tau * (D * Post) + eps`.
 /// Under [`DidSeMethod::Hc2`] and [`DidSeMethod::Hc3`], inference uses Student-t
 /// with `df = N - 4`. Under [`DidSeMethod::ClusterCr1`], residuals are aggregated
 /// within each `cluster_id` with small-sample adjustment
 /// `(G / (G - 1)) * ((N - 1) / (N - 4))` and Student-t inference with `df = G - 1`.
+///
+/// Without the campaign both groups must have moved alike. If the treated group was already growing faster, that
+/// growth counts as effect: compare several periods before the start first.
+///
+/// # Which standard error
+///
+/// What counts is how many independent units each arm has, not how many rows.
+///
+/// - [`DidSeMethod::Hc2`] and [`DidSeMethod::Hc3`] take every row for a unit of its own: other customers in
+///   each cell, each measured once. Two rows of one store are not independent. When stores differ mostly in level,
+///   the two periods of a store move together and these errors are far too large. When each store also changes in its
+///   own way and has several rows, they can be far too small. With 100 customers in each period of one arm, 10 in
+///   each of the other and no effect, `p_value` with `Hc2` was below 0.05 in 6 of 100 simulated samples.
+/// - [`DidSeMethod::ClusterCr1`] is for stores, regions or persons that are seen more than once. A cluster
+///   counts in each arm where it has rows, so a region with treated and with control stores counts in both.
+///   Each arm needs at least two in each period. The residuals of one cluster alone in a cell add up to zero
+///   and would add nothing to the variance, so the function refuses.
+///
+/// The clustered error can be too small when an arm has few clusters. Without any effect, `p_value` was
+/// below 0.05 in 25 of 100 simulated samples with 2 treated stores of 20, 14 with 3, 8 with 5 and 5
+/// with 10: see [Rows that belong together](crate#rows-that-belong-together). With fewer than about ten
+/// clusters in an arm, take a `p_value` near a limit for no evidence.
 ///
 /// # Errors
 ///
@@ -2333,8 +2905,11 @@ pub fn welch_anova(groups: &[&[f64]]) -> Result<WelchAnovaResult, Error> {
 ///   of the four `(treated, post)` cells, missing `cluster_id` when
 ///   `se_method == DidSeMethod::ClusterCr1`, or fewer than 2 distinct clusters
 ///   for `ClusterCr1`.
-/// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified): estimated
-///   standard error is zero.
+/// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified): fewer than 2 clusters in
+///   an arm in one of the periods for `ClusterCr1`, or an estimated
+///   standard error of zero. With clusters this is asked of the outcomes as typed, for example when
+///   every store has one row per period and changes by the same amount: see [When an error is
+///   zero](crate::experiment#when-an-error-is-zero).
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange): intermediate
 ///   statistics overflow binary64.
 /// - [`ErrorKind::NotConvergent`](crate::ErrorKind::NotConvergent): the
@@ -2353,24 +2928,43 @@ pub fn welch_anova(groups: &[&[f64]]) -> Result<WelchAnovaResult, Error> {
 ///     DidObservation { outcome: 12.0, treated: false, post: false, cluster_id: Some(2) },
 ///     DidObservation { outcome: 11.0, treated: false, post: false, cluster_id: Some(3) },
 ///     // Control post
-///     DidObservation { outcome: 11.0, treated: false, post: true, cluster_id: Some(1) },
+///     DidObservation { outcome: 11.5, treated: false, post: true, cluster_id: Some(1) },
 ///     DidObservation { outcome: 13.0, treated: false, post: true, cluster_id: Some(2) },
-///     DidObservation { outcome: 12.0, treated: false, post: true, cluster_id: Some(3) },
+///     DidObservation { outcome: 11.5, treated: false, post: true, cluster_id: Some(3) },
 ///     // Treated pre (clusters 4..=6)
 ///     DidObservation { outcome: 15.0, treated: true, post: false, cluster_id: Some(4) },
 ///     DidObservation { outcome: 17.0, treated: true, post: false, cluster_id: Some(5) },
 ///     DidObservation { outcome: 16.0, treated: true, post: false, cluster_id: Some(6) },
-///     // Treated post (+5 lift above the +1 common trend)
-///     DidObservation { outcome: 21.0, treated: true, post: true, cluster_id: Some(4) },
+///     // Treated post (on average +5 above the +1 of the control stores)
+///     DidObservation { outcome: 21.5, treated: true, post: true, cluster_id: Some(4) },
 ///     DidObservation { outcome: 23.0, treated: true, post: true, cluster_id: Some(5) },
-///     DidObservation { outcome: 22.0, treated: true, post: true, cluster_id: Some(6) },
+///     DidObservation { outcome: 21.5, treated: true, post: true, cluster_id: Some(6) },
 /// ];
-/// let res = difference_in_differences(&obs, DidSeMethod::Hc2, 0.95)?;
+/// // Every store is seen twice, so the rows are not independent and the stores are the clusters.
+/// let res = difference_in_differences(&obs, DidSeMethod::ClusterCr1, 0.95)?;
 /// assert!((res.estimate - 5.0).abs() < 1e-12);
 /// assert!(res.p_value < 0.01);
 /// # Ok::<(), marketing::Error>(())
 /// ```
 pub fn difference_in_differences(
+    observations: &[DidObservation],
+    se_method: DidSeMethod,
+    confidence: f64,
+) -> Result<DidResult, Error> {
+    let result = did(observations, se_method, confidence)?;
+    // Clusters that stay at their level but for rounding can leave no error on paper. The answer itself is
+    // the one of the stored numbers.
+    if se_method == DidSeMethod::ClusterCr1
+        && let Some(level) = with_level_clusters(observations)
+        && let Err(e) = did(&level, se_method, confidence)
+        && e.kind() == crate::ErrorKind::NotIdentified
+    {
+        return Err(e);
+    }
+    Ok(result)
+}
+
+fn did(
     observations: &[DidObservation],
     se_method: DidSeMethod,
     confidence: f64,
@@ -2405,10 +2999,14 @@ pub fn difference_in_differences(
         ));
     }
 
-    let (m00, _, v00, e00) = mean_ss_and_variance(&c_pre)?;
-    let (m01, _, v01, e01) = mean_ss_and_variance(&c_post)?;
-    let (m10, _, v10, e10) = mean_ss_and_variance(&t_pre)?;
-    let (m11, _, v11, e11) = mean_ss_and_variance(&t_post)?;
+    let stored: [&[f64]; 4] = [&c_pre, &c_post, &t_pre, &t_post];
+    let leveled_cells = leveled(stored);
+    let [c_pre, c_post, t_pre, t_post] = leveled_cells.each_ref().map(|cell| &cell[..]);
+
+    let (m00, _, v00, _) = mean_ss_and_variance(c_pre)?;
+    let (m01, _, v01, _) = mean_ss_and_variance(c_post)?;
+    let (m10, _, v10, _) = mean_ss_and_variance(t_pre)?;
+    let (m11, _, v11, _) = mean_ss_and_variance(t_post)?;
 
     let control_pre = DidCellSummary {
         n: c_pre.len(),
@@ -2431,16 +3029,14 @@ pub fn difference_in_differences(
         variance: v11,
     };
 
-    let control_change = normalize_zero((m01 - m00) + (e01 - e00));
-    let treated_change = normalize_zero((m11 - m10) + (e11 - e10));
-    let estimate = normalize_zero(treated_change - control_change);
-    if !control_change.is_finite() || !treated_change.is_finite() || !estimate.is_finite() {
-        return Err(Error::out_of_range(
-            "Difference-in-differences estimate overflowed binary64.",
-        ));
-    }
+    let overflow = "Difference-in-differences estimate overflowed binary64.";
+    let control_change = exact_mean_diff(c_post, c_pre, overflow)?;
+    let treated_change = exact_mean_diff(t_post, t_pre, overflow)?;
+    let cells = [c_pre, c_post, t_pre, t_post];
+    let estimate = exact_change_diff(cells, overflow)?;
 
     let n_total = observations.len();
+    let mut no_error = false;
     let (variance, df, num_clusters) = match se_method {
         DidSeMethod::Hc2 => {
             let var = v00 / (c_pre.len() as f64)
@@ -2457,20 +3053,13 @@ pub fn difference_in_differences(
             (var, (n_total - 4) as f64, None)
         }
         DidSeMethod::ClusterCr1 => {
-            let w00 = 1.0 / (c_pre.len() as f64);
-            let w01 = -1.0 / (c_post.len() as f64);
-            let w10 = -1.0 / (t_pre.len() as f64);
-            let w11 = 1.0 / (t_post.len() as f64);
-            let cell_slices: [&[f64]; 4] = [&c_pre, &c_post, &t_pre, &t_post];
-            let cell_means = [m00, m01, m10, m11];
-            let corrections = [e00, e01, e10, e11];
-            let cell_weights = [w00, w01, w10, w11];
-            let cell_ns = [c_pre.len(), c_post.len(), t_pre.len(), t_post.len()];
             let mut per_cluster: BTreeMap<u64, [Vec<f64>; 4]> = BTreeMap::new();
+            let mut rows = cells.map(|cell| cell.iter());
             for obs in observations {
                 let cid = obs.cluster_id.expect("checked above");
                 let idx = usize::from(obs.treated) * 2 + usize::from(obs.post);
-                per_cluster.entry(cid).or_default()[idx].push(obs.outcome);
+                let row = rows[idx].next();
+                per_cluster.entry(cid).or_default()[idx].extend(row);
             }
             let g = per_cluster.len();
             if g < 2 {
@@ -2478,44 +3067,31 @@ pub fn difference_in_differences(
                     "Cluster-robust DiD standard errors require at least 2 distinct clusters.",
                 ));
             }
-            let mut sum_sq = 0.0_f64;
-            for cells in per_cluster.values() {
-                let mut score = 0.0_f64;
-                let mut comp = 0.0_f64;
-                let mut abs_scale = 0.0_f64;
-                let mut has_split_cell = false;
-                for k in 0..4 {
-                    let count = cells[k].len();
-                    if count == 0 || count == cell_ns[k] {
-                        // Cluster contains none or all observations in cell k, so its
-                        // within-cell sum of residuals is mathematically zero.
-                        continue;
-                    }
-                    has_split_cell = true;
-                    let w = cell_weights[k];
-                    let mean_k = cell_means[k];
-                    for &y in &cells[k] {
-                        let term = w * ((y - mean_k) - corrections[k]);
-                        abs_scale += w.abs() * (y.abs() + mean_k.abs());
-                        let next = score + term;
-                        if score.abs() >= term.abs() {
-                            comp += (score - next) + term;
-                        } else {
-                            comp += (term - next) + score;
-                        }
-                        score = next;
-                    }
+            // The residuals of a cell add up to zero, so a cell with one cluster adds nothing to the variance.
+            for cell in 0..4 {
+                if (per_cluster.values().filter(|c| !c[cell].is_empty()).count()) < 2 {
+                    return Err(Error::not_identified(
+                        "Cluster-robust DiD standard errors require at least 2 clusters in each arm in each period: one cluster cannot show how clusters differ.",
+                    ));
                 }
-                let mut total_score = score + comp;
-                if has_split_cell
-                    && abs_scale > 0.0
-                    && total_score.abs() <= 64.0 * (n_total as f64) * f64::EPSILON * abs_scale
-                    && did_cluster_score_is_exact_zero(cells, &cell_slices)
-                {
-                    total_score = 0.0;
-                }
-                sum_sq += total_score * total_score;
             }
+            let all = Cells::new(cells)?;
+            let scores: Result<Vec<f64>, Error> = (per_cluster.values())
+                .map(|own| all.score(slices(own)))
+                .collect();
+            let scores = scores?;
+            no_error =
+                did_scores_are_zero(cells, stored, per_cluster.values().map(slices), &scores)?;
+            let overflow = "Difference-in-differences variance overflowed binary64.";
+            let mut squares = ExactSum::new();
+            for score in scores {
+                let square = score * score;
+                if !square.is_finite() {
+                    return Err(Error::out_of_range(overflow));
+                }
+                squares.add(square);
+            }
+            let sum_sq = squares.sum(overflow)?;
             let g_f = g as f64;
             let n_f = n_total as f64;
             let dof_adj = (g_f / (g_f - 1.0)) * ((n_f - 1.0) / (n_f - 4.0));
@@ -2528,9 +3104,9 @@ pub fn difference_in_differences(
             "Difference-in-differences variance overflowed binary64.",
         ));
     }
-    if variance <= 0.0 {
+    if variance <= 0.0 || no_error {
         return Err(Error::not_identified(
-            "Difference-in-differences standard error is zero; inference is not identified.",
+            "Difference-in-differences standard error is zero up to rounding; inference is not identified.",
         ));
     }
 
@@ -2570,6 +3146,1147 @@ pub fn difference_in_differences(
         se_method,
         num_clusters,
     })
+}
+
+/// Maximum number of observations per arm admitted by [`incremental_roas`].
+pub const MAX_IROAS_OBSERVATIONS: usize = 5_000_000;
+
+/// Maximum number of blocks admitted by [`switchback_zero_carryover`].
+pub const MAX_SWITCHBACK_BLOCKS: usize = 5_000_000;
+
+/// Maximum number of observed respondents per arm admitted by [`lee_bounds`].
+pub const MAX_LEE_BOUNDS_OBSERVATIONS: usize = 5_000_000;
+
+/// Output of an experimental incremental return on ad spend (`iROAS`) contrast.
+///
+/// Estimates the causal return on incremental ad spend from a randomized experiment
+/// with independent treatment and control arms following Chen and Au (2022),
+/// equation (1.3), with an optional margin multiplier for contribution `iROAS`.
+#[derive(Debug, Clone, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct IncrementalRoas {
+    /// Number of observations in the treatment arm.
+    pub treatment_n: usize,
+    /// Number of observations in the control arm.
+    pub control_n: usize,
+    /// Mean outcome across treatment units.
+    pub treatment_mean_outcome: f64,
+    /// Mean outcome across control units.
+    pub control_mean_outcome: f64,
+    /// Mean ad spend across treatment units.
+    pub treatment_mean_spend: f64,
+    /// Mean ad spend across control units.
+    pub control_mean_spend: f64,
+    /// Incremental outcome per unit (`treatment_mean_outcome - control_mean_outcome`).
+    pub incremental_outcome: f64,
+    /// Incremental spend per unit (`treatment_mean_spend - control_mean_spend`).
+    pub incremental_spend: f64,
+    /// Empirical incremental return on ad spend (`incremental_outcome / incremental_spend`).
+    pub iroas: f64,
+    /// Optional positive margin multiplier supplied by the caller.
+    pub margin: Option<f64>,
+    /// Margin-adjusted incremental contribution (`margin * incremental_outcome`) when `margin` is supplied.
+    pub incremental_contribution: Option<f64>,
+    /// Margin-adjusted (contribution) `iROAS` (`margin * incremental_outcome / incremental_spend`) when `margin` is supplied.
+    pub contribution_iroas: Option<f64>,
+    /// Break-even margin `1 / iroas`, at which `contribution_iroas` is `1.0`,
+    /// or `None` when `iroas <= 0.0` or `1 / iroas` overflows `binary64`. No gross margin reaches a
+    /// value above 1.
+    pub break_even_margin: Option<f64>,
+}
+
+/// Optional profit multiplier applied to incremental outcomes in [`incremental_roas`].
+///
+/// Separating gross-margin fractions from per-unit contributions guards against entering a percentage
+/// such as `45.0` where a fraction (`0.45`) was intended.
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub enum OutcomeMargin {
+    /// Dimensionless gross-margin fraction in `(0, 1]` applied to revenue outcomes
+    /// (for example, `0.45` for a 45% gross margin; percentages such as `45.0` are refused).
+    GrossMarginFraction(f64),
+    /// Strictly positive contribution per unit (`> 0.0`, in currency per unit) applied to
+    /// unit-volume or conversion outcomes.
+    UnitContribution(f64),
+}
+
+/// Named inputs for [`incremental_roas`].
+///
+/// Naming both arms and both outcome/spend slices guards against swapping control and treatment
+/// or swapping outcomes and spend at the call site.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct IncrementalRoasInput<'a> {
+    /// Observed per-unit outcomes for the control arm (typically revenue or conversions).
+    pub control_outcomes: &'a [f64],
+    /// Observed per-unit ad spend for the control arm (finite, non-negative).
+    pub control_spend: &'a [f64],
+    /// Observed per-unit outcomes for the treatment arm (same unit as `control_outcomes`).
+    pub treatment_outcomes: &'a [f64],
+    /// Observed per-unit ad spend for the treatment arm (finite, non-negative, same currency).
+    pub treatment_spend: &'a [f64],
+    /// Optional profit multiplier converting incremental outcomes to incremental contribution.
+    pub contribution_margin: Option<OutcomeMargin>,
+}
+
+/// Computes empirical incremental return on ad spend (`iROAS`) from a randomized
+/// spend experiment and optionally scales it to contribution `iROAS`.
+///
+/// Computes the difference-in-means effect ratio from Chen and Au (2022), equation (1.3):
+/// `iROAS = (mean(Y_T) - mean(Y_C)) / (mean(S_T) - mean(S_C))`,
+/// supporting both spend expansion (`mean(S_T) > mean(S_C)`) and holdout/spend-reduction
+/// (`mean(S_T) < mean(S_C)`) designs. When `contribution_margin` is supplied, `incremental_outcome`
+/// and `iroas` are also reported on a contribution basis (`m * incremental_outcome` and
+/// `m * iroas`).
+///
+/// When spend varies within an arm, test its difference first, with [`welch_t_test`]. When it is not clearly away from
+/// zero, the ratio is mostly noise.
+///
+/// # Units
+///
+/// - `control_outcomes` and `treatment_outcomes`: outcome per unit (typically currency revenue,
+///   or conversions in consistent units across both arms).
+/// - `control_spend` and `treatment_spend`: ad spend per unit in currency units.
+/// - `contribution_margin`: [`OutcomeMargin::GrossMarginFraction`] in `(0, 1]` for revenue
+///   outcomes, or [`OutcomeMargin::UnitContribution`] (`> 0.0`, currency per unit) for unit
+///   volume outcomes.
+/// - Returned `incremental_outcome` and `incremental_spend`: per-unit outcome and spend units;
+///   `iroas` and `contribution_iroas`: outcome-per-spend ratios (dimensionless when outcomes and
+///   spend share one currency); `break_even_margin`: spend per outcome (`1 / iroas`), a margin
+///   fraction when both share one currency.
+///
+/// # Limits
+///
+/// At most [`MAX_IROAS_OBSERVATIONS`] (`5,000,000`) observations per arm.
+///
+/// # Errors
+///
+/// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput): empty treatment or control
+///   arm, mismatched outcome/spend slice lengths, any non-finite value, negative ad spend,
+///   [`OutcomeMargin::GrossMarginFraction`] outside `(0, 1]`, or
+///   [`OutcomeMargin::UnitContribution`] not finite and `> 0.0`.
+/// - [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit): either arm exceeds
+///   [`MAX_IROAS_OBSERVATIONS`].
+/// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified): incremental spend whose size is
+///   at most `1e-14` times the larger of the two arm means of spend. For spend that is not typed in
+///   decimals, such as a list price less a sale price, that share is `1e-12`: see [When an error is
+///   zero](crate::experiment#when-an-error-is-zero).
+/// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange): an intermediate sum, difference,
+///   or ratio overflows `binary64`.
+/// - [`ErrorKind::BelowNormal`](crate::ErrorKind::BelowNormal): a nonzero incremental outcome,
+///   spend, contribution, or return ratio underflows to subnormal `binary64` or zero.
+///
+/// # Source
+///
+/// A. Chen and T. C. Au (2022), "Robust Causal Inference for Incremental Return on Ad Spend
+/// with Randomized Paired Geo Experiments", *Annals of Applied Statistics* 16(1), 1–20
+/// (author manuscript: Section 1, eq. (1.3), pp. 2–3). This is the spend-denominator `iROAS`
+/// ratio, distinct from estimators that divide by an incremental take-up or reach rate.
+///
+/// # Examples
+///
+/// ```
+/// use marketing::experiment::{IncrementalRoasInput, OutcomeMargin, incremental_roas};
+///
+/// let control_revenue = [80.0, 80.0];
+/// let control_spend = [10.0, 10.0];
+/// let treatment_revenue = [120.0, 100.0];
+/// let treatment_spend = [30.0, 20.0];
+///
+/// let res = incremental_roas(&IncrementalRoasInput {
+///     control_outcomes: &control_revenue,
+///     control_spend: &control_spend,
+///     treatment_outcomes: &treatment_revenue,
+///     treatment_spend: &treatment_spend,
+///     contribution_margin: Some(OutcomeMargin::GrossMarginFraction(0.40)),
+/// })?;
+/// assert!((res.incremental_outcome - 30.0).abs() < 1e-12);
+/// assert!((res.incremental_spend - 15.0).abs() < 1e-12);
+/// assert!((res.iroas - 2.0).abs() < 1e-12);
+/// assert!((res.contribution_iroas.unwrap() - 0.8).abs() < 1e-12);
+/// # Ok::<(), marketing::Error>(())
+/// ```
+///
+/// Positional slice arguments (which would allow swapping treatment and control silently) are
+/// rejected at compile time:
+///
+/// ```compile_fail
+/// use marketing::experiment::incremental_roas;
+///
+/// let _ = incremental_roas(&[120.0], &[30.0], &[80.0], &[10.0], Some(0.40));
+/// ```
+pub fn incremental_roas(input: &IncrementalRoasInput<'_>) -> Result<IncrementalRoas, Error> {
+    let IncrementalRoasInput {
+        control_outcomes,
+        control_spend,
+        treatment_outcomes,
+        treatment_spend,
+        contribution_margin,
+    } = *input;
+    if treatment_outcomes.is_empty() || control_outcomes.is_empty() {
+        return Err(Error::invalid(
+            "Both treatment and control arms must contain at least one observation.",
+        ));
+    }
+    if treatment_outcomes.len() != treatment_spend.len() {
+        return Err(Error::invalid(
+            "Treatment outcome and spend slices must have the same length.",
+        ));
+    }
+    if control_outcomes.len() != control_spend.len() {
+        return Err(Error::invalid(
+            "Control outcome and spend slices must have the same length.",
+        ));
+    }
+    if control_outcomes.len() > MAX_IROAS_OBSERVATIONS
+        || treatment_outcomes.len() > MAX_IROAS_OBSERVATIONS
+    {
+        return Err(Error::work_limit(
+            "Arm length exceeds MAX_IROAS_OBSERVATIONS.",
+        ));
+    }
+    if treatment_outcomes.iter().any(|v| !v.is_finite())
+        || control_outcomes.iter().any(|v| !v.is_finite())
+    {
+        return Err(Error::invalid("All outcome values must be finite."));
+    }
+    if treatment_spend
+        .iter()
+        .chain(control_spend.iter())
+        .any(|&s| !s.is_finite() || s < 0.0)
+    {
+        return Err(Error::invalid(
+            "All spend values must be finite and non-negative.",
+        ));
+    }
+    let margin = match contribution_margin {
+        None => None,
+        Some(OutcomeMargin::GrossMarginFraction(m)) => {
+            if !m.is_finite() || m <= 0.0 || m > 1.0 {
+                return Err(Error::invalid(
+                    "GrossMarginFraction must be finite and in (0, 1] (for example, 0.45 for 45%, not 45.0); use OutcomeMargin::UnitContribution for currency profit per unit.",
+                ));
+            }
+            Some(m)
+        }
+        Some(OutcomeMargin::UnitContribution(m)) => {
+            if !m.is_finite() || m <= 0.0 {
+                return Err(Error::invalid(
+                    "UnitContribution must be finite and strictly positive.",
+                ));
+            }
+            Some(m)
+        }
+    };
+
+    let treatment_mean_outcome = normalize_zero(crate::exact_sum::exact_mean(
+        treatment_outcomes,
+        "Treatment outcome mean overflowed binary64.",
+    )?);
+    let control_mean_outcome = normalize_zero(crate::exact_sum::exact_mean(
+        control_outcomes,
+        "Control outcome mean overflowed binary64.",
+    )?);
+    let treatment_mean_spend = normalize_zero(crate::exact_sum::exact_mean(
+        treatment_spend,
+        "Treatment spend mean overflowed binary64.",
+    )?);
+    let control_mean_spend = normalize_zero(crate::exact_sum::exact_mean(
+        control_spend,
+        "Control spend mean overflowed binary64.",
+    )?);
+
+    const OUTCOME_OVERFLOW: &str = "Incremental outcome overflowed binary64.";
+    let mut incremental_outcome =
+        crate::exact_sum::exact_mean_diff(treatment_outcomes, control_outcomes, OUTCOME_OVERFLOW)?;
+    // Typed outcomes with equal means on paper have no effect.
+    if let Some(steps) = whole_steps([treatment_outcomes, control_outcomes]) {
+        let [treatment, control] = &steps.lists;
+        if crate::exact_sum::exact_mean_diff(treatment, control, OUTCOME_OVERFLOW)? == 0.0 {
+            incremental_outcome = 0.0;
+        }
+    }
+    let incremental_spend = crate::exact_sum::exact_mean_diff(
+        treatment_spend,
+        control_spend,
+        "Incremental spend overflowed binary64.",
+    )?;
+
+    let spend_scale = treatment_mean_spend.abs().max(control_mean_spend.abs());
+    // For calculated spend the share of the regressions, see `close_fit::constant`.
+    let typed = whole_steps([treatment_spend, control_spend]).is_some();
+    let share = if typed { 1e-14 } else { 1e-12 };
+    if incremental_spend.abs() <= share * spend_scale {
+        return Err(Error::not_identified(
+            "Incremental spend between treatment and control is zero up to rounding; iROAS is not identified.",
+        ));
+    }
+    if !incremental_spend.is_normal() {
+        return Err(Error::below_normal_unvalued(
+            "Incremental spend underflowed normal binary64 precision.",
+        ));
+    }
+
+    if incremental_outcome != 0.0 && !incremental_outcome.is_normal() {
+        return Err(Error::below_normal(
+            "Incremental outcome is nonzero subnormal in binary64.",
+            incremental_outcome,
+        ));
+    }
+
+    let iroas = normalize_zero(incremental_outcome / incremental_spend);
+    if !iroas.is_finite() {
+        return Err(Error::out_of_range("iROAS ratio overflowed binary64."));
+    }
+    if incremental_outcome != 0.0 && (iroas == 0.0 || !iroas.is_normal()) {
+        return Err(Error::below_normal(
+            "iROAS ratio underflowed to zero or subnormal binary64.",
+            iroas,
+        ));
+    }
+
+    let (incremental_contribution, contribution_iroas) = match margin {
+        Some(m) => {
+            let contrib = normalize_zero(incremental_outcome * m);
+            if !contrib.is_finite() {
+                return Err(Error::out_of_range(
+                    "Incremental contribution overflowed binary64.",
+                ));
+            }
+            if incremental_outcome != 0.0 && (contrib == 0.0 || !contrib.is_normal()) {
+                return Err(Error::below_normal(
+                    "Incremental contribution underflowed to zero or subnormal binary64.",
+                    contrib,
+                ));
+            }
+            let c_iroas = if m <= 1.0 {
+                normalize_zero(contrib / incremental_spend)
+            } else {
+                normalize_zero(iroas * m)
+            };
+            if !c_iroas.is_finite() {
+                return Err(Error::out_of_range(
+                    "Contribution iROAS overflowed binary64.",
+                ));
+            }
+            if contrib != 0.0 && (c_iroas == 0.0 || !c_iroas.is_normal()) {
+                return Err(Error::below_normal(
+                    "Contribution iROAS underflowed to zero or subnormal binary64.",
+                    c_iroas,
+                ));
+            }
+            (Some(contrib), Some(c_iroas))
+        }
+        None => (None, None),
+    };
+    let break_even_margin = if iroas > 0.0 {
+        let bm = 1.0 / iroas;
+        bm.is_finite().then_some(normalize_zero(bm))
+    } else {
+        None
+    };
+
+    Ok(IncrementalRoas {
+        treatment_n: treatment_outcomes.len(),
+        control_n: control_outcomes.len(),
+        treatment_mean_outcome,
+        control_mean_outcome,
+        treatment_mean_spend,
+        control_mean_spend,
+        incremental_outcome,
+        incremental_spend,
+        iroas,
+        margin,
+        incremental_contribution,
+        contribution_iroas,
+        break_even_margin,
+    })
+}
+
+/// Realized treatment assignment for one block in a switchback experiment.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub enum SwitchbackArm {
+    /// Control block (`W_t = 0`).
+    Control,
+    /// Treatment block (`W_t = 1`).
+    Treatment,
+}
+
+/// Output of a zero-carryover Horvitz-Thompson switchback contrast with conservative
+/// randomization variance.
+#[derive(Debug, Clone, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct SwitchbackResult {
+    /// Realized number of treated blocks (`>= 1`).
+    pub treatment_blocks: usize,
+    /// Realized number of control blocks (`>= 1`).
+    pub control_blocks: usize,
+    /// Total number of blocks (`treatment_blocks + control_blocks`).
+    pub total_blocks: usize,
+    /// Descriptive mean outcome across realized treated blocks.
+    pub treatment_mean: f64,
+    /// Descriptive mean outcome across realized control blocks.
+    pub control_mean: f64,
+    /// Horvitz-Thompson lag-0 average treatment effect estimator (Bojinov, Simchi-Levi,
+    /// and Zhao 2023, eq. 4):
+    /// `(1 / T) * sum_t [ I(W_t = 1) / q - I(W_t = 0) / (1 - q) ] * Y_t`.
+    /// Equals `treatment_mean - control_mean`, up to rounding, when
+    /// `treatment_blocks / total_blocks == q`.
+    pub effect: f64,
+    /// Conservative randomization variance estimator for [`Self::effect`]:
+    /// `sigma_hat_U^2 = (1 / T^2) * sum_t [ I(W_t = 1) / q^2 + I(W_t = 0) / (1 - q)^2 ] * Y_t^2`
+    /// (derived here for `m = 0`, see [`switchback_zero_carryover`]; over all plans it satisfies
+    /// `E[variance] >= Var(effect)`, with equality under the sharp null `Y_t(1) = Y_t(0)`). `None` when
+    /// every outcome is zero, which does not show how far the effect can be off.
+    pub variance: Option<f64>,
+    /// Conservative randomization standard error `sqrt(variance)`, absent with [`Self::variance`].
+    pub standard_error: Option<f64>,
+}
+
+/// Named inputs for [`switchback_zero_carryover`].
+///
+/// Naming `carryover_order` and `assignment_probability` makes design assumptions explicit
+/// at the call site.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SwitchbackInput<'a> {
+    /// Realized arm assignment for each block (`SwitchbackArm::Control` or `Treatment`).
+    pub assignments: &'a [SwitchbackArm],
+    /// Observed outcome for each block, aligned element-for-element with `assignments`.
+    pub outcomes: &'a [f64],
+    /// Assumed carryover lag order (must be `0`; non-zero carryover is refused).
+    pub carryover_order: usize,
+    /// Per-block independent Bernoulli treatment assignment probability as a fraction strictly
+    /// inside `(0, 1)` (for example `0.5`, not `50.0`).
+    pub assignment_probability: f64,
+}
+
+/// Estimates the average treatment effect and conservative randomization variance for a
+/// **zero-carryover** (`carryover_order == 0`) switchback experiment with independent
+/// Bernoulli(`assignment_probability`) block assignments (`q in (0, 1)`).
+///
+/// Under Bojinov, Simchi-Levi, and Zhao (2023), Section 2 eq. (4) and Proposition 1, when
+/// carryover order `m = 0` and each period `t = 1, ..., T` is randomized independently with
+/// probability `q = Pr(W_t = 1) in (0, 1)` (the minimax-optimal randomization schedule for
+/// `m = 0` uses `q = 1/2` at every period `T* = {1, ..., T}`, Theorems 1–2), the design-unbiased
+/// Horvitz-Thompson estimator handles both balanced and unequal realized block splits:
+///
+/// `tau_hat_0 = (1 / T) * sum_{t=1}^T [ I(W_t = 1) / q - I(W_t = 0) / (1 - q) ] * Y_t`.
+///
+/// When the realized split matches the design proportion (`treatment_blocks / total_blocks == q`,
+/// such as `treatment_blocks == control_blocks` at `q = 0.5`), `effect` equals
+/// `treatment_mean - control_mean` up to rounding.
+///
+/// The estimate is unbiased over all plans, but a plan with every block in one arm is refused, and the answers that
+/// remain can be biased when such plans are likely. Their chance is `q^n + (1 - q)^n` for `n` blocks. Plan so that it
+/// is far below 1%, and do not draw again until both arms appear.
+///
+/// The conservative variance estimator is derived here. Corollary 1 of the paper covers its optimal
+/// design with `m > 0` and `T / m >= 4`, not `m = 0`. Applying the inequality of its proof
+/// (Appendix EC.4.3), `2 * Y_t(1) * Y_t(0) <= Y_t(1)^2 + Y_t(0)^2`, to `Var(tau_hat_0)` yields:
+///
+/// `sigma_hat_U^2 = (1 / T^2) * sum_{t=1}^T [ I(W_t = 1) / q^2 + I(W_t = 0) / (1 - q)^2 ] * Y_t^2`,
+///
+/// which over all plans, also those that are refused here, satisfies `E[sigma_hat_U^2] = Var(tau_hat_0) + (1 /
+/// T^2) * sum_t (Y_t(1) - Y_t(0))^2 >= Var(tau_hat_0)`, with equality under the sharp null `Y_t(1) = Y_t(0)`.
+///
+/// Non-zero carryover (`carryover_order != 0`) is refused explicitly. Realized assignments alone
+/// do not establish random assignment; the caller must supply block-level outcomes measured
+/// under an adhered randomized schedule.
+///
+/// # Units
+///
+/// - `outcomes`: block-level outcome in arbitrary consistent units (e.g., currency or orders per
+///   block).
+/// - `carryover_order`: integer lag order (`0` only); `assignment_probability`: dimensionless
+///   probability strictly in `(0, 1)`.
+/// - Returned `treatment_mean`, `control_mean`, `effect`, and `standard_error`: same units as
+///   `outcomes`; `variance`: squared outcome units.
+///
+/// # Limits
+///
+/// At most [`MAX_SWITCHBACK_BLOCKS`] (`5,000,000`) blocks.
+///
+/// # Errors
+///
+/// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput):
+///   - `carryover_order != 0` (general carryover `m > 0` is not implemented),
+///   - `!assignment_probability.is_finite()` or `assignment_probability` not strictly inside
+///     `(0, 1)`,
+///   - mismatched slice lengths or fewer than 2 total blocks, or
+///   - any non-finite block outcome.
+/// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified): realized assignments fall
+///   entirely in one arm (`treatment_blocks == 0` or `control_blocks == 0`).
+/// - [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit): `assignments.len() > MAX_SWITCHBACK_BLOCKS`.
+/// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange): mean, effect, variance, or
+///   standard error overflows `binary64`.
+/// - [`ErrorKind::BelowNormal`](crate::ErrorKind::BelowNormal): the outcomes are not all
+///   zero, but the conservative variance falls below the normal `binary64` range.
+///
+/// # Source
+///
+/// I. Bojinov, D. Simchi-Levi, and J. Zhao (2023), "Design and Analysis of Switchback
+/// Experiments," *Management Science* 69(7), 3759–3777,
+/// [DOI: 10.1287/mnsc.2022.4583](https://doi.org/10.1287/mnsc.2022.4583) (author manuscript
+/// `https://arxiv.org/pdf/2009.00148`: Section 2 eq. (4) and Proposition 1, p. 10; Section 3
+/// Theorems 1–2, pp. 12–13; the inequality in the proof of Corollary 1, Appendix EC.4.3,
+/// pp. ec26–ec27).
+///
+/// # Examples
+///
+/// ```
+/// use marketing::experiment::{
+///     SwitchbackArm, SwitchbackInput, switchback_zero_carryover,
+/// };
+///
+/// let arms = [
+///     SwitchbackArm::Treatment,
+///     SwitchbackArm::Control,
+///     SwitchbackArm::Treatment,
+///     SwitchbackArm::Control,
+/// ];
+/// let block_orders = [12.0, 8.0, 14.0, 10.0];
+/// let res = switchback_zero_carryover(&SwitchbackInput {
+///     assignments: &arms,
+///     outcomes: &block_orders,
+///     carryover_order: 0,
+///     assignment_probability: 0.5,
+/// })?;
+/// assert!((res.treatment_mean - 13.0).abs() < 1e-12);
+/// assert!((res.control_mean - 9.0).abs() < 1e-12);
+/// assert!((res.effect - 4.0).abs() < 1e-12);
+/// let (variance, error) = (res.variance.unwrap(), res.standard_error.unwrap());
+/// assert!(variance > 0.0 && (error - variance.sqrt()).abs() < 1e-12);
+/// # Ok::<(), marketing::Error>(())
+/// ```
+///
+/// Positional arguments are rejected at compile time:
+///
+/// ```compile_fail
+/// use marketing::experiment::{SwitchbackArm, switchback_zero_carryover};
+///
+/// let _ = switchback_zero_carryover(
+///     &[SwitchbackArm::Treatment, SwitchbackArm::Control],
+///     &[12.0, 8.0],
+///     0,
+///     0.5,
+/// );
+/// ```
+pub fn switchback_zero_carryover(input: &SwitchbackInput<'_>) -> Result<SwitchbackResult, Error> {
+    let SwitchbackInput {
+        assignments,
+        outcomes,
+        carryover_order,
+        assignment_probability,
+    } = *input;
+    if carryover_order != 0 {
+        return Err(Error::invalid(
+            "Only zero carryover (carryover_order == 0) is supported; non-zero carryover designs are not implemented.",
+        ));
+    }
+    if !assignment_probability.is_finite()
+        || assignment_probability <= 0.0
+        || assignment_probability >= 1.0
+    {
+        return Err(Error::invalid(
+            "assignment_probability must be a finite fraction strictly inside (0, 1) (for example 0.5, not a percentage such as 50).",
+        ));
+    }
+    if assignments.len() < 2 || assignments.len() != outcomes.len() {
+        return Err(Error::invalid(
+            "Switchback assignments and outcomes must have equal length and at least 2 blocks.",
+        ));
+    }
+    if assignments.len() > MAX_SWITCHBACK_BLOCKS {
+        return Err(Error::work_limit(
+            "Switchback block count exceeds MAX_SWITCHBACK_BLOCKS.",
+        ));
+    }
+    if outcomes.iter().any(|y| !y.is_finite()) {
+        return Err(Error::invalid("All switchback outcomes must be finite."));
+    }
+
+    let q = assignment_probability;
+    let one_minus_q = 1.0 - q;
+    let total = outcomes.len();
+    let t_f = total as f64;
+
+    let mut treated_n = 0usize;
+    let mut control_n = 0usize;
+    let mut treated_sum = crate::exact_sum::ExactSum::new();
+    let mut control_sum = crate::exact_sum::ExactSum::new();
+    let mut max_abs_t = 0.0_f64;
+    let mut max_abs_c = 0.0_f64;
+    for (&arm, &y) in assignments.iter().zip(outcomes.iter()) {
+        match arm {
+            SwitchbackArm::Treatment => {
+                treated_n += 1;
+                treated_sum.add(y);
+                max_abs_t = max_abs_t.max(y.abs());
+            }
+            SwitchbackArm::Control => {
+                control_n += 1;
+                control_sum.add(y);
+                max_abs_c = max_abs_c.max(y.abs());
+            }
+        }
+    }
+    if treated_n == 0 || control_n == 0 {
+        return Err(Error::not_identified(
+            "Switchback realization must contain at least one treatment block and at least one control block.",
+        ));
+    }
+
+    let treatment_mean =
+        treated_sum.mean(treated_n, "Switchback treatment mean overflowed binary64.")?;
+    let control_mean =
+        control_sum.mean(control_n, "Switchback control mean overflowed binary64.")?;
+
+    let effect = if q == 0.5 {
+        let mut diff_sum = treated_sum;
+        diff_sum.sub_assign(&control_sum);
+        if treated_n == control_n {
+            diff_sum.mean(treated_n, "Switchback effect overflowed binary64.")?
+        } else {
+            let half = diff_sum.mean(total, "Switchback effect overflowed binary64.")?;
+            let eff = 2.0 * half;
+            if !eff.is_finite() {
+                return Err(Error::out_of_range(
+                    "Switchback effect overflowed binary64.",
+                ));
+            }
+            normalize_zero(eff)
+        }
+    } else if let (Some(treated), Some(control), true) = (
+        treated_sum.double_or_zero(),
+        control_sum.double_or_zero(),
+        q > 1e-100,
+    ) {
+        // One numerator with about 32 digits, so that two equal parts leave exactly zero.
+        let other = dd::two_sum(1.0, -q);
+        let difference = dd::sub(dd::mul(treated, other), dd::mul_f64(control, q));
+        let whole = dd::mul_f64(dd::mul_f64(other, q), t_f);
+        let eff = dd::div(difference, whole).hi;
+        if !eff.is_finite() {
+            return Err(Error::out_of_range(
+                "Switchback effect overflowed binary64.",
+            ));
+        }
+        normalize_zero(eff)
+    } else {
+        let t_ht = treated_sum.mean(total, "Switchback effect overflowed binary64.")? / q;
+        let c_ht = control_sum.mean(total, "Switchback effect overflowed binary64.")? / one_minus_q;
+        let eff = t_ht - c_ht;
+        if !t_ht.is_finite() || !c_ht.is_finite() || !eff.is_finite() {
+            return Err(Error::out_of_range(
+                "Switchback effect overflowed binary64.",
+            ));
+        }
+        normalize_zero(eff)
+    };
+
+    // Scale-safe conservative Horvitz-Thompson variance:
+    // sigma_hat_U^2 = (1 / T^2) * [ (1 / q^2) * sum_{T} Y_t^2 + (1 / (1 - q)^2) * sum_{C} Y_t^2 ].
+    let se_t = if max_abs_t > 0.0 {
+        let mut ss_t = crate::exact_sum::ExactSum::new();
+        for (&arm, &y) in assignments.iter().zip(outcomes.iter()) {
+            if arm == SwitchbackArm::Treatment {
+                let u = y / max_abs_t;
+                ss_t.add(u * u);
+            }
+        }
+        let s = ss_t.sum("Switchback variance sum overflowed binary64.")?;
+        (max_abs_t / t_f / q) * s.sqrt()
+    } else {
+        0.0
+    };
+    let se_c = if max_abs_c > 0.0 {
+        let mut ss_c = crate::exact_sum::ExactSum::new();
+        for (&arm, &y) in assignments.iter().zip(outcomes.iter()) {
+            if arm == SwitchbackArm::Control {
+                let u = y / max_abs_c;
+                ss_c.add(u * u);
+            }
+        }
+        let s = ss_c.sum("Switchback variance sum overflowed binary64.")?;
+        (max_abs_c / t_f / one_minus_q) * s.sqrt()
+    } else {
+        0.0
+    };
+
+    let (variance, standard_error) = if max_abs_t == 0.0 && max_abs_c == 0.0 {
+        (None, None)
+    } else {
+        let se = se_t.hypot(se_c);
+        if !se.is_finite() {
+            return Err(Error::out_of_range(
+                "Switchback conservative standard error overflowed binary64.",
+            ));
+        }
+        let v = se_t * se_t + se_c * se_c;
+        if !v.is_finite() {
+            return Err(Error::out_of_range(
+                "Switchback conservative variance overflowed binary64.",
+            ));
+        }
+        if v < f64::MIN_POSITIVE {
+            return Err(Error::below_normal(
+                "Switchback conservative variance underflowed binary64 normal range.",
+                v,
+            ));
+        }
+        (Some(v), Some(se))
+    };
+
+    Ok(SwitchbackResult {
+        treatment_blocks: treated_n,
+        control_blocks: control_n,
+        total_blocks: total,
+        treatment_mean,
+        control_mean,
+        effect,
+        variance,
+        standard_error,
+    })
+}
+
+/// Identifies which experimental arm contains excess respondents and is trimmed in Lee bounds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub enum TrimmedArm {
+    /// Treatment and control response rates are identical (`trimmed_share == 0`); neither arm is trimmed.
+    None,
+    /// Treatment response rate exceeds control (`p_T > p_C`); treatment respondents are trimmed.
+    Treatment,
+    /// Control response rate exceeds treatment (`p_C > p_T`); control respondents are trimmed.
+    Control,
+}
+
+/// Sharp Lee (2008) treatment-effect bounds under one-sided monotonic sample selection.
+#[derive(Debug, Clone, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct LeeBoundsResult {
+    /// Total randomized/invited treatment units (`N_T`).
+    pub treatment_invited: usize,
+    /// Number of observed treatment respondents (`n_T`).
+    pub treatment_responded: usize,
+    /// Total randomized/invited control units (`N_C`).
+    pub control_invited: usize,
+    /// Number of observed control respondents (`n_C`).
+    pub control_responded: usize,
+    /// Observed treatment response rate (`p_T = n_T / N_T`, fraction in `(0, 1]`).
+    pub treatment_response_rate: f64,
+    /// Observed control response rate (`p_C = n_C / N_C`, fraction in `(0, 1]`).
+    pub control_response_rate: f64,
+    /// Arm trimmed under one-sided monotonic selection.
+    pub trimmed_arm: TrimmedArm,
+    /// Trimmed fraction in `[0, 1)` per Lee (2008 WP, Prop. 1a / eq. 6):
+    /// `(p_T - p_C) / p_T` when `p_T >= p_C`, or `(p_C - p_T) / p_C` when `p_C > p_T`.
+    ///
+    /// Note: Lee (2008) writes `p_0` for this trimmed share, whereas later papers such as
+    /// Semenova (2025, eq. 2.3) use `p_0` for [`retained_share`](Self::retained_share)
+    /// (`1 - trimmed_share`).
+    pub trimmed_share: f64,
+    /// Retained fraction of respondents in the higher-response arm (`1 - trimmed_share`).
+    pub retained_share: f64,
+    /// Lower trimmed mean of the trimmed arm (or the treatment mean when `TrimmedArm::None`).
+    pub trimmed_arm_lower_mean: f64,
+    /// Upper trimmed mean of the trimmed arm (or the treatment mean when `TrimmedArm::None`).
+    pub trimmed_arm_upper_mean: f64,
+    /// Observed mean outcome of the untrimmed arm (`mean(Y_C)` when trimming treatment).
+    pub untrimmed_arm_mean: f64,
+    /// Untrimmed sample mean outcome of observed control respondents (`mean(Y_C)`).
+    pub naive_control_mean: f64,
+    /// Untrimmed sample mean outcome of observed treatment respondents (`mean(Y_T)`).
+    pub naive_treatment_mean: f64,
+    /// Naive untrimmed respondent mean difference (`mean(Y_T) - mean(Y_C)`).
+    pub naive_difference: f64,
+    /// Smallest outcome that [`Self::trimmed_arm_upper_mean`] keeps, in whole or in part
+    /// (observations of the trimmed arm below this cutoff are dropped); `None`
+    /// when `trimmed_arm == TrimmedArm::None`.
+    pub trimmed_share_cutoff: Option<f64>,
+    /// Largest outcome that [`Self::trimmed_arm_lower_mean`] keeps, in whole or in part
+    /// (observations of the trimmed arm above this cutoff are dropped); `None`
+    /// when `trimmed_arm == TrimmedArm::None`.
+    pub retained_share_cutoff: Option<f64>,
+    /// Estimated sharp lower bound on the average treatment effect for always-responders.
+    pub lower_bound: f64,
+    /// Estimated sharp upper bound on the average treatment effect for always-responders.
+    pub upper_bound: f64,
+    /// Width of the identified interval (`upper_bound - lower_bound >= 0.0`).
+    pub width: f64,
+}
+
+/// The mean of the retained tail of one arm, and what it leaves of the mean of the other arm.
+struct LeeTail {
+    mean: f64,
+    /// `mean` minus the mean of the other arm.
+    difference: f64,
+    /// The last value retained.
+    cutoff: f64,
+}
+
+/// Retains the share `other.len() * n_trimmed / (sorted_vals.len() * n_other)` of the sorted arm from one end, where
+/// `n_trimmed` and `n_other` units were invited.
+///
+/// The mass retained is `other.len() * n_trimmed` in units of `1 / n_other`. A tail mean and the mean of the other arm
+/// are then sums over that mass: the difference is one exact sum, whose sign and zero no rounding can change.
+fn lee_tail(
+    sorted_vals: &[f64],
+    other: &[f64],
+    n_trimmed: usize,
+    n_other: usize,
+    lower_tail: bool,
+) -> Result<LeeTail, Error> {
+    let whole = |v: usize| {
+        u128::try_from(v).map_err(|_| Error::out_of_range("Invited count overflowed u128."))
+    };
+    let (den, invited) = (whole(n_other)?, whole(n_trimmed)?);
+    let mass = whole(other.len())?
+        .checked_mul(invited)
+        .ok_or_else(|| Error::out_of_range("Trimming mass numerator overflowed u128."))?;
+
+    const OVERFLOW: &str = "Lee bounds overflowed binary64.";
+    let mut mean = CountedSum::new(sorted_vals, other);
+    let mut difference = CountedSum::new(sorted_vals, other);
+    let mut left = mass;
+    let mut cutoff = 0.0;
+    let n = sorted_vals.len();
+    for i in 0..n {
+        if left == 0 {
+            break;
+        }
+        let value = sorted_vals[if lower_tail { i } else { n - 1 - i }];
+        let taken = left.min(den);
+        left -= taken;
+        cutoff = value;
+        mean.add(value, whole_number(taken));
+        difference.add(value, whole_number(taken));
+    }
+    let share = dd::neg(whole_number(invited));
+    for &value in other {
+        difference.add(value, share);
+    }
+    let mass = whole_number(mass);
+    Ok(LeeTail {
+        mean: mean.over(mass, OVERFLOW)?,
+        difference: difference.over(mass, OVERFLOW)?,
+        cutoff: normalize_zero(cutoff),
+    })
+}
+
+/// Named inputs for [`lee_bounds`].
+///
+/// Naming both invited counts and respondent outcome slices guards against swapping treatment and
+/// control arms at the call site.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LeeBoundsInput<'a> {
+    /// Total number of units assigned to the control arm (`>= control_outcomes.len()`, `>= 1`).
+    pub control_invited: usize,
+    /// Observed respondent outcomes in the control arm.
+    pub control_outcomes: &'a [f64],
+    /// Total number of units assigned to the treatment arm (`>= treatment_outcomes.len()`, `>= 1`).
+    pub treatment_invited: usize,
+    /// Observed respondent outcomes in the treatment arm.
+    pub treatment_outcomes: &'a [f64],
+}
+
+/// Estimates sharp nonparametric Lee bounds for the average treatment effect among
+/// always-responders under monotonic selective sample response after randomization.
+///
+/// Let `p_T = treatment_outcomes.len() / treatment_invited` and
+/// `p_C = control_outcomes.len() / control_invited`. Assuming random assignment (independence)
+/// and individual-level one-sided monotonicity (`S_1 >= S_0` when `p_T >= p_C`, or `S_0 >= S_1`
+/// symmetrically when `p_C > p_T`):
+///
+/// - `trimmed_share` is defined consistently as Lee's (2008 WP, Prop. 1a / eq. 6) trimmed
+///   fraction: `(p_T - p_C) / p_T = 1 - p_C / p_T` when `p_T >= p_C`, or `(p_C - p_T) / p_C`
+///   when `p_C > p_T`. `retained_share` holds `1 - trimmed_share`.
+/// - **Deterministic tie rule:** Respondents in the higher-response arm are sorted ascending
+///   in IEEE 754 total order (grouping equal normalized values into tied blocks) and trimmed to
+///   the target mass `m_trimmed * (1 - trimmed_share) = m_other * (n_trimmed / n_other)`.
+///   Whenever a tied value block straddles the cutoff, every observation in that tied block
+///   receives equal fractional weight, so the retained mass stays `1 - trimmed_share`,
+///   `lower_bound <= upper_bound` holds, and the input order does not matter. Lee's eq. (6)
+///   keeps or drops whole observations at an estimated quantile instead, so its bounds can
+///   differ in small samples.
+///
+/// # Units
+///
+/// - `control_invited` and `treatment_invited`: integer unit counts (`>= 1`).
+/// - `control_outcomes` and `treatment_outcomes`: observed respondent outcomes in arbitrary
+///   consistent units (e.g., currency or survey scores).
+/// - Returned response rates, `trimmed_share`, and `retained_share`: dimensionless fractions in
+///   `[0, 1]`; means, cutoffs, `lower_bound`, `upper_bound`, `width`, and `naive_difference`:
+///   same units as input outcomes.
+///
+/// # Limits
+///
+/// Observed respondent count in each arm is capped at [`MAX_LEE_BOUNDS_OBSERVATIONS`]
+/// (`5,000,000`).
+///
+/// `trimmed_arm` is a fact of this sample. With 60% and 70% of the arms answering in truth, simulated
+/// samples trimmed the other arm or, with equal rates, neither in 40 of 100 with 10 people per arm, 25 with 30 and 8
+/// with 100.
+///
+/// # Errors
+///
+/// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput): `control_invited == 0` or
+///   `treatment_invited == 0`, observed respondents exceed invited count in either arm, or any
+///   observed outcome is non-finite.
+/// - [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit): observed respondent count in either
+///   arm exceeds [`MAX_LEE_BOUNDS_OBSERVATIONS`], or memory reservation for sorting fails.
+/// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified): zero observed respondents in
+///   either arm (`p_T == 0` or `p_C == 0`).
+/// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange): intermediate trimming arithmetic
+///   or bound subtraction overflows `binary64`.
+///
+/// # Sources
+///
+/// - D. S. Lee (2008), "Training, Wages, and Sample Selection: Estimating Sharp Bounds on
+///   Treatment Effects," Princeton University Working Paper (August 2008 draft,
+///   <https://www.princeton.edu/~davidlee/wp/resrevision8.pdf>: Section 3.1 Proposition 1a,
+///   pp. 13–14; Section 4.1 Definition of Estimator eq. (6), p. 19).
+/// - V. Semenova (2025), "Generalized Lee Bounds," *Journal of Econometrics* 251, 106055
+///   (author manuscript `https://arxiv.org/pdf/2008.12720`: Section 2.1 eqs. (2.3)–(2.4), p. 5,
+///   using `p_0` for retained share).
+///
+/// # Examples
+///
+/// ```
+/// use marketing::experiment::{LeeBoundsInput, TrimmedArm, lee_bounds};
+///
+/// let bounds = lee_bounds(&LeeBoundsInput {
+///     control_invited: 5,
+///     control_outcomes: &[2.0, 4.0, 6.0],
+///     treatment_invited: 5,
+///     treatment_outcomes: &[2.0, 4.0, 6.0, 8.0],
+/// })?;
+/// assert_eq!(bounds.trimmed_arm, TrimmedArm::Treatment);
+/// assert!((bounds.trimmed_share - 0.25).abs() < 1e-12);
+/// assert!((bounds.lower_bound - 0.0).abs() < 1e-12);
+/// assert!((bounds.upper_bound - 2.0).abs() < 1e-12);
+/// # Ok::<(), marketing::Error>(())
+/// ```
+///
+/// Positional arguments (which would allow swapping treatment and control silently) are rejected
+/// at compile time:
+///
+/// ```compile_fail
+/// use marketing::experiment::lee_bounds;
+///
+/// let _ = lee_bounds(5, &[2.0, 4.0, 6.0, 8.0], 5, &[2.0, 4.0, 6.0]);
+/// ```
+pub fn lee_bounds(input: &LeeBoundsInput<'_>) -> Result<LeeBoundsResult, Error> {
+    let LeeBoundsInput {
+        control_invited,
+        control_outcomes,
+        treatment_invited,
+        treatment_outcomes,
+    } = *input;
+    if treatment_invited == 0 || control_invited == 0 {
+        return Err(Error::invalid(
+            "Both control_invited and treatment_invited must be at least 1.",
+        ));
+    }
+    if treatment_outcomes.len() > treatment_invited {
+        return Err(Error::invalid(
+            "Observed treatment respondents cannot exceed treatment_invited.",
+        ));
+    }
+    if control_outcomes.len() > control_invited {
+        return Err(Error::invalid(
+            "Observed control respondents cannot exceed control_invited.",
+        ));
+    }
+    if control_outcomes.len() > MAX_LEE_BOUNDS_OBSERVATIONS
+        || treatment_outcomes.len() > MAX_LEE_BOUNDS_OBSERVATIONS
+    {
+        return Err(Error::work_limit(
+            "Observed respondent count exceeds MAX_LEE_BOUNDS_OBSERVATIONS.",
+        ));
+    }
+    if treatment_outcomes
+        .iter()
+        .chain(control_outcomes.iter())
+        .any(|y| !y.is_finite())
+    {
+        return Err(Error::invalid(
+            "All observed respondent outcomes must be finite.",
+        ));
+    }
+    if treatment_outcomes.is_empty() || control_outcomes.is_empty() {
+        return Err(Error::not_identified(
+            "Both arms must have at least one observed respondent; Lee bounds are not identified.",
+        ));
+    }
+
+    let m_t = treatment_outcomes.len();
+    let m_c = control_outcomes.len();
+    let p_t = (m_t as f64) / (treatment_invited as f64);
+    let p_c = (m_c as f64) / (control_invited as f64);
+
+    let naive_treatment_mean = normalize_zero(crate::exact_sum::exact_mean(
+        treatment_outcomes,
+        "Lee treatment mean overflowed binary64.",
+    )?);
+    let naive_control_mean = normalize_zero(crate::exact_sum::exact_mean(
+        control_outcomes,
+        "Lee control mean overflowed binary64.",
+    )?);
+    let naive_difference = crate::exact_sum::exact_mean_diff(
+        treatment_outcomes,
+        control_outcomes,
+        "Lee naive treatment-control difference overflowed binary64.",
+    )?;
+
+    // Exact cross-product comparison avoids boundary ties from binary64 division.
+    let lhs = u128::try_from(m_t)
+        .ok()
+        .and_then(|mt| mt.checked_mul(u128::try_from(control_invited).ok()?));
+    let rhs = u128::try_from(m_c)
+        .ok()
+        .and_then(|mc| mc.checked_mul(u128::try_from(treatment_invited).ok()?));
+    let cmp = match (lhs, rhs) {
+        (Some(l), Some(r)) => l.cmp(&r),
+        _ => p_t.total_cmp(&p_c),
+    };
+
+    match cmp {
+        std::cmp::Ordering::Greater => {
+            let retained_share = if let (Some(l), Some(r)) = (lhs, rhs) {
+                (r as f64) / (l as f64)
+            } else {
+                p_c / p_t
+            };
+            let trimmed_share = if let (Some(l), Some(r)) = (lhs, rhs) {
+                ((l - r) as f64) / (l as f64)
+            } else {
+                (p_t - p_c) / p_t
+            };
+            let mut sorted_t = Vec::new();
+            sorted_t
+                .try_reserve_exact(m_t)
+                .map_err(|_| Error::work_limit("Failed to reserve memory for Lee sorting."))?;
+            sorted_t.extend(treatment_outcomes.iter().map(|&v| normalize_zero(v)));
+            sorted_t.sort_unstable_by(f64::total_cmp);
+            let tail = |lower_tail| {
+                lee_tail(
+                    &sorted_t,
+                    control_outcomes,
+                    treatment_invited,
+                    control_invited,
+                    lower_tail,
+                )
+            };
+            let (lower, upper) = (tail(true)?, tail(false)?);
+            let lb = lower.difference;
+            let ub = upper.difference;
+            let width = normalize_zero(ub - lb);
+            if !lb.is_finite() || !ub.is_finite() || !width.is_finite() {
+                return Err(Error::out_of_range("Lee bounds overflowed binary64."));
+            }
+            Ok(LeeBoundsResult {
+                treatment_invited,
+                treatment_responded: m_t,
+                control_invited,
+                control_responded: m_c,
+                treatment_response_rate: p_t,
+                control_response_rate: p_c,
+                trimmed_arm: TrimmedArm::Treatment,
+                trimmed_share,
+                retained_share,
+                trimmed_arm_lower_mean: lower.mean,
+                trimmed_arm_upper_mean: upper.mean,
+                untrimmed_arm_mean: naive_control_mean,
+                naive_control_mean,
+                naive_treatment_mean,
+                naive_difference,
+                trimmed_share_cutoff: Some(upper.cutoff),
+                retained_share_cutoff: Some(lower.cutoff),
+                lower_bound: lb,
+                upper_bound: ub,
+                width: width.max(0.0),
+            })
+        }
+        std::cmp::Ordering::Less => {
+            let retained_share = if let (Some(l), Some(r)) = (lhs, rhs) {
+                (l as f64) / (r as f64)
+            } else {
+                p_t / p_c
+            };
+            let trimmed_share = if let (Some(l), Some(r)) = (lhs, rhs) {
+                ((r - l) as f64) / (r as f64)
+            } else {
+                (p_c - p_t) / p_c
+            };
+            let mut sorted_c = Vec::new();
+            sorted_c
+                .try_reserve_exact(m_c)
+                .map_err(|_| Error::work_limit("Failed to reserve memory for Lee sorting."))?;
+            sorted_c.extend(control_outcomes.iter().map(|&v| normalize_zero(v)));
+            sorted_c.sort_unstable_by(f64::total_cmp);
+            let tail = |lower_tail| {
+                lee_tail(
+                    &sorted_c,
+                    treatment_outcomes,
+                    control_invited,
+                    treatment_invited,
+                    lower_tail,
+                )
+            };
+            let (lower, upper) = (tail(true)?, tail(false)?);
+            let lb = normalize_zero(-upper.difference);
+            let ub = normalize_zero(-lower.difference);
+            let width = normalize_zero(ub - lb);
+            if !lb.is_finite() || !ub.is_finite() || !width.is_finite() {
+                return Err(Error::out_of_range("Lee bounds overflowed binary64."));
+            }
+            Ok(LeeBoundsResult {
+                treatment_invited,
+                treatment_responded: m_t,
+                control_invited,
+                control_responded: m_c,
+                treatment_response_rate: p_t,
+                control_response_rate: p_c,
+                trimmed_arm: TrimmedArm::Control,
+                trimmed_share,
+                retained_share,
+                trimmed_arm_lower_mean: lower.mean,
+                trimmed_arm_upper_mean: upper.mean,
+                untrimmed_arm_mean: naive_treatment_mean,
+                naive_control_mean,
+                naive_treatment_mean,
+                naive_difference,
+                trimmed_share_cutoff: Some(upper.cutoff),
+                retained_share_cutoff: Some(lower.cutoff),
+                lower_bound: lb,
+                upper_bound: ub,
+                width: width.max(0.0),
+            })
+        }
+        std::cmp::Ordering::Equal => Ok(LeeBoundsResult {
+            treatment_invited,
+            treatment_responded: m_t,
+            control_invited,
+            control_responded: m_c,
+            treatment_response_rate: p_t,
+            control_response_rate: p_c,
+            trimmed_arm: TrimmedArm::None,
+            trimmed_share: 0.0,
+            retained_share: 1.0,
+            trimmed_arm_lower_mean: naive_treatment_mean,
+            trimmed_arm_upper_mean: naive_treatment_mean,
+            untrimmed_arm_mean: naive_control_mean,
+            naive_control_mean,
+            naive_treatment_mean,
+            naive_difference,
+            trimmed_share_cutoff: None,
+            retained_share_cutoff: None,
+            lower_bound: naive_difference,
+            upper_bound: naive_difference,
+            width: 0.0,
+        }),
+    }
 }
 
 // ===========================================================================
@@ -2641,71 +4358,42 @@ fn validate_sample(values: &[f64]) -> Result<(), Error> {
     Ok(())
 }
 
-fn compensated_mean(values: &[f64]) -> Result<f64, Error> {
-    let n = values.len() as f64;
-    let mut sum = 0.0;
-    for &v in values {
-        sum += v;
-    }
-    let mut mean = sum / n;
-    if !mean.is_finite() {
-        // Fallback running mean to avoid sum overflow on large-magnitude inputs.
-        mean = 0.0;
-        for (i, &v) in values.iter().enumerate() {
-            mean += (v - mean) / ((i + 1) as f64);
-        }
-        if !mean.is_finite() {
-            return Err(Error::out_of_range("Sample mean overflowed binary64."));
-        }
-    }
-    let mut corr = 0.0;
-    for &v in values {
-        corr += v - mean;
-    }
-    let refined = mean + corr / n;
-    if !refined.is_finite() {
-        return Err(Error::out_of_range("Sample mean overflowed binary64."));
-    }
-    Ok(refined)
+/// The mean of all values less the first one, with about 32 digits.
+fn mean_from_first(parts: &[&[f64]]) -> Dd {
+    let first = parts[0][0];
+    let values = || parts.iter().copied().flatten();
+    let sum = values().fold(dd::ZERO, |sum, &v| dd::add(sum, dd::two_diff(v, first)));
+    dd::div(sum, Dd::from_f64(values().count() as f64))
+}
+
+/// The distances of the values from their mean, and the mean, with about 32 digits. The level
+/// leaves the distances before anything is rounded.
+fn centered(values: &[f64]) -> (Vec<Dd>, Dd) {
+    let first = values[0];
+    let mean = mean_from_first(&[values]);
+    let distances = values
+        .iter()
+        .map(|&v| dd::sub(dd::two_diff(v, first), mean))
+        .collect();
+    (distances, dd::add_f64(mean, first))
 }
 
 fn compensated_mean_two(a: &[f64], b: &[f64]) -> Result<f64, Error> {
-    let n = (a.len() + b.len()) as f64;
-    let mut sum = 0.0;
-    for &v in a.iter().chain(b.iter()) {
-        sum += v;
-    }
-    let mut mean = sum / n;
-    if !mean.is_finite() {
-        mean = 0.0;
-        for (i, &v) in a.iter().chain(b.iter()).enumerate() {
-            mean += (v - mean) / ((i + 1) as f64);
-        }
-        if !mean.is_finite() {
-            return Err(Error::out_of_range("Pooled mean overflowed binary64."));
-        }
-    }
-    let mut corr = 0.0;
-    for &v in a.iter().chain(b.iter()) {
-        corr += v - mean;
-    }
-    let refined = mean + corr / n;
-    if !refined.is_finite() {
-        return Err(Error::out_of_range("Pooled mean overflowed binary64."));
-    }
-    Ok(refined)
+    Ok(ExactSum::from_finite(a.iter().chain(b).copied())
+        .mean_parts(a.len() + b.len(), "Pooled mean overflowed binary64.")?
+        .hi)
 }
 
 // Keep the low part of each mean for contrasts and residuals. The reported
 // means alone may lose an entire group difference at a large common offset.
+// Values that vary by rounding alone have no variance.
 fn mean_ss_and_variance(values: &[f64]) -> Result<(f64, f64, f64, f64), Error> {
-    let mean = compensated_mean(values)?;
-    let correction = values.iter().map(|&v| v - mean).sum::<f64>() / values.len() as f64;
-    let mut ss = 0.0;
-    for &v in values {
-        let d = (v - mean) - correction;
-        ss += d * d;
-    }
+    let [values] = &leveled([values]);
+    let Dd {
+        hi: mean,
+        lo: correction,
+    } = ExactSum::column(values).mean_parts(values.len(), "Sample mean overflowed binary64.")?;
+    let ss = crate::products::mapped_sum(values, |v| ((v - mean) - correction).powi(2));
     if !ss.is_finite() {
         return Err(Error::out_of_range("Sample variance overflowed binary64."));
     }
@@ -2720,98 +4408,67 @@ fn mean_ss_and_variance(values: &[f64]) -> Result<(f64, f64, f64, f64), Error> {
     Ok((mean, ss, var, correction))
 }
 
-fn add_scaled_f64(pos: &mut [u64; 42], neg: &mut [u64; 42], v: f64, mult: u128, mult_neg: bool) {
-    if mult == 0 {
-        return;
+/// The rows with one outcome in every cluster whose outcomes differ by rounding alone, if there is such a cluster.
+fn with_level_clusters(observations: &[DidObservation]) -> Option<Vec<DidObservation>> {
+    let mut level_rows = observations.to_vec();
+    let mut any = false;
+    let mut clusters: BTreeMap<u64, Vec<usize>> = BTreeMap::new();
+    for (i, obs) in observations.iter().enumerate() {
+        if let Some(id) = obs.cluster_id {
+            clusters.entry(id).or_default().push(i);
+        }
     }
-    let bits = v.to_bits();
-    let raw_exp = ((bits >> 52) & 0x7ff) as i32;
-    let frac = bits & ((1u64 << 52) - 1);
-    let (v_neg, mant, exp) = if raw_exp == 0 {
-        (bits >> 63 == 1, frac, -1074)
-    } else {
-        (bits >> 63 == 1, frac | (1u64 << 52), raw_exp - 1075)
-    };
-    if mant == 0 {
-        return;
+    for rows in clusters.values().filter(|rows| rows.len() > 1) {
+        let own: Vec<f64> = rows.iter().map(|&i| observations[i].outcome).collect();
+        if let [std::borrow::Cow::Owned(level)] = leveled([&own]) {
+            any = true;
+            (rows.iter().zip(level)).for_each(|(&i, v)| level_rows[i].outcome = v);
+        }
     }
-    let m128 = u128::from(mant);
-    let lo = m128 * u128::from(mult as u64);
-    let hi = m128 * u128::from((mult >> 64) as u64);
-    let w0 = lo as u64;
-    let (w1, c1) = ((lo >> 64) as u64).overflowing_add(hi as u64);
-    let w2 = ((hi >> 64) as u64) + u64::from(c1);
-
-    let shift = usize::try_from(exp + 1074).expect("finite binary64 exponent in range");
-    let limb = shift / 64;
-    let bit = shift % 64;
-    let words = if bit == 0 {
-        [w0, w1, w2, 0]
-    } else {
-        [
-            w0 << bit,
-            (w1 << bit) | (w0 >> (64 - bit)),
-            (w2 << bit) | (w1 >> (64 - bit)),
-            w2 >> (64 - bit),
-        ]
-    };
-    let target = if v_neg != mult_neg { neg } else { pos };
-    let mut carry = 0u64;
-    for (off, word) in words.iter().enumerate() {
-        let (s1, c1) = target[limb + off].overflowing_add(*word);
-        let (s2, c2) = s1.overflowing_add(carry);
-        target[limb + off] = s2;
-        carry = u64::from(c1) + u64::from(c2);
-    }
-    let mut idx = limb + 4;
-    while carry != 0 {
-        let (s, c) = target[idx].overflowing_add(carry);
-        target[idx] = s;
-        carry = u64::from(c);
-        idx += 1;
-    }
+    any.then_some(level_rows)
 }
 
-fn did_cluster_score_is_exact_zero(cells: &[Vec<f64>; 4], cell_slices: &[&[f64]; 4]) -> bool {
-    let mut common = 1_u128;
-    for k in 0..4 {
-        let count = cells[k].len();
-        let n_k = cell_slices[k].len();
-        if count > 0 && count < n_k {
-            let Some(n_sq) = (n_k as u128).checked_mul(n_k as u128) else {
-                return false;
-            };
-            let Some(next) = common.checked_mul(n_sq) else {
-                return false;
-            };
-            common = next;
+fn slices(cells: &[Vec<f64>; 4]) -> [&[f64]; 4] {
+    cells.each_ref().map(|cell| &cell[..])
+}
+
+/// Whether every cluster score is zero. Outcomes typed in decimals decide exactly in whole steps. For
+/// calculated ones rounding has to explain each of the `scores` of the stored numbers. `stored` holds
+/// the cells as they came, which show their rounding.
+fn did_scores_are_zero<'a>(
+    cells: [&[f64]; 4],
+    stored: [&[f64]; 4],
+    clusters: impl Iterator<Item = [&'a [f64]; 4]>,
+    scores: &[f64],
+) -> Result<bool, Error> {
+    if let Some(steps) = whole_steps(cells) {
+        let all = Cells::new(slices(&steps.lists))?;
+        for cluster in clusters {
+            let own = cluster.map(|cell| steps.of(cell));
+            if all.score(slices(&own))? != 0.0 {
+                return Ok(false);
+            }
         }
+        return Ok(true);
     }
-    let mut pos = [0_u64; 42];
-    let mut neg = [0_u64; 42];
-    for k in 0..4 {
-        let count = cells[k].len();
-        let n_k = cell_slices[k].len();
-        if count == 0 || count == n_k {
-            continue;
+    let rounding = allowance(&stored, 0.0, &[]);
+    let shared = stored.map(shared_rounding);
+    let of_mean =
+        stored.map(|cell| row_sum(own_allowance(cell).iter().copied()) / cell.len() as f64);
+    Ok(clusters.zip(scores).all(|(cluster, score)| {
+        // The rounding of the largest number, and that of the numbers in the cells of this cluster.
+        let (mut largest, mut own_cells) = (0.0, 0.0);
+        for k in 0..4 {
+            let (own, all) = (cluster[k], cells[k].len() as f64);
+            if own.len() == cells[k].len() {
+                continue;
+            }
+            let rows: f64 = row_sum(own.iter().map(|&v| one_allowance(v, shared[k])));
+            largest += rounding * own.len() as f64 / all;
+            own_cells += (rows + of_mean[k] * own.len() as f64) / all;
         }
-        let n_k_u = n_k as u128;
-        let rest = common / (n_k_u * n_k_u);
-        let Some(mult_in) = rest.checked_mul(n_k_u) else {
-            return false;
-        };
-        let Some(mult_all) = rest.checked_mul(count as u128) else {
-            return false;
-        };
-        let cell_neg = k == 1 || k == 2;
-        for &y in &cells[k] {
-            add_scaled_f64(&mut pos, &mut neg, y, mult_in, cell_neg);
-        }
-        for &y in cell_slices[k] {
-            add_scaled_f64(&mut pos, &mut neg, y, mult_all, !cell_neg);
-        }
-    }
-    pos == neg
+        score.abs() <= f64::min(largest, own_cells)
+    }))
 }
 
 // ===========================================================================
@@ -2844,7 +4501,7 @@ fn erf_nonnegative(x: f64) -> f64 {
 }
 
 /// Complementary error function `erfc(x)` for `x >= 0` in pure `std`.
-fn erfc_nonnegative(x: f64) -> f64 {
+pub(crate) fn erfc_nonnegative(x: f64) -> f64 {
     debug_assert!(x >= 0.0 && x.is_finite());
     if x == 0.0 {
         return 1.0;
@@ -2897,7 +4554,7 @@ fn normal_pdf(z: f64) -> f64 {
 }
 
 /// Standard normal upper-tail quantile `Phi^{-1}(1 - tail)` for `tail in (0, 1)`.
-fn normal_upper_quantile(tail: f64) -> Result<f64, Error> {
+pub(crate) fn normal_upper_quantile(tail: f64) -> Result<f64, Error> {
     if !tail.is_finite() || tail <= 0.0 || tail >= 1.0 {
         return Err(Error::invalid(
             "Normal tail probability must be finite and strictly inside (0, 1).",
@@ -2955,7 +4612,7 @@ fn normal_quantile(p: f64) -> Result<f64, Error> {
 /// Central two-sided standard normal quantile `z > 0` satisfying
 /// `P(|Z| <= z) = confidence` for `confidence in (0, 1)` without cancellation
 /// for arbitrarily small `confidence`.
-fn normal_central_quantile(confidence: f64) -> Result<f64, Error> {
+pub(crate) fn normal_central_quantile(confidence: f64) -> Result<f64, Error> {
     validate_confidence(confidence)?;
     if confidence >= 0.5 {
         return normal_upper_quantile(0.5 * (1.0 - confidence));
@@ -3142,7 +4799,7 @@ fn ln_beta(a: f64, b: f64) -> f64 {
 
 /// Regularized upper incomplete gamma function `Q(df / 2, statistic / 2)`,
 /// equal to the chi-square upper-tail probability `P(chi2_df >= statistic)`.
-fn chi_square_survival(statistic: f64, df: usize) -> Result<f64, Error> {
+pub(crate) fn chi_square_survival(statistic: f64, df: usize) -> Result<f64, Error> {
     if df == 0 {
         return Err(Error::invalid(
             "Chi-square degrees of freedom must be positive.",
@@ -3293,7 +4950,7 @@ fn beta_cf_lower(a: f64, b: f64, x: f64, one_minus_x: f64, log_front: f64) -> Re
 
 /// Two-sided Student-t p-value `P(|T_df| >= |t|) = I_{df/(df + t^2)}(df/2, 1/2)`
 /// in pure `std`, accurate across small and very large degrees of freedom.
-fn student_t_two_sided_p_value(t: f64, df: f64) -> Result<f64, Error> {
+pub(crate) fn student_t_two_sided_p_value(t: f64, df: f64) -> Result<f64, Error> {
     if !df.is_finite() || df <= 0.0 {
         return Err(Error::invalid(
             "Student-t degrees of freedom must be finite and positive.",
@@ -3565,7 +5222,7 @@ fn student_t_central_prob(t: f64, df: f64) -> Result<f64, Error> {
 /// Central two-sided Student-t quantile `t > 0` satisfying
 /// `P(|T_df| <= t) = confidence` for `confidence in (0, 1)` and `df > 0`,
 /// without `1 - confidence` cancellation for arbitrarily small `confidence`.
-fn student_t_central_quantile(confidence: f64, df: f64) -> Result<f64, Error> {
+pub(crate) fn student_t_central_quantile(confidence: f64, df: f64) -> Result<f64, Error> {
     validate_confidence(confidence)?;
     if !df.is_finite() || df <= 0.0 {
         return Err(Error::invalid(

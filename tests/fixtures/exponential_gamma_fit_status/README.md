@@ -36,7 +36,7 @@ mean. The test checks that the fit compares the common-dropout model first and r
 models' tolerance of the values here: `8 (n + 4) 2^-53` relative for the rate and `8 (n + 4) 2^-53 M` for the mean,
 `M = D (1 + |ln D| + |ln m|)`.
 
-`manifest.json` records the size and SHA-256 of every file here and of the generator. The generator's hash is that of the file that ran. Since that run, only the generator's documentation has changed, and no generated value. Python 3.13 with mpmath 1.3.0
+`manifest.json` records the size and SHA-256 of every other file here and the SHA-256 of the generator. The generator's hash is that of the file that ran. Since that run, only the generator's documentation has changed, and no generated value. Python 3.13 with mpmath 1.3.0
 (`requirements.txt`). The recipe calls the platform's `ln`, `cos`, `sqrt` and `pow` before times are rounded to whole
 days or weeks, so a replay on another platform could draw other rows; the generator then stops at the recorded
 hashes, and the test reads the stored rows.

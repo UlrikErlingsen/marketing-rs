@@ -202,6 +202,46 @@ fn standardize_matches_numpy_reference() {
 }
 
 #[test]
+fn a_small_spread_over_many_rows_is_measured_from_the_exact_mean() {
+    // Two values in equal numbers stand one standard deviation from their mean.
+    let half = 262_144;
+    let rows: Vec<_> = (0..2 * half)
+        .map(|i| [if i < half { 1000.0 } else { 1000.002 }])
+        .collect();
+    let s = standardize(&rows).unwrap();
+    for (row, z) in rows.iter().zip(&s.data) {
+        let side = if row[0] == 1000.0 { -1.0 } else { 1.0 };
+        assert!((z[0] - side).abs() <= 1e-12, "{z:?}");
+    }
+    // 512 low rows and 523,776 high ones: the high ones stand at the root of 512 / 523,776.
+    let rows: Vec<_> = (0..2 * half)
+        .map(|i| [if i < 512 { 1e6 } else { 1e6 + 1.1 }])
+        .collect();
+    let want = (512.0_f64 / 523_776.0).sqrt();
+    let s = standardize(&rows).unwrap();
+    assert!((s.data[600][0] - want).abs() <= 1e-12, "{:?}", s.data[600]);
+    let labels: Vec<_> = (0..2 * half).map(|i| usize::from(i >= 512)).collect();
+    let c = profile_clusters(&rows, &labels, 2).unwrap();
+    let diffs = c.clusters.iter().map(|v| v.standardized_diffs[0]);
+    for (diff, want) in diffs.zip([-1.0 / want, want]) {
+        assert!((diff - want).abs() <= 1e-12 * want.abs(), "{diff} {want}");
+    }
+}
+
+/// The two scores that the text of `StandardizedData::transform` gives. In exact arithmetic it is -1 / sqrt(524,287).
+#[test]
+fn transform_misses_a_tiny_spread_by_the_rounding_of_the_mean() {
+    let rows: Vec<_> = (0..524_288)
+        .map(|i| [if i == 7 { 1_000_001.1 } else { 1e6 }])
+        .collect();
+    let s = standardize(&rows).unwrap();
+    assert!((s.data[0][0] + 1.0 / 524_287.0_f64.sqrt()).abs() < 1e-15);
+    assert_eq!(format!("{:.8}", s.data[0][0]), "-0.00138107");
+    let again = s.transform(&rows[..1]).unwrap();
+    assert_eq!(format!("{:.8}", again[0][0]), "-0.00138104");
+}
+
+#[test]
 fn ward_linkage_and_cuts_match_scipy_reference() {
     let fixtures = load_fixtures();
     assert!(!fixtures.ward_cases.is_empty());

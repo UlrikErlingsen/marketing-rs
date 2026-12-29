@@ -1,0 +1,516 @@
+{
+  "ascm_cases": [
+    {
+      "expected": {
+        "augmented_weights": [
+          0.5,
+          0.5,
+          6.714247951361353e-71
+        ],
+        "average_effect": 4.5,
+        "cumulative_effect": 9.0,
+        "post_counterfactual_augmented": [
+          22.0,
+          24.0
+        ],
+        "post_counterfactual_scm": [
+          22.0,
+          24.0
+        ],
+        "post_effects": [
+          4.0,
+          5.0
+        ],
+        "pre_imbalance_augmented": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pre_imbalance_scm": [
+          0.0,
+          0.0,
+          -1e-68
+        ],
+        "pre_l2_augmented": 0.0,
+        "pre_l2_scm": 1e-68,
+        "scm_weights": [
+          0.5,
+          0.5,
+          0.0
+        ]
+      },
+      "name": "ascm_inside_hull_matches_scm",
+      "ridge_lambda": 1.5,
+      "y0_donors_post": [
+        [
+          16.0,
+          18.0
+        ],
+        [
+          28.0,
+          30.0
+        ],
+        [
+          20.0,
+          22.0
+        ]
+      ],
+      "y0_donors_pre": [
+        [
+          10.0,
+          12.0,
+          14.0
+        ],
+        [
+          20.0,
+          23.0,
+          26.0
+        ],
+        [
+          14.0,
+          16.0,
+          18.0
+        ]
+      ],
+      "y1_post": [
+        26.0,
+        29.0
+      ],
+      "y1_pre": [
+        15.0,
+        17.5,
+        20.0
+      ]
+    },
+    {
+      "expected": {
+        "augmented_weights": [
+          -1.0918211351041467,
+          0.7980126122682973,
+          1.0634435314351232,
+          0.23036499140072617
+        ],
+        "average_effect": 9.452321803936556,
+        "cumulative_effect": 18.904643607873112,
+        "post_counterfactual_augmented": [
+          46.51930059239442,
+          49.576055799732465
+        ],
+        "post_counterfactual_scm": [
+          31.0,
+          32.0
+        ],
+        "post_effects": [
+          8.48069940760558,
+          10.423944200267533
+        ],
+        "pre_imbalance_augmented": [
+          -0.31396904261417924,
+          -0.6361551691190521,
+          0.5658322186126505,
+          0.5090770112746035
+        ],
+        "pre_imbalance_scm": [
+          10.0,
+          11.0,
+          13.0,
+          15.0
+        ],
+        "pre_l2_augmented": 1.0404784774061169,
+        "pre_l2_scm": 24.79919353527449,
+        "scm_weights": [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "name": "ascm_outside_hull_small_lambda",
+      "ridge_lambda": 2.0,
+      "y0_donors_post": [
+        [
+          15.0,
+          16.0
+        ],
+        [
+          30.0,
+          33.0
+        ],
+        [
+          31.0,
+          32.0
+        ],
+        [
+          26.0,
+          29.0
+        ]
+      ],
+      "y0_donors_pre": [
+        [
+          10.0,
+          11.0,
+          13.0,
+          14.0
+        ],
+        [
+          20.0,
+          22.0,
+          25.0,
+          28.0
+        ],
+        [
+          25.0,
+          27.0,
+          29.0,
+          30.0
+        ],
+        [
+          16.0,
+          19.0,
+          21.0,
+          24.0
+        ]
+      ],
+      "y1_post": [
+        55.0,
+        60.0
+      ],
+      "y1_pre": [
+        35.0,
+        38.0,
+        42.0,
+        45.0
+      ]
+    },
+    {
+      "expected": {
+        "augmented_weights": [
+          -0.8738077769625825,
+          0.011005135730007337,
+          0.11005135730007337,
+          1.4353142577647346,
+          0.3174370261677672
+        ],
+        "average_effect": 7.872707263389581,
+        "cumulative_effect": 15.745414526779163,
+        "post_counterfactual_augmented": [
+          36.690388848129125,
+          39.56419662509171
+        ],
+        "post_counterfactual_scm": [
+          27.0,
+          29.0
+        ],
+        "post_effects": [
+          7.3096111518708735,
+          8.435803374908291
+        ],
+        "pre_imbalance_augmented": [
+          -1.4881389092687698,
+          0.6297383223281976,
+          1.309611151870873
+        ],
+        "pre_imbalance_scm": [
+          7.0,
+          9.0,
+          11.0
+        ],
+        "pre_l2_augmented": 2.0799541189634283,
+        "pre_l2_scm": 15.84297951775486,
+        "scm_weights": [
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "name": "ascm_outside_hull_wide_donors",
+      "ridge_lambda": 5.0,
+      "y0_donors_post": [
+        [
+          13.0,
+          14.0
+        ],
+        [
+          19.0,
+          21.0
+        ],
+        [
+          22.0,
+          24.0
+        ],
+        [
+          27.0,
+          29.0
+        ],
+        [
+          21.0,
+          23.0
+        ]
+      ],
+      "y0_donors_pre": [
+        [
+          8.0,
+          10.0,
+          11.0
+        ],
+        [
+          12.0,
+          14.0,
+          17.0
+        ],
+        [
+          16.0,
+          18.0,
+          20.0
+        ],
+        [
+          21.0,
+          22.0,
+          25.0
+        ],
+        [
+          14.0,
+          17.0,
+          19.0
+        ]
+      ],
+      "y1_post": [
+        44.0,
+        48.0
+      ],
+      "y1_pre": [
+        28.0,
+        31.0,
+        36.0
+      ]
+    }
+  ],
+  "method": "synthetic_control",
+  "precision": "70-digit Decimal dual-route (exact active-set vs PGD; primal eq. 13 vs ridge outcome eq. 11 & dual eq. 14)",
+  "scm_cases": [
+    {
+      "expected": {
+        "average_effect": 3.0,
+        "cumulative_effect": 3.0,
+        "post_effects": [
+          3.0
+        ],
+        "post_synthetic": [
+          4.0
+        ],
+        "pre_fit_values": [
+          2.0
+        ],
+        "pre_rmse": 2e-69,
+        "pre_weighted_sse": 4e-138,
+        "weights": [
+          0.5,
+          0.5
+        ]
+      },
+      "name": "exact_two_donor_interior",
+      "v_weights": null,
+      "x0_donors_pre": [
+        [
+          1.0
+        ],
+        [
+          3.0
+        ]
+      ],
+      "x1_pre": [
+        2.0
+      ],
+      "y0_donors_post": [
+        [
+          3.0
+        ],
+        [
+          5.0
+        ]
+      ],
+      "y1_post": [
+        7.0
+      ]
+    },
+    {
+      "expected": {
+        "average_effect": 5.7105488683728725,
+        "cumulative_effect": 17.131646605118615,
+        "post_effects": [
+          4.5438822017062055,
+          6.0438822017062055,
+          6.5438822017062055
+        ],
+        "post_synthetic": [
+          25.456117798293796,
+          27.456117798293796,
+          29.456117798293796
+        ],
+        "pre_fit_values": [
+          14.091854621946943,
+          16.45196914806591,
+          19.020509524366016,
+          21.09623699894823,
+          23.41825406100269
+        ],
+        "pre_rmse": 0.07542098744824663,
+        "pre_weighted_sse": 0.056883253476685755,
+        "weights": [
+          0.4314596236998948,
+          0.28415332476335164,
+          0.24652331424564683,
+          0.037863737291106696
+        ]
+      },
+      "name": "weighted_v_four_donors_active_boundary",
+      "v_weights": [
+        1.0,
+        2.0,
+        1.5,
+        2.5,
+        3.0
+      ],
+      "x0_donors_pre": [
+        [
+          10.0,
+          12.0,
+          14.0,
+          16.0,
+          18.0
+        ],
+        [
+          20.0,
+          22.0,
+          25.0,
+          27.0,
+          30.0
+        ],
+        [
+          12.0,
+          15.0,
+          18.0,
+          20.0,
+          22.0
+        ],
+        [
+          30.0,
+          35.0,
+          38.0,
+          42.0,
+          45.0
+        ]
+      ],
+      "x1_pre": [
+        14.0,
+        16.5,
+        19.0,
+        21.0,
+        23.5
+      ],
+      "y0_donors_post": [
+        [
+          20.0,
+          22.0,
+          24.0
+        ],
+        [
+          32.0,
+          34.0,
+          36.0
+        ],
+        [
+          24.0,
+          26.0,
+          28.0
+        ],
+        [
+          48.0,
+          50.0,
+          52.0
+        ]
+      ],
+      "y1_post": [
+        30.0,
+        33.5,
+        36.0
+      ]
+    },
+    {
+      "expected": {
+        "average_effect": 26.0,
+        "cumulative_effect": 52.0,
+        "post_effects": [
+          24.0,
+          28.0
+        ],
+        "post_synthetic": [
+          31.0,
+          32.0
+        ],
+        "pre_fit_values": [
+          25.0,
+          27.0,
+          29.0,
+          30.0
+        ],
+        "pre_rmse": 12.399596767637245,
+        "pre_weighted_sse": 615.0,
+        "weights": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "name": "outside_convex_hull_projection",
+      "v_weights": null,
+      "x0_donors_pre": [
+        [
+          10.0,
+          11.0,
+          13.0,
+          14.0
+        ],
+        [
+          20.0,
+          22.0,
+          25.0,
+          28.0
+        ],
+        [
+          25.0,
+          27.0,
+          29.0,
+          30.0
+        ]
+      ],
+      "x1_pre": [
+        35.0,
+        38.0,
+        42.0,
+        45.0
+      ],
+      "y0_donors_post": [
+        [
+          15.0,
+          16.0
+        ],
+        [
+          30.0,
+          33.0
+        ],
+        [
+          31.0,
+          32.0
+        ]
+      ],
+      "y1_post": [
+        55.0,
+        60.0
+      ]
+    }
+  ],
+  "source": "Abadie & Gardeazabal (2003); Abadie, Diamond & Hainmueller (2010); Ben-Michael, Feller & Rothstein (2021, Lemma 1 eqs. 10-14)"
+}

@@ -439,8 +439,9 @@ fn unit_interval(value: f64) -> bool {
     value.is_finite() && (0. ..=1.).contains(&value)
 }
 
-// Convex interpolation stays within finite nonnegative endpoints, without the
-// overflow of separately summing large weighted terms or subtracting signs.
+// Convex interpolation without separately summing large weighted terms or subtracting signs.
+// Rounding can still take it a last digit past an endpoint, and at the very top of the range to a
+// refusal.
 fn interpolate(previous: f64, observation: f64, coefficient: f64) -> Result<f64, Error> {
     let value = if coefficient == 0. {
         previous

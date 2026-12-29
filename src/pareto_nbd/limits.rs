@@ -39,10 +39,12 @@
 
 use super::History;
 use super::derivatives::{
-    Jet, RisingJetTable, RisingValueTable, effective_upper_bound, integrate_jet, integrate_scalar,
+    CLOSED_FORM_COST, JET_COST, Jet, LIKELIHOOD_COST, RisingJetTable, RisingValueTable,
+    effective_upper_bound, fold_shares, fold_weighted, integrate_jet, integrate_scalar,
 };
 use crate::ModelLimit;
 use crate::cholesky;
+use crate::parallel;
 
 /// Tie margin for preferring a simpler nested limit model over a larger limit model.
 pub(crate) const TIE: f64 = 1e-10;
@@ -640,18 +642,13 @@ pub(crate) fn caller_total_limit_ll(model: LimitModel, rows: &[History]) -> Opti
         .unwrap_or(0);
     let mut sum = 0.0;
     let mut comp = 0.0;
-    match model {
-        LimitModel::NoDropout { r, alpha } => {
-            if !(r > 0.0 && alpha > 0.0 && r.is_finite() && alpha.is_finite()) {
-                return None;
-            }
-            let tbl = RisingValueTable::new(r, max_x);
-            for &h in rows {
-                if h.weight <= 0.0 {
-                    continue;
-                }
-                let rll = row_ll_no_dropout_inner(r, alpha, tbl.get(h.repeat_purchases), h)?;
-                let term = h.weight * rll;
+    let mut total = |cost, value: &(dyn Fn(History) -> Option<f64> + Sync)| {
+        fold_weighted(
+            rows,
+            cost,
+            |h| value(h).ok_or(()),
+            |w, rll| {
+                let term = w * rll;
                 let next = sum + term;
                 comp += if sum.abs() >= term.abs() {
                     (sum - next) + term
@@ -659,7 +656,19 @@ pub(crate) fn caller_total_limit_ll(model: LimitModel, rows: &[History]) -> Opti
                     (term - next) + sum
                 };
                 sum = next;
+            },
+        )
+        .ok()
+    };
+    match model {
+        LimitModel::NoDropout { r, alpha } => {
+            if !(r > 0.0 && alpha > 0.0 && r.is_finite() && alpha.is_finite()) {
+                return None;
             }
+            let tbl = RisingValueTable::new(r, max_x);
+            total(CLOSED_FORM_COST, &|h| {
+                row_ll_no_dropout_inner(r, alpha, tbl.get(h.repeat_purchases), h)
+            })?;
         }
         LimitModel::CommonPurchaseRate {
             purchase_rate,
@@ -676,20 +685,9 @@ pub(crate) fn caller_total_limit_ll(model: LimitModel, rows: &[History]) -> Opti
                 return None;
             }
             let (ln_lam, ln_s) = (purchase_rate.ln(), s.ln());
-            for &h in rows {
-                if h.weight <= 0.0 {
-                    continue;
-                }
-                let rll = row_ll_common_purchase_cached(purchase_rate, s, beta, ln_lam, ln_s, h)?;
-                let term = h.weight * rll;
-                let next = sum + term;
-                comp += if sum.abs() >= term.abs() {
-                    (sum - next) + term
-                } else {
-                    (term - next) + sum
-                };
-                sum = next;
-            }
+            total(LIKELIHOOD_COST, &|h| {
+                row_ll_common_purchase_cached(purchase_rate, s, beta, ln_lam, ln_s, h)
+            })?;
         }
         LimitModel::CommonDropout {
             r,
@@ -707,47 +705,25 @@ pub(crate) fn caller_total_limit_ll(model: LimitModel, rows: &[History]) -> Opti
             }
             let tbl = RisingValueTable::new(r, max_x);
             let ln_mu = dropout_rate.ln();
-            for &h in rows {
-                if h.weight <= 0.0 {
-                    continue;
-                }
-                let rll = row_ll_common_dropout_inner(
+            total(LIKELIHOOD_COST, &|h| {
+                row_ll_common_dropout_inner(
                     r,
                     alpha,
                     dropout_rate,
                     ln_mu,
                     tbl.get(h.repeat_purchases),
                     h,
-                )?;
-                let term = h.weight * rll;
-                let next = sum + term;
-                comp += if sum.abs() >= term.abs() {
-                    (sum - next) + term
-                } else {
-                    (term - next) + sum
-                };
-                sum = next;
-            }
+                )
+            })?;
         }
         LimitModel::CommonPurchaseAndNoDropout { purchase_rate } => {
             if !purchase_rate.is_finite() || purchase_rate <= 0.0 {
                 return None;
             }
             let ln_lam = purchase_rate.ln();
-            for &h in rows {
-                if h.weight <= 0.0 {
-                    continue;
-                }
-                let rll = row_ll_poisson_cached(purchase_rate, ln_lam, h)?;
-                let term = h.weight * rll;
-                let next = sum + term;
-                comp += if sum.abs() >= term.abs() {
-                    (sum - next) + term
-                } else {
-                    (term - next) + sum
-                };
-                sum = next;
-            }
+            total(CLOSED_FORM_COST, &|h| {
+                row_ll_poisson_cached(purchase_rate, ln_lam, h)
+            })?;
         }
         LimitModel::CommonPurchaseAndCommonDropout {
             purchase_rate,
@@ -762,20 +738,9 @@ pub(crate) fn caller_total_limit_ll(model: LimitModel, rows: &[History]) -> Opti
             }
             let rate = purchase_rate + dropout_rate;
             let (ln_lam, ln_mu, ln_rate) = (purchase_rate.ln(), dropout_rate.ln(), rate.ln());
-            for &h in rows {
-                if h.weight <= 0.0 {
-                    continue;
-                }
-                let rll = row_ll_poisson_exp_cached(ln_lam, ln_mu, rate, ln_rate, h)?;
-                let term = h.weight * rll;
-                let next = sum + term;
-                comp += if sum.abs() >= term.abs() {
-                    (sum - next) + term
-                } else {
-                    (term - next) + sum
-                };
-                sum = next;
-            }
+            total(CLOSED_FORM_COST, &|h| {
+                row_ll_poisson_exp_cached(ln_lam, ln_mu, rate, ln_rate, h)
+            })?;
         }
     }
     let v = sum + comp;
@@ -888,31 +853,45 @@ pub(crate) fn newton_maximize<const N: usize>(
 fn eval_mean_scalar(
     rows: &[History],
     shares: &[f64],
-    f: impl Fn(History) -> Option<f64>,
+    cost: u64,
+    f: impl Fn(History) -> Option<f64> + Sync,
 ) -> Option<f64> {
     let mut sum = 0.0;
-    for (&row, &w) in rows.iter().zip(shares) {
-        if w <= 0.0 {
-            continue;
-        }
-        sum += w * f(row)?;
-    }
+    fold_shares(rows, shares, cost, f, |w, v| sum += w * v)?;
     sum.is_finite().then_some(sum)
 }
 
 fn eval_mean_jet<const N: usize>(
     rows: &[History],
     shares: &[f64],
-    f: impl Fn(History) -> Option<Jet<N>>,
+    cost: u64,
+    f: impl Fn(History) -> Option<Jet<N>> + Sync,
 ) -> Option<Jet<N>> {
     let mut acc = Jet::<N>::zero();
-    for (&row, &w) in rows.iter().zip(shares) {
-        if w <= 0.0 {
-            continue;
-        }
-        acc = acc.add(f(row)?.scale(w));
-    }
+    fold_shares(rows, shares, cost, f, |w, j| acc = acc.add(j.scale(w)))?;
     acc.is_finite().then_some(acc)
+}
+
+/// The highest end of the searches `run` from `starts`, the earlier start on a tie. `cost` is a rough time of one
+/// evaluation in nanoseconds; a search is counted as ten.
+fn best_start<const N: usize>(
+    starts: &[[f64; N]],
+    cost: u64,
+    run: impl Fn([f64; N]) -> Option<([f64; N], f64)> + Sync,
+) -> Option<([f64; N], f64)> {
+    let mut best: Option<([f64; N], f64)> = None;
+    let ends = parallel::map(
+        starts.len(),
+        cost.saturating_mul(10),
+        || (),
+        |(), i| run(starts[i]),
+    );
+    for end in ends.into_iter().flatten() {
+        if best.is_none_or(|b| end.1 > b.1) {
+            best = Some(end);
+        }
+    }
+    best
 }
 
 /// Fit all five Pareto/NBD limit models on the scaled histories (`max_T = 1`).
@@ -936,9 +915,9 @@ pub(crate) fn fit_all_limits(rows: &[History], shares: &[f64]) -> Vec<LimitFit> 
     // 1. CommonPurchaseAndNoDropout (exact closed-form Poisson MLE)
     if lam_mle.is_finite() && lam_mle > 0.0 {
         let ln_lam = lam_mle.ln();
-        if let Some(ll_pois) =
-            eval_mean_scalar(rows, shares, |h| row_ll_poisson_cached(lam_mle, ln_lam, h))
-        {
+        if let Some(ll_pois) = eval_mean_scalar(rows, shares, CLOSED_FORM_COST, |h| {
+            row_ll_poisson_cached(lam_mle, ln_lam, h)
+        }) {
             out.push(LimitFit {
                 model: LimitModel::CommonPurchaseAndNoDropout {
                     purchase_rate: lam_mle,
@@ -949,10 +928,10 @@ pub(crate) fn fit_all_limits(rows: &[History], shares: &[f64]) -> Vec<LimitFit> 
     }
 
     // 2. NoDropout (NBD: r, alpha)
-    let mut best_nd: Option<([f64; 2], f64)> = None;
-    for r0 in [0.5_f64, 2.0, 10.0] {
-        let start = [r0.ln(), (r0 / lam0).ln()];
-        if let Some(res) = newton_maximize(
+    let cheap = CLOSED_FORM_COST.saturating_mul(rows.len() as u64);
+    let starts = [0.5_f64, 2.0, 10.0].map(|r0| [r0.ln(), (r0 / lam0).ln()]);
+    let best_nd = best_start(&starts, cheap, |start| {
+        newton_maximize(
             start,
             LIMIT_BOX,
             30,
@@ -962,7 +941,7 @@ pub(crate) fn fit_all_limits(rows: &[History], shares: &[f64]) -> Vec<LimitFit> 
                     return None;
                 }
                 let tbl = RisingValueTable::new(r, max_x);
-                eval_mean_scalar(rows, shares, |h| {
+                eval_mean_scalar(rows, shares, CLOSED_FORM_COST, |h| {
                     row_ll_no_dropout_inner(r, a, tbl.get(h.repeat_purchases), h)
                 })
             },
@@ -972,15 +951,12 @@ pub(crate) fn fit_all_limits(rows: &[History], shares: &[f64]) -> Vec<LimitFit> 
                     return None;
                 }
                 let tbl = RisingJetTable::new(r, max_x);
-                eval_mean_jet(rows, shares, |h| {
+                eval_mean_jet(rows, shares, CLOSED_FORM_COST, |h| {
                     row_jet_no_dropout_inner(r, a, tbl.jet::<2>(h.repeat_purchases), h)
                 })
             },
-        ) && best_nd.is_none_or(|b| res.1 > b.1)
-        {
-            best_nd = Some(res);
-        }
-    }
+        )
+    });
     if let Some((z, mean_ll)) = best_nd {
         out.push(LimitFit {
             model: LimitModel::NoDropout {
@@ -992,10 +968,10 @@ pub(crate) fn fit_all_limits(rows: &[History], shares: &[f64]) -> Vec<LimitFit> 
     }
 
     // 3. CommonPurchaseAndCommonDropout (lam, mu)
-    let mut best_pe: Option<([f64; 2], f64)> = None;
-    for (lm, mu0) in [(lam0, 0.2_f64), (lam0 * 2.0, 1.0), (lam0 * 5.0, 5.0)] {
-        let start = [lm.ln(), mu0.ln()];
-        if let Some(res) = newton_maximize(
+    let starts = [(lam0, 0.2_f64), (lam0 * 2.0, 1.0), (lam0 * 5.0, 5.0)]
+        .map(|(lm, mu0)| [lm.ln(), mu0.ln()]);
+    let best_pe = best_start(&starts, cheap, |start| {
+        newton_maximize(
             start,
             LIMIT_BOX,
             30,
@@ -1006,7 +982,7 @@ pub(crate) fn fit_all_limits(rows: &[History], shares: &[f64]) -> Vec<LimitFit> 
                 }
                 let rate = lam + mu;
                 let (ln_lam, ln_mu, ln_rate) = (lam.ln(), mu.ln(), rate.ln());
-                eval_mean_scalar(rows, shares, |h| {
+                eval_mean_scalar(rows, shares, CLOSED_FORM_COST, |h| {
                     row_ll_poisson_exp_cached(ln_lam, ln_mu, rate, ln_rate, h)
                 })
             },
@@ -1017,15 +993,12 @@ pub(crate) fn fit_all_limits(rows: &[History], shares: &[f64]) -> Vec<LimitFit> 
                 }
                 let rate = lam + mu;
                 let (ln_lam, ln_mu, ln_rate) = (lam.ln(), mu.ln(), rate.ln());
-                eval_mean_jet(rows, shares, |h| {
+                eval_mean_jet(rows, shares, CLOSED_FORM_COST, |h| {
                     row_jet_poisson_exp_cached(lam, mu, ln_lam, ln_mu, rate, ln_rate, h)
                 })
             },
-        ) && best_pe.is_none_or(|b| res.1 > b.1)
-        {
-            best_pe = Some(res);
-        }
-    }
+        )
+    });
     if let Some((z, mean_ll)) = best_pe {
         out.push(LimitFit {
             model: LimitModel::CommonPurchaseAndCommonDropout {
@@ -1037,14 +1010,15 @@ pub(crate) fn fit_all_limits(rows: &[History], shares: &[f64]) -> Vec<LimitFit> 
     }
 
     // 4. CommonPurchaseRate (lam, s, beta)
-    let mut best_cp: Option<([f64; 3], f64)> = None;
+    let costly = LIKELIHOOD_COST.saturating_mul(rows.len() as u64);
     let pe_lam = best_pe.map_or(lam0, |(z, _)| z[0].exp());
     let pe_mu = best_pe.map_or(0.5, |(z, _)| z[1].exp());
-    for start in [
+    let starts = [
         [pe_lam.ln(), 0.5_f64.ln(), (0.5 / pe_mu).ln()],
         [lam0.ln(), 1.5_f64.ln(), 3.0_f64.ln()],
-    ] {
-        if let Some(res) = newton_maximize(
+    ];
+    let best_cp = best_start(&starts, costly, |start| {
+        newton_maximize(
             start,
             LIMIT_BOX,
             25,
@@ -1060,7 +1034,7 @@ pub(crate) fn fit_all_limits(rows: &[History], shares: &[f64]) -> Vec<LimitFit> 
                     return None;
                 }
                 let (ln_lam, ln_s) = (l.ln(), s.ln());
-                eval_mean_scalar(rows, shares, |h| {
+                eval_mean_scalar(rows, shares, LIKELIHOOD_COST, |h| {
                     row_ll_common_purchase_cached(l, s, b, ln_lam, ln_s, h)
                 })
             },
@@ -1076,15 +1050,12 @@ pub(crate) fn fit_all_limits(rows: &[History], shares: &[f64]) -> Vec<LimitFit> 
                     return None;
                 }
                 let (ln_lam, ln_s) = (l.ln(), s.ln());
-                eval_mean_jet(rows, shares, |h| {
+                eval_mean_jet(rows, shares, JET_COST, |h| {
                     row_jet_common_purchase_cached(l, s, b, ln_lam, ln_s, h)
                 })
             },
-        ) && best_cp.is_none_or(|b| res.1 > b.1)
-        {
-            best_cp = Some(res);
-        }
-    }
+        )
+    });
     if let Some((z, mean_ll)) = best_cp {
         out.push(LimitFit {
             model: LimitModel::CommonPurchaseRate {
@@ -1097,13 +1068,13 @@ pub(crate) fn fit_all_limits(rows: &[History], shares: &[f64]) -> Vec<LimitFit> 
     }
 
     // 5. CommonDropout (r, alpha, mu)
-    let mut best_cd: Option<([f64; 3], f64)> = None;
     let (nd_r, nd_a) = best_nd.map_or((1.0, 1.0 / lam0), |(z, _)| (z[0].exp(), z[1].exp()));
-    for start in [
+    let starts = [
         [nd_r.ln(), nd_a.ln(), pe_mu.ln()],
         [0.8_f64.ln(), (0.8 / lam0).ln(), 0.5_f64.ln()],
-    ] {
-        if let Some(res) = newton_maximize(
+    ];
+    let best_cd = best_start(&starts, costly, |start| {
+        newton_maximize(
             start,
             LIMIT_BOX,
             25,
@@ -1120,7 +1091,7 @@ pub(crate) fn fit_all_limits(rows: &[History], shares: &[f64]) -> Vec<LimitFit> 
                 }
                 let tbl = RisingValueTable::new(r, max_x);
                 let ln_mu = m.ln();
-                eval_mean_scalar(rows, shares, |h| {
+                eval_mean_scalar(rows, shares, LIKELIHOOD_COST, |h| {
                     row_ll_common_dropout_inner(r, a, m, ln_mu, tbl.get(h.repeat_purchases), h)
                 })
             },
@@ -1137,7 +1108,7 @@ pub(crate) fn fit_all_limits(rows: &[History], shares: &[f64]) -> Vec<LimitFit> 
                 }
                 let tbl = RisingJetTable::new(r, max_x);
                 let ln_mu = m.ln();
-                eval_mean_jet(rows, shares, |h| {
+                eval_mean_jet(rows, shares, JET_COST, |h| {
                     row_jet_common_dropout_inner(
                         r,
                         a,
@@ -1148,11 +1119,8 @@ pub(crate) fn fit_all_limits(rows: &[History], shares: &[f64]) -> Vec<LimitFit> 
                     )
                 })
             },
-        ) && best_cd.is_none_or(|b| res.1 > b.1)
-        {
-            best_cd = Some(res);
-        }
-    }
+        )
+    });
     if let Some((z, mean_ll)) = best_cd {
         out.push(LimitFit {
             model: LimitModel::CommonDropout {

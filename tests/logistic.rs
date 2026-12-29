@@ -400,3 +400,90 @@ fn the_null_likelihood_is_the_intercept_only_maximum() {
         );
     }
 }
+
+/// Without an intercept the null model has every coefficient at zero, and every column counts. Two columns that
+/// split the visitors in two groups have the fit in closed form, and with two degrees of freedom the p-value is
+/// `exp(-LR / 2)`.
+#[test]
+fn without_an_intercept_the_test_is_against_zero_coefficients() {
+    for groups in [
+        [(12, 20), (18, 30)],
+        [(3, 40), (25, 50)],
+        [(10, 20), (15, 30)],
+    ] {
+        let mut design = Vec::new();
+        let mut outcomes = Vec::new();
+        for (g, (buyers, visitors)) in groups.into_iter().enumerate() {
+            for i in 0..visitors {
+                design.push(vec![
+                    f64::from(u8::from(g == 0)),
+                    f64::from(u8::from(g == 1)),
+                ]);
+                outcomes.push(i < buyers);
+            }
+        }
+        let n = outcomes.len() as f64;
+        let prepared =
+            logistic::Prepared::from_design(design, vec!["old".into(), "new".into()], outcomes)
+                .unwrap();
+        let fitted = logistic::fit(&prepared).unwrap();
+        let part = |count: i32, share: f64| f64::from(count) * share.ln();
+        let full: f64 = groups
+            .iter()
+            .map(|&(b, v)| {
+                let p = f64::from(b) / f64::from(v);
+                part(b, p) + part(v - b, 1.0 - p)
+            })
+            .sum();
+        let null = -n * 2.0_f64.ln();
+        assert!((fitted.log_likelihood - full).abs() < 1e-10);
+        assert!((fitted.null_log_likelihood - null).abs() < 1e-10);
+        assert!((fitted.lr_statistic - 2.0 * (full - null)).abs() < 1e-10);
+        assert_eq!(fitted.lr_df, 2);
+        assert!((fitted.lr_p_value.unwrap() - (null - full).exp()).abs() < 1e-10);
+        assert_eq!(fitted.lr_df, logistic::fit_firth(&prepared).unwrap().lr_df);
+    }
+}
+
+#[test]
+fn the_median_of_two_opposite_large_values_is_finite() {
+    let x = [Some(-1e308), Some(1e308), None];
+    let columns = [Column {
+        name: "x",
+        data: Data::Numeric(&x),
+    }];
+    let p = logistic::prepare(&columns, &[Some(false), Some(true), Some(true)]).unwrap();
+    assert_eq!(p.design()[2], [1., 0.]);
+    assert!(
+        matches!(&p.definitions()[0], logistic::Definition::Numeric { median, .. } if *median == 0.)
+    );
+}
+
+/// The statistics are differences of about 0.07 between two sums of about 94,000. The expected values are from fits of
+/// the five different rows, weighted by their counts, with 30 to 40 digits.
+#[test]
+fn likelihood_ratio_statistics_keep_their_digits_over_many_rows() {
+    let mut rows = vec![([19.99, 24.95], true), ([17.49, 21.95], false)];
+    for (prices, count) in [
+        ([19.99, 21.95], 100_000),
+        ([17.49, 24.95], 33_333),
+        ([18.99, 22.95], 14_285),
+    ] {
+        rows.extend((0..count).map(|i| (prices, i % 3 == 0)));
+    }
+    for _ in 0..2 {
+        let column = |j: usize| -> Vec<_> { rows.iter().map(|row| Some(row.0[j])).collect() };
+        let columns = [column(0), column(1)];
+        let named = [("own", &columns[0]), ("other", &columns[1])].map(|(name, column)| Column {
+            name,
+            data: Data::Numeric(column),
+        });
+        let bought: Vec<_> = rows.iter().map(|row| Some(row.1)).collect();
+        let prepared = logistic::prepare(&named, &bought).unwrap();
+        let fit = logistic::fit(&prepared).unwrap();
+        assert!((fit.lr_statistic / 0.074_272_357_427_706 - 1.).abs() < 1e-8);
+        let firth = logistic::fit_firth(&prepared).unwrap();
+        assert!((firth.penalized_lr_statistic / 0.073_173_572_023_832 - 1.).abs() < 2e-7);
+        rows.reverse();
+    }
+}

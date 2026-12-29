@@ -218,6 +218,76 @@ fn boundary_rates_zero_probability_signals_and_refusals() {
     );
 }
 
+/// One action earns `level` in every state. The other earns that in the first half, and `gap` more in the second.
+fn a_little_more(n: usize, level: f64, gap: f64) -> Vec<Vec<f64>> {
+    let better = (0..n).map(|s| if s < n / 2 { level } else { level + gap });
+    vec![vec![level; n], better.collect()]
+}
+
+#[test]
+fn many_equally_likely_states_do_not_hide_the_better_action() {
+    for (n, gap) in [(32_768, 0.01), (524_288, 0.125), (262_144, 0.10)] {
+        for reversed in [false, true] {
+            let mut payoffs = a_little_more(n, 9e9, gap);
+            let mut rates: Vec<f64> = (0..n).map(|s| f64::from(s >= n / 2)).collect();
+            if reversed {
+                payoffs[1].reverse();
+                rates.reverse();
+            }
+            let problem = DecisionProblem::new(vec![1.0 / n as f64; n], payoffs).unwrap();
+            let prior = prior_analysis(&problem).unwrap();
+            assert_eq!((prior.optimal_action, prior.evpi), (1, 0.0));
+            // The priors are exact, and so is the loss of the other action.
+            assert_eq!(
+                prior.expected_opportunity_losses[0],
+                ((9e9 + gap) - 9e9) / 2.0
+            );
+            assert_eq!(evpi(&problem).unwrap(), 0.0);
+            let size = optimal_test_sample_size(&problem, &rates, 0.01, 0.0, 1).unwrap();
+            assert_eq!((size.optimal_sample_size, size.engs), (0, 0.0));
+            let test = binomial_evsi(&problem, &rates, 1, 0.01).unwrap();
+            assert_eq!((test.evsi, test.engs), (0.0, -0.01));
+        }
+    }
+}
+
+#[test]
+fn priors_that_miss_one_are_shares_on_both_sides() {
+    for level in [1e6, 9e9] {
+        let payoffs = vec![vec![level; 3], vec![level - 1.0, level - 2.0, level - 3.0]];
+        let problem = DecisionProblem::new(vec![0.333333333; 3], payoffs).unwrap();
+        let rows = [vec![0.7, 0.3], vec![0.5, 0.5], vec![0.2, 0.8]];
+        let told = evsi(&problem, &rows, 0.0).unwrap();
+        assert_eq!(told.prior_expected_payoff, level);
+        assert_eq!(told.expected_value_with_sample_info, level);
+        assert_eq!(told.evsi, 0.0);
+    }
+    // A perfect test is worth EVPI on every route.
+    let payoffs = vec![vec![3e6, 0.0, 0.0], vec![0.0, 3e6, 3e6]];
+    let problem = DecisionProblem::new(vec![0.333333333; 3], payoffs).unwrap();
+    let prior = prior_analysis(&problem).unwrap();
+    assert!((prior.evpi - 1e6).abs() < 1e-8);
+    let rates = [1.0, 0.0, 0.0];
+    let test = binomial_evsi(&problem, &rates, 1, 0.0).unwrap();
+    let size = optimal_test_sample_size(&problem, &rates, 0.0, 1.0, 5).unwrap();
+    assert_eq!((test.evsi, size.evsi), (prior.evpi, prior.evpi));
+    assert_eq!(size.optimal_sample_size, 1);
+}
+
+#[test]
+fn a_rare_state_decides_between_large_payoffs() {
+    let payoffs = vec![vec![1e9, 1e9], vec![1e9, 1e9 + 0.01]];
+    let problem = DecisionProblem::new(vec![0.999999, 0.000001], payoffs).unwrap();
+    let prior = prior_analysis(&problem).unwrap();
+    // Both payoffs round to one number, and the choice still sees the difference.
+    assert_eq!(prior.expected_payoffs[0], prior.expected_payoffs[1]);
+    assert_eq!((prior.optimal_action, prior.evpi), (1, 0.0));
+    assert!((prior.expected_opportunity_losses[0] - 1e-8).abs() < 1e-14);
+    let told = evsi(&problem, &[vec![1.0, 0.0], vec![0.0, 1.0]], 0.0).unwrap();
+    assert_eq!(told.evsi, 0.0);
+    assert_eq!(told.optimal_action_by_signal, [Some(0), Some(1)]);
+}
+
 #[test]
 fn regression_optimal_test_sample_size_matches_exhaustive_and_scales() {
     // 1. Exact agreement against an exhaustive scan calling binomial_evsi on 1..=140.
@@ -323,5 +393,137 @@ mod numerical_boundaries {
             assert_eq!(v.evsi, 40_000.);
         }
         assert!(binomial_evsi(&problem, &[1., -0.1], MAX_BINOMIAL_SAMPLE_SIZE, 0.).is_err());
+    }
+}
+
+/// Each row of the likelihood misses 1 by itself, and the payoffs have both signs. The expected numbers are exact
+/// fractions of the stored numbers, with each list divided by its total.
+#[test]
+fn rows_that_miss_one_are_shares_each_by_itself() {
+    let payoffs = vec![vec![9e9, -8_999_980_000.0], vec![0.0, 0.0]];
+    let problem = DecisionProblem::new(vec![0.5, 0.5], payoffs).unwrap();
+    let rows = [vec![0.50001, 0.499990001], vec![0.49999, 0.500009999]];
+    let told = evsi(&problem, &rows, 85_005.0).unwrap();
+    assert_eq!(told.prior_expected_payoff, 10_000.0);
+    let near = |x: f64, y: f64| assert!((x - y).abs() < 1e-5, "{x} {y}");
+    near(told.expected_value_with_sample_info, 94_995.40000484248);
+    near(told.evsi, 84_995.40000484248);
+    assert!(told.engs < 0.0);
+
+    // One signal that every state sends says nothing.
+    let payoffs = vec![vec![9e9, -8_999_999_998.0], vec![0.0, 0.0]];
+    let problem = DecisionProblem::new(vec![0.5, 0.5], payoffs).unwrap();
+    let rows = [vec![0.999999999], vec![1.0]];
+    let told = evsi(&problem, &rows, 1.0).unwrap();
+    assert_eq!((told.evsi, told.engs), (0.0, -1.0));
+    let told = bayes_update(&problem.priors, &rows).unwrap();
+    assert_eq!(told.signal_probabilities, [1.0]);
+    assert_eq!(told.posteriors, [Some(vec![0.5, 0.5])]);
+}
+
+/// With one state the best action never changes, however rare the signal.
+#[test]
+fn one_state_gives_its_action_after_every_signal() {
+    let payoffs = vec![vec![0.0], vec![0.01]];
+    let problem = DecisionProblem::new(vec![1.0], payoffs).unwrap();
+    let mut rare = 0;
+    for rate in [0.01, 0.1, 0.25, 0.5, 0.9] {
+        for n in (1..200).chain([536, 700, 1000]) {
+            let told = binomial_evsi(&problem, &[rate], n, 0.0).unwrap();
+            for (k, &probability) in told.signal_probabilities.iter().enumerate() {
+                let possible = probability > 0.0;
+                rare += u32::from(possible && probability < 1e-300);
+                assert_eq!(told.optimal_action_by_signal[k], possible.then_some(1));
+                let payoff = told.posterior_expected_payoff_by_signal[k];
+                assert_eq!(payoff.is_some(), possible);
+                assert!(payoff.is_none_or(|payoff| (payoff - 0.01).abs() < 4e-18));
+            }
+        }
+    }
+    assert!(rare > 100);
+}
+
+/// Two states share a signal of probability near the smallest double. The distribution after it is that of the ratios.
+#[test]
+fn a_rare_signal_keeps_its_ratios() {
+    let payoffs = vec![vec![0.04, 0.0], vec![0.0, 0.01]];
+    let problem = DecisionProblem::new(vec![0.25, 0.75], payoffs).unwrap();
+    let rows = [vec![4e-320, 1.0], vec![4e-320, 1.0]];
+    let told = evsi(&problem, &rows, 0.0).unwrap();
+    assert_eq!(told.optimal_action_by_signal, [Some(0), Some(0)]);
+    let payoff = told.posterior_expected_payoff_by_signal[0].unwrap();
+    assert!((payoff - 0.01).abs() < 1e-17);
+    let told = bayes_update(&problem.priors, &rows).unwrap();
+    assert_eq!(told.posteriors, vec![Some(vec![0.25, 0.75]); 2]);
+}
+
+/// Half a million states of a ten-millionth each send the first signal. The probabilities of the signals add up to 1 and
+/// times the payoffs they give the expected value with the sample.
+#[test]
+fn many_small_states_add_up_in_every_field() {
+    let small = 500_000;
+    let states = small + 2;
+    let mut priors = vec![1e-7; states];
+    (priors[0], priors[1]) = (0.50, 0.45);
+    let mut payoffs = vec![vec![900_000_000.0; states], vec![899_994_000.0; states]];
+    (payoffs[0][1], payoffs[1][1]) = (-1_100_000_000.0, -1_099_997_000.0);
+    let problem = DecisionProblem::new(priors, payoffs).unwrap();
+    let mut rows = vec![vec![1.0, 0.0]; states];
+    rows[1] = vec![0.0, 1.0];
+    let mut rates = vec![0.0; states];
+    rates[1] = 1.0;
+    let told = [
+        evsi(&problem, &rows, 100.0).unwrap(),
+        binomial_evsi(&problem, &rates, 1, 100.0).unwrap(),
+    ];
+    for told in told {
+        assert!((told.evsi - 1350.0).abs() < 1e-5);
+        assert_eq!(told.signal_probabilities, [0.55, 0.45]);
+        let after: f64 = (told.signal_probabilities.iter())
+            .zip(&told.posterior_expected_payoff_by_signal)
+            .map(|(p, payoff)| p * payoff.unwrap())
+            .sum();
+        assert!((after - told.expected_value_with_sample_info).abs() < 1e-5);
+        assert!((after - told.prior_expected_payoff - 1350.0).abs() < 1e-5);
+    }
+    let told = bayes_update(&problem.priors, &rows).unwrap();
+    assert_eq!(told.signal_probabilities, [0.55, 0.45]);
+    for posterior in told.posteriors {
+        let mut sum = 0.0;
+        let mut rest = 0.0;
+        for p in posterior.unwrap() {
+            let next: f64 = sum + p;
+            rest += if sum >= p {
+                (sum - next) + p
+            } else {
+                (p - next) + sum
+            };
+            sum = next;
+        }
+        assert!((sum + rest - 1.0).abs() <= f64::EPSILON);
+    }
+}
+
+/// A test with equal rows is worth exactly 0, also when it has outcomes near the smallest double.
+#[test]
+fn equal_rows_with_rare_signals_are_worth_nothing() {
+    let payoffs = vec![vec![4.0, -1.0], vec![0.0, 0.0]];
+    let problem = DecisionProblem::new(vec![0.25, 0.75], payoffs).unwrap();
+    for n in [100, 536, 537, 538, 1000] {
+        assert_eq!(
+            binomial_evsi(&problem, &[0.25; 2], n, 0.0).unwrap().evsi,
+            0.0
+        );
+    }
+    let search = optimal_test_sample_size(&problem, &[0.25; 2], 0.0, 0.0, 537).unwrap();
+    assert_eq!((search.optimal_sample_size, search.evsi), (0, 0.0));
+
+    let payoffs = vec![vec![3.0, -1.0], vec![0.0, 0.0]];
+    for priors in [vec![0.25, 0.75], vec![0.3, 0.7], vec![0.5, 0.5]] {
+        let problem = DecisionProblem::new(priors, payoffs.clone()).unwrap();
+        for rare in [5e-324, 1e-322, 1e-300, 1e-250, 1e-200] {
+            let told = evsi(&problem, &[vec![1.0, rare], vec![1.0, rare]], 0.0).unwrap();
+            assert_eq!(told.evsi, 0.0);
+        }
     }
 }

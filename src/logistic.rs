@@ -12,27 +12,21 @@
 //! Only [`prepare`] and [`Prepared::from_design`] construct a prepared design. Its fields are private; read them through its methods.
 //! The fit has no limit on rows. Its time and memory grow in proportion to the rows: the
 //! prepared design and the fit's standardised copy of it take 16 bytes per cell (rows times
-//! design terms), and each Newton step reads every cell. Observed on Linux x86_64 on a
-//! synthetic design at the limit of 64 terms (`tools/reference/logistic_cost/` in the crate's
-//! repository), the fit took 0.23 seconds at 10,000 rows, 2.4 at 100,000, 22 at 1,000,000
-//! and 62 at 3,000,000, and the process held 2.1 GB per 1,000,000 rows at its peak, the
-//! caller's own columns of 16 bytes per cell included. At 10,000,000 rows and 10 terms the fit
-//! took 13 seconds and the process held 4.0 GB. With more data than fits in memory, fit a random
-//! sample of the rows; rows with identical predictors can be fitted together only by a
-//! weighted fit, which this module does not have.
+//! design terms), and each Newton step reads every cell. With the caller's own columns that is
+//! 32 bytes per cell, about 2 GB for 1,000,000 rows at the limit of 64 terms. With more data
+//! than fits in memory, fit a random sample of the rows; rows with identical predictors can be
+//! fitted together only by a weighted fit, which this module does not have.
 //!
-//! Both an ordinary fit and a separated design that triggers the separation screen cost on
-//! the same order once the predictors are standardized and checked. In one run of
-//! `tools/reference/logistic_cost` on Linux x86_64 at 64 terms, with figures from that run only:
-//! an ordinary fit took 2.4 seconds at 100,000 rows and 28 seconds at 1,000,000; a design
-//! whose rare 0/1 dummy has rows of one outcome only refused as separated in 2.6 and 29 seconds;
-//! and the same dummy coded 0.1 and 1.1 was caught by the separation test as well, refusing in
-//! 2.5 and 27 seconds.
+//! Both an ordinary fit and a separated design that triggers the separation screen cost on the
+//! same order once the predictors are standardized and checked.
+//! `tools/reference/logistic_cost/` in the crate's repository measures the time of the
+//! preparation and the fit on your machine.
 //! Coefficient uncertainty is the inverse observed information, with Wald
 //! chi-square tests. Singular information and failed convergence return errors.
 //!
-//! The fit standardises every column but the intercept: it subtracts the column's mean and
-//! divides by its standard deviation. It solves the standardised design, and maps the
+//! With an intercept, the fit standardises every other column: it subtracts the column's mean and
+//! divides by its standard deviation. Without one it only divides each column by its root mean
+//! square. It solves the standardised design, and maps the
 //! coefficients and the standard errors back to the design as given: a slope and its
 //! standard error are divided by the column's standard deviation, and the intercept is the
 //! standardised intercept less each mean times its slope, with the variance that the full
@@ -47,18 +41,17 @@
 //! `tests/solver_refusals.rs` in the crate's repository has such a design, at a standardised
 //! slope near 200. A fit that stops with a standardised
 //! coefficient above `1e4` returns "A coefficient of the logistic fit grew past 1e4 on the
-//! standardised scale (per standard deviation of its predictor), so the outcomes overlap only
-//! in a narrow band and almost every row is predicted with a probability of 0 or 1. Check the
-//! predictor that drives it, collect more rows where the outcomes overlap, or combine levels."
-//! Separated outcomes are mostly refused before that (see below), so the cap acts on outcomes
-//! that overlap only in a narrow band: a maximum exists (derived below), but at a
-//! slope so steep that the fitted probabilities of almost every row are 0 or 1 in binary64.
+//! standardised scale (per standard deviation of its predictor). Predictors that are nearly the
+//! same cause this, and so do outcomes that overlap only in a narrow band. Drop one of the
+//! predictors, collect more rows where the outcomes overlap, or combine levels."
+//! Separated outcomes are mostly refused before that (see below), so the cap acts on predictors
+//! that are nearly the same and on outcomes that overlap only in a narrow band: a maximum exists
+//! (derived below), but at very steep slopes.
 //! The test `a_narrow_overlap_beyond_the_cap_refuses_and_one_below_it_answers` of
 //! `tests/solver_refusals.rs` in the crate's repository has such a design. Standardization
 //! computes each non-intercept column mean with a shifted anchor and scales deviations by their
-//! largest magnitude before squaring, so the RMS deviation `s_j` avoids intermediate overflow and
-//! underflow across the full binary64 range (and no-intercept designs scale every column by its
-//! RMS without shifting). A guard returns "A logistic coefficient overflows on the scale of the
+//! largest magnitude before squaring, so that very large or small units do not overflow or
+//! underflow the RMS deviation `s_j`. A guard returns "A logistic coefficient overflows on the scale of the
 //! design as given. Rescale the predictor, for example to other units." when a slope `c_j / s_j`
 //! or the back-transformed intercept overflows binary64, such as on a predictor with subnormal or
 //! tiny spread `s_j`.
@@ -89,22 +82,20 @@
 //! every `d` with some margin not 0 has some margin below 0. The log likelihood
 //! `l(b) = -sum_i softplus(-m_i(b))` is concave, as `softplus` is convex. Under separation by
 //! `d`, every term of `l(b + t d)` is nondecreasing in `t` and one increases, so `l` has no
-//! maximum. Under overlap, on the unit vectors `d` orthogonal to the directions the design maps
-//! to 0, `c(d) = max_i max(0, -m_i(d))` is positive and continuous, so it has a positive minimum
-//! `c`. As `softplus(z) >= z`, `l(t d) <= -t c` for `t >= 0`, so the points of that space where
-//! `l >= l(0) = -n ln 2` lie within the radius `n ln 2 / c`: a closed and bounded set, on which
-//! the continuous `l` has a maximum, and `l` is constant along the directions the design maps
-//! to 0. When the design has full column rank, the Hessian `-X' W X` with the positive weights
-//! `p_i (1 - p_i)` is negative definite, so `l` is strictly concave and the maximum is unique.
-//! The result is Theorem 3 (p. 7) of Albert and Anderson (1984), whose proof refers to
-//! Silvapulle (1981); part (iii) of Silvapulle's Theorem (p. 311) gives existence and uniqueness
-//! for the logit model with an intercept. Albert and Anderson's Theorems 1 (p. 3) and 2 (p. 5)
-//! give the absence of a maximum under complete and quasi-complete separation. The definitions
-//! above correspond to their eqs. (4), (6) and (15), with the zero direction excluded as Santner
-//! and Duffy (1986, pp. 755-756) note; the exclusion here of every direction the design maps to
-//! 0 is the general form of that. Albert and Anderson assume an intercept and a design of full
-//! column rank, as does part (iii) of Silvapulle's Theorem; the existence derived here needs
-//! neither.
+//! maximum. When the design maps every direction to 0, `l` is constant. Otherwise, under overlap, on the unit
+//! vectors `d` orthogonal to the directions the design maps to 0, `c(d) = max_i max(0, -m_i(d))` is positive
+//! and continuous, so it has a positive minimum `c`. As `softplus(z) >= z`, `l(t d) <= -t c` for `t >= 0`, so
+//! the points of that space where `l >= l(0) = -n ln 2` lie within the radius `n ln 2 / c`: a closed and
+//! bounded set, on which the continuous `l` has a maximum, and `l` is constant along the directions the
+//! design maps to 0. When the design has full column rank, the Hessian `-X' W X` with the positive weights
+//! `p_i (1 - p_i)` is negative definite, so `l` is strictly concave and the maximum is unique. The result is
+//! Theorem 3 (p. 7) of Albert and Anderson (1984), whose proof refers to Silvapulle (1981); part (iii) of
+//! Silvapulle's Theorem (p. 311) gives existence and uniqueness for the logit model with an intercept. Albert
+//! and Anderson's Theorems 1 (p. 3) and 2 (p. 5) give the absence of a maximum under complete and
+//! quasi-complete separation. The definitions above correspond to their eqs. (4), (6) and (15), with the zero
+//! direction excluded as Santner and Duffy (1986, pp. 755-756) note; the exclusion here of every direction
+//! the design maps to 0 is the general form of that. Albert and Anderson assume an intercept and a design of
+//! full column rank, as does part (iii) of Silvapulle's Theorem; the existence derived here needs neither.
 //!
 //! The solver refuses an information matrix of the standardised design whose condition number,
 //! after scaling the matrix to a unit diagonal, is above 1e10, and one that is not positive
@@ -152,20 +143,20 @@
 //! Missing categories have all dummy coefficients zero. Predictions align with
 //! the original rows and retain unknown outcomes as `None`.
 //!
-//! The null log likelihood is that of the intercept-only model at its maximum, where the
-//! fitted probability is the observed share of outcome 1; it is computed in closed form.
+//! With an intercept, a first column of ones, the null log likelihood is that of the intercept-only model at its
+//! maximum, where the fitted probability is the observed share of outcome 1; it is computed in closed form.
+//! Without one, the null model has every coefficient at zero, a probability of one half for everybody.
 //! These estimates describe conditional associations. A successful fit does not
 //! certify calibration or causal effects. Outcomes that overlap only slightly, as when a
 //! flag predicts all but a few rows, still answer, with large standard errors.
 //!
-//! When a level of a predictor has no outcome, the unpenalized fit refuses under separation.
-//! Count the outcomes in each level of each predictor (using [`event_counts`] or
-//! [`Fit::event_counts`], plus 2x2 cell counts of binary
-//! indicators) before reading a Wald p-value, and treat a cell count at or below
-//! [`SPARSE_CELL_THRESHOLD`] (3, a crate choice) as sparse. For small samples, sparse binary
-//! indicators, or complete and quasi-complete separation, use [`fit_firth`] for Firth-type
-//! Jeffreys-prior bias-reduced penalized logistic regression and [`firth_profile_lr`] for
-//! profile penalized likelihood-ratio tests.
+//! With an intercept, a column of zeros and ones separates the outcomes when they are all the
+//! same at one of its values, and the unpenalized fit refuses. Count the outcomes in each level of each predictor
+//! (using [`event_counts`] or [`Fit::event_counts`], plus 2x2 cell counts of binary indicators) before reading a Wald
+//! p-value, and treat a cell count at or below [`SPARSE_CELL_THRESHOLD`] (3, a crate choice) as sparse. For small
+//! samples, sparse binary indicators, or complete and quasi-complete separation, use [`fit_firth`] for Firth-type
+//! Jeffreys-prior bias-reduced penalized logistic regression and [`firth_profile_lr`] for profile penalized
+//! likelihood-ratio tests.
 //!
 //! The Firth-type fit in this crate maximizes the penalized log likelihood
 //! `ell*(beta) = ell(beta) + 0.5 * ln det(X' W X)`, whose score equation is
@@ -181,9 +172,9 @@
 //! or change the hypothesis when testing the intercept. Rounding can also affect the fit.
 //!
 //! This module maximizes the full likelihood by Newton steps. [`Fit::lr_statistic`] is
-//! twice the fitted minus the null log likelihood, or zero when that is negative, and
-//! [`Fit::lr_df`] is the number of non-intercept terms. This module applies the large-sample chi-square
-//! approximations of the likelihood-ratio test and of the Wald tests to fixed predictors.
+//! twice the fitted minus the null log likelihood, or zero when that is negative. It is added up from what each row
+//! gains, so that a small effect in a long file keeps its digits. [`Fit::lr_df`] is the number of non-intercept terms,
+//! all columns when there is no intercept. This module applies the large-sample chi-square approximations of the likelihood-ratio test and of the Wald tests to fixed predictors.
 //!
 //! ```
 //! use marketing::logistic::{prepare, fit};
@@ -253,7 +244,10 @@
 // SOFTWARE.
 
 use crate::Error;
+use crate::bgbb::dd::{self, Dd};
 use crate::cholesky;
+use crate::exact_sum::ExactSum;
+use crate::products::{self, Products, add_scaled};
 use statrs::distribution::{ChiSquared, ContinuousCDF};
 use std::collections::BTreeSet;
 fn invalid(message: &'static str) -> Error {
@@ -278,9 +272,9 @@ const SEPARATED: &str = "The predictors separate the outcomes: a combination of 
 const NOT_CONVERGED: &str = "The logistic model did not converge.";
 /// The refusal when a coefficient of the standardised design ends above 1e4 in size.
 const BEYOND_CAP: &str = "A coefficient of the logistic fit grew past 1e4 on the standardised scale (per \
-     standard deviation of its predictor), so the outcomes overlap only in a narrow band and almost every row is \
-     predicted with a probability of 0 or 1. Check the predictor that drives it, collect more rows where the \
-     outcomes overlap, or combine levels.";
+     standard deviation of its predictor). Predictors that are nearly the same cause this, and so do outcomes that \
+     overlap only in a narrow band. Drop one of the predictors, collect more rows where the outcomes overlap, or \
+     combine levels.";
 /// The refusal when a coefficient overflows on mapping it back to the design as given.
 const OVERFLOW: &str = "A logistic coefficient overflows on the scale of the design as given. Rescale the \
      predictor, for example to other units.";
@@ -431,7 +425,12 @@ fn median(values: &mut [f64]) -> f64 {
     values.sort_by(f64::total_cmp);
     let i = values.len() / 2;
     if values.len().is_multiple_of(2) {
-        values[i - 1] + (values[i] - values[i - 1]) * 0.5
+        let between = values[i] - values[i - 1];
+        if between.is_finite() {
+            values[i - 1] + between * 0.5
+        } else {
+            values[i - 1].midpoint(values[i])
+        }
     } else {
         values[i]
     }
@@ -589,9 +588,9 @@ pub struct Coefficient {
     pub wald: f64,
     /// Upper-tail chi-square probability with one degree of freedom.
     ///
-    /// When a level of a predictor has no outcome, the fit refuses under separation.
-    /// Count the outcomes in each level of each predictor before reading a p-value,
-    /// and treat a level with only a handful of outcomes as sparse.
+    /// With an intercept, a column of zeros and ones separates the outcomes when they are all the
+    /// same at one of its values, and the fit refuses. Count the outcomes in each level of each predictor before
+    /// reading a p-value, and treat a level with only a handful of outcomes as sparse.
     pub p_value: f64,
     /// Exponentiated coefficient, absent when it overflows.
     pub odds_ratio: Option<f64>,
@@ -614,8 +613,8 @@ pub struct BinaryPredictorCounts {
     pub x1_y1: usize,
     /// Smallest of the four 2x2 cell counts.
     pub min_cell_count: usize,
-    /// `true` when at least one cell is zero (`min_cell_count == 0`), indicating
-    /// complete or quasi-complete separation on this binary predictor.
+    /// `true` when at least one cell is zero (`min_cell_count == 0`). With an intercept in the
+    /// design, this predictor then separates the outcomes.
     pub has_zero_cell: bool,
     /// `true` when `min_cell_count <= SPARSE_CELL_THRESHOLD` (3, a crate choice), where unpenalized
     /// Wald tests suffer inflated false-positive rates and finite-sample bias.
@@ -649,16 +648,15 @@ pub struct EventCountDiagnostic {
     /// intercept-only design (`predictors == 0`).
     pub events_per_predictor: Option<f64>,
     /// 2x2 outcome cross-tabulation for every non-intercept binary (0/1) column in which both
-    /// `0` and `1` appear. Constant all-0 or all-1 columns are rank-deficient rather than
-    /// separated and are excluded.
+    /// `0` and `1` appear. Constant columns are left out.
     pub binary_predictors: Vec<BinaryPredictorCounts>,
-    /// Smallest cell count across all binary (0/1) predictors, or `None` when no
-    /// non-intercept binary (0/1) column is present.
+    /// Smallest cell count across `binary_predictors`, or `None` when there are none.
     pub min_binary_cell_count: Option<usize>,
-    /// `true` when any binary (0/1) predictor has a zero cell (`min_cell_count == 0`).
+    /// `true` when any of `binary_predictors` has a zero cell (`min_cell_count == 0`). That is an empty cell, not
+    /// proof of separation, which [`fit`] checks itself and refuses.
     pub has_binary_separation: bool,
-    /// `true` when `min(events, non_events) <= SPARSE_CELL_THRESHOLD` or any binary
-    /// predictor has `min_cell_count <= SPARSE_CELL_THRESHOLD` (3, a crate choice), signalling that
+    /// `true` when `min(events, non_events) <= SPARSE_CELL_THRESHOLD` or any of
+    /// `binary_predictors` has `min_cell_count <= SPARSE_CELL_THRESHOLD` (3, a crate choice), signalling that
     /// unpenalized Wald inference may be unreliable and [`fit_firth`] should be considered.
     pub has_sparse_events: bool,
 }
@@ -706,14 +704,16 @@ pub struct Fit {
     pub predictions: Vec<Option<f64>>,
     /// Bernoulli log likelihood at the fitted coefficients.
     pub log_likelihood: f64,
-    /// Log likelihood of the intercept-only model at its maximum, where the fitted probability is the observed
-    /// share of outcome 1.
+    /// Log likelihood of the null model. With an intercept (a first column of ones) that is the intercept-only model
+    /// at its maximum, where the fitted probability is the observed share of outcome 1. Without one it is the
+    /// model with every coefficient at zero, `-n ln 2` for `n` observations.
     pub null_log_likelihood: f64,
     /// Negative twice the fitted log likelihood.
     pub minus_two_log_likelihood: f64,
-    /// Nonnegative twice the fitted minus null likelihood.
+    /// Nonnegative twice the fitted minus null log likelihood, added up from what each row gains. The two rounded
+    /// likelihoods above can differ from it in their last digits.
     pub lr_statistic: f64,
-    /// Number of non-intercept terms.
+    /// Degrees of freedom of the likelihood-ratio test: `k - 1` of the `k` columns with an intercept, `k` without.
     pub lr_df: usize,
     /// Chi-square upper tail, absent for intercept-only designs.
     pub lr_p_value: Option<f64>,
@@ -760,7 +760,8 @@ pub struct FirthFit {
     /// penalty (intercept-only maximum when an intercept is present; zero vector otherwise).
     pub null_penalized_log_likelihood: f64,
     /// Global penalized likelihood-ratio statistic
-    /// `2 * (penalized_log_likelihood - null_penalized_log_likelihood)`, subject to rounding.
+    /// `2 * (penalized_log_likelihood - null_penalized_log_likelihood)`, added up from what each row gains. The two
+    /// rounded likelihoods can differ from it in their last digits.
     pub penalized_lr_statistic: f64,
     /// Degrees of freedom of the global penalized likelihood-ratio test (`k - 1` with an
     /// intercept, `k` without).
@@ -795,7 +796,8 @@ pub struct ProfileLrTest {
     /// Maximum of the full-model penalized log likelihood `ell*(beta)` subject to
     /// `beta[column_index] = 0`.
     pub constrained_penalized_log_likelihood: f64,
-    /// Penalized likelihood-ratio statistic `2 * (ell*(beta_hat) - ell*(beta_constrained))`.
+    /// Penalized likelihood-ratio statistic `2 * (ell*(beta_hat) - ell*(beta_constrained))`, added up from what each
+    /// row gains. Zero when the term moves the linear predictor of no row by more than rounding.
     pub statistic: f64,
     /// Upper-tail chi-square probability with one degree of freedom.
     pub p_value: f64,
@@ -836,10 +838,12 @@ fn likelihood(design: &[Vec<f64>], y: &[bool], b: &[f64]) -> f64 {
 ///   error carries into `l_i` at most unchanged.
 /// - `softplus(z) = max(z, 0) + ln_1p(t)` with `t = exp(-|z|)`. Assume `exp` and `ln_1p` are each within one
 ///   unit in the last place, a relative error of at most `2 u`. An error `t theta` in `t` changes `ln_1p(t)` by
-///   at most `t |theta| / (1 + t)`, and `ln_1p(t) >= t / (1 + t)`, so it is at most `|theta|` relative. The
+///   at most `|theta|` relative, because `ln_1p` is concave, increasing and zero at 0. The
 ///   computed `ln_1p` is then within `2 u + 2 u` relative, and adding the exact nonnegative `max(z, 0)` adds
 ///   one rounding: `5 u` to first order, and `8 u` covers the second-order terms.
-/// - Adding the `n` terms in order is off by at most `gamma_{n-1} sum_i |l_i|`; `gamma_n` is used in its place.
+/// - The `n` terms are added exactly and rounded once, because the statistics are small differences between two
+///   such sums. The bound keeps the room that adding them in order would need: at most `gamma_{n-1} sum_i |l_i|`,
+///   with `gamma_n` in its place.
 ///
 /// The bound is `(gamma_n + 8 u) sum_i |l_i| + gamma_k sum_i sum_j |x_ij b_j|`, evaluated in binary64. Not
 /// covered: that evaluation, which changes the bound itself by a relative amount of order `gamma_n`, and products
@@ -855,11 +859,15 @@ fn likelihood_and_bound(design: &[Vec<f64>], y: &[bool], b: &[f64]) -> (f64, f64
         let m = m as f64 * u;
         m / (1. - m)
     };
-    let (mut sum, mut terms, mut dots) = (-0., 0., 0.);
+    let mut sum = ExactSum::new();
+    let (mut terms, mut dots) = (0., 0.);
     for (row, y) in design.iter().zip(y) {
         let z = row.iter().zip(b.iter()).map(|(x, b)| x * b).sum::<f64>();
         let l = if *y { -softplus(-z) } else { -softplus(z) };
-        sum += l;
+        if !l.is_finite() {
+            return (l, f64::INFINITY);
+        }
+        sum.add(l);
         terms -= l;
         dots += row
             .iter()
@@ -868,7 +876,8 @@ fn likelihood_and_bound(design: &[Vec<f64>], y: &[bool], b: &[f64]) -> (f64, f64
             .sum::<f64>();
     }
     (
-        sum,
+        sum.sum("The log likelihood overflows.")
+            .unwrap_or(f64::NEG_INFINITY),
         (gamma(design.len()) + 8. * u) * terms + gamma(b.len()) * dots,
     )
 }
@@ -883,6 +892,64 @@ fn null_likelihood(y: &[bool]) -> f64 {
     let small = ones.min(n - ones);
     let q = small as f64 / n as f64;
     small as f64 * q.ln() + (n - small) as f64 * (-q).ln_1p()
+}
+/// What one row adds to the log likelihood when its linear predictor goes from `at` to `at + step`.
+fn row_gain(at: f64, step: f64, y: bool) -> f64 {
+    let (at, step) = if y { (-at, -step) } else { (at, step) };
+    if step.abs() <= 1.0 {
+        -(step.exp_m1() * sigmoid(at)).ln_1p()
+    } else {
+        softplus(at) - softplus(at + step)
+    }
+}
+/// How much the weight `p (1 - p)` of a row changes when its linear predictor goes from `at` to `at + step`.
+fn weight_change(at: f64, step: f64) -> f64 {
+    let weight = |z: f64| sigmoid(z) * sigmoid(-z);
+    if step.abs() <= 1.0 {
+        let e = step.exp_m1();
+        let more = weight(at) * e / (1.0 + sigmoid(at) * e);
+        more * (-(0.5 * at).tanh() - more)
+    } else {
+        weight(at + step) - weight(at)
+    }
+}
+/// What the log likelihood gains from the coefficients `from` to the coefficients `to`, and with `is_penalized` also
+/// what half the log determinant of the information gains.
+///
+/// Each likelihood is a sum over all rows, and a small effect in a long file changes it in the last digits only. So the
+/// changes of the rows are added, and not the likelihoods subtracted. The change of the information is added up in
+/// the same way.
+fn gain(
+    z: &[Vec<f64>],
+    y: &[bool],
+    from: &[f64],
+    to: &[f64],
+    is_penalized: bool,
+) -> Result<f64, Error> {
+    let k = from.len();
+    let step: Vec<f64> = to.iter().zip(from).map(|(to, from)| to - from).collect();
+    let mut sum = ExactSum::new();
+    let (mut before, mut change) = (Products::new(k), Products::new(k));
+    for (row, &y) in z.iter().zip(y) {
+        let (at, step) = (dot(row, from), dot(row, &step));
+        sum.add(row_gain(at, step, y));
+        if is_penalized {
+            before.add(sigmoid(at) * sigmoid(-at), row);
+            change.add(weight_change(at, step), row);
+        }
+    }
+    let gain = sum.sum("The likelihood-ratio statistic overflows.")?;
+    if !is_penalized {
+        return Ok(gain);
+    }
+    let before = before.matrix();
+    let after: Vec<Dd> = (before.iter().zip(change.matrix()))
+        .map(|(&before, change)| dd::add(before, change))
+        .collect();
+    let factor = |information: &[Dd]| {
+        products::Factor::new(k, information).ok_or(crate::Error::precision(ILL_CONDITIONED))
+    };
+    Ok(gain + factor(&after)?.half_log_det_above(&factor(&before)?))
 }
 fn l2_norm(v: &[f64]) -> f64 {
     let max_abs = v.iter().fold(0.0_f64, |m, &x| m.max(x.abs()));
@@ -1146,6 +1213,15 @@ fn validate_for_fit(prepared: &Prepared) -> Result<(), Error> {
             "Insufficient aligned finite observations for the logistic design.",
         ));
     }
+    // Without a column of ones, a constant column can stand in for the intercept.
+    let design = &prepared.design;
+    if design.iter().all(|row| row[0] == 1.)
+        && (1..k).any(|j| crate::close_fit::constant(design.iter().map(|row| row[j])))
+    {
+        return Err(Error::not_identified(
+            "A predictor is constant within rounding.",
+        ));
+    }
     Ok(())
 }
 
@@ -1181,7 +1257,7 @@ fn compute_event_counts(
             let x0_total = x0_y0 + x0_y1;
             let x1_total = x1_y0 + x1_y1;
             if x0_total == 0 || x1_total == 0 {
-                // Constant all-0 or all-1 columns are rank-deficient, not separated indicators.
+                // A constant column has no 2x2 table.
                 continue;
             }
             let min_cell_count = x0_y0.min(x0_y1).min(x1_y0).min(x1_y1);
@@ -1221,6 +1297,12 @@ fn compute_event_counts(
 /// Unlike [`fit`], this helper succeeds even on separated or single-outcome designs so callers
 /// can diagnose zero cells or sparse indicators before choosing between [`fit`] and
 /// [`fit_firth`].
+///
+/// A predictor is binary when both 0 and 1 appear in it and nothing else, which is [compared as
+/// stored](crate#numbers-as-stored). A calculated 1 may miss it.
+///
+/// The reference level of a predictor with three or more levels has no column, so its cells are not counted here:
+/// count its outcomes too.
 ///
 /// # Errors
 ///
@@ -1316,9 +1398,17 @@ fn build_coefficients(
 
 /// Fit unpenalized logistic maximum likelihood and observed-information uncertainty.
 ///
-/// When a level of a predictor has no outcome, the fit refuses under separation.
-/// Inspect [`Fit::event_counts`] or call [`event_counts`] before reading a Wald p-value,
-/// and use [`fit_firth`] when binary cell counts are sparse (`<= 3`) or separated.
+/// With an intercept, a column of zeros and ones separates the outcomes when they are all the
+/// same at one of its values, and the fit refuses. Inspect [`Fit::event_counts`] or call [`event_counts`] before
+/// reading a Wald p-value, and use [`fit_firth`] when binary cell counts are sparse (`<= 3`) or separated. Count the
+/// outcomes of the reference level of each predictor yourself: it has no column.
+///
+/// Every row counts as independent. With 20 rows of each account and a predictor that belongs to the
+/// account, a predictor without any effect had a p-value below 0.05 in 36 of 100 simulated samples with 6 accounts,
+/// and in 35 with 20 and with 200: see [Rows that belong together](crate#rows-that-belong-together).
+///
+/// With 10 rows and one predictor without any effect, `lr_p_value` was below 0.05 in 7 of 100 simulated samples: see
+/// [How far to trust a small sample](crate#how-far-to-trust-a-small-sample).
 ///
 /// # Errors
 ///
@@ -1326,7 +1416,9 @@ fn build_coefficients(
 ///   contain both a 0 and a 1, design is empty or has more than 64 columns, row/column dimensions or valid
 ///   indices mismatch, nonfinite design entries appear, or observations do not exceed terms.
 /// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified): confirmed complete or
-///   quasi-complete separation (including any outcome-less predictor level), or a
+///   quasi-complete separation (with an intercept, also by one column of zeros and ones), a predictor next to
+///   an intercept that is constant or varies only by rounding (see
+///   [predictor precision](crate::panel#predictor-precision)), or a
 ///   standardized fitted coefficient is nonfinite or exceeds `1e4` in magnitude.
 /// - [`ErrorKind::SearchFailed`](crate::ErrorKind::SearchFailed): the line search fails
 ///   when none of 40 step lengths (the full step and 39 halvings) is accepted, or 500 Newton
@@ -1358,28 +1450,23 @@ pub fn fit(prepared: &Prepared) -> Result<Fit, Error> {
     let mut b = vec![0.; k];
     let mut converged = false;
     for _ in 0..500 {
-        // Row-major; the solver reads the lower triangle only.
-        let mut information = vec![0.; k * k];
-        let mut score = vec![0.; k];
+        let mut information = Products::new(k);
+        let mut score = vec![dd::ZERO; k];
         for (row, y) in x.iter().zip(y) {
             let z = row.iter().zip(&b).map(|(x, b)| x * b).sum::<f64>();
             let p = sigmoid(z);
             let w = p * (1. - p);
-            let residual = f64::from(*y) - p;
-            for i in 0..k {
-                score[i] += row[i] * residual;
-                for j in 0..=i {
-                    information[i * k + j] += w * row[i] * row[j];
-                }
-            }
+            add_scaled(&mut score, row, f64::from(*y) - p);
+            information.add(w, row);
         }
-        let solver = cholesky::solver(k, &information)
+        let solver = cholesky::precise_solver(k, &information.matrix())
             .map_err(|_| crate::Error::precision(ILL_CONDITIONED))?;
-        let Ok(step) = solver.solve(&score) else {
+        let Ok(step) = solver.solve_double(&score) else {
             return Err(crate::Error::precision(
                 "Insufficient precision for the logistic step.",
             ));
         };
+        let step = products::rounded(&step);
         // The line search accepts a step unless its computed log likelihood is below the current one by more
         // than the two values' bounds on rounding (see `likelihood_and_bound`): a smaller loss cannot be told
         // from rounding. The fit stops only after a step taken in full, unhalved, whose largest entry is below
@@ -1403,8 +1490,8 @@ pub fn fit(prepared: &Prepared) -> Result<Fit, Error> {
         }
         // The size test reads the full step, so with `scale < 1.` it passes only after that full step, below
         // 1e-8, was rejected; such a short Newton step cannot lower the likelihood unless the absolute entries
-        // of one row of the standardised design add up to about 1e8, and an entry is at most `sqrt(n - 1)`, so
-        // that needs at least `(1e8 / (k - 1))^2` rows, about 2.5e12 at 64 terms.
+        // of one row of the standardised design add up to about 1e8, and an entry is at most `sqrt(n)`, so
+        // that needs at least `(1e8 / k)^2` rows, about 2.4e12 at 64 terms.
         if scale == 1. && step.iter().fold(0., |m: f64, v| m.max(v.abs())) < 1e-8 {
             converged = true;
             break;
@@ -1423,27 +1510,28 @@ pub fn fit(prepared: &Prepared) -> Result<Fit, Error> {
     if given.iter().any(|v| !v.is_finite()) {
         return Err(crate::Error::out_of_range(OVERFLOW));
     }
-    let mut info = vec![0.; k * k];
+    let mut information = Products::new(k);
     let mut predictions = vec![None; prepared.original_rows];
     for ((row, index), _) in x.iter().zip(&prepared.valid_indices).zip(y) {
         let p = sigmoid(row.iter().zip(&b).map(|(x, b)| x * b).sum());
         predictions[*index] = Some(p);
-        let w = p * (1. - p);
-        for i in 0..k {
-            for j in 0..=i {
-                info[i * k + j] += w * row[i] * row[j];
-            }
-        }
+        information.add(p * (1. - p), row);
     }
-    let solver =
-        cholesky::solver(k, &info).map_err(|_| crate::Error::precision(ILL_CONDITIONED))?;
+    let solver = cholesky::precise_solver(k, &information.matrix())
+        .map_err(|_| crate::Error::precision(ILL_CONDITIONED))?;
     let se = std_design.std_errors(&solver)?;
     let coefficients = build_coefficients(&prepared.terms, &given, &se)?;
     let ll = likelihood(x, y, &b);
     let base = y.iter().filter(|y| **y).count() as f64 / n as f64;
-    let null = null_likelihood(y);
-    let lr = (2. * (ll - null)).max(0.);
-    let df = k - 1;
+    let mut null_b = vec![0.; k];
+    let (null, df) = if std_design.has_intercept {
+        let ones = y.iter().filter(|y| **y).count();
+        null_b[0] = (ones as f64 / (n - ones) as f64).ln();
+        (null_likelihood(y), k - 1)
+    } else {
+        (-(n as f64) * std::f64::consts::LN_2, k)
+    };
+    let lr = (2. * gain(x, y, &null_b, &b, false)?).max(0.);
     let diagnostics = compute_event_counts(&prepared.design, &prepared.terms, y);
     Ok(Fit {
         coefficients,
@@ -1481,21 +1569,16 @@ fn evaluate_firth_state(z: &[Vec<f64>], y: &[bool], c: &[f64]) -> Result<FirthSt
     if !ll.is_finite() {
         return Err(crate::Error::precision(ILL_CONDITIONED));
     }
-    let mut info = vec![0.0; k * k];
+    let mut information = Products::new(k);
     let mut p = Vec::with_capacity(n);
     for row in z {
         let eta = dot(row, c);
         let pi = sigmoid(eta);
         p.push(pi);
-        let w = pi * (1. - pi);
-        for i in 0..k {
-            for j in 0..=i {
-                info[i * k + j] += w * row[i] * row[j];
-            }
-        }
+        information.add(pi * (1. - pi), row);
     }
-    let solver =
-        cholesky::solver(k, &info).map_err(|_| crate::Error::precision(ILL_CONDITIONED))?;
+    let solver = cholesky::precise_solver(k, &information.matrix())
+        .map_err(|_| crate::Error::precision(ILL_CONDITIONED))?;
     let pen_ll = ll + solver.half_log_det();
     if !pen_ll.is_finite() {
         return Err(crate::Error::precision(ILL_CONDITIONED));
@@ -1515,8 +1598,7 @@ fn firth_modified_score(
     state: &FirthState,
     scratch: &mut [f64],
 ) -> Result<Vec<f64>, Error> {
-    let k = scratch.len();
-    let mut score = vec![0.0; k];
+    let mut score = vec![dd::ZERO; scratch.len()];
     for ((row, &yi), &pi) in z.iter().zip(y).zip(&state.p) {
         let w = pi * (1. - pi);
         let h = if w > 0.0 {
@@ -1528,12 +1610,9 @@ fn firth_modified_score(
         } else {
             0.0
         };
-        let adj = (f64::from(yi) - pi) + h * (0.5 - pi);
-        for j in 0..k {
-            score[j] += row[j] * adj;
-        }
+        add_scaled(&mut score, row, (f64::from(yi) - pi) + h * (0.5 - pi));
     }
-    Ok(score)
+    Ok(products::rounded(&score))
 }
 
 enum LinearConstraint<'a> {
@@ -1563,6 +1642,15 @@ fn firth_step_and_score(
     scratch: &mut [f64],
 ) -> Result<(Vec<f64>, Vec<f64>), Error> {
     let score = firth_modified_score(z, y, state, scratch)?;
+    constrained_step(state, score, constraint_vec)
+}
+
+/// The Newton-Fisher step for a score and the score itself, both along the constraint.
+fn constrained_step(
+    state: &FirthState,
+    score: Vec<f64>,
+    constraint_vec: Option<&[f64]>,
+) -> Result<(Vec<f64>, Vec<f64>), Error> {
     let delta_0 = state
         .solver
         .solve(&score)
@@ -1592,189 +1680,1047 @@ fn firth_step_and_score(
     }
 }
 
+/// Holds a point on the constraint, where rounding moved it off.
+fn onto_constraint(c: &mut [f64], constraint: &Option<LinearConstraint<'_>>, unit: Option<&[f64]>) {
+    match (constraint, unit) {
+        (Some(LinearConstraint::Coordinate(col)), _) => c[*col] = 0.0,
+        (Some(LinearConstraint::Hyperplane(_)), Some(a)) => {
+            let proj = dot(a, c) / dot(a, a);
+            for (ci, ai) in c.iter_mut().zip(a) {
+                *ci -= proj * ai;
+            }
+        }
+        _ => {}
+    }
+}
+
+/// A row is far when the ordinary rows know less about its log odds than this many times what a single row could
+/// tell: `x' (X_o' X_o)^-1 x` above it, over the ordinary rows `o`. A row like an ordinary one stays below 1.
+const FAR_LEVERAGE: f64 = 1.5;
+/// The farthest rows, at most this many, take part in the starts.
+const MOST_FAR_ROWS: usize = 5;
+
+/// The distinct rows, each with the places where it stands, in an order that does not depend on the order of the rows.
+fn distinct_rows(z: &[Vec<f64>]) -> Vec<Vec<usize>> {
+    let mut order: Vec<usize> = (0..z.len()).collect();
+    order.sort_by(|&a, &b| {
+        (z[a].iter().zip(&z[b]))
+            .map(|(a, b)| a.total_cmp(b))
+            .find(|o| o.is_ne())
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+    let mut rows: Vec<Vec<usize>> = Vec::new();
+    for i in order {
+        match rows.last_mut() {
+            Some(places) if z[places[0]] == z[i] => places.push(i),
+            _ => rows.push(vec![i]),
+        }
+    }
+    rows
+}
+
+/// Adds `weight x x'` to the lower triangle of `matrix`.
+fn add_row(matrix: &mut [f64], x: &[f64], weight: f64) {
+    let k = x.len();
+    for i in 0..k {
+        for j in 0..=i {
+            matrix[i * k + j] += weight * x[i] * x[j];
+        }
+    }
+}
+
+/// The far rows, each standing for the rows next to it, the farthest first, whether each distinct row is ordinary, and
+/// the leverage of one such row among all of them.
+///
+/// Two far rows can hide each other. So the rows are taken off one at a time, always the one that the others know least
+/// about, and those that the remaining ones do know come back. A row without which a coefficient has no estimate is
+/// needed in every term of the determinant, which leaves no choice, and it stays.
+fn far_rows(z: &[Vec<f64>], rows: &[Vec<usize>]) -> (Vec<usize>, Vec<bool>, Vec<f64>) {
+    const MOST_TAKEN: usize = 12;
+    let k = z[0].len();
+    let leverages = |ordinary: &[bool]| {
+        let mut matrix = vec![0.0; k * k];
+        for (places, _) in rows.iter().zip(ordinary).filter(|(_, o)| **o) {
+            add_row(&mut matrix, &z[places[0]], places.len() as f64);
+        }
+        let solver = cholesky::solver(k, &matrix).ok()?;
+        let mut u = vec![0.0; k];
+        let of = |places: &Vec<usize>| {
+            solver.solve_lower_into(&z[places[0]], &mut u).ok()?;
+            Some(dot(&u, &u))
+        };
+        rows.iter().map(of).collect::<Option<Vec<f64>>>()
+    };
+    // Against the other rows. A row that is needed gives `None`.
+    let against_others = |leverage: f64, row: &Vec<usize>| {
+        let left = 1.0 - row.len() as f64 * leverage;
+        (left > 1e-9).then_some(leverage / left)
+    };
+    let mut ordinary = vec![true; rows.len()];
+    let Some(mut leverage) = leverages(&ordinary) else {
+        return (Vec::new(), ordinary, Vec::new());
+    };
+    let among_all = leverage.clone();
+    let far_from_all: Vec<bool> = (leverage.iter().zip(rows))
+        .map(|(&h, row)| against_others(h, row).is_some_and(|h| h > FAR_LEVERAGE))
+        .collect();
+    let mut needed = vec![false; rows.len()];
+    let mut taken = Vec::new();
+    while taken.len() < MOST_TAKEN {
+        let farthest = (0..rows.len())
+            .filter(|&g| ordinary[g] && !needed[g])
+            .filter_map(|g| Some((g, against_others(leverage[g], &rows[g])?)))
+            .max_by(|a, b| a.1.total_cmp(&b.1).then(b.0.cmp(&a.0)));
+        // So many far rows in one place would each have more than this.
+        let Some((g, _)) = farthest.filter(|f| f.1 * (MOST_TAKEN + 1) as f64 > 1.0) else {
+            break;
+        };
+        ordinary[g] = false;
+        if let Some(next) = leverages(&ordinary) {
+            leverage = next;
+            taken.push(g);
+        } else {
+            ordinary[g] = true;
+            needed[g] = true;
+        }
+    }
+    loop {
+        let before = taken.len();
+        taken.retain(|&g| {
+            ordinary[g] = leverage[g] <= FAR_LEVERAGE;
+            !ordinary[g]
+        });
+        match leverages(&ordinary) {
+            Some(next) if taken.len() < before => leverage = next,
+            _ => break,
+        }
+    }
+    for (ordinary, far) in ordinary.iter_mut().zip(far_from_all) {
+        *ordinary &= !far;
+    }
+
+    // Rows near each other act as one: neither is far once the other counts as ordinary.
+    let mut matrix = vec![0.0; k * k];
+    for (places, &ordinary) in rows.iter().zip(&ordinary) {
+        let weight = if ordinary { places.len() as f64 } else { 1e-6 };
+        add_row(&mut matrix, &z[places[0]], weight);
+    }
+    let Ok(solver) = cholesky::solver(k, &matrix) else {
+        return (Vec::new(), ordinary, among_all);
+    };
+    let mut far: Vec<(f64, usize, Vec<f64>)> = Vec::new();
+    for (g, places) in rows.iter().enumerate().filter(|(g, _)| !ordinary[*g]) {
+        let mut u = vec![0.0; k];
+        if solver.solve_lower_into(&z[places[0]], &mut u).is_ok() {
+            far.push((dot(&u, &u), g, u));
+        }
+    }
+    far.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+    let mut chosen: Vec<(f64, usize, Vec<f64>)> = Vec::new();
+    for (h, g, u) in far {
+        let near = |other: &(f64, usize, Vec<f64>)| {
+            let shared = dot(&u, &other.2).powi(2);
+            h - shared / (1.0 + other.0) <= FAR_LEVERAGE
+                && other.0 - shared / (1.0 + h) <= FAR_LEVERAGE
+        };
+        if chosen.len() < MOST_FAR_ROWS && !chosen.iter().any(near) {
+            chosen.push((h, g, u));
+        }
+    }
+    (chosen.iter().map(|c| c.1).collect(), ordinary, among_all)
+}
+
+/// Solves `matrix step = right`, along the constraint if there is one.
+fn step_along(matrix: &[f64], right: &[f64], unit: Option<&[f64]>) -> Option<Vec<f64>> {
+    let solver = cholesky::solver(right.len(), matrix).ok()?;
+    let mut step = solver.solve(right).ok()?;
+    if let Some(a) = unit {
+        let v = solver.solve(a).ok()?;
+        let lambda = dot(a, &step) / dot(a, &v);
+        for (s, v) in step.iter_mut().zip(&v) {
+            *s -= lambda * v;
+        }
+    }
+    step.iter().all(|v| v.is_finite()).then_some(step)
+}
+
+/// Starts for each way in which the far rows can stand: settled by the others, or still undecided and leaning to
+/// either side.
+///
+/// By the Cauchy-Binet formula `det(X' W X)` is the sum over all choices of `k` rows of the squared determinant of
+/// those rows times their weights `p (1 - p)`. So the penalized likelihood, taken twice and exponentiated, is a sum
+/// of terms that each have one peak. The terms of ordinary rows peak together. A far row parts the terms in two groups:
+/// with it, where its chance stays away from 0 and 1, and without it.
+///
+/// The first start is the least squares solution where each ordinary row has log odds of 1 towards its own outcome
+/// and each undecided far row has 1 or -1 with a large weight. From there the ordinary fit takes six steps with the
+/// undecided rows held in place, and the points after three and six steps are starts as well. Where the predictors separate the ordinary
+/// rows, those points lie farther out than any least squares solution.
+fn starts_by_far_rows(
+    z: &[Vec<f64>],
+    y: &[bool],
+    rows: &[Vec<usize>],
+    (far, ordinary): (&[usize], &[bool]),
+    unit: Option<&[f64]>,
+) -> Vec<Vec<f64>> {
+    const UNDECIDED_WEIGHT: f64 = 1e3;
+    // So that every coefficient has a value when the settled rows are the only ones that know it.
+    const SETTLED_WEIGHT: f64 = 1e-5;
+    let k = z[0].len();
+    // Without a far row this is the ordinary fit, whose steps are starts already.
+    let held_steps = if far.is_empty() { 0 } else { 6 };
+    let mut matrix = vec![0.0; k * k];
+    let mut towards = vec![0.0; k];
+    for (places, &ordinary) in rows.iter().zip(ordinary) {
+        let weight = if ordinary { 1.0 } else { SETTLED_WEIGHT };
+        let x = &z[places[0]];
+        add_row(&mut matrix, x, weight * places.len() as f64);
+        let more: f64 = places.iter().map(|&i| if y[i] { 1.0 } else { -1.0 }).sum();
+        for (sum, x) in towards.iter_mut().zip(x) {
+            *sum += weight * more * x;
+        }
+    }
+    let mut starts = Vec::new();
+    for undecided in 0..1_usize << far.len() {
+        let members: Vec<&[f64]> = (far.iter().enumerate())
+            .filter(|(bit, _)| undecided >> bit & 1 == 1)
+            .map(|(_, &g)| z[rows[g][0]].as_slice())
+            .collect();
+        let mut near = matrix.clone();
+        for x in &members {
+            add_row(&mut near, x, UNDECIDED_WEIGHT);
+        }
+        for sides in 0..1_usize << members.len() {
+            let side = |bit: usize| if sides >> bit & 1 == 1 { -1.0 } else { 1.0 };
+            let mut right = towards.clone();
+            for (bit, x) in members.iter().enumerate() {
+                for (sum, x) in right.iter_mut().zip(*x) {
+                    *sum += side(bit) * UNDECIDED_WEIGHT * x;
+                }
+            }
+            let Some(mut c) = step_along(&near, &right, unit) else {
+                continue;
+            };
+            starts.push(c.clone());
+            for step in 1..=held_steps {
+                let mut matrix = vec![0.0; k * k];
+                let mut score = vec![0.0; k];
+                for (row, &y) in z.iter().zip(y) {
+                    let p = sigmoid(dot(row, &c));
+                    add_row(&mut matrix, row, p * (1.0 - p));
+                    for (sum, x) in score.iter_mut().zip(row) {
+                        *sum += (f64::from(y) - p) * x;
+                    }
+                }
+                for (bit, x) in members.iter().enumerate() {
+                    let off = side(bit) - dot(x, &c);
+                    add_row(&mut matrix, x, UNDECIDED_WEIGHT);
+                    for (sum, x) in score.iter_mut().zip(*x) {
+                        *sum += UNDECIDED_WEIGHT * off * x;
+                    }
+                }
+                let Some(delta) = step_along(&matrix, &score, unit) else {
+                    break;
+                };
+                for (c, d) in c.iter_mut().zip(&delta) {
+                    *c += d;
+                }
+                if step % 3 == 0 {
+                    starts.push(c.clone());
+                }
+            }
+        }
+    }
+    starts
+}
+
+/// One start for each choice of as many distinct rows as there are free coefficients, where those choices are few.
+///
+/// The formula of [`starts_by_far_rows`] has one term for each choice. A fit of the chosen rows alone gives each row the
+/// chance `(bought + 1/2) / (rows + 1)`, and there the climb starts.
+fn starts_by_choice(z: &[Vec<f64>], y: &[bool], unit: Option<&[f64]>) -> Vec<Vec<f64>> {
+    const MOST_CHOICES: usize = 200;
+    let k = z[0].len();
+    let rows = distinct_rows(z);
+    let size = k - usize::from(unit.is_some());
+    if size == 0 || size > rows.len() {
+        return Vec::new();
+    }
+    let mut choices = 1;
+    for i in 0..size.min(rows.len() - size) {
+        choices = choices * (rows.len() - i) / (i + 1);
+        if choices > MOST_CHOICES {
+            return Vec::new();
+        }
+    }
+    let log_odds: Vec<f64> = rows
+        .iter()
+        .map(|places| {
+            let bought = places.iter().filter(|&&i| y[i]).count() as f64;
+            ((bought + 0.5) / (places.len() as f64 - bought + 0.5)).ln()
+        })
+        .collect();
+    let mut starts = Vec::new();
+    let mut chosen: Vec<usize> = (0..size).collect();
+    loop {
+        let mut matrix = vec![0.0; k * k];
+        let mut right = vec![0.0; k];
+        if let Some(a) = unit {
+            add_row(&mut matrix, a, 1.0);
+        }
+        for &g in &chosen {
+            let x = &z[rows[g][0]];
+            add_row(&mut matrix, x, 1.0);
+            for (sum, x) in right.iter_mut().zip(x) {
+                *sum += log_odds[g] * x;
+            }
+        }
+        starts.extend(step_along(&matrix, &right, None));
+        // The next choice in order: the last place that can still move up, and the ones after it next to it.
+        let Some(at) = (0..size).rfind(|&at| chosen[at] < rows.len() - size + at) else {
+            break;
+        };
+        chosen[at] += 1;
+        for later in at + 1..size {
+            chosen[later] = chosen[later - 1] + 1;
+        }
+    }
+    starts
+}
+
+/// The distinct rows of which one alone has at least a twentieth of its own fitted value, at most the 40 highest.
+///
+/// Far rows and the rows of a rare dummy are often such rows.
+fn heavy_rows<'a>(rows: &'a [Vec<usize>], leverages: &[f64]) -> Vec<&'a Vec<usize>> {
+    const HEAVY: f64 = 0.05;
+    const MOST_HEAVY_ROWS: usize = 40;
+    let mut heavy: Vec<(f64, &Vec<usize>)> = (leverages.iter().copied())
+        .zip(rows)
+        .filter(|(h, _)| *h >= HEAVY)
+        .collect();
+    heavy.sort_by(|a, b| b.0.total_cmp(&a.0));
+    heavy.truncate(MOST_HEAVY_ROWS);
+    heavy.into_iter().map(|(_, places)| places).collect()
+}
+
+/// The leverage of each row when only the choices of `k` rows with the row at `places` count, or only those without it.
+///
+/// The leverage `h` of a row is the share of the choices that hold it, each weighed by its term of the determinant (see
+/// [`starts_by_far_rows`]). With `g` the entry of the hat matrix for two rows, the share of the one is `h_i - g^2 / h`
+/// among the choices with the other and `h_i + g^2 / (1 - h)` among those without. They still add up to `k` (derived
+/// here). The first call decides which of the two it is: the smaller part.
+fn turned_leverages(
+    z: &[Vec<f64>],
+    y: &[bool],
+    c: &[f64],
+    places: &[usize],
+    joins: &mut Option<bool>,
+) -> Option<Vec<f64>> {
+    let state = evaluate_firth_state(z, y, c).ok()?;
+    let weight = |i: usize| state.p[i] * (1.0 - state.p[i]);
+    let count = places.len() as f64;
+    let mut turned = vec![0.0; c.len()];
+    (state.solver)
+        .solve_lower_into(&z[places[0]], &mut turned)
+        .ok()?;
+    let own = dot(&turned, &turned);
+    let share = count * weight(places[0]) * own;
+    let joins = *joins.get_or_insert(share <= 0.5);
+    // Without a row that every choice needs there is no choice left.
+    if own <= 0.0 || (!joins && 1.0 - share < 1e-9) {
+        return None;
+    }
+    let change = if joins {
+        -1.0 / own
+    } else {
+        count * weight(places[0]) / (1.0 - share)
+    };
+    let mut u = vec![0.0; c.len()];
+    let mut leverages = Vec::with_capacity(z.len());
+    for (i, row) in z.iter().enumerate() {
+        state.solver.solve_lower_into(row, &mut u).ok()?;
+        let h = weight(i) * (dot(&u, &u) + change * dot(&u, &turned).powi(2));
+        leverages.push(h.clamp(0.0, 1.0));
+    }
+    for &i in places {
+        leverages[i] = if joins { 1.0 / count } else { 0.0 };
+    }
+    Some(leverages)
+}
+
+/// The penalized fit with the leverages held at `h`, which has one maximum, by a few steps from `c`.
+fn climb_with_leverages(
+    z: &[Vec<f64>],
+    y: &[bool],
+    h: &[f64],
+    c: &mut Vec<f64>,
+    unit: Option<&[f64]>,
+) {
+    const MOST_STEPS: usize = 6;
+    let k = c.len();
+    let value = |c: &[f64]| -> f64 {
+        (z.iter().zip(y).zip(h))
+            .map(|((row, &y), h)| {
+                let eta = dot(row, c);
+                (f64::from(y) + 0.5 * h) * eta - (1.0 + h) * softplus(eta)
+            })
+            .sum()
+    };
+    let mut height = value(c);
+    for _ in 0..MOST_STEPS {
+        let mut matrix = vec![0.0; k * k];
+        let mut score = vec![0.0; k];
+        for ((row, &y), h) in z.iter().zip(y).zip(h) {
+            let p = sigmoid(dot(row, c));
+            add_row(&mut matrix, row, (1.0 + h) * p * (1.0 - p));
+            for (sum, x) in score.iter_mut().zip(row) {
+                *sum += (f64::from(y) - p + h * (0.5 - p)) * x;
+            }
+        }
+        let Some(step) = step_along(&matrix, &score, unit) else {
+            return;
+        };
+        let longest = step.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
+        let mut scale = (5.0 / longest).min(1.0);
+        let (next, found) = loop {
+            let next: Vec<f64> = c.iter().zip(&step).map(|(c, d)| c + scale * d).collect();
+            let found = value(&next);
+            if found > height {
+                break (next, found);
+            }
+            scale *= 0.5;
+            if scale < 1e-6 {
+                return;
+            }
+        };
+        let gain = found - height;
+        (*c, height) = (next, found);
+        if gain < 1e-3 {
+            return;
+        }
+    }
+}
+
+/// Starts in which the part of one of the `heavy` rows in the maximum at `c` is turned.
+///
+/// A dummy that is 1 in three rows needs one of them in every choice of `k` rows, and which one it is can make a maximum
+/// of its own. So where few choices hold a row only those are kept, and otherwise only those without it. Up to
+/// three rounds climb towards the maximum of what is kept, and the climb over all choices starts there.
+fn starts_by_turning(
+    z: &[Vec<f64>],
+    y: &[bool],
+    heavy: &[&Vec<usize>],
+    from: &[f64],
+    unit: Option<&[f64]>,
+) -> Vec<Vec<f64>> {
+    let mut starts = Vec::new();
+    for places in heavy {
+        let mut c = from.to_vec();
+        let mut joins = None;
+        for _ in 0..3 {
+            let Some(h) = turned_leverages(z, y, &c, places, &mut joins) else {
+                break;
+            };
+            climb_with_leverages(z, y, &h, &mut c, unit);
+        }
+        if c != from {
+            starts.push(c);
+        }
+    }
+    starts
+}
+
+/// The curvature that the penalty adds, along the constraint if there is one.
+///
+/// In the coordinates where `X' W X` is the identity the second derivative of the penalized log likelihood is
+/// `B - I`, with `u` the row, `h = w u'u`, `q = 1 - 2 p` and
+/// `B = 0.5 sum h (q^2 - 2 w) u u' - 0.5 <T_a, T_b>`, `T_a = sum w q u_a u u'`. Differentiating
+/// `0.5 ln det(X' W X)` twice gives it (derived here).
+fn penalty_curvature(z: &[Vec<f64>], state: &FirthState, unit: Option<&[f64]>) -> Option<Vec<f64>> {
+    let k = z[0].len();
+    let mut u = vec![0.0; k];
+    let mut b = vec![0.0; k * k];
+    let mut t = vec![0.0; k * k * k];
+    for (row, &p) in z.iter().zip(&state.p) {
+        let (w, q) = (p * (1.0 - p), 1.0 - 2.0 * p);
+        state.solver.solve_lower_into(row, &mut u).ok()?;
+        let share = 0.5 * w * dot(&u, &u) * (q * q - 2.0 * w);
+        for i in 0..k {
+            for j in 0..k {
+                b[i * k + j] += share * u[i] * u[j];
+                let pair = w * q * u[i] * u[j];
+                for l in 0..k {
+                    t[(i * k + j) * k + l] += pair * u[l];
+                }
+            }
+        }
+    }
+    for i in 0..k {
+        for j in 0..=i {
+            let square = dot(
+                &t[i * k * k..(i + 1) * k * k],
+                &t[j * k * k..(j + 1) * k * k],
+            );
+            let value = 0.5 * (b[i * k + j] + b[j * k + i]) - 0.5 * square;
+            b[i * k + j] = value;
+            b[j * k + i] = value;
+        }
+    }
+    if let Some(a) = unit {
+        state.solver.solve_lower_into(a, &mut u).ok()?;
+        let norm = l2_norm(&u);
+        u.iter_mut().for_each(|v| *v /= norm);
+        let by: Vec<f64> = (0..k).map(|i| dot(&b[i * k..(i + 1) * k], &u)).collect();
+        let both = dot(&by, &u);
+        for i in 0..k {
+            for j in 0..k {
+                b[i * k + j] += both * u[i] * u[j] - by[i] * u[j] - u[i] * by[j];
+            }
+        }
+    }
+    Some(b)
+}
+
+/// The direction in which a point without slope still curves upwards, or `None` at a maximum.
+fn rising_direction(z: &[Vec<f64>], state: &FirthState, unit: Option<&[f64]>) -> Option<Vec<f64>> {
+    let k = z[0].len();
+    let mut u = vec![0.0; k];
+    // `B - I` is at most `sum (h q^2 - h w - w) u u'`, so where no row has a positive term this is a maximum.
+    let may_rise = z.iter().zip(&state.p).any(|(row, &p)| {
+        let (w, q) = (p * (1.0 - p), 1.0 - 2.0 * p);
+        state.solver.solve_lower_into(row, &mut u).is_err() || {
+            let own = dot(&u, &u);
+            own * q * q > 1.0 + w * own
+        }
+    });
+    if !may_rise {
+        return None;
+    }
+    let b = penalty_curvature(z, state, unit)?;
+    let (values, vectors) = crate::measure::jacobi_symmetric_eigen(&b, k).ok()?;
+    if values[0] <= 1.0 + 1e-7 {
+        return None;
+    }
+    state.solver.solve_upper(&vectors[0]).ok()
+}
+
+/// The Newton step with the whole curvature, for a score along the constraint, where that curvature is one of a maximum.
+fn full_newton_step(
+    z: &[Vec<f64>],
+    state: &FirthState,
+    score: &[f64],
+    unit: Option<&[f64]>,
+) -> Option<Vec<f64>> {
+    let k = score.len();
+    let mut matrix = penalty_curvature(z, state, unit)?;
+    for (at, v) in matrix.iter_mut().enumerate() {
+        *v = if at % (k + 1) == 0 { 1.0 - *v } else { -*v };
+    }
+    let mut right = vec![0.0; k];
+    state.solver.solve_lower_into(score, &mut right).ok()?;
+    let step = cholesky::solver(k, &matrix).ok()?.solve(&right).ok()?;
+    state.solver.solve_upper(&step).ok()
+}
+
+/// How a climb ended.
+enum Climb {
+    /// At a point without slope.
+    Settled(FirthSolution),
+    /// Next to a point that an earlier climb settled at.
+    Known,
+    /// Before it settled, at this place and height.
+    Open(Vec<f64>, f64, Error),
+}
+
+/// The penalized likelihood of one data set, on the constraint if there is one, and what the climbs found so far.
+struct FirthSearch<'a> {
+    z: &'a [Vec<f64>],
+    y: &'a [bool],
+    constraint: Option<LinearConstraint<'a>>,
+    unit: Option<Vec<f64>>,
+    half_log_det_at_zero: f64,
+    known: Vec<Vec<f64>>,
+    /// The heights and places of the maxima among them.
+    maxima: Vec<(f64, Vec<f64>)>,
+    best: Option<FirthSolution>,
+    /// The highest point of the climbs that did not settle, and why the first one did not.
+    unsettled: f64,
+    refusal: Option<Error>,
+}
+
+impl<'a> FirthSearch<'a> {
+    fn new(
+        z: &'a [Vec<f64>],
+        y: &'a [bool],
+        constraint: Option<LinearConstraint<'a>>,
+        half_log_det_at_zero: f64,
+    ) -> Self {
+        Self {
+            z,
+            y,
+            constraint,
+            unit: None,
+            half_log_det_at_zero,
+            known: Vec::new(),
+            maxima: Vec::new(),
+            best: None,
+            unsettled: f64::NEG_INFINITY,
+            refusal: None,
+        }
+    }
+
+    /// Climbs from `c` until it settles, or for `steps` steps.
+    fn climb(&self, mut c: Vec<f64>, steps: usize) -> Climb {
+        let mut state = match evaluate_firth_state(self.z, self.y, &c) {
+            Ok(state) => state,
+            Err(error) => return Climb::Open(c, f64::NEG_INFINITY, error),
+        };
+        match self.climb_from(&mut c, &mut state, steps) {
+            Ok(Some(iterations)) => Climb::Settled(FirthSolution {
+                c,
+                state,
+                half_log_det_at_zero: self.half_log_det_at_zero,
+                iterations,
+            }),
+            Ok(None) => Climb::Known,
+            Err(error) => Climb::Open(c, state.pen_ll, error),
+        }
+    }
+
+    /// Moves `c` upwards. The number of steps when it settled, or `None` next to a point of `known`.
+    fn climb_from(
+        &self,
+        c: &mut Vec<f64>,
+        state: &mut FirthState,
+        steps: usize,
+    ) -> Result<Option<usize>, Error> {
+        let (z, y, constraint) = (self.z, self.y, &self.constraint);
+        let constraint_vec = self.unit.as_deref();
+        const MAX_HALVINGS: usize = 40;
+        const MIN_FALLBACK_SCALE: f64 = 1.0 / 1024.0;
+        const MAX_CONSECUTIVE_FALLBACKS: usize = 10;
+        const SLOW: usize = 40;
+
+        let n = z.len();
+        let k = c.len();
+        let mut scratch = vec![0.0; k];
+        let score_scale = (n as f64).max(1.0);
+        let mut converged = false;
+        let mut iterations = 0usize;
+        let mut consecutive_fallbacks = 0usize;
+        let mut last: Option<(Vec<f64>, Vec<f64>)> = None;
+
+        for _ in 0..steps {
+            let is_known = |known: &Vec<f64>| {
+                (known.iter().zip(c.iter())).all(|(k, c)| (k - c).abs() <= 1e-5 * (1.0 + k.abs()))
+            };
+            if self.known.iter().any(is_known) {
+                return Ok(None);
+            }
+            let (delta, eff_score) =
+                firth_step_and_score(z, y, state, constraint_vec, &mut scratch)?;
+            let max_delta = delta.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
+            let max_score = eff_score.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
+            let step_tol = 1e-10_f64
+                .max(8.0 * (k as f64) * state.solver.condition() * (f64::EPSILON * 0.5))
+                .min(1e-6);
+            let stationary = max_score <= 1e-10
+                && delta
+                    .iter()
+                    .zip(c.iter())
+                    .all(|(step, value)| step.abs() <= 1e-9 * value.abs().max(1.0));
+            if max_delta < step_tol && max_score < 1e-7 * score_scale {
+                converged = true;
+                break;
+            }
+
+            // Without the curvature of the penalty the steps shrink slowly at a flat maximum.
+            let full = (iterations >= SLOW)
+                .then(|| full_newton_step(z, state, &eff_score, constraint_vec))
+                .flatten();
+            let delta = full.unwrap_or(delta);
+            let max_delta = delta.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
+
+            let max_step = c.iter().fold(5.0_f64, |bound, x| bound.max(0.1 * x.abs()));
+            let step_dir: Vec<f64> = if max_delta > max_step {
+                let factor = max_step / max_delta;
+                delta.iter().map(|v| v * factor).collect()
+            } else {
+                // The curvature in use lacks that of the penalty. Where the true one is larger, full steps swing across the
+                // maximum. The last step and the change of the next one show by how much, and the step is shortened.
+                let swing = last.as_ref().map_or(0.0, |(from, step)| {
+                    let (mut turned, mut moved) = (0.0, 0.0);
+                    for i in 0..k {
+                        let way: f64 = c[i] - from[i];
+                        turned += way * (step[i] - delta[i]);
+                        moved += way * way;
+                    }
+                    turned / moved
+                });
+                last = Some((c.clone(), delta.clone()));
+                if swing > 1.5 {
+                    delta.iter().map(|v| v / swing).collect()
+                } else {
+                    delta
+                }
+            };
+
+            let strict_tol = 16.0 * (k as f64) * f64::EPSILON * (1.0 + state.pen_ll.abs());
+            let before_noise = firth_pen_ll_noise(k, state);
+            let mut scale = 1.0_f64;
+            let mut accepted = false;
+            let mut fallback: Option<(Vec<f64>, FirthState)> = None;
+
+            for halving in 0..MAX_HALVINGS {
+                let mut candidate: Vec<f64> = c
+                    .iter()
+                    .zip(&step_dir)
+                    .map(|(ci, si)| ci + scale * si)
+                    .collect();
+                onto_constraint(&mut candidate, constraint, constraint_vec);
+                if candidate != *c
+                    && candidate.iter().all(|v| v.is_finite())
+                    && let Ok(cand_state) = evaluate_firth_state(z, y, &candidate)
+                {
+                    if cand_state.pen_ll >= state.pen_ll - strict_tol {
+                        *c = candidate;
+                        *state = cand_state;
+                        accepted = true;
+                        consecutive_fallbacks = 0;
+                        break;
+                    }
+                    let noise_tol = before_noise + firth_pen_ll_noise(k, &cand_state);
+                    if cand_state.pen_ll >= state.pen_ll - noise_tol {
+                        if halving == 0
+                            && max_delta <= max_step
+                            && let Ok((_, cand_score)) = firth_step_and_score(
+                                z,
+                                y,
+                                &cand_state,
+                                constraint_vec,
+                                &mut scratch,
+                            )
+                        {
+                            let cand_max_score =
+                                cand_score.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
+                            if cand_max_score < max_score {
+                                *c = candidate;
+                                *state = cand_state;
+                                accepted = true;
+                                consecutive_fallbacks = 0;
+                                break;
+                            }
+                        }
+                        if fallback.is_none() && scale >= MIN_FALLBACK_SCALE {
+                            fallback = Some((candidate, cand_state));
+                        }
+                    }
+                }
+                scale *= 0.5;
+            }
+
+            iterations += 1;
+            if !accepted {
+                if stationary || (max_delta < step_tol.max(1e-8) && max_score < 1e-6 * score_scale)
+                {
+                    converged = true;
+                    break;
+                }
+                if let Some((fb_c, fb_state)) = fallback
+                    && fb_c != *c
+                {
+                    consecutive_fallbacks += 1;
+                    if consecutive_fallbacks > MAX_CONSECUTIVE_FALLBACKS {
+                        if max_delta < step_tol.max(1e-7) && max_score < 1e-5 * score_scale {
+                            converged = true;
+                            break;
+                        }
+                        return Err(crate::Error::search_failed(NOT_CONVERGED));
+                    }
+                    *c = fb_c;
+                    *state = fb_state;
+                } else {
+                    return Err(crate::Error::search_failed(NOT_CONVERGED));
+                }
+            }
+        }
+
+        if !converged {
+            let (delta, eff_score) =
+                firth_step_and_score(z, y, state, constraint_vec, &mut scratch)?;
+            let max_delta = delta.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
+            let max_score = eff_score.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
+            let step_tol = 1e-8_f64
+                .max(8.0 * (k as f64) * state.solver.condition() * (f64::EPSILON * 0.5))
+                .min(1e-6);
+            if max_delta < step_tol && max_score < 1e-6 * score_scale {
+                converged = true;
+            }
+        }
+
+        if !converged {
+            return Err(crate::Error::search_failed(NOT_CONVERGED));
+        }
+        Ok(Some(iterations))
+    }
+
+    /// Climbs from `c` and keeps what is better. At a point that is no maximum it steps off to both sides.
+    fn follow(&mut self, c: Vec<f64>) {
+        const MOST_CLIMBS: usize = 64;
+        let k = c.len();
+        let mut waiting = vec![c];
+        let mut climbs = 0;
+        while let Some(c) = waiting.pop() {
+            climbs += 1;
+            let found = match self.climb(c, MAX_FIRTH_STEPS) {
+                Climb::Known => continue,
+                Climb::Open(_, height, error) => {
+                    self.unsettled = self.unsettled.max(height);
+                    self.refusal.get_or_insert(error);
+                    continue;
+                }
+                Climb::Settled(found) => found,
+            };
+            self.known.push(found.c.clone());
+            let height = found.state.pen_ll;
+            if let Some(direction) = rising_direction(self.z, &found.state, self.unit.as_deref()) {
+                let mut left = false;
+                for side in [1.0, -1.0] {
+                    let mut size = side;
+                    for _ in 0..20 {
+                        let mut next: Vec<f64> = (found.c.iter().zip(&direction))
+                            .map(|(c, d)| c + size * d)
+                            .collect();
+                        onto_constraint(&mut next, &self.constraint, self.unit.as_deref());
+                        if let Ok(state) = evaluate_firth_state(self.z, self.y, &next)
+                            && state.pen_ll
+                                > height
+                                    + firth_pen_ll_noise(k, &state)
+                                    + firth_pen_ll_noise(k, &found.state)
+                        {
+                            left = true;
+                            if climbs + waiting.len() < MOST_CLIMBS {
+                                waiting.push(next);
+                            } else {
+                                self.unsettled = self.unsettled.max(state.pen_ll);
+                            }
+                            break;
+                        }
+                        size *= 0.5;
+                    }
+                }
+                if left {
+                    continue;
+                }
+            }
+            self.maxima.push((height, found.c.clone()));
+            // An equal maximum changes nothing, so that the answer keeps the digits of the search from zero.
+            let is_better = self.best.as_ref().is_none_or(|best| {
+                height
+                    > best.state.pen_ll
+                        + firth_pen_ll_noise(k, &best.state)
+                        + firth_pen_ll_noise(k, &found.state)
+            });
+            if is_better {
+                self.best = Some(found);
+            }
+        }
+    }
+}
+
+const MAX_FIRTH_STEPS: usize = 500;
+
+impl FirthSearch<'_> {
+    /// Climbs from the starts that a few steps show to be worth it.
+    fn follow_the_best_of(&mut self, starts: impl IntoIterator<Item = Vec<f64>>) {
+        const FIRST_STEPS: usize = 4;
+        const MOST_FOLLOWED: usize = 8;
+        let mut open: Vec<(f64, Vec<f64>)> = Vec::new();
+        for mut start in starts {
+            onto_constraint(&mut start, &self.constraint, self.unit.as_deref());
+            match self.climb(start, FIRST_STEPS) {
+                Climb::Settled(found) => open.push((found.state.pen_ll, found.c)),
+                Climb::Open(c, height, _) if height.is_finite() => open.push((height, c)),
+                _ => {}
+            }
+        }
+        open.sort_by(|a, b| b.0.total_cmp(&a.0));
+        let mut followed = 0;
+        let mut passed: Vec<Vec<f64>> = Vec::new();
+        for (_, c) in open {
+            // Within a fifth of a standard error of a point that was followed, or that a climb ended at.
+            let near = |other: &Vec<f64>| {
+                let apart: Vec<f64> = other.iter().zip(&c).map(|(a, b)| a - b).collect();
+                let square = |row: &Vec<f64>| {
+                    let p = sigmoid(dot(row, &c));
+                    p * (1.0 - p) * dot(row, &apart).powi(2)
+                };
+                self.z.iter().map(square).sum::<f64>() <= 0.04
+            };
+            if followed < MOST_FOLLOWED && !passed.iter().chain(&self.known).any(near) {
+                followed += 1;
+                passed.push(c.clone());
+                self.follow(c);
+            }
+        }
+    }
+}
+
+/// The best maximum of the penalized likelihood that a fixed set of starts reaches: zero, the first steps of the
+/// ordinary fit, one start for each way in which far rows can stand, one for each choice of rows in very small data,
+/// `also`, and then up to three rounds of starts in which one heavy row turns its part in a maximum found before.
+///
+/// The first step of the ordinary fit is also the first step of the search from zero.
 fn solve_firth_standardized(
     z: &[Vec<f64>],
     y: &[bool],
     constraint: Option<LinearConstraint<'_>>,
+    also: &[Vec<f64>],
 ) -> Result<FirthSolution, Error> {
-    const MAX_ITERS: usize = 500;
-    const MAX_HALVINGS: usize = 40;
-    const MIN_FALLBACK_SCALE: f64 = 1.0 / 1024.0;
-    const MAX_CONSECUTIVE_FALLBACKS: usize = 10;
-
-    let n = z.len();
+    const ORDINARY_STEPS: usize = 8;
+    const TURNING_ROUNDS: usize = 3;
+    const MOST_TURNED: usize = 4;
     let k = z[0].len();
-    let mut c = vec![0.0; k];
-    let mut state = evaluate_firth_state(z, y, &c)?;
-    let half_log_det_at_zero = state.solver.half_log_det();
-    let mut scratch = vec![0.0; k];
-    let score_scale = (n as f64).max(1.0);
-    let mut converged = false;
-    let mut iterations = 0usize;
-    let mut consecutive_fallbacks = 0usize;
-
-    let mut constraint_vec: Option<Vec<f64>> = None;
-    let mut constraint_norm_sq = 0.0_f64;
+    let mut unit: Option<Vec<f64>> = None;
     if let Some(ref con) = constraint {
         match con {
             LinearConstraint::Coordinate(col) => {
                 let mut e = vec![0.0; k];
                 e[*col] = 1.0;
-                constraint_norm_sq = 1.0;
-                constraint_vec = Some(e);
+                unit = Some(e);
             }
             LinearConstraint::Hyperplane(a) => {
                 let norm = l2_norm(a);
                 if !norm.is_finite() || norm == 0.0 {
                     return Err(crate::Error::out_of_range(OVERFLOW));
                 }
-                let unit: Vec<f64> = a.iter().map(|v| v / norm).collect();
-                constraint_norm_sq = dot(&unit, &unit);
-                constraint_vec = Some(unit);
+                unit = Some(a.iter().map(|v| v / norm).collect());
             }
         }
     }
 
-    for _ in 0..MAX_ITERS {
-        let (delta, eff_score) =
-            firth_step_and_score(z, y, &state, constraint_vec.as_deref(), &mut scratch)?;
-        let max_delta = delta.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
-        let max_score = eff_score.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
-        let step_tol = 1e-10_f64
-            .max(8.0 * (k as f64) * state.solver.condition() * (f64::EPSILON * 0.5))
-            .min(1e-6);
-        let stationary = max_score <= 1e-10
-            && delta
-                .iter()
-                .zip(&c)
-                .all(|(step, value)| step.abs() <= 1e-9 * value.abs().max(1.0));
-        if max_delta < step_tol && max_score < 1e-7 * score_scale {
-            converged = true;
+    let zero = vec![0.0; k];
+    let half_log_det_at_zero = evaluate_firth_state(z, y, &zero)?.solver.half_log_det();
+    let mut search = FirthSearch::new(z, y, constraint, half_log_det_at_zero);
+    search.unit = unit.clone();
+    let unit = unit.as_deref();
+    search.follow(zero.clone());
+
+    let mut c = zero;
+    for step in 1..=ORDINARY_STEPS {
+        let Ok(state) = evaluate_firth_state(z, y, &c) else {
             break;
-        }
-
-        let max_step = c.iter().fold(5.0_f64, |bound, x| bound.max(0.1 * x.abs()));
-        let step_dir: Vec<f64> = if max_delta > max_step {
-            let factor = max_step / max_delta;
-            delta.iter().map(|v| v * factor).collect()
-        } else {
-            delta
         };
-
-        let strict_tol = 16.0 * (k as f64) * f64::EPSILON * (1.0 + state.pen_ll.abs());
-        let before_noise = firth_pen_ll_noise(k, &state);
-        let mut scale = 1.0_f64;
-        let mut accepted = false;
-        let mut fallback: Option<(Vec<f64>, FirthState)> = None;
-
-        for halving in 0..MAX_HALVINGS {
-            let mut candidate: Vec<f64> = c
-                .iter()
-                .zip(&step_dir)
-                .map(|(ci, si)| ci + scale * si)
-                .collect();
-            match constraint {
-                Some(LinearConstraint::Coordinate(col)) => {
-                    candidate[col] = 0.0;
-                }
-                Some(LinearConstraint::Hyperplane(_)) => {
-                    if let Some(ref a) = constraint_vec {
-                        let proj = dot(a, &candidate) / constraint_norm_sq;
-                        for (ci, ai) in candidate.iter_mut().zip(a) {
-                            *ci -= proj * ai;
-                        }
-                    }
-                }
-                None => {}
+        let mut score = vec![0.0; k];
+        for ((row, &yi), &pi) in z.iter().zip(y).zip(&state.p) {
+            for (sum, x) in score.iter_mut().zip(row) {
+                *sum += x * (f64::from(yi) - pi);
             }
-            if candidate != c
-                && candidate.iter().all(|v| v.is_finite())
-                && let Ok(cand_state) = evaluate_firth_state(z, y, &candidate)
-            {
-                if cand_state.pen_ll >= state.pen_ll - strict_tol {
-                    c = candidate;
-                    state = cand_state;
-                    accepted = true;
-                    consecutive_fallbacks = 0;
-                    break;
-                }
-                let noise_tol = before_noise + firth_pen_ll_noise(k, &cand_state);
-                if cand_state.pen_ll >= state.pen_ll - noise_tol {
-                    if halving == 0
-                        && max_delta <= max_step
-                        && let Ok((_, cand_score)) = firth_step_and_score(
-                            z,
-                            y,
-                            &cand_state,
-                            constraint_vec.as_deref(),
-                            &mut scratch,
-                        )
-                    {
-                        let cand_max_score = cand_score.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
-                        if cand_max_score < max_score {
-                            c = candidate;
-                            state = cand_state;
-                            accepted = true;
-                            consecutive_fallbacks = 0;
-                            break;
-                        }
-                    }
-                    if fallback.is_none() && scale >= MIN_FALLBACK_SCALE {
-                        fallback = Some((candidate, cand_state));
-                    }
-                }
+        }
+        let Ok((delta, _)) = constrained_step(&state, score, unit) else {
+            break;
+        };
+        let mut scale = 1.0_f64;
+        let next = loop {
+            let mut next: Vec<f64> = c.iter().zip(&delta).map(|(c, d)| c + scale * d).collect();
+            onto_constraint(&mut next, &search.constraint, unit);
+            let ll = likelihood(z, y, &next);
+            if ll.is_finite() && ll >= state.ll {
+                break Some(next);
             }
             scale *= 0.5;
+            if scale < 1e-9 {
+                break None;
+            }
+        };
+        let Some(next) = next else {
+            break;
+        };
+        let moved = next
+            .iter()
+            .zip(&c)
+            .fold(0.0_f64, |m, (a, b)| m.max((a - b).abs()));
+        c = next;
+        if step > 1 {
+            search.follow(c.clone());
         }
-
-        iterations += 1;
-        if !accepted {
-            if stationary || (max_delta < step_tol.max(1e-8) && max_score < 1e-6 * score_scale) {
-                converged = true;
-                break;
-            }
-            if let Some((fb_c, fb_state)) = fallback
-                && fb_c != c
-            {
-                consecutive_fallbacks += 1;
-                if consecutive_fallbacks > MAX_CONSECUTIVE_FALLBACKS {
-                    if max_delta < step_tol.max(1e-7) && max_score < 1e-5 * score_scale {
-                        converged = true;
-                        break;
-                    }
-                    return Err(crate::Error::search_failed(NOT_CONVERGED));
-                }
-                c = fb_c;
-                state = fb_state;
-            } else {
-                return Err(crate::Error::search_failed(NOT_CONVERGED));
-            }
+        if moved < 1e-6 {
+            break;
         }
     }
 
-    if !converged {
-        let (delta, eff_score) =
-            firth_step_and_score(z, y, &state, constraint_vec.as_deref(), &mut scratch)?;
-        let max_delta = delta.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
-        let max_score = eff_score.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
-        let step_tol = 1e-8_f64
-            .max(8.0 * (k as f64) * state.solver.condition() * (f64::EPSILON * 0.5))
-            .min(1e-6);
-        if max_delta < step_tol && max_score < 1e-6 * score_scale {
-            converged = true;
+    let rows = distinct_rows(z);
+    let (far, ordinary, leverages) = far_rows(z, &rows);
+    let starts = (starts_by_far_rows(z, y, &rows, (&far, &ordinary), unit).into_iter())
+        .chain(starts_by_choice(z, y, unit))
+        .chain(also.iter().cloned());
+    search.follow_the_best_of(starts);
+
+    let mut heavy = heavy_rows(&rows, &leverages);
+    // The far rows had a start for every way in which they can stand.
+    if (heavy.iter()).all(|places| far.iter().any(|&g| rows[g] == **places)) {
+        heavy.clear();
+    }
+    let mut turned = 0;
+    for _ in 0..TURNING_ROUNDS {
+        // From the best maxima that were not used yet.
+        let mut from = search.maxima.split_off(turned.min(search.maxima.len()));
+        from.sort_by(|a, b| b.0.total_cmp(&a.0));
+        turned += from.len();
+        let starts: Vec<Vec<f64>> = (from.iter().take(MOST_TURNED))
+            .flat_map(|(_, c)| starts_by_turning(z, y, &heavy, c, unit))
+            .collect();
+        search.maxima.append(&mut from);
+        if starts.is_empty() {
+            break;
         }
+        search.follow_the_best_of(starts);
     }
 
-    if !converged {
+    let Some(mut best) = search.best else {
+        return Err(search
+            .refusal
+            .unwrap_or(crate::Error::search_failed(NOT_CONVERGED)));
+    };
+    if search.unsettled > best.state.pen_ll + firth_pen_ll_noise(k, &best.state) {
         return Err(crate::Error::search_failed(NOT_CONVERGED));
     }
 
-    Ok(FirthSolution {
-        c,
-        state,
-        half_log_det_at_zero,
-        iterations,
-    })
+    (best.c, best.state) = last_steps(z, y, best.c, best.state, (&search.constraint, unit));
+    Ok(best)
+}
+
+/// The coefficients after the last steps to the maximum, taken for as long as they come closer.
+///
+/// The search stops at a step below `1e-10`, which a very small effect in a long file would show, and coefficients that
+/// were stored in the units of the caller come back rounded.
+fn last_steps(
+    z: &[Vec<f64>],
+    y: &[bool],
+    mut c: Vec<f64>,
+    mut state: FirthState,
+    (constraint, unit): (&Option<LinearConstraint<'_>>, Option<&[f64]>),
+) -> (Vec<f64>, FirthState) {
+    const LAST_STEPS: usize = 4;
+    let largest = |v: &[f64]| v.iter().fold(0.0_f64, |m, v| m.max(v.abs()));
+    let mut scratch = vec![0.0; c.len()];
+    let mut here = firth_step_and_score(z, y, &state, unit, &mut scratch);
+    for _ in 0..LAST_STEPS {
+        let Ok((delta, score)) = &here else {
+            break;
+        };
+        let mut next: Vec<f64> = c.iter().zip(delta).map(|(c, d)| c + d).collect();
+        onto_constraint(&mut next, constraint, unit);
+        let Ok(next_state) = evaluate_firth_state(z, y, &next) else {
+            break;
+        };
+        let after = firth_step_and_score(z, y, &next_state, unit, &mut scratch);
+        if !(after.as_ref()).is_ok_and(|(_, after)| largest(after) < 0.5 * largest(score)) {
+            break;
+        }
+        (c, state, here) = (next, next_state, after);
+    }
+    (c, state)
 }
 
 /// Fit Firth-type Jeffreys-prior bias-reduced penalized logistic regression.
@@ -1783,16 +2729,36 @@ fn solve_firth_standardized(
 /// solving the modified score equation `U*(beta) = X' (y - p + h (0.5 - p)) = 0` in centered
 /// and scaled coordinates with damped Newton-Fisher steps and step-halving line search.
 ///
+/// This likelihood can have several maxima, above all when one value of a predictor lies far from the others, such
+/// as one visitor with 51 visits among visitors with 0 or 2. In one maximum such a row is almost certain and the others
+/// decide, in others it is not. The search starts from zero, from the first steps of the ordinary fit, and from each such
+/// case for the five farthest rows, where rows next to each other count as one. Where there are at most 200 choices
+/// of as many different rows as there are coefficients, it also starts from the fit of each choice that has one, with
+/// the outcomes of equal rows counted together. The rows of a
+/// rare dummy, one that is 1 in a few rows only, make several maxima as well: one of them stays undecided, and it can
+/// be any. So the search takes the best maxima it found, changes the part of one such row at a time and climbs again,
+/// for a few rounds. It follows the starts that a few steps show to be the best, checks that it ended on a maximum,
+/// but for rounding, and keeps the highest.
+///
+/// A higher maximum can still be missed: look at values far from the rest and at rare dummies first. Two maxima can
+/// also be equally high with different coefficients, and the answer is one of them.
+///
 /// Unlike unpenalized [`fit`], `fit_firth` produces finite, bias-reduced estimates under both
 /// complete and quasi-complete separation, and reduces finite-sample bias on sparse binary
 /// indicators (such as 1 to 3 outcomes in a group). Pair with [`firth_profile_lr`] for
 /// profile penalized likelihood-ratio tests that avoid the
 /// Hauck-Donner loss of Wald power under separation.
 ///
+/// Every row counts as independent, as in [`fit`]: see
+/// [Rows that belong together](crate#rows-that-belong-together).
+///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput): outcomes do not contain both
 ///   `false` and `true`, `n <= k`, or the prepared design is malformed.
+/// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified): a predictor next to an
+///   intercept is constant or varies only by rounding (see
+///   [predictor precision](crate::panel#predictor-precision)).
 /// - [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision): the design
 ///   is collinear or rank-deficient (`X' W X` fails the Cholesky condition check).
 /// - [`ErrorKind::SearchFailed`](crate::ErrorKind::SearchFailed): damped Newton-Fisher
@@ -1813,7 +2779,7 @@ pub fn fit_firth(prepared: &Prepared) -> Result<FirthFit, Error> {
     let k = prepared.terms.len();
     let n = y.len();
     let std_design = StandardizedDesign::from_design(&prepared.design, k);
-    let sol = solve_firth_standardized(&std_design.design, y, None)?;
+    let sol = solve_firth_standardized(&std_design.design, y, None, &[])?;
 
     let given = std_design.back_transform_coefficients(&sol.c);
     if given.iter().any(|v| !v.is_finite()) {
@@ -1834,6 +2800,7 @@ pub fn fit_firth(prepared: &Prepared) -> Result<FirthFit, Error> {
     let pen_ll_orig = sol.state.pen_ll + log_det_shift;
     let ones = y.iter().filter(|y| **y).count();
     let zeros = n - ones;
+    let mut null_c = vec![0.0; k];
     let (null_pen_ll_z, lr_df) = if std_design.has_intercept {
         // Under H_0: beta_1 = ... = beta_{k-1} = 0 with the full k x k Jeffreys penalty,
         // I_Z(alpha, 0) = p (1 - p) Z' Z, so 0.5 ln det I_Z = (k/2) ln(p(1-p)) + 0.5 ln det(Z' Z),
@@ -1844,13 +2811,14 @@ pub fn fit_firth(prepared: &Prepared) -> Result<FirthFit, Error> {
         let large = ones.max(zeros) as f64 + 0.5 * k as f64;
         let q = small / (n as f64 + k as f64);
         let null_z = small * q.ln() + large * (-q).ln_1p() + half_log_det_ztz;
+        null_c[0] = ((ones as f64 + 0.5 * k as f64) / (zeros as f64 + 0.5 * k as f64)).ln();
         (null_z, k - 1)
     } else {
         let null_z = -(n as f64) * 2.0_f64.ln() + sol.half_log_det_at_zero;
         (null_z, k)
     };
     let null_pen_ll_orig = null_pen_ll_z + log_det_shift;
-    let plr = (2.0 * (sol.state.pen_ll - null_pen_ll_z)).max(0.0);
+    let plr = (2.0 * gain(&std_design.design, y, &null_c, &sol.c, true)?).max(0.0);
     let plr_p = if lr_df > 0 {
         Some(ChiSquared::new(lr_df as f64).unwrap().sf(plr))
     } else {
@@ -1884,6 +2852,11 @@ pub fn fit_firth(prepared: &Prepared) -> Result<FirthFit, Error> {
 /// subject to `beta[term_index] = 0` with the full `k x k` Jeffreys penalty.
 /// This avoids dividing the coefficient by its Wald standard error.
 ///
+/// The search is that of [`fit_firth`] and starts from `fit` as well. If it misses a better maximum of the model
+/// without the term, `statistic` is too large. If `fit` itself is not the best maximum, `statistic` can be too small.
+///
+/// Every row counts as independent: see [Rows that belong together](crate#rows-that-belong-together).
+///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput): `term_index >= k`, `fit` is not
@@ -1891,11 +2864,13 @@ pub fn fit_firth(prepared: &Prepared) -> Result<FirthFit, Error> {
 ///   length, `base_rate`, finite `log_likelihood` / `penalized_log_likelihood` / coefficients, or
 ///   consistency of `fit` coefficients, likelihoods, and Firth score stationarity with
 ///   `prepared`), or `prepared` fails validation.
+/// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified): a predictor of `prepared` next
+///   to an intercept is constant or varies only by rounding, as in [`fit_firth`].
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange): the likelihood-ratio statistic or
 ///   back-transformed constraint overflows binary64.
 /// - [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) /
 ///   [`ErrorKind::SearchFailed`](crate::ErrorKind::SearchFailed): the constrained optimization
-///   could not be solved or did not converge.
+///   could not be solved or did not converge, or the search found more than `fit` has, which is then not the maximum.
 ///
 /// Source: Heinze, G. and Schemper, M. (2002, not opened), "A solution to the problem of separation in
 /// logistic regression," *Statistics in Medicine* 21(16), 2409-2419,
@@ -1953,6 +2928,7 @@ pub fn firth_profile_lr(
     }
     let fit_state = evaluate_firth_state(&std_design.design, &prepared.outcomes, &c_fit)
         .map_err(|_| invalid("The Firth fit does not evaluate finitely on the prepared data."))?;
+    let expected_pen_ll = fit_state.pen_ll + log_det_shift;
     let mut scratch = vec![0.0_f64; k];
     let score = firth_modified_score(
         &std_design.design,
@@ -1974,10 +2950,12 @@ pub fn firth_profile_lr(
             "The Firth fit does not match the prepared outcomes and design.",
         ));
     }
+    let design = &std_design.design;
+    let (c_fit, _) = last_steps(design, &prepared.outcomes, c_fit, fit_state, (&None, None));
 
-    let constrained_pen_ll_orig = if k == 1 {
+    let (restricted, constrained_pen_ll) = if k == 1 {
         let zero_state = evaluate_firth_state(&std_design.design, &prepared.outcomes, &[0.0])?;
-        zero_state.pen_ll + log_det_shift
+        (vec![0.0], zero_state.pen_ll)
     } else if std_design.has_intercept && term_index == 0 {
         let t = std_design.intercept_row();
         if t.iter().any(|v| !v.is_finite()) {
@@ -1987,32 +2965,65 @@ pub fn firth_profile_lr(
             &std_design.design,
             &prepared.outcomes,
             Some(LinearConstraint::Hyperplane(&t)),
+            std::slice::from_ref(&c_fit),
         )?;
-        sol.state.pen_ll + log_det_shift
+        (sol.c, sol.state.pen_ll)
     } else {
         let sol = solve_firth_standardized(
             &std_design.design,
             &prepared.outcomes,
             Some(LinearConstraint::Coordinate(term_index)),
+            std::slice::from_ref(&c_fit),
         )?;
-        sol.state.pen_ll + log_det_shift
+        (sol.c, sol.state.pen_ll)
     };
 
-    let diff = fit.penalized_log_likelihood - constrained_pen_ll_orig;
-    let raw_stat = 2.0 * diff;
-    if !diff.is_finite() || !raw_stat.is_finite() {
+    let constrained_pen_ll_orig = constrained_pen_ll + log_det_shift;
+    if !(2.0 * (fit.penalized_log_likelihood - constrained_pen_ll_orig)).is_finite() {
         return Err(crate::Error::out_of_range(
             "The Firth profile likelihood-ratio statistic overflows.",
         ));
     }
-    let expected_pen_ll = fit_state.pen_ll + log_det_shift;
+    // An effect that moves no row by more than rounding is none.
+    let is_none = std_design.design.iter().all(|row| {
+        let (with, without) = (dot(row, &c_fit), dot(row, &restricted));
+        (with - without).abs() <= 1e-12 * (1.0 + with.abs())
+    });
+    let diff = if is_none {
+        0.0
+    } else {
+        gain(
+            &std_design.design,
+            &prepared.outcomes,
+            &restricted,
+            &c_fit,
+            true,
+        )?
+    };
     let pen_tol = 1e-6 * (1.0 + expected_pen_ll.abs() + log_det_shift.abs()) + scale0 * n_f * 1e-12;
     if (fit.penalized_log_likelihood - expected_pen_ll).abs() > pen_tol {
         return Err(invalid(
             "The Firth fit penalized log likelihood does not match the prepared data.",
         ));
     }
-    let statistic = raw_stat.max(0.0);
+    if diff < -pen_tol {
+        return Err(crate::Error::search_failed(
+            "The Firth fit lies under its own fit without this term, so it is not the maximum.",
+        ));
+    }
+    if k > 1 {
+        // From the best point without this term a climb with all terms must not end above the fit.
+        let mut search = FirthSearch::new(&std_design.design, &prepared.outcomes, None, 0.0);
+        search.known.push(c_fit);
+        search.follow(restricted);
+        if (search.best).is_some_and(|b| b.state.pen_ll + log_det_shift > expected_pen_ll + pen_tol)
+        {
+            return Err(crate::Error::search_failed(
+                "The Firth fit is not the maximum: a search from its own fit without this term ends higher.",
+            ));
+        }
+    }
+    let statistic = (2.0 * diff).max(0.0);
     let p_value = ChiSquared::new(1.).unwrap().sf(statistic);
     if !p_value.is_finite() {
         return Err(crate::Error::precision(
@@ -2094,6 +3105,8 @@ pub fn predict(coefficients: &[f64], design: &[Vec<f64>]) -> Result<Vec<f64>, Er
 }
 /// Strict cut-off, including the model's base-rate cut-off; unknown scores remain unknown.
 /// Classify known probabilities using a strict greater-than cutoff.
+///
+/// A probability is [compared as stored](crate#numbers-as-stored) with the cutoff.
 ///
 /// # Errors
 ///

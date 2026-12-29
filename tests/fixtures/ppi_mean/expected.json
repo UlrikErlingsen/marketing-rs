@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "method": "ppi_mean",
+  "source": "Angelopoulos et al. (2023), Science 382(6671), Algorithm 1, p. 7",
+  "cases": [
+    {
+      "name": "worked_audited_feedback_prevalence",
+      "labeled_predictions": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "labeled_outcomes": [
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "unlabeled_predictions": [
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "confidence_level": 0.95,
+      "expected": {
+        "labeled_n": 4,
+        "unlabeled_n": 8,
+        "imputed_mean": 0.375,
+        "rectifier": -0.25,
+        "audit_correction": 0.25,
+        "estimate": 0.625,
+        "classical_mean": 0.5,
+        "imputed_variance": 0.234375,
+        "rectifier_variance": 0.1875,
+        "standard_error": 0.27599252707274524,
+        "z_critical": 1.9599639845400536,
+        "half_width": 0.5409354130647763,
+        "confidence_level": 0.95,
+        "ci_lower": 0.08406458693522367,
+        "ci_upper": 1.1659354130647763
+      }
+    },
+    {
+      "name": "continuous_prediction_powered_mean_gain",
+      "labeled_predictions": [
+        10.0,
+        12.2,
+        14.1,
+        15.8,
+        18.0,
+        19.9
+      ],
+      "labeled_outcomes": [
+        10.1,
+        12.0,
+        14.0,
+        16.0,
+        18.1,
+        20.0
+      ],
+      "unlabeled_predictions": [
+        11.0,
+        13.0,
+        15.0,
+        17.0,
+        19.0,
+        21.0,
+        12.0,
+        14.0,
+        16.0,
+        18.0
+      ],
+      "confidence_level": 0.95,
+      "expected": {
+        "labeled_n": 6,
+        "unlabeled_n": 10,
+        "imputed_mean": 15.6,
+        "rectifier": -0.033333333333333805,
+        "audit_correction": 0.033333333333333805,
+        "estimate": 15.633333333333335,
+        "classical_mean": 15.033333333333333,
+        "imputed_variance": 9.24,
+        "rectifier_variance": 0.018888888888888834,
+        "standard_error": 0.9628853245055448,
+        "z_critical": 1.9599639845400536,
+        "half_width": 1.8872205572730298,
+        "confidence_level": 0.95,
+        "ci_lower": 13.746112776060304,
+        "ci_upper": 17.520553890606365
+      }
+    },
+    {
+      "name": "systematic_negative_model_bias_correction",
+      "labeled_predictions": [
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0
+      ],
+      "labeled_outcomes": [
+        10.5,
+        11.0,
+        12.5,
+        13.0,
+        14.5
+      ],
+      "unlabeled_predictions": [
+        7.0,
+        8.5,
+        9.5,
+        10.5,
+        11.5,
+        12.5,
+        13.5,
+        14.5
+      ],
+      "confidence_level": 0.9,
+      "expected": {
+        "labeled_n": 5,
+        "unlabeled_n": 8,
+        "imputed_mean": 10.9375,
+        "rectifier": -2.3,
+        "audit_correction": 2.3,
+        "estimate": 13.2375,
+        "classical_mean": 12.3,
+        "imputed_variance": 5.71484375,
+        "rectifier_variance": 0.06,
+        "standard_error": 0.8522649052671358,
+        "z_critical": 1.6448536269514715,
+        "half_width": 1.4018510205521006,
+        "confidence_level": 0.9,
+        "ci_lower": 11.8356489794479,
+        "ci_upper": 14.6393510205521
+      }
+    },
+    {
+      "name": "perfect_predictor_and_constant_unlabeled",
+      "labeled_predictions": [
+        5.0,
+        5.0,
+        5.0
+      ],
+      "labeled_outcomes": [
+        5.0,
+        5.0,
+        5.0
+      ],
+      "unlabeled_predictions": [
+        5.0,
+        5.0,
+        5.0,
+        5.0
+      ],
+      "confidence_level": 0.99,
+      "expected": {
+        "labeled_n": 3,
+        "unlabeled_n": 4,
+        "imputed_mean": 5.0,
+        "rectifier": 0.0,
+        "audit_correction": 0.0,
+        "estimate": 5.0,
+        "classical_mean": 5.0,
+        "imputed_variance": 0.0,
+        "rectifier_variance": 0.0,
+        "standard_error": 0.0,
+        "z_critical": 2.5758293035489,
+        "half_width": 0.0,
+        "confidence_level": 0.99,
+        "ci_lower": 5.0,
+        "ci_upper": 5.0
+      }
+    },
+    {
+      "name": "large_offset_shift_stability",
+      "labeled_predictions": [
+        1000000001.0,
+        1000000002.0,
+        1000000003.0,
+        1000000004.0
+      ],
+      "labeled_outcomes": [
+        1000000001.2,
+        1000000001.9,
+        1000000003.1,
+        1000000003.8
+      ],
+      "unlabeled_predictions": [
+        1000000002.0,
+        1000000003.0,
+        1000000004.0,
+        1000000005.0,
+        1000000006.0
+      ],
+      "confidence_level": 0.95,
+      "expected": {
+        "labeled_n": 4,
+        "unlabeled_n": 5,
+        "imputed_mean": 1000000004.0,
+        "rectifier": 0.0,
+        "audit_correction": 0.0,
+        "estimate": 1000000004.0,
+        "classical_mean": 1000000002.5,
+        "imputed_variance": 2.0,
+        "rectifier_variance": 0.025000011920930376,
+        "standard_error": 0.637377441536985,
+        "z_critical": 1.9599639845400536,
+        "half_width": 1.249236829970774,
+        "confidence_level": 0.95,
+        "ci_lower": 1000000002.7507632,
+        "ci_upper": 1000000005.2492368
+      }
+    }
+  ],
+  "payload_sha256": "e21b7b703115b4ed4020d25108666f35c52ceca8c06d278d90ed1d64e4a5e7b0"
+}

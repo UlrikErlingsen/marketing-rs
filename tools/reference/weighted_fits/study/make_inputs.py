@@ -17,6 +17,8 @@ import random
 import sys
 from collections import Counter
 
+# The first set was chosen near the BG/NBD estimates (0.243, 4.414, 0.793, 2.426)
+# of Fader, Hardie and Lee (2005), Marketing Science 24(2), Table 2.
 BGNBD_PARAMETERS = [  # r, alpha (weeks), a, b
     (0.25, 4.0, 0.8, 2.5), (0.5, 8.0, 1.0, 4.0), (1.0, 10.0, 0.6, 3.0), (2.0, 20.0, 1.5, 6.0),
     (0.4, 6.0, 0.3, 5.0), (1.5, 30.0, 2.0, 10.0), (0.8, 3.0, 0.5, 1.5), (3.0, 50.0, 1.0, 8.0),

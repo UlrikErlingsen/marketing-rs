@@ -982,8 +982,9 @@ def main():
         "description": (
             "Synthetic reference answer keys for ratings-based full-profile conjoint "
             "analysis, market-share simulation, source-of-volume cannibalization, and "
-            "exhaustive product optimization. Cross-checked between NumPy/SciPy and "
-            "exact rational / 80-digit Decimal arithmetic."
+            "exhaustive product optimization. Part-worths, importances, R^2 and simulated "
+            "shares are computed with NumPy/SciPy and again with exact fractions and "
+            "80-digit decimals. Source of volume and the product search have one calculation."
         ),
         "sources": [
             "Green & Rao (1971), Journal of Marketing Research 8(3), 355-363",

@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "method": "e_value",
+  "source": "Ding & VanderWeele (2016) Epidemiology 27(3); VanderWeele & Ding (2017) Ann Intern Med 167(4)",
+  "cases": [
+    {
+      "name": "harmful_rr_2_point",
+      "risk_ratio": 2.0,
+      "expected": {
+        "risk_ratio": 2.0,
+        "effective_risk_ratio": 2.0,
+        "is_protective": false,
+        "point_e_value": 3.414213562373095
+      }
+    },
+    {
+      "name": "null_rr_1_point",
+      "risk_ratio": 1.0,
+      "expected": {
+        "risk_ratio": 1.0,
+        "effective_risk_ratio": 1.0,
+        "is_protective": false,
+        "point_e_value": 1.0
+      }
+    },
+    {
+      "name": "protective_ci_below_one",
+      "risk_ratio": 0.234375,
+      "ci_lower": 0.125,
+      "ci_upper": 0.4375,
+      "expected": {
+        "risk_ratio": 0.234375,
+        "effective_risk_ratio": 4.266666666666667,
+        "is_protective": true,
+        "point_e_value": 8.0,
+        "ci_includes_null": false,
+        "effective_ci_limit": 2.2857142857142856,
+        "ci_e_value": 4.0
+      }
+    },
+    {
+      "name": "harmful_ci_above_one",
+      "risk_ratio": 2.4,
+      "ci_lower": 1.6,
+      "ci_upper": 3.6,
+      "expected": {
+        "risk_ratio": 2.4,
+        "effective_risk_ratio": 2.4,
+        "is_protective": false,
+        "point_e_value": 4.233030277982336,
+        "ci_includes_null": false,
+        "effective_ci_limit": 1.6,
+        "ci_e_value": 2.5797958971132715
+      }
+    },
+    {
+      "name": "harmful_ci_crosses_one",
+      "risk_ratio": 1.8,
+      "ci_lower": 0.95,
+      "ci_upper": 3.4,
+      "expected": {
+        "risk_ratio": 1.8,
+        "effective_risk_ratio": 1.8,
+        "is_protective": false,
+        "point_e_value": 3.0,
+        "ci_includes_null": true,
+        "effective_ci_limit": 1.0,
+        "ci_e_value": 1.0
+      }
+    },
+    {
+      "name": "protective_ci_crosses_one",
+      "risk_ratio": 0.65,
+      "ci_lower": 0.4,
+      "ci_upper": 1.05,
+      "expected": {
+        "risk_ratio": 0.65,
+        "effective_risk_ratio": 1.5384615384615383,
+        "is_protective": true,
+        "point_e_value": 2.448627658938402,
+        "ci_includes_null": true,
+        "effective_ci_limit": 1.0,
+        "ci_e_value": 1.0
+      }
+    },
+    {
+      "name": "harmful_ci_touches_one",
+      "risk_ratio": 1.5,
+      "ci_lower": 1.0,
+      "ci_upper": 2.25,
+      "expected": {
+        "risk_ratio": 1.5,
+        "effective_risk_ratio": 1.5,
+        "is_protective": false,
+        "point_e_value": 2.366025403784439,
+        "ci_includes_null": true,
+        "effective_ci_limit": 1.0,
+        "ci_e_value": 1.0
+      }
+    },
+    {
+      "name": "protective_ci_touches_one",
+      "risk_ratio": 0.6,
+      "ci_lower": 0.36,
+      "ci_upper": 1.0,
+      "expected": {
+        "risk_ratio": 0.6,
+        "effective_risk_ratio": 1.6666666666666667,
+        "is_protective": true,
+        "point_e_value": 2.7207592200561264,
+        "ci_includes_null": true,
+        "effective_ci_limit": 1.0,
+        "ci_e_value": 1.0
+      }
+    },
+    {
+      "name": "near_null_harmful",
+      "risk_ratio": 1.000000000001,
+      "ci_lower": 1.00000000000001,
+      "ci_upper": 1.1,
+      "expected": {
+        "risk_ratio": 1.000000000001,
+        "effective_risk_ratio": 1.000000000001,
+        "is_protective": false,
+        "point_e_value": 1.0000010000454493,
+        "ci_includes_null": false,
+        "effective_ci_limit": 1.00000000000001,
+        "ci_e_value": 1.000000099960038
+      }
+    },
+    {
+      "name": "huge_rr_1e200_no_overflow",
+      "risk_ratio": 1e+200,
+      "ci_lower": 1e+180,
+      "ci_upper": 1e+220,
+      "expected": {
+        "risk_ratio": 1e+200,
+        "effective_risk_ratio": 1e+200,
+        "is_protective": false,
+        "point_e_value": 2e+200,
+        "ci_includes_null": false,
+        "effective_ci_limit": 1e+180,
+        "ci_e_value": 2e+180
+      }
+    }
+  ],
+  "payload_sha256": "32c2fecdf842df97e58438b5427a5652c50dc72255c19cf8e742ada47bce4a48"
+}

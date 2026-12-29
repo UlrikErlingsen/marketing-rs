@@ -8,11 +8,11 @@
   "data_origin": "Synthetic Markov transition matrices, reward vectors, and cohorts; no real customer data.",
   "clv_cases": [
     {
-      "name": "two_state_retention",
+      "name": "two_state_margin_before_and_after_renewal",
       "p": [
         [
-          0.8,
-          0.2
+          0.763,
+          0.237
         ],
         [
           0.0,
@@ -20,16 +20,16 @@
         ]
       ],
       "rewards": [
-        100.0,
+        47.36,
         0.0
       ],
-      "discount_rate": 0.1,
+      "discount_rate": 0.083,
       "infinite_beginning_of_period": [
-        366.6666666666667,
+        160.284,
         0.0
       ],
       "infinite_end_of_period": [
-        266.6666666666667,
+        112.924,
         0.0
       ],
       "horizons": [
@@ -47,55 +47,55 @@
         {
           "periods": 1,
           "beginning_of_period": [
-            100.0,
+            47.36,
             0.0
           ],
           "end_of_period": [
-            72.72727272727273,
+            33.36627885503232,
             0.0
           ]
         },
         {
           "periods": 2,
           "beginning_of_period": [
-            172.72727272727272,
+            80.72627885503232,
             0.0
           ],
           "end_of_period": [
-            125.6198347107438,
+            56.873638750128954,
             0.0
           ]
         },
         {
           "periods": 5,
           "beginning_of_period": [
-            292.06338364865786,
+            132.46313821471924,
             0.0
           ],
           "end_of_period": [
-            212.40973356266028,
+            93.3235221217274,
             0.0
           ]
         },
         {
           "periods": 10,
           "beginning_of_period": [
-            351.48762165648907,
+            155.45506916176475,
             0.0
           ],
           "end_of_period": [
-            255.62736120471934,
+            109.5219000650291,
             0.0
           ]
         },
         {
           "periods": 50,
           "beginning_of_period": [
-            366.66662208703025,
+            160.28399602173016,
             0.0
           ],
           "end_of_period": [
-            266.6666342451129,
+            112.92399719721155,
             0.0
           ]
         }
@@ -185,35 +185,35 @@
       ]
     },
     {
-      "name": "recency_five_state_absorbing",
+      "name": "recency_exit_after_four_misses",
       "p": [
         [
-          0.55,
-          0.45,
+          0.613,
+          0.387,
           0.0,
           0.0,
           0.0
         ],
         [
-          0.3,
+          0.284,
           0.0,
-          0.7,
+          0.716,
           0.0,
           0.0
         ],
         [
-          0.15,
+          0.137,
           0.0,
           0.0,
-          0.85,
+          0.863,
           0.0
         ],
         [
-          0.05,
+          0.046,
           0.0,
           0.0,
           0.0,
-          0.95
+          0.954
         ],
         [
           0.0,
@@ -224,25 +224,25 @@
         ]
       ],
       "rewards": [
-        45.0,
-        -2.5,
-        -2.5,
-        -2.5,
+        43.27,
+        -2.63,
+        -2.63,
+        -2.63,
         0.0
       ],
-      "discount_rate": 0.12,
+      "discount_rate": 0.117,
       "infinite_beginning_of_period": [
-        119.41855496342559,
-        39.263502953672415,
-        15.642224027264897,
-        2.8311854894386426,
+        125.67401961183839,
+        38.778077220585395,
+        14.75055961680417,
+        2.545474397622709,
         0.0
       ],
       "infinite_end_of_period": [
-        74.41855496342559,
-        41.763502953672415,
-        18.1422240272649,
-        5.331185489438642,
+        82.4040196118384,
+        41.4080772205854,
+        17.38055961680417,
+        5.175474397622709,
         0.0
       ],
       "horizons": [
@@ -266,85 +266,85 @@
         {
           "periods": 1,
           "beginning_of_period": [
-            45.0,
-            -2.5,
-            -2.5,
-            -2.5,
+            43.27,
+            -2.63,
+            -2.63,
+            -2.63,
             0.0
           ],
           "end_of_period": [
-            21.09375,
-            10.491071428571429,
-            4.129464285714286,
-            2.0089285714285716,
+            22.83500447627574,
+            9.315666965085049,
+            3.2751119068934647,
+            1.781933751119069,
             0.0
           ]
         },
         {
           "periods": 2,
           "beginning_of_period": [
-            66.09375,
-            7.991071428571429,
-            1.6294642857142858,
-            -0.49107142857142855,
+            66.10500447627574,
+            6.6856669650850495,
+            0.6451119068934646,
+            -0.8480662488809311,
             0.0
           ],
           "end_of_period": [
-            35.66745057397959,
-            18.722098214285715,
-            8.47915338010204,
-            2.9506138392857144,
+            38.5941995160653,
+            17.22087860035634,
+            7.45255545252062,
+            2.7223188951733968,
             0.0
           ]
         },
         {
           "periods": 5,
           "beginning_of_period": [
-            98.93049445861283,
-            27.313703880961466,
-            10.540834623096089,
-            1.5683610495901366,
+            101.81683577803044,
+            25.875404271551233,
+            9.380041945115916,
+            1.2102620034299836,
             0.0
           ],
           "end_of_period": [
-            59.556195266669384,
-            33.08726122656349,
-            14.439893804413876,
-            4.416539931188073,
+            64.84109380933124,
+            31.89981324410353,
+            13.422885058684196,
+            4.192994132309222,
             0.0
           ]
         },
         {
           "periods": 15,
           "beginning_of_period": [
-            118.59023742129136,
-            38.78008407376511,
-            15.436018407961901,
-            2.780220065330546,
+            124.55614341111296,
+            38.17290104236772,
+            14.49876498782628,
+            2.4829554294436926,
             0.0
           ],
           "end_of_period": [
-            73.81756108473621,
-            41.41275367139352,
-            17.992609525647026,
-            5.294207027736221,
+            81.5808671570354,
+            40.96245341095765,
+            17.195149671380825,
+            5.129438314155054,
             0.0
           ]
         },
         {
           "periods": 60,
           "beginning_of_period": [
-            119.41855451829201,
-            39.263502693885606,
-            15.642223916451059,
-            2.831185462050086,
+            125.67401844425154,
+            38.77807658849775,
+            14.750559353812529,
+            2.545474332323595,
             0.0
           ],
           "end_of_period": [
-            74.41855464045457,
-            41.763502765181556,
-            18.142223946862835,
-            5.331185469566607,
+            82.40401875208131,
+            41.40807675514522,
+            17.38055942314926,
+            5.175474349539455,
             0.0
           ]
         }
@@ -1589,12 +1589,12 @@
       }
     },
     {
-      "name": "two_state_gupta_lehmann_infinite_end",
+      "name": "two_state_infinite_end_with_delayed_acquisitions",
       "mode": "markov",
       "p": [
         [
-          0.8,
-          0.2
+          0.683,
+          0.317
         ],
         [
           0.0,
@@ -1602,10 +1602,10 @@
         ]
       ],
       "rewards": [
-        100.0,
+        72.45,
         0.0
       ],
-      "discount_rate": 0.12,
+      "discount_rate": 0.097,
       "horizon": null,
       "timing": "EndOfPeriod",
       "cohorts": [
@@ -1632,68 +1632,68 @@
         }
       ],
       "expected": {
-        "total_equity": 324577.487244898,
-        "total_discounted_gross_value": 344467.4744897959,
-        "total_discounted_acquisition_cost": 19889.98724489796,
-        "clv_elasticity": 1.0612796266732163,
-        "acquisition_cost_elasticity": -0.06127962667321626,
-        "future_acquisition_elasticity": 0.22976789880879284,
-        "retention_elasticity": 3.714478693356257,
+        "total_equity": 145605.10659717518,
+        "total_discounted_gross_value": 166146.75120844203,
+        "total_discounted_acquisition_cost": 20541.644611266827,
+        "clv_elasticity": 1.1410777759882862,
+        "acquisition_cost_elasticity": -0.14107777598828627,
+        "future_acquisition_elasticity": 0.17911532917129952,
+        "retention_elasticity": 3.023580483717754,
         "cohorts": [
           {
             "period": 0,
             "count": 1000.0,
-            "per_customer_clv": 250.0,
+            "per_customer_clv": 119.525,
             "acquisition_cost": 0.0,
             "discount_factor": 1.0,
-            "discounted_gross_value": 250000.0,
+            "discounted_gross_value": 119525.0,
             "discounted_acquisition_cost": 0.0,
-            "discounted_equity": 250000.0
+            "discounted_equity": 119525.0
           },
           {
             "period": 1,
             "count": 200.0,
-            "per_customer_clv": 250.0,
+            "per_customer_clv": 119.525,
             "acquisition_cost": 50.0,
-            "discount_factor": 0.8928571428571429,
-            "discounted_gross_value": 44642.857142857145,
-            "discounted_acquisition_cost": 8928.57142857143,
-            "discounted_equity": 35714.28571428572
+            "discount_factor": 0.9115770282588879,
+            "discounted_gross_value": 21791.248860528714,
+            "discounted_acquisition_cost": 9115.77028258888,
+            "discounted_equity": 12675.478577939835
           },
           {
             "period": 2,
             "count": 250.0,
-            "per_customer_clv": 250.0,
+            "per_customer_clv": 119.525,
             "acquisition_cost": 55.0,
-            "discount_factor": 0.7971938775510204,
-            "discounted_gross_value": 49824.61734693877,
-            "discounted_acquisition_cost": 10961.415816326531,
-            "discounted_equity": 38863.20153061225
+            "discount_factor": 0.8309726784493052,
+            "discounted_gross_value": 24830.5023479133,
+            "discounted_acquisition_cost": 11425.874328677948,
+            "discounted_equity": 13404.628019235355
           }
         ]
       }
     },
     {
-      "name": "recency_markov_finite_beg_mixed",
+      "name": "recency_mixed_cohorts_paid_at_start",
       "mode": "markov",
       "p": [
         [
-          0.55,
-          0.45,
+          0.537,
+          0.463,
           0.0,
           0.0
         ],
         [
-          0.3,
+          0.263,
           0.0,
-          0.7,
+          0.737,
           0.0
         ],
         [
-          0.15,
+          0.091,
           0.0,
           0.0,
-          0.85
+          0.909
         ],
         [
           0.0,
@@ -1703,12 +1703,12 @@
         ]
       ],
       "rewards": [
-        60.0,
-        -5.0,
-        -5.0,
+        57.31,
+        -4.13,
+        -4.13,
         0.0
       ],
-      "discount_rate": 0.1,
+      "discount_rate": 0.093,
       "horizon": 6,
       "timing": "BeginningOfPeriod",
       "cohorts": [
@@ -1718,9 +1718,9 @@
           "acquisition_cost": 0.0,
           "kind": "dist",
           "dist": [
-            0.6,
-            0.3,
-            0.1,
+            0.572,
+            0.311,
+            0.117,
             0.0
           ]
         },
@@ -1740,68 +1740,68 @@
         }
       ],
       "expected": {
-        "total_equity": 72907.6429055717,
-        "total_discounted_gross_value": 76874.58505433203,
-        "total_discounted_acquisition_cost": 3966.9421487603304,
-        "clv_elasticity": 1.054410511582417,
-        "acquisition_cost_elasticity": -0.05441051158241699,
-        "future_acquisition_elasticity": 0.3331455237868672,
-        "retention_elasticity": 0.07413183402605239,
+        "total_equity": 64558.28545471278,
+        "total_discounted_gross_value": 68558.62362935655,
+        "total_discounted_acquisition_cost": 4000.338174643766,
+        "clv_elasticity": 1.0619647524166356,
+        "acquisition_cost_elasticity": -0.06196475241663562,
+        "future_acquisition_elasticity": 0.35430385279620996,
+        "retention_elasticity": 0.05189423211961889,
         "cohorts": [
           {
             "period": 0,
             "count": 500.0,
-            "per_customer_clv": 97.23757604345829,
+            "per_customer_clv": 83.37007237638103,
             "acquisition_cost": 0.0,
             "discount_factor": 1.0,
-            "discounted_gross_value": 48618.78802172914,
+            "discounted_gross_value": 41685.03618819052,
             "discounted_acquisition_cost": 0.0,
-            "discounted_equity": 48618.78802172914
+            "discounted_equity": 41685.03618819052
           },
           {
             "period": 1,
             "count": 150.0,
-            "per_customer_clv": 140.54251157242115,
+            "per_customer_clv": 128.72524771577645,
             "acquisition_cost": 20.0,
-            "discount_factor": 0.9090909090909091,
-            "discounted_gross_value": 19164.887941693793,
-            "discounted_acquisition_cost": 2727.2727272727275,
-            "discounted_equity": 16437.61521442107
+            "discount_factor": 0.9149130832570905,
+            "discounted_gross_value": 17665.86199210107,
+            "discounted_acquisition_cost": 2744.7392497712717,
+            "discounted_equity": 14921.122742329797
           },
           {
             "period": 2,
             "count": 100.0,
             "per_customer_clv": 110.0,
             "acquisition_cost": 15.0,
-            "discount_factor": 0.8264462809917356,
-            "discounted_gross_value": 9090.90909090909,
-            "discounted_acquisition_cost": 1239.6694214876034,
-            "discounted_equity": 7851.239669421488
+            "discount_factor": 0.8370659499149959,
+            "discounted_gross_value": 9207.725449064956,
+            "discounted_acquisition_cost": 1255.5989248724939,
+            "discounted_equity": 7952.126524192461
           }
         ]
       }
     },
     {
-      "name": "recency_markov_finite_end",
+      "name": "recency_active_cohorts_paid_at_end",
       "mode": "markov",
       "p": [
         [
-          0.55,
-          0.45,
+          0.537,
+          0.463,
           0.0,
           0.0
         ],
         [
-          0.3,
+          0.263,
           0.0,
-          0.7,
+          0.737,
           0.0
         ],
         [
-          0.15,
+          0.091,
           0.0,
           0.0,
-          0.85
+          0.909
         ],
         [
           0.0,
@@ -1811,12 +1811,12 @@
         ]
       ],
       "rewards": [
-        60.0,
-        -5.0,
-        -5.0,
+        57.31,
+        -4.13,
+        -4.13,
         0.0
       ],
-      "discount_rate": 0.1,
+      "discount_rate": 0.093,
       "horizon": 6,
       "timing": "EndOfPeriod",
       "cohorts": [
@@ -1836,33 +1836,33 @@
         }
       ],
       "expected": {
-        "total_equity": 41353.05623713288,
-        "total_discounted_gross_value": 42262.14714622379,
-        "total_discounted_acquisition_cost": 909.0909090909091,
-        "clv_elasticity": 1.0219836450268116,
-        "acquisition_cost_elasticity": -0.02198364502681166,
-        "future_acquisition_elasticity": 0.16727258553370902,
-        "retention_elasticity": 0.09441804325481146,
+        "total_equity": 36211.788653489944,
+        "total_discounted_gross_value": 37126.70173674704,
+        "total_discounted_acquisition_cost": 914.9130832570905,
+        "clv_elasticity": 1.0252656142454568,
+        "acquisition_cost_elasticity": -0.02526561424545691,
+        "future_acquisition_elasticity": 0.16558799972428562,
+        "retention_elasticity": 0.06665530576193086,
         "cohorts": [
           {
             "period": 0,
             "count": 400.0,
-            "per_customer_clv": 86.08955900156698,
+            "per_customer_clv": 75.53887750979992,
             "acquisition_cost": 0.0,
             "discount_factor": 1.0,
-            "discounted_gross_value": 34435.82360062679,
+            "discounted_gross_value": 30215.551003919965,
             "discounted_acquisition_cost": 0.0,
-            "discounted_equity": 34435.82360062679
+            "discounted_equity": 30215.551003919965
           },
           {
             "period": 1,
             "count": 100.0,
-            "per_customer_clv": 86.08955900156698,
+            "per_customer_clv": 75.53887750979992,
             "acquisition_cost": 10.0,
-            "discount_factor": 0.9090909090909091,
-            "discounted_gross_value": 7826.323545596998,
-            "discounted_acquisition_cost": 909.0909090909091,
-            "discounted_equity": 6917.232636506089
+            "discount_factor": 0.9149130832570905,
+            "discounted_gross_value": 6911.150732827074,
+            "discounted_acquisition_cost": 914.9130832570905,
+            "discounted_equity": 5996.237649569983
           }
         ]
       }

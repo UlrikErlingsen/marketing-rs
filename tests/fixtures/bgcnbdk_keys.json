@@ -1,5 +1,5 @@
 {
-  "description": "Independent 60-digit answer keys for the BG/CNBD-k customer lifetime model (Reutterer, Platzer, and Schröder, 2021; Platzer and Reutterer, 2016, not opened; Fader, Hardie, and Lee, 2005).",
+  "description": "Independent 60-digit answer keys for the BG/CNBD-k customer lifetime model (Reutterer, Platzer, and Schröder, 2021; Platzer and Reutterer, 2016; Fader, Hardie, and Lee, 2005).",
   "precision_digits": 60,
   "formula_cases": [
     {

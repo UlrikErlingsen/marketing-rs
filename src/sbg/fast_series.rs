@@ -85,9 +85,8 @@
 //!    the cumulative term error satisfies `|tau_hat_k - tau_k| <= (r_0 + 7.02 k u) * tau_hat_k`,
 //!    and `TwoSum` residual accumulation has error at most `(K - 1)^2 u^2 / (1 - (K - 1) u) * sum`.
 //!    Because the weighted mean index
-//!    `W / sum` is strictly increasing with `K`, Tier 1 aborts immediately once
-//!    its term-error bound reaches `0.9 * tol * sum` (typically within 64 steps
-//!    for small discounts) and hands off to Tier 2.
+//!    `W / sum` increases with `K`, Tier 1 hands off to Tier 2 once its
+//!    term-error bound reaches `0.9 * tol * sum`. It checks this every 32 steps.
 //! 2. **Tier 2 (non-interval double-word recurrence + running error bound):**
 //!    keeps `term`, `sum`, and `q_k = (alpha + beta + m_k) * (1 + d)` as
 //!    normalized double-word pairs `(hi, lo)` with `|lo| <= 0.5 ulp(hi)` inside
@@ -110,14 +109,13 @@ use super::duration::DiscountedLifetime;
 pub(super) const U: f64 = 0.5 * f64::EPSILON;
 
 /// Safe normal bounds for Tier 1 inputs and intermediates (`[2^-300, 2^300]`).
-/// Every product/quotient in Tier 1 remains strictly normal (`>= 2^-602 >> 2^-1022`).
+/// A term that falls out of range ends Tier 1.
 const F64_MIN: f64 = f64::from_bits((1023 - 300) << 52); // 2^-300
 const F64_MAX: f64 = f64::from_bits((1023 + 300) << 52); // 2^300
 
 /// Safe normal bounds for Tier 2 double-word inputs (`[2^-200, 2^200]`) and
-/// terms (`>= 2^-250`). Guarantees every `two_prod(a, b)` operand lies in
-/// `[2^-450, 2^450]` so Veltkamp splitting and FMA residuals never overflow or
-/// underflow into subnormals (`2^-900 - 104 = 2^-1004 >> 2^-1022`).
+/// terms (`>= 2^-250`). They keep Veltkamp splitting and FMA residuals of the terms it
+/// uses from overflow and from subnormal numbers.
 const DD_MIN: f64 = f64::from_bits((1023 - 200) << 52); // 2^-200
 const DD_MAX: f64 = f64::from_bits((1023 + 200) << 52); // 2^200
 const DD_TERM_MIN: f64 = f64::from_bits((1023 - 250) << 52); // 2^-250
@@ -355,14 +353,12 @@ fn evaluate_f64(
                 });
             }
             if sum_err_ub >= down(tolerance * sum) {
-                // Weighted mean index is strictly increasing, so binary64
-                // cannot certify any later term count either.
+                // The error bound grows with the term count, relative to the sum.
                 return FastOutcome::Fallback;
             }
         } else if (terms & 31) == 0 && 7.02 * U * weighted_sum >= 0.9 * tolerance * sum {
-            // Early exit to Tier 2 (~32-64 iterations = ~200 ns) whenever the
-            // monotonically increasing relative recurrence bound already
-            // approaches the requested tolerance.
+            // Early exit to Tier 2 when the relative recurrence bound already takes
+            // most of the requested tolerance.
             return FastOutcome::Fallback;
         }
 

@@ -61,6 +61,7 @@
 use super::closed_survival::u_minus_ln1p;
 use super::{Parameters, likelihood_precision, limits, precision};
 use crate::Error;
+use crate::close_fit::Own;
 use std::cmp::Ordering;
 
 /// Mean-and-polarization parameterization of the shifted beta-geometric model.
@@ -147,13 +148,20 @@ impl MeanPolarization {
     /// where `alpha + beta -> infinity`. Invalid inputs give `InvalidInput`.
     /// For positive polarization, `OutOfRange` means a shape rounds to zero
     /// or a shape or the sum overflows binary64.
+    ///
+    /// `alpha` is exactly 1 where rounding of the two numbers explains its whole distance from 1, which is less
+    /// than `3e-15`. Then the lifetime has no bound, as before the conversion.
     pub fn to_parameters(self) -> Result<Option<Parameters>, Error> {
         self.validate()?;
         if self.polarization == 0.0 {
             return Ok(None);
         }
         let concentration = (1.0 - self.polarization) / self.polarization;
-        let alpha = self.mean_churn * concentration;
+        let alpha = if self.excess().is_nothing() {
+            1.0
+        } else {
+            self.mean_churn * concentration
+        };
         let beta = (1.0 - self.mean_churn) * concentration;
         if !alpha.is_finite()
             || !beta.is_finite()
@@ -166,6 +174,13 @@ impl MeanPolarization {
             ));
         }
         Ok(Some(Parameters { alpha, beta }))
+    }
+
+    /// `mu * (1 - phi) - phi`, which is `phi * (alpha - 1)`: the lifetime has a bound where this is above zero.
+    /// [`Self::from_parameters`] rounds `mu` twice and `phi` three times.
+    fn excess(self) -> Own {
+        let phi = Own::after(3.0, self.polarization);
+        Own::after(2.0, self.mean_churn) * (Own::of(1.0) - phi) - phi
     }
 
     /// Whether the parameterization lies on the constant-churn boundary
@@ -260,8 +275,8 @@ impl MeanPolarizationFit {
     }
 
     /// Expected total duration including the initial period, or `None` when
-    /// the mean diverges (`alpha <= 1`, equivalently
-    /// `mean_churn * (1 - polarization) <= polarization`).
+    /// the mean diverges (`alpha <= 1`, which is
+    /// `mean_churn * (1 - polarization) <= polarization` up to rounding).
     ///
     /// # Errors
     ///
@@ -491,6 +506,8 @@ pub fn mean_polarization_duration_probability(mp: MeanPolarization, t: u32) -> R
 /// the mean is finite if and only if `mu * (1 - phi) > phi` (equivalently
 /// `alpha > 1`), where it equals `(1 - 2 * phi) / (mu * (1 - phi) - phi)`.
 /// At `polarization == 0.0` this reduces to `1 / mean_churn`.
+/// An `alpha` whose distance from 1 is rounding of the two numbers, less than
+/// `3e-15`, is 1, and the mean diverges.
 ///
 /// # Errors
 ///
@@ -506,8 +523,9 @@ pub fn mean_polarization_expected_lifetime(mp: MeanPolarization) -> Result<Optio
     if mp.polarization == 0.0 {
         return super::finite(1.0 / mp.mean_churn).map(Some);
     }
-    let denom = mp.mean_churn * (1.0 - mp.polarization) - mp.polarization;
-    if denom <= 0.0 {
+    let excess = mp.excess();
+    let denom = excess.value();
+    if denom <= 0.0 || excess.is_nothing() {
         return Ok(None);
     }
     // Since mu < 1 and denom = mu*(1 - phi) - phi > 0, phi < mu / (1 + mu) < 0.5,
@@ -821,7 +839,7 @@ fn delta_ll(
 
 /// Exact score `(gm, gp)` and Hessian `(hmm, hmp, hpp)` of `LL(m, p)` with
 /// respect to `(m, p)` at `m = D/X + dm`, using Neumaier compensated summation.
-/// When `c * E - st * D` fits in `u128`, forms the shared score numerator
+/// When `c * E` and `st * D` fit in `u128`, forms the shared score numerator
 /// `c * b - st * m * q` directly from `dm = m - D/X` without catastrophic
 /// cancellation near the constant-churn boundary.
 #[allow(clippy::too_many_arguments)]
@@ -1119,7 +1137,9 @@ fn polish_from(
 /// Unlike [`super::fit`], which searches in bounded `(ln alpha, ln beta)` space
 /// `[-12, 12]^2` and can hit the upper wall or stall on constant-churn or
 /// mildly heterogeneous cohorts, this routine works directly in `(mu, phi)`
-/// coordinates where `phi = 0` is smooth and reachable.
+/// coordinates where `phi = 0` is smooth and reachable. Two renewals are solved
+/// exactly from the counts. With three or more, a search finds the parameters, and
+/// an `alpha` within `1e-6` of 1 is 1, where the expected lifetime has no bound.
 ///
 /// # Errors
 ///
@@ -1314,12 +1334,23 @@ pub fn fit_mean_polarization(s: &[u64]) -> Result<MeanPolarizationFit, Error> {
             },
         })
     } else {
-        let mp = MeanPolarization {
+        let mut mp = MeanPolarization {
             mean_churn: best_m,
             polarization: best_p,
         };
+        let shapes = mp.to_parameters().ok().flatten();
+        if shapes.is_some_and(|p| (p.alpha - 1.0).abs() <= super::ONE) {
+            mp.polarization = best_m / (1.0 + best_m);
+        }
+        let p = mp.polarization;
+        let delta = if p == best_p {
+            best_delta
+        } else {
+            let dm = (best_m - p_geom) - pg_err;
+            delta_ll(dm, p, departed, stayed, exposure, p_geom, pg_err, s).max(0.0)
+        };
         let ll_sbg = mean_polarization_log_likelihood(mp, s)?;
-        let statistic = 2.0 * best_delta;
+        let statistic = 2.0 * delta;
         let p_value = boundary_lrt_p_value(statistic)?;
         Ok(MeanPolarizationFit {
             parameters: mp,

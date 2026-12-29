@@ -464,6 +464,22 @@ fn search_end(s: &[u64]) -> ([f64; 2], f64, bool) {
     (solution.x, solution.cost, converged)
 }
 
+/// The logarithms of the shapes at the maximum near `z`, by Newton steps that solve the two equations by their
+/// determinant. `None` if the information is not positive definite.
+fn maximum_near(mut z: [f64; 2], s: &[u64]) -> Option<[f64; 2]> {
+    for _ in 0..4 {
+        let d = derivatives(z, s);
+        let ([[a, b], [_, c]], [u, v]) = (d.hessian, d.score);
+        let determinant = a * c - b * b;
+        if !(a < 0. && determinant > 0.) {
+            return None;
+        }
+        z[0] -= (c * u - b * v) / determinant;
+        z[1] -= (a * v - b * u) / determinant;
+    }
+    Some(z)
+}
+
 /// A study, not a test: the screen's answers at the end points of the fit on the families above, with the flag of
 /// version 0.2.2 and the fit's status. Run with
 /// `cargo test --release --lib sbg::screen::key_checks::screen_at_the_fit_s_end_points -- --ignored --nocapture`.
@@ -471,7 +487,7 @@ fn search_end(s: &[u64]) -> ([f64; 2], f64, bool) {
 #[ignore]
 fn screen_at_the_fit_s_end_points() {
     let mut table = std::collections::BTreeMap::new();
-    let (mut refined, mut unrefined) = (0, 0);
+    let (mut refined, mut near_one, mut unrefined) = (0, 0, 0);
     for (family, s) in study_cohorts() {
         let fit = super::super::fit(&s).unwrap();
         let (z, cost, converged) = search_end(&s);
@@ -493,6 +509,23 @@ fn screen_at_the_fit_s_end_points() {
             };
             refined += 1;
             (p, super::super::log_likelihood(p, &s).unwrap())
+        } else if fit.converged()
+            && let Some(z) = maximum_near(z, &s)
+            && (z[0].exp() - 1.).abs() <= 1e-3
+        {
+            // Next to `alpha = 1` the fit goes on from the search to the maximum, and an `alpha` within 1e-6 of 1 is 1.
+            let (p, own) = (fit.parameters(), super::super::Parameters::from_log(z));
+            if (own.alpha - 1.).abs() <= 1e-6 {
+                assert_eq!(p.alpha, 1., "{s:?}");
+            } else {
+                assert!((p.alpha - own.alpha).abs() <= 1e-9, "{s:?}: {p:?}, {own:?}");
+            }
+            assert!(
+                (p.beta / own.beta - 1.).abs() <= 1e-9,
+                "{s:?}: {p:?}, {own:?}"
+            );
+            near_one += 1;
+            (p, super::super::log_likelihood(p, &s).unwrap())
         } else {
             unrefined += 1;
             (super::super::Parameters::from_log(z), -cost * s[0] as f64)
@@ -511,7 +544,10 @@ fn screen_at_the_fit_s_end_points() {
         *table.entry(key).or_insert(0) += 1;
     }
     assert!(refined > 0 && unrefined > 0);
-    println!("{refined} exact two-period fits, {unrefined} unrefined search points");
+    assert_eq!(near_one, 1);
+    println!(
+        "{refined} exact two-period fits, {near_one} next to alpha = 1, {unrefined} unrefined search points"
+    );
     for (k, v) in table {
         println!("{v:>4}  {k}");
     }
@@ -597,4 +633,48 @@ fn sweep_dump() {
         }
     }
     std::fs::write(path, out).unwrap();
+}
+
+/// The covariance at the recorded points of `tests/fixtures/sbg_exact_covariance` agrees with the key to 1 part in
+/// 10 billion, and every count times `k` divides it by `k`.
+#[test]
+fn covariance_matches_the_key_at_its_points() {
+    let key: Value =
+        serde_json::from_str(include_str!("../fixtures/sbg_exact_covariance/key.json")).unwrap();
+    let entries = |c: [[f64; 2]; 2]| [c[0][0], c[0][1], c[1][1]];
+    for case in key["cases"].as_array().unwrap() {
+        let s: Vec<u64> = serde_json::from_value(case["survivors"].clone()).unwrap();
+        let point = numbers(&case["point"]);
+        let p = super::super::Parameters {
+            alpha: point[0],
+            beta: point[1],
+        };
+        let got = entries(covariance(p, &s).unwrap());
+        for (got, want) in got.iter().zip(numbers(&case["point_covariance"])) {
+            assert!((got / want - 1.).abs() <= 1e-10, "{s:?}: {got} vs {want}");
+        }
+        for k in [2u64, 3, 7, 1000] {
+            let copies: Vec<u64> = s.iter().map(|v| k * v).collect();
+            for (many, one) in entries(covariance(p, &copies).unwrap()).iter().zip(got) {
+                assert!(
+                    (many * k as f64 / one - 1.).abs() <= 1e-10,
+                    "{s:?} times {k}"
+                );
+            }
+        }
+    }
+}
+
+/// Where the likelihood curves upward in some direction there is no covariance.
+#[test]
+fn covariance_needs_a_positive_curvature() {
+    // Nobody leaves, so the likelihood keeps rising toward no churn.
+    let p = super::super::Parameters {
+        alpha: 1.,
+        beta: 1.,
+    };
+    let s = [100, 100, 100];
+    let h = derivatives_at(p.alpha, p.beta, &s).hessian;
+    assert!(h[0][0] * h[1][1] < h[0][1] * h[0][1]);
+    assert!(covariance(p, &s).is_none());
 }

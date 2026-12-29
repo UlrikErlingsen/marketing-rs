@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Release-mode benchmark runner for `marketing`.
 //! Usage:
-//!   cargo run --release -- [--module <all|bgbb|bgnbd|bgnbd_complaints|pareto_nbd|sbg|gamma_gamma|exponential_gamma|beta_binomial|logistic|ets|tsb|networks|rfm|adstock>] [--case <name>] [--repeats <N>]
+//!   cargo run --release -- [--module <all|bgbb|bgnbd|bgnbd_complaints|pareto_nbd|sbg|gamma_gamma|exponential_gamma|beta_binomial|logistic|ets|tsb|networks|rfm|adstock|methods>] [--case <name>] [--repeats <N>]
+
+mod methods;
 
 use marketing::{
     adstock, beta_binomial, bgbb, bgnbd, bgnbd_complaints, ets, exponential_gamma, gamma_gamma,
@@ -1097,22 +1099,31 @@ fn run_sbg(case_filter: Option<&str>, repeats: usize) {
 
 fn run_gamma_gamma(case_filter: Option<&str>, repeats: usize) {
     let want = |name: &str| case_filter.is_none_or(|c| c == name);
+    // Fader, Hardie and Lee (2005), "RFM and CLV: Using Iso-Value Curves for Customer Base Analysis",
+    // Journal of Marketing Research 42(4), doi:10.1509/jmkr.2005.42.4.415. The authors' manuscript
+    // (https://www.brucehardie.com/papers/rfm_clv_2005-02-16.pdf, PDF p. 17, after Figure 6)
+    // gives the monetary estimates to two decimals. Here v denotes their gamma.
+    let gg = gamma_gamma::Parameters {
+        p: 6.25,
+        q: 3.74,
+        v: 15.44,
+    };
     let cases = [
         (
             "fit_small_1k",
-            gen_gamma_gamma(0x2026_0601, 1_000, 6.25, 3.74, 15.44, None),
+            gen_gamma_gamma(0x2026_0601, 1_000, gg.p, gg.q, gg.v, None),
         ),
         (
             "fit_medium_10k",
-            gen_gamma_gamma(0x2026_0602, 10_000, 6.25, 3.74, 15.44, None),
+            gen_gamma_gamma(0x2026_0602, 10_000, gg.p, gg.q, gg.v, None),
         ),
         (
             "fit_large_100k",
-            gen_gamma_gamma(0x2026_0603, 100_000, 6.25, 3.74, 15.44, None),
+            gen_gamma_gamma(0x2026_0603, 100_000, gg.p, gg.q, gg.v, None),
         ),
         (
             "fit_limit_10k_common_rate",
-            gen_gamma_gamma(0x2026_0605, 10_000, 6.25, 3.74, 15.44, Some(0.25)),
+            gen_gamma_gamma(0x2026_0605, 10_000, gg.p, gg.q, gg.v, Some(0.25)),
         ),
     ];
     for (name, raw) in &cases {
@@ -1143,11 +1154,6 @@ fn run_gamma_gamma(case_filter: Option<&str>, repeats: usize) {
         });
     }
 
-    let p = gamma_gamma::Parameters {
-        p: 6.25,
-        q: 3.74,
-        v: 15.44,
-    };
     for (name, raw, batch) in [
         ("total_ll_1k", &cases[0].1, 500usize),
         ("total_ll_10k", &cases[1].1, 50),
@@ -1162,7 +1168,7 @@ fn run_gamma_gamma(case_filter: Option<&str>, repeats: usize) {
             name,
             repeats,
             batch,
-            || match gamma_gamma::total_log_likelihood(p, &hs) {
+            || match gamma_gamma::total_log_likelihood(gg, &hs) {
                 Ok(ll) => Output {
                     status: "Ok".into(),
                     ll: Some(ll),
@@ -2254,6 +2260,9 @@ fn main() {
     }
 
     let filter = case_filter.as_deref();
+    if module == "all" || module == "methods" {
+        methods::run(filter, repeats);
+    }
     if module == "all" || module == "bgbb" {
         run_bgbb(filter, repeats);
     }

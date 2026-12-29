@@ -29,10 +29,10 @@
 //!
 //! [`solver`] returns an error, and never panics, when the order is 0 or above 64, the slice length is not
 //! `n * n`, an entry of the lower triangle is not finite, a diagonal entry is not positive, a pivot is not
-//! finite or not positive (the matrix is not positive definite), a pivot fails the floor [`LIMIT`], an entry of
-//! the inverse is not finite, or the scaled condition number is above [`MAX_CONDITION`]. [`Solver::solve`]
-//! refuses a right-hand side of the wrong length or with an entry that is not finite, and refuses when an entry
-//! of the solution is not finite.
+//! finite or not positive as computed (the matrix is not positive definite, or so close to it that rounding
+//! decides), a pivot fails the floor [`LIMIT`], an entry of the inverse is not finite, or the scaled condition
+//! number is above [`MAX_CONDITION`]. [`Solver::solve`] refuses a right-hand side of the wrong length or with
+//! an entry that is not finite, and refuses when an entry of the solution is not finite.
 //!
 //! A returned result promises this much: every refusal listed above was checked before it was returned, the
 //! factor is finite with a positive diagonal, and a returned solution or inverse is finite. The factor is finite
@@ -181,6 +181,8 @@
 // SOFTWARE.
 
 use crate::Error;
+use crate::bgbb::dd::Dd;
+use crate::products;
 
 /// The largest order the module accepts.
 pub(crate) const MAX_ORDER: usize = 64;
@@ -221,13 +223,15 @@ pub(crate) struct Solver {
     inverse: Vec<f64>,
     // Read by the logistic Firth line search and by tests.
     condition: f64,
+    /// The factor with about 32 digits, where the matrix is known that well.
+    precise: Option<products::Factor>,
 }
 
-/// The one entry point for callers: factors the symmetric matrix `a` of order `n`, given in row-major order,
-/// as [`factor_unchecked`] does, forms the inverse, and returns a solver only when the scaled condition number
-/// from that inverse is at most [`MAX_CONDITION`]. Only the lower triangle of `a` is read. Every refusal of
-/// [`factor_unchecked`] and [`Factor::inverse`] is passed on; a condition number above the limit, or one that
-/// overflows, is refused with its own message.
+/// The entry point for matrices of order up to 64: factors the symmetric matrix `a` of order `n`, given in
+/// row-major order, as [`factor_unchecked`] does, forms the inverse, and returns a solver only when the scaled
+/// condition number from that inverse is at most [`MAX_CONDITION`]. Only the lower triangle of `a` is read.
+/// Every refusal of [`factor_unchecked`] and [`Factor::inverse`] is passed on; a condition number above the
+/// limit, or one that overflows, is refused with its own message.
 pub(crate) fn solver(n: usize, a: &[f64]) -> Result<Solver, Error> {
     checked_solver(factor_unchecked(n, a)?, a)
 }
@@ -245,6 +249,18 @@ pub(crate) fn wide_solver(n: usize, a: &[f64]) -> Result<Solver, Error> {
     checked_solver(factor_at_order(n, a)?, a)
 }
 
+/// As [`solver`], for a matrix with about 32 digits. What [`solver`] refuses for the rounded matrix
+/// is refused here. Below that limit rounding can still cost a double all but about six digits, so
+/// the solutions, the inverse and the determinant come from a factor of the matrix as given.
+pub(crate) fn precise_solver(n: usize, a: &[Dd]) -> Result<Solver, Error> {
+    solver(n, &products::rounded(a))?.with_precise(a)
+}
+
+/// As [`precise_solver`], for orders up to [`MAX_WIDE_ORDER`].
+pub(crate) fn precise_wide_solver(n: usize, a: &[Dd]) -> Result<Solver, Error> {
+    wide_solver(n, &products::rounded(a))?.with_precise(a)
+}
+
 fn checked_solver(factor: Factor, a: &[f64]) -> Result<Solver, Error> {
     let n = factor.n;
     let inverse = factor.inverse()?;
@@ -257,14 +273,46 @@ fn checked_solver(factor: Factor, a: &[f64]) -> Result<Solver, Error> {
         factor,
         inverse,
         condition,
+        precise: None,
     })
 }
 
 impl Solver {
+    fn with_precise(mut self, a: &[Dd]) -> Result<Self, Error> {
+        let precise = products::Factor::new(self.factor.n, a).ok_or(NOT_POSITIVE_DEFINITE)?;
+        self.factor.l = precise.lower();
+        self.inverse = precise.inverse()?;
+        self.precise = Some(precise);
+        Ok(self)
+    }
+
     /// Solves `A x = b` with the factor, by the two triangular solves of [`Factor::solve`], and refuses as it
     /// does.
     pub(crate) fn solve(&self, b: &[f64]) -> Result<Vec<f64>, Error> {
-        self.factor.solve(b)
+        if self.precise.is_none() {
+            return self.factor.solve(b);
+        }
+        let b: Vec<Dd> = b.iter().map(|&v| Dd::from_f64(v)).collect();
+        Ok(products::rounded(&self.solve_double(&b)?))
+    }
+
+    /// As [`Solver::solve`], for a right side with about 32 digits. The solution has as many where the
+    /// matrix has them.
+    pub(crate) fn solve_double(&self, b: &[Dd]) -> Result<Vec<Dd>, Error> {
+        let Some(precise) = &self.precise else {
+            let x = self.factor.solve(&products::rounded(b))?;
+            return Ok(x.into_iter().map(Dd::from_f64).collect());
+        };
+        if b.len() != self.factor.n || b.iter().any(|v| !v.hi.is_finite()) {
+            return Err(Error::invalid(
+                "The right-hand side must have n finite entries.",
+            ));
+        }
+        let x = precise.solve(b);
+        if x.iter().any(|v| !v.hi.is_finite()) {
+            return Err(Error::out_of_range("The solution is not finite."));
+        }
+        Ok(x)
     }
 
     /// Solves `L y = b` into `out` without allocating, where `A = L L^T`.
@@ -272,8 +320,23 @@ impl Solver {
         self.factor.solve_lower_into(b, out)
     }
 
+    /// Solves `L^T x = b`, with `L` the factor of the matrix.
+    pub(crate) fn solve_upper(&self, b: &[f64]) -> Result<Vec<f64>, Error> {
+        let mut x = b.to_vec();
+        if x.len() != self.factor.n {
+            return Err(crate::Error::invalid(
+                "The right-hand side has the wrong length.",
+            ));
+        }
+        self.factor.backward(&mut x, 0);
+        Ok(x)
+    }
+
     /// Returns `0.5 * ln det(A) = sum_j ln(L_jj)`.
     pub(crate) fn half_log_det(&self) -> f64 {
+        if let Some(precise) = &self.precise {
+            return precise.half_log_det();
+        }
         let n = self.factor.n;
         (0..n).map(|j| self.factor.l[j * n + j].ln()).sum::<f64>()
     }

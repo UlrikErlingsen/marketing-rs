@@ -67,8 +67,9 @@
 //! alone; the status is decided after it, from that point and from the two limit models of [`LimitModel`], in this
 //! order:
 //!
-//! 1. `NotIdentified` when every history of positive weight has the same average `m`, compared bit for bit as the
-//!    caller gave it; one history of positive weight is such a case. The likelihood then has no maximum: it rises
+//! 1. `NotIdentified` when every history of positive weight has the same average `m`. Calculated averages that
+//!    [differ by rounding alone](crate::panel#predictor-precision) are the same, and typed ones when they are equal.
+//!    One history of positive weight is such a case. The likelihood then has no maximum: it rises
 //!    without bound toward the point mass at that average, where every purchase of every customer has that value,
 //!    and the two limit models forecast differently for a history with another average. No limit model is kept.
 //! 2. The fit fits the two limit models, a common spend rate and no spend variation, on the amounts and weights as
@@ -81,13 +82,13 @@
 //!      `t + 1e-10 (W + |t|)` for common-rate total `t` and total weight `W`, and the common rate otherwise (or the only one inside its range).
 //!      When the leader's total is strictly above the search's total: `AtModelLimit(CommonSpendRate)` or
 //!      `AtModelLimit(NoSpendVariation)` when the leader is a local maximum of the full model by the test of its
-//!      first-order term `T` (`T < 0`), and `BoxLimited` when it is not (`T >= 0`, or `T` not a number). In the
-//!      second case a finite point of the full model lies above the leader, so above the search's point, and the
-//!      search did not reach it; the status is `BoxLimited` whether the search's point lies on a wall of the box or
-//!      the screen of rule 4 would accept it as an interior maximum, because the fit then knows of a higher point
-//!      than the one it returns. (Observed on the 264 gamma-gamma bases of the crate's repository that the ignored
-//!      test `status_against_unconstrained_search_flags` fits: each of the 6 whose leader rises inward has its search's point on
-//!      a wall, so the second case did not occur there.)
+//!      first-order term `T` (`T < 0`), and `BoxLimited` when the test does not show it (`T >= 0`, or `T` not a
+//!      number). In the second case a finite point of the full model lies above the search's point, and with `T > 0`
+//!      one lies above the leader, and the search did not reach it; the status is `BoxLimited` whether the search's
+//!      point lies on a wall of the box or the screen of rule 4 would accept it as an interior maximum, because the fit
+//!      then knows of a higher point than the one it returns. (Observed on the 264 gamma-gamma bases of the crate's
+//!      repository that the ignored test `status_against_unconstrained_search_flags` fits: each of the 6 whose leader
+//!      rises inward has its search's point on a wall, so the second case did not occur there.)
 //!    - Otherwise no limit model is kept, and the search's point is judged by rules 3 and 4.
 //! 3. `Stalled(NonfiniteObjective)` when the search's objective or the total log likelihood at its point is not
 //!    finite.
@@ -139,16 +140,15 @@
 //!   explains, so the data fit best a model in which every customer has the same expected spend per purchase. The
 //!   checked means answer from [`LimitModel::CommonSpendRate`], with the warning: every customer, new or known, has
 //!   the expected spend `p / rate`, whatever the customer's own average.
-//! - `AtModelLimit(NoSpendVariation)`: the averages of customers with many purchases are no less spread than those
-//!   of customers with few, as when every customer pays one price each time (a subscription plan, a fixed price), so
-//!   the data fit best a model in which all of a customer's purchases have one value. The checked means answer from
-//!   [`LimitModel::NoSpendVariation`], with the warning: a known customer's expected spend is the customer's own
-//!   average, and a new customer's is the mean of the customers' values, `scale / (q - 1)`, which exists only when
-//!   `q > 1`.
+//! - `AtModelLimit(NoSpendVariation)`: the data fit best a model in which all of a customer's purchases have
+//!   one value, as when every customer pays one price each time (a subscription plan, a fixed price). The checked means
+//!   answer from [`LimitModel::NoSpendVariation`], with the warning: a known customer's expected spend is the
+//!   customer's own average, and a new customer's is the mean of the customers' values, `scale / (q - 1)`, which exists
+//!   only when `q > 1`.
 //! - `BoxLimited`: the likelihood rises beyond the search box toward a point or a limit that the fit does not hold.
 //!   The checked means refuse.
-//! - `NotIdentified`: every customer of positive weight has the same average; the data fix that average and nothing
-//!   about how spending varies. The checked means refuse; the average itself is the only estimate.
+//! - `NotIdentified`: every customer of positive weight has the same average within rounding; the data fix it and
+//!   nothing about how spending varies. The checked means refuse; the average itself is the only estimate.
 //! - `Stalled`: the search ended at a point that is neither a maximum nor on a wall, or where the likelihood or its
 //!   derivatives could not be evaluated reliably. The checked means refuse.
 //!
@@ -251,7 +251,10 @@
 
 use crate::Error;
 use crate::cholesky;
+use crate::close_fit::{self, typed_shape_is_at_most_one};
+use crate::experiment::typed::whole_steps;
 use crate::optimizer;
+use crate::parallel;
 use crate::{FitStatus, ModelLimit, StallReason};
 
 mod limit_forecast;
@@ -962,12 +965,13 @@ pub fn log_likelihood(p: Parameters, h: History) -> Result<f64, Error> {
 pub fn population_mean(p: Parameters) -> Result<f64, Error> {
     p.validate()?;
     if p.q <= 1. {
-        return Err(crate::Error::not_convergent(
-            "population mean requires q > 1",
-        ));
+        return Err(crate::Error::not_convergent(MEAN_NEEDS_Q));
     }
     finite_positive((p.p.ln() + p.v.ln() - (p.q - 1.).ln()).exp())
 }
+
+const MEAN_NEEDS_Q: &str = "population mean requires q > 1";
+const MEAN_NEEDS_SHAPE: &str = "conditional mean requires p*x + q > 1";
 
 /// `a + b` as the rounded sum and its exact rounding error (Knuth's TwoSum).
 fn two_sum(a: f64, b: f64) -> (f64, f64) {
@@ -1012,15 +1016,17 @@ fn shape_minus_one(p: f64, x: f64, q: f64, a: f64) -> f64 {
 /// This function takes supplied parameters and does not check a fit. For fitted parameters use
 /// [`Fit::conditional_mean`], which refuses a fit that did not qualify.
 ///
-/// Whether `p*x + q > 1` is decided in exact arithmetic on the arguments, so the mean is
-/// refused exactly where it does not exist, also when `p*x + q - 1` is far smaller than its
-/// terms. That difference is formed without cancellation: within about one rounding of its
-/// exact value, relative to it, where it can cancel, and within about two elsewhere (derived
-/// here). For `p = 0.003123562196147872`, `q = 0.00046009723268098263`,
-/// `v = 68.21390834569158`, `x = 320` and `m = 384.2772843898582` it is `5.99e-17`, and the
-/// mean is 6.4156866048215981e18 to 17 digits. Where the direct binary64 form `(p*x - 1) + q`
-/// or `(q - 1) + p*x` is within `2^-44` of that difference, relative to it, the mean is
+/// Whether `p*x + q > 1` is decided in exact arithmetic on the arguments, also when
+/// `p*x + q - 1` is far smaller than its terms. That difference is formed without cancellation: within about one
+/// rounding of its exact value, relative to it, where it can cancel, and within about two elsewhere (derived here). For
+/// `p = 0.003123562196147872`, `q = 0.00046009723268098263`, `v = 68.21390834569158`, `x = 320` and
+/// `m = 384.2772843898582` it is `5.99e-17`, and the mean is 6.4156866048215981e18 to 17 digits. Where the direct
+/// binary64 form `(p*x - 1) + q` or `(q - 1) + p*x` is within `2^-44` of that difference, relative to it, the mean is
 /// computed from the direct form.
+///
+/// Numbers typed with few decimals are decided as they are typed: `p = 0.1`, `x = 3` and `q = 0.7` have no mean.
+/// Numbers that were worked out are decided [as stored](crate#numbers-as-stored), and where `p*x + q` nearly
+/// falls to 1, the answer can then be very large. [`Fit::conditional_mean`] refuses there.
 ///
 /// # Errors
 ///
@@ -1033,6 +1039,7 @@ fn shape_minus_one(p: f64, x: f64, q: f64, a: f64) -> f64 {
 pub fn conditional_mean(p: Parameters, x: u32, m: f64) -> Result<f64, Error> {
     p.validate()?;
     validate_observation(x, m)?;
+    let count = x;
     let x = f64::from(x);
     if p.q == 1. {
         return finite_positive(m + p.v / x);
@@ -1048,10 +1055,8 @@ pub fn conditional_mean(p: Parameters, x: u32, m: f64) -> Result<f64, Error> {
         (p.q - 1.) + a
     };
     let exact = shape_minus_one(p.p, x, p.q, a);
-    if exact <= 0. {
-        return Err(crate::Error::not_convergent(
-            "conditional mean requires p*x + q > 1",
-        ));
+    if exact <= 0. || typed_shape_is_at_most_one(p.p, count, p.q) {
+        return Err(crate::Error::not_convergent(MEAN_NEEDS_SHAPE));
     }
     let denominator = if (direct - exact).abs() <= DIRECT_SHAPE_AGREEMENT * exact {
         direct
@@ -1123,10 +1128,10 @@ impl Fit {
         self.log_likelihood
     }
     /// The total weighted log likelihood at [`Fit::parameters`], the search's point, evaluated with
-    /// [`log_likelihood`] on the histories as given, in the original amount units; absent when a history's log likelihood
-    /// there is refused or the total is not finite or lies at the overflow edge of a search that met values it could
-    /// not calculate. It equals [`Fit::log_likelihood`] unless the fit keeps a limit model, whose
-    /// total is then strictly higher.
+    /// [`log_likelihood`] in the original amount units, after averages that are equal within rounding count as one;
+    /// absent when a history's log likelihood there is refused or the total is not finite or lies at the overflow edge
+    /// of a search that met values it could not calculate. It equals [`Fit::log_likelihood`] unless the fit keeps a
+    /// limit model, whose total is then strictly higher.
     pub fn search_log_likelihood(&self) -> Option<f64> {
         self.search_log_likelihood
     }
@@ -1195,7 +1200,10 @@ impl Fit {
     }
     /// The expected average spend per purchase of a new customer, with the warning that names a model limit.
     ///
-    /// Under [`FitStatus::InteriorMaximum`]: [`population_mean`] at [`Fit::parameters`], bit for bit, with
+    /// The mean divides by `q - 1`. Do not use it when `q` is near 1: a few customers then decide it. A fitted `q`
+    /// within one billionth of 1 counts as 1 and has no mean.
+    ///
+    /// Under [`FitStatus::InteriorMaximum`]: [`population_mean`] at [`Fit::parameters`], with
     /// [`FitMean::warning`] `None`. Under [`FitStatus::AtModelLimit`]: the population mean of [`Fit::limit_model`],
     /// from that model's own parameters, with the warning `Some(limit)`: `p / rate` for
     /// [`LimitModel::CommonSpendRate`], and `scale / (q - 1)` for [`LimitModel::NoSpendVariation`], which exists only
@@ -1211,6 +1219,9 @@ impl Fit {
     /// "mean overflowed or underflowed" when a limit model's mean is outside the binary64 range.
     pub fn population_mean(&self) -> Result<FitMean, Error> {
         Ok(match self.qualified()? {
+            None if !crate::close_fit::above_one(self.parameters.q) => {
+                return Err(crate::Error::not_convergent(MEAN_NEEDS_Q));
+            }
             None => FitMean {
                 mean: population_mean(self.parameters)?,
                 warning: None,
@@ -1224,21 +1235,29 @@ impl Fit {
     /// The expected future average spend per purchase of a customer with `x` repeat purchases of average `m`, with
     /// the warning that names a model limit.
     ///
-    /// Under [`FitStatus::InteriorMaximum`]: [`conditional_mean`] at [`Fit::parameters`], bit for bit, with
+    /// Under [`FitStatus::InteriorMaximum`]: [`conditional_mean`] at [`Fit::parameters`], with
     /// [`FitMean::warning`] `None`. Under [`FitStatus::AtModelLimit`]: the conditional mean of [`Fit::limit_model`],
     /// with the warning `Some(limit)`: `p / rate` for every history under [`LimitModel::CommonSpendRate`], and `m`
     /// itself under [`LimitModel::NoSpendVariation`] ("Means at a model limit" in the module documentation). A
-    /// history is checked as [`conditional_mean`] checks it under every status at which it answers.
+    /// history is checked as [`conditional_mean`] checks it under every status at which it answers. A fitted
+    /// `p x + q` within one billionth of 1 counts as 1 and has no mean.
     ///
     /// Errors: as for [`Fit::population_mean`], except that no spend variation with `q <= 1` answers; the refusal of
     /// an invalid history, "repeat frequency must be positive and its average must be positive finite; ..."; and
     /// under `InteriorMaximum` every error of [`conditional_mean`].
     pub fn conditional_mean(&self, x: u32, m: f64) -> Result<FitMean, Error> {
         Ok(match self.qualified()? {
-            None => FitMean {
-                mean: conditional_mean(self.parameters, x, m)?,
-                warning: None,
-            },
+            None => {
+                let mean = conditional_mean(self.parameters, x, m)?;
+                let Parameters { p, q, .. } = self.parameters;
+                if !crate::close_fit::above_one(p * f64::from(x) + q) {
+                    return Err(crate::Error::not_convergent(MEAN_NEEDS_SHAPE));
+                }
+                FitMean {
+                    mean,
+                    warning: None,
+                }
+            }
             Some(model) => FitMean {
                 mean: limit_forecast::conditional_mean(model, x, m)?,
                 warning: Some(model.limit()),
@@ -1301,8 +1320,8 @@ fn refusal(status: FitStatus) -> &'static str {
 }
 /// The refusal of the checked means of a fit whose status is [`FitStatus::NotIdentified`].
 const NOT_IDENTIFIED: &str = "The gamma-gamma fit is NotIdentified: every customer of positive weight has the same \
-     average spend, so the likelihood has no maximum and the data do not fix how spending varies; no forecast is \
-     available.";
+     average spend within rounding, so the likelihood has no maximum and the data do not fix how spending varies; no \
+     forecast is available.";
 /// The refusal of the checked means of a fit that names a model limit and holds no limit model of that limit; only a
 /// fit changed by hand inside the crate can.
 const NO_LIMIT_MODEL: &str = "The gamma-gamma fit names a model limit but does not hold a limit model of that limit; \
@@ -1393,7 +1412,7 @@ pub fn validate_histories(histories: &[History]) -> Result<(), Error> {
 /// The total weighted log likelihood of `histories` at `p`, summed as [`fit`] sums
 /// [`Fit::log_likelihood`]: each positive weight as a share of the total weight times
 /// [`log_likelihood`], in the order of the rows, then times the total weight. At the parameters of a fit
-/// whose log likelihood is present it equals that value bit for bit. It runs [`validate_histories`] first.
+/// whose log likelihood is present it matches that value up to rounding. It runs [`validate_histories`] first.
 ///
 /// # Errors
 ///
@@ -1530,13 +1549,24 @@ struct UniqueX {
     xe: i32,
 }
 
-/// Precomputed row layout and reusable per-repeat-count scratch tables for [`fit`].
+/// Precomputed row layout for [`fit`].
 struct PreparedRows {
     rows: Vec<PreparedRow>,
     unique_x: Vec<UniqueX>,
-    density_scratch: std::cell::RefCell<Vec<XDensity>>,
-    score_scratch: std::cell::RefCell<Vec<XScore>>,
 }
+
+/// Per-repeat-count tables of [`PreparedRows`], reused between evaluations. Each thread has its own.
+#[derive(Default)]
+struct Scratch {
+    density: Vec<XDensity>,
+    score: Vec<XScore>,
+}
+
+/// A rough time of one row of the objective in nanoseconds. It only decides how many threads a sum starts.
+const ROW_COST: u64 = 25;
+
+/// A rough time of one row of the fit of a limit model in nanoseconds, for the same use.
+const LIMIT_ROW_COST: u64 = 100;
 
 impl PreparedRows {
     fn from_normalized(rows: &[(f64, Wide, f64)]) -> Self {
@@ -1574,22 +1604,19 @@ impl PreparedRows {
                 x_idx,
             });
         }
-        let n_unique = unique_x.len();
         Self {
             rows: prepared,
             unique_x,
-            density_scratch: std::cell::RefCell::new(Vec::with_capacity(n_unique)),
-            score_scratch: std::cell::RefCell::new(Vec::with_capacity(n_unique)),
         }
     }
 
-    fn mean_cost(&self, p: Parameters) -> f64 {
+    fn mean_cost(&self, scratch: &mut Scratch, p: Parameters) -> f64 {
         let Some(pp) = ParamPrep::new(p) else {
             return f64::NAN;
         };
         let ln_q = p.q.ln();
         let omega_q = omega(p.q);
-        let mut xs = self.density_scratch.borrow_mut();
+        let xs = &mut scratch.density;
         xs.clear();
         for ux in &self.unique_x {
             let Some(xd) = XDensity::new(&pp, ux.x, ux.xs, ux.xe, ln_q, omega_q) else {
@@ -1597,27 +1624,35 @@ impl PreparedRows {
             };
             xs.push(xd);
         }
+        let xs = &*xs;
         let mut sum = 0.;
-        for row in &self.rows {
-            let xd = &xs[row.x_idx as usize];
-            let Some((_, shape_deviance, rate_deviance)) =
-                terms_from_parts(&pp, &xd.terms, row.ms, row.me, row.ms_hi, row.ms_lo)
-            else {
-                return f64::NAN;
-            };
-            let ll =
-                (xd.normalising - row.ln_m) + xd.corrections - (shape_deviance + rate_deviance);
-            sum += row.fraction * ll;
+        let finite = parallel::try_fold(
+            self.rows.len(),
+            ROW_COST,
+            |i| {
+                let row = &self.rows[i];
+                let xd = &xs[row.x_idx as usize];
+                let (_, shape_deviance, rate_deviance) =
+                    terms_from_parts(&pp, &xd.terms, row.ms, row.me, row.ms_hi, row.ms_lo)
+                        .ok_or(())?;
+                Ok::<f64, ()>(
+                    (xd.normalising - row.ln_m) + xd.corrections - (shape_deviance + rate_deviance),
+                )
+            },
+            |i, ll| sum += self.rows[i].fraction * ll,
+        );
+        if finite.is_err() {
+            return f64::NAN;
         }
         -sum
     }
 
-    fn score(&self, p: Parameters) -> [f64; 3] {
+    fn score(&self, scratch: &mut Scratch, p: Parameters) -> [f64; 3] {
         let Some(pp) = ParamPrep::new(p) else {
             return [f64::NAN; 3];
         };
         let chi_q = chi(p.q);
-        let mut xs = self.score_scratch.borrow_mut();
+        let xs = &mut scratch.score;
         xs.clear();
         for ux in &self.unique_x {
             let Some(xsc) = XScore::new(&pp, ux.x, ux.xs, ux.xe, chi_q) else {
@@ -1625,21 +1660,53 @@ impl PreparedRows {
             };
             xs.push(xsc);
         }
+        let xs = &*xs;
         let mut gradient = [0.; 3];
-        for row in &self.rows {
-            let xsc = &xs[row.x_idx as usize];
-            let Some((deviation, shape_deviance, rate_deviance)) =
-                terms_from_parts(&pp, &xsc.terms, row.ms, row.me, row.ms_hi, row.ms_lo)
-            else {
-                return [f64::NAN; 3];
-            };
-            let g0 = xsc.a_chi_diff + deviation - shape_deviance;
-            let g1 = xsc.q_chi_diff - deviation - rate_deviance;
-            gradient[0] -= row.fraction * g0;
-            gradient[1] -= row.fraction * g1;
-            gradient[2] -= row.fraction * deviation;
+        let finite = parallel::try_fold(
+            self.rows.len(),
+            ROW_COST,
+            |i| {
+                let row = &self.rows[i];
+                let xsc = &xs[row.x_idx as usize];
+                let (deviation, shape_deviance, rate_deviance) =
+                    terms_from_parts(&pp, &xsc.terms, row.ms, row.me, row.ms_hi, row.ms_lo)
+                        .ok_or(())?;
+                Ok::<_, ()>([
+                    xsc.a_chi_diff + deviation - shape_deviance,
+                    xsc.q_chi_diff - deviation - rate_deviance,
+                    deviation,
+                ])
+            },
+            |i, g| {
+                for (total, g) in gradient.iter_mut().zip(g) {
+                    *total -= self.rows[i].fraction * g;
+                }
+            },
+        );
+        if finite.is_err() {
+            return [f64::NAN; 3];
         }
         gradient
+    }
+}
+
+/// The histories, with one average where the averages of positive weight differ by rounding alone.
+fn with_one_average(histories: &[History]) -> std::borrow::Cow<'_, [History]> {
+    let counted = || histories.iter().filter(|h| h.weight > 0.);
+    let averages: Vec<f64> = counted().map(|h| h.m).collect();
+    match close_fit::level(&averages) {
+        Some(level)
+            if averages.iter().any(|&m| m != level)
+                && !close_fit::beyond_decimals(averages.iter().copied())
+                && whole_steps([&averages]).is_none() =>
+        {
+            let one = |h: &History| History {
+                m: if h.weight > 0. { level } else { h.m },
+                ..*h
+            };
+            histories.iter().map(one).collect()
+        }
+        _ => histories.into(),
     }
 }
 
@@ -1673,6 +1740,7 @@ impl PreparedRows {
 /// number in these amount units; rescale the amounts"`).
 pub fn fit(histories: &[History]) -> Result<Fit, Error> {
     validate_histories(histories)?;
+    let histories = &with_one_average(histories)[..];
     let weight: f64 = histories.iter().map(|h| h.weight).sum();
     let mut log_scale = 0.;
     for h in histories.iter().filter(|h| h.weight > 0.) {
@@ -1687,11 +1755,19 @@ pub fn fit(histories: &[History]) -> Result<Fit, Error> {
     let scale = finite_positive(log_scale.exp())?;
     let rows = normalized_rows(histories, scale, weight);
     let prepared = PreparedRows::from_normalized(&rows);
-    let objective = |z: [f64; 3]| prepared.mean_cost(Parameters::from_log(z));
-    let (solution, penalised) =
-        optimizer::minimize_counted(&STARTS.map(|p| p.map(f64::ln)), BOUNDS, objective);
+    let search = parallel::minimize(
+        &STARTS.map(|p| p.map(f64::ln)),
+        BOUNDS,
+        ROW_COST.saturating_mul(200 * rows.len() as u64),
+        Scratch::default,
+        |scratch, z| prepared.mean_cost(scratch, Parameters::from_log(z)),
+    );
+    let (solution, penalised) = (search.solution, search.penalised);
+    let scratch = std::cell::RefCell::new(Scratch::default());
+    let objective =
+        |z: [f64; 3]| prepared.mean_cost(&mut scratch.borrow_mut(), Parameters::from_log(z));
     let solution = polish_with_score(solution, &objective, |z| {
-        prepared.score(Parameters::from_log(z))
+        prepared.score(&mut scratch.borrow_mut(), Parameters::from_log(z))
     });
     finish_counted(
         solution, penalised, scale, weight, histories, &rows, objective,
@@ -1888,18 +1964,22 @@ fn choose_limit(histories: &[History], weight: f64, search: f64) -> limits::Choi
         .filter(|h| h.weight > 0.)
         .map(|h| (f64::from(h.x), Wide::new(h.m), h.weight / weight))
         .collect();
-    let fitted = |kind| {
-        limits::fit(kind, &rows).map(|fit| limits::Fitted {
-            fit,
-            total: fit.total(weight, 1.),
-        })
-    };
-    limits::choose(
-        fitted(limits::Kind::CommonSpendRate),
-        fitted(limits::Kind::NoSpendVariation),
-        search,
-        weight,
-    )
+    let kinds = [
+        limits::Kind::CommonSpendRate,
+        limits::Kind::NoSpendVariation,
+    ];
+    let fitted = parallel::map(
+        kinds.len(),
+        LIMIT_ROW_COST.saturating_mul(rows.len() as u64),
+        || (),
+        |(), i| {
+            limits::fit(kinds[i], &rows).map(|fit| limits::Fitted {
+                fit,
+                total: fit.total(weight, 1.),
+            })
+        },
+    );
+    limits::choose(fitted[0], fitted[1], search, weight)
 }
 
 fn finish_counted(

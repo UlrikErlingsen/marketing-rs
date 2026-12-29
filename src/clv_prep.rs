@@ -31,14 +31,22 @@
 //!   An Alternative to the Pareto/NBD Model", *Marketing Science* 24(2), 275-284,
 //!   <https://doi.org/10.1287/mksc.1040.0098>, for continuous-time CBS sufficient statistics
 //!   `(x, t_x, T)` and repeat-purchase spend summaries.
-//! - M. Platzer and T. Reutterer (2016, not opened), "Ticking Away the Moments: Timing Regularity Helps to
+//! - M. Platzer and T. Reutterer (2016), "Ticking Away the Moments: Timing Regularity Helps to
 //!   Better Predict Customer Activity", *Marketing Science* 35(5), 779-799,
-//!   <https://doi.org/10.1287/mksc.2015.0963>, cited as background on timing regularity.
+//!   <https://doi.org/10.1287/mksc.2015.0963>, for the coefficient of variation `1 / sqrt(k)` of
+//!   Erlang-`k` gaps (p. 781, note 2) and its reading as regular, random or clumpy timing (p. 783).
 //!   [`assess_cbs_regularity`] distinguishes within-customer inter-purchase timing regularity
-//!   (coefficient of variation `1 / sqrt(k)` for Erlang-`k` renewals) from cross-customer rate
-//!   heterogeneity by this crate's own rules. The adequacy thresholds
+//!   from cross-customer rate heterogeneity by this crate's own rules. It does not use the
+//!   estimator in the paper's Eq. (1), p. 782, which takes two gaps per customer. The adequacy thresholds
 //!   (`20` repeat purchases, `10` repeat customers, and CV cutoffs `0.85` / `1.25`) are crate
 //!   diagnostic conventions.
+//! - P. A. P. Moran (1951), "The Random Division of an Interval—Part II", *Journal of the Royal
+//!   Statistical Society: Series B* 13(1), 147-150,
+//!   <https://doi.org/10.1111/j.2517-6161.1951.tb00079.x> (not opened), for the logarithms of the parts of an
+//!   interval as a test of random timing. The version for whole days is derived in this module.
+//! - M. Dwass (1957), "Modified Randomization Tests for Nonparametric Hypotheses", *Annals of Mathematical
+//!   Statistics* 28(1), 181-187, <https://doi.org/10.1214/aoms/1177707045> (not opened), for a test that draws some
+//!   of the equally likely cases instead of listing them all.
 //! - P. S. Fader, B. G. S. Hardie, and J. Shang (2010), "Customer-Base Analysis in a
 //!   Discrete-Time Noncontractual Setting", *Marketing Science* 29(6), 1086-1108,
 //!   <https://doi.org/10.1287/mksc.1100.0580>, for discrete binary purchase opportunity histories
@@ -51,17 +59,19 @@
 //!
 //! - **Aggregation window (`aggregation_window_days`):** Default `1` collapses all transactions of
 //!   a customer on the same day into one order event, preventing multi-line acquisition orders from
-//!   being counted as repeat purchases. Setting `0` keeps raw transactions without collapsing.
+//!   being counted as repeat purchases. Setting `0` keeps raw transactions without collapsing. The rows
+//!   of one day then count in the order in which they are given: the first of them on the first day is
+//!   the acquisition, and the others are repeat purchases.
 //!   Setting `w > 1` groups days into fixed calendar buckets via Euclidean floor division
 //!   `day.div_euclid(w)`. Each CBS bucket takes its earliest transaction day as its timestamp, so
-//!   `first_day` is always the exact acquisition day and distinct buckets are strictly ordered.
+//!   `first_day` is always the exact acquisition day and distinct buckets have different days.
 //! - **Negative amounts ([`NegativeAmountPolicy`]):** Negative amounts (credit notes or refunds)
 //!   are never dropped silently. [`NegativeAmountPolicy::Refuse`] rejects any transaction with
 //!   `amount < 0.0`. [`NegativeAmountPolicy::NetWithinBucket`] sums signed amounts within each
-//!   customer bucket using Neumaier compensated summation. A bucket that contained a negative
+//!   customer bucket. Typed decimals are added as they are typed. A bucket that contained a negative
 //!   transaction is excluded from purchase counts when its net amount is negative or within
-//!   rounding of zero: at most the sum of `|amount| * f64::EPSILON` over its transactions. Decimal
-//!   amounts round on input, so `0.1 + 0.2 - 0.3` nets to a tiny positive number; the margin
+//!   rounding of zero: at most the sum of `|amount| * f64::EPSILON` over its transactions. A
+//!   refund of calculated amounts can leave a tiny positive number, and the margin
 //!   treats such a full refund as a cancellation. A real net that small is treated the same
 //!   way. The bucket's signed amount still counts in `total_spend`, and excluded bucket and
 //!   customer counts are recorded. [`NegativeAmountPolicy::KeepSigned`] keeps every bucket with its signed sum.
@@ -123,6 +133,10 @@
 // SOFTWARE.
 
 use crate::Error;
+use crate::close_fit::on_paper;
+use crate::clustering::SplitMix64;
+use crate::exact_sum::{ExactSum, storage_rounding};
+use crate::experiment::typed::whole_steps;
 use std::collections::BTreeMap;
 use std::fmt;
 
@@ -205,49 +219,52 @@ const COHORT_START_OVERFLOW: Error =
     Error::out_of_range("clv_prep: cohort start day overflows i64");
 const INVALID_RFM_WINDOW: Error =
     Error::invalid("clv_prep: RFM window_start must be on or before as_of_day");
-const SPEND_OVERFLOW: Error =
-    Error::out_of_range("clv_prep: aggregated spend exceeds the finite binary64 range");
+const GAP_SUM_OVERFLOWED: &str =
+    "clv_prep: sum of the gaps exceeds the finite binary64 range in the configured time unit";
+const GAP_MOMENT_OVERFLOWED: &str = "clv_prep: gap moment exceeds the finite binary64 range";
+const SPEND_OVERFLOWED: &str = "clv_prep: aggregated spend exceeds the finite binary64 range";
 const ZERO_TENURE_MODEL_CONVERSION: Error = Error::invalid(
     "clv_prep: continuous lifetime models require t_cal > 0 (exclude or filter zero-tenure rows first)",
 );
 
-/// Neumaier compensated summation for accurate floating-point spend accumulation.
-#[derive(Debug, Clone, Copy, Default)]
-struct NeumaierSum {
-    sum: f64,
-    comp: f64,
-}
-
-impl NeumaierSum {
-    #[inline]
-    fn add(&mut self, value: f64) {
-        let t = self.sum + value;
-        if self.sum.abs() >= value.abs() {
-            self.comp += (self.sum - t) + value;
-        } else {
-            self.comp += (value - t) + self.sum;
+/// The sum of amounts divided by a number of purchases. Typed decimals are added as they are typed, and the answer
+/// is rounded once: 0.40 less 0.10 is the number 0.30. Calculated amounts are added as they are stored, without any
+/// rounding between them, so their order has no part in the sum.
+fn spend(amounts: &[f64], purchases: u32) -> Result<f64, Error> {
+    const EXACT: f64 = 9_007_199_254_740_992.0;
+    if let Some(steps) = whole_steps([amounts]) {
+        let sum: i128 = steps.lists[0].iter().map(|&s| s as i128).sum();
+        let per_unit = steps.per_unit * f64::from(purchases);
+        if sum.unsigned_abs() <= EXACT as u128 && per_unit <= EXACT {
+            return Ok(sum as f64 / per_unit);
         }
-        self.sum = t;
     }
-
-    #[inline]
-    fn total(self) -> Result<f64, Error> {
-        let out = self.sum + self.comp;
-        if !out.is_finite() {
-            return Err(SPEND_OVERFLOW);
-        }
-        Ok(if out == 0.0 { 0.0 } else { out })
-    }
+    let mut sum = ExactSum::new();
+    amounts.iter().for_each(|&v| sum.add(v));
+    let mean = sum.sum(SPEND_OVERFLOWED)? / f64::from(purchases);
+    Ok(if mean == 0.0 { 0.0 } else { mean })
 }
 
 /// Whether a bucket nets to a credit note or a cancellation under
 /// [`NegativeAmountPolicy::NetWithinBucket`]: it contained a negative amount, and its net is
-/// negative or at most `margin`, the sum of `|amount| * f64::EPSILON` over its transactions.
-/// Decimal amounts round on input, so a refund that cancels a decimal total can leave a net of
-/// up to about half that size on either side of zero.
-#[inline]
-fn nets_to_cancellation(net: f64, had_negative: bool, margin: f64) -> bool {
-    had_negative && net <= margin
+/// negative or at most the sum of `|amount| * f64::EPSILON` over its transactions. Calculated amounts
+/// are rounded, so a refund that cancels their total can leave a net of up to about half that size on either
+/// side of zero. The net is compared with the exact sum, in which the order has no part.
+fn nets_to_cancellation(net: f64, bucket: &[Transaction]) -> bool {
+    let mut above = ExactSum::new();
+    above.add(net);
+    for t in bucket {
+        above.add(-t.amount.abs() * f64::EPSILON);
+    }
+    !above.is_positive() && bucket.iter().any(|t| t.amount < 0.0)
+}
+
+/// Whether amounts that were typed cancel, so that a sum that is not zero consists of rounding.
+fn cancel_on_paper(transactions: &[Transaction]) -> Result<bool, Error> {
+    let amounts: Vec<f64> = transactions.iter().map(|t| t.amount).collect();
+    let mut sum = ExactSum::new();
+    on_paper(&amounts).iter().for_each(|&steps| sum.add(steps));
+    Ok(sum.sum("Spend overflowed binary64.")? == 0.0)
 }
 
 /// Pure Hinnant (2021) `days_from_civil` algorithm over `i64` arithmetic.
@@ -724,7 +741,8 @@ pub struct CbsConfig {
     pub period_days: f64,
     /// Bucket width in days for collapsing repeat events: `1` (default) collapses same-day orders,
     /// `0` keeps raw transactions without collapsing, and `w > 1` groups days via
-    /// `day.div_euclid(w)`.
+    /// `day.div_euclid(w)`. With `0` the rows of one day count in the order in which they are given,
+    /// so the first row of a customer's first day is the acquisition.
     pub aggregation_window_days: i64,
     /// Policy for negative transaction amounts (refunds and credit notes).
     pub negative_amount_policy: NegativeAmountPolicy,
@@ -781,6 +799,7 @@ impl CbsConfig {
     }
 
     /// Sets `aggregation_window_days` (`0` = raw events, `1` = same-day, `7` = weekly buckets).
+    /// With `0` the rows of one day count in the order in which they are given.
     pub const fn with_aggregation_window_days(mut self, aggregation_window_days: i64) -> Self {
         self.aggregation_window_days = aggregation_window_days;
         self
@@ -1073,6 +1092,7 @@ struct AggregatedBucket {
     min_day: i64,
     max_day: i64,
     amount: f64,
+    transactions: usize,
 }
 
 struct CustomerWindowAggregation {
@@ -1085,13 +1105,13 @@ fn validate_transactions(
     transactions: &[Transaction],
     negative_policy: NegativeAmountPolicy,
 ) -> Result<(), Error> {
-    for txn in transactions {
-        if !txn.amount.is_finite() {
-            return Err(INVALID_AMOUNT);
-        }
-        if negative_policy == NegativeAmountPolicy::Refuse && txn.amount < 0.0 {
-            return Err(NEGATIVE_AMOUNT_REFUSED);
-        }
+    if transactions.iter().any(|t| !t.amount.is_finite()) {
+        return Err(INVALID_AMOUNT);
+    }
+    if negative_policy == NegativeAmountPolicy::Refuse
+        && transactions.iter().any(|t| t.amount < 0.0)
+    {
+        return Err(NEGATIVE_AMOUNT_REFUSED);
     }
     Ok(())
 }
@@ -1103,13 +1123,12 @@ fn aggregate_customer_window(
     aggregation_window_days: i64,
     negative_policy: NegativeAmountPolicy,
 ) -> Result<CustomerWindowAggregation, Error> {
-    let mut total_spend_acc = NeumaierSum::default();
+    let amounts: Vec<f64> = sorted_txns.iter().map(|t| t.amount).collect();
     let mut valid_buckets = Vec::new();
     let mut cancelled_buckets: usize = 0;
 
     if aggregation_window_days == 0 {
         for &txn in sorted_txns {
-            total_spend_acc.add(txn.amount);
             let is_cancelled =
                 negative_policy == NegativeAmountPolicy::NetWithinBucket && txn.amount < 0.0;
             if is_cancelled {
@@ -1119,6 +1138,7 @@ fn aggregate_customer_window(
                     min_day: txn.day,
                     max_day: txn.day,
                     amount: if txn.amount == 0.0 { 0.0 } else { txn.amount },
+                    transactions: 1,
                 });
             }
         }
@@ -1128,27 +1148,18 @@ fn aggregate_customer_window(
             let bucket_key = sorted_txns[idx].day.div_euclid(aggregation_window_days);
             let min_day = sorted_txns[idx].day;
             let mut max_day = min_day;
-            let mut bucket_sum = NeumaierSum::default();
-            let mut had_negative = false;
-            let mut margin = 0.0_f64;
+            let start = idx;
 
             while idx < sorted_txns.len()
                 && sorted_txns[idx].day.div_euclid(aggregation_window_days) == bucket_key
             {
-                let txn = sorted_txns[idx];
-                max_day = txn.day;
-                bucket_sum.add(txn.amount);
-                total_spend_acc.add(txn.amount);
-                if txn.amount < 0.0 {
-                    had_negative = true;
-                }
-                margin += txn.amount.abs() * f64::EPSILON;
+                max_day = sorted_txns[idx].day;
                 idx += 1;
             }
 
-            let net_amount = bucket_sum.total()?;
+            let net_amount = spend(&amounts[start..idx], 1)?;
             let is_cancelled = negative_policy == NegativeAmountPolicy::NetWithinBucket
-                && nets_to_cancellation(net_amount, had_negative, margin);
+                && nets_to_cancellation(net_amount, &sorted_txns[start..idx]);
             if is_cancelled {
                 cancelled_buckets += 1;
             } else {
@@ -1156,6 +1167,7 @@ fn aggregate_customer_window(
                     min_day,
                     max_day,
                     amount: net_amount,
+                    transactions: idx - start,
                 });
             }
         }
@@ -1163,7 +1175,7 @@ fn aggregate_customer_window(
 
     Ok(CustomerWindowAggregation {
         valid_buckets,
-        total_spend: total_spend_acc.total()?,
+        total_spend: spend(&amounts, 1)?,
         cancelled_buckets,
     })
 }
@@ -1179,6 +1191,7 @@ fn day_diff_periods(start_day: i64, end_day: i64, period_days: f64) -> Result<f6
 
 fn build_customer_cbs(
     customer_id: u64,
+    sorted_txns: &[Transaction],
     agg: &CustomerWindowAggregation,
     config: &CbsConfig,
 ) -> Result<CustomerCbs, Error> {
@@ -1196,15 +1209,12 @@ fn build_customer_cbs(
     let monetary_mean = if x == 0 {
         None
     } else {
-        let mut repeat_sum = NeumaierSum::default();
-        for bucket in &agg.valid_buckets[1..] {
-            repeat_sum.add(bucket.amount);
-        }
-        let mean = repeat_sum.total()? / f64::from(x);
-        if !mean.is_finite() {
-            return Err(SPEND_OVERFLOW);
-        }
-        Some(if mean == 0.0 { 0.0 } else { mean })
+        let repeat: Vec<f64> = agg.valid_buckets[1..].iter().map(|b| b.amount).collect();
+        let mean = spend(&repeat, x)?;
+        // No bucket is left out under this policy, so the repeat transactions follow those of the first.
+        let nothing = config.negative_amount_policy == NegativeAmountPolicy::KeepSigned
+            && cancel_on_paper(&sorted_txns[agg.valid_buckets[0].transactions..])?;
+        Some(if nothing { 0.0 } else { mean })
     };
 
     Ok(CustomerCbs {
@@ -1226,6 +1236,10 @@ fn build_customer_cbs(
 ///
 /// Output customers are sorted ascending by `customer_id`. Transactions with
 /// `day > config.calibration_end` are excluded and counted in `post_calibration_excluded`.
+///
+/// Typed amounts are added as they are typed, so 0.40 less 0.10 is 0.30. Calculated amounts are added
+/// [as stored](crate#numbers-as-stored). Round them to cents first: a purchase
+/// and its return that differ in the last digit can leave a tiny purchase.
 ///
 /// # Errors
 ///
@@ -1289,7 +1303,7 @@ pub fn prepare_cbs(transactions: &[Transaction], config: &CbsConfig) -> Result<C
                 ZeroTenurePolicy::Keep => {}
             }
         }
-        customers.push(build_customer_cbs(cid, &agg, config)?);
+        customers.push(build_customer_cbs(cid, &cal_txns[start..i], &agg, config)?);
     }
 
     Ok(CbsSummary {
@@ -1308,6 +1322,10 @@ pub fn prepare_cbs(transactions: &[Transaction], config: &CbsConfig) -> Result<C
 /// Only customers acquired on or before `config.calibration_end` appear in `customers`; customers
 /// whose transactions fall strictly inside `(calibration_end, holdout_end]` are counted in
 /// `holdout_only_customers_excluded`.
+///
+/// Typed amounts are added as they are typed, so 0.40 less 0.10 is 0.30. Calculated amounts are added
+/// [as stored](crate#numbers-as-stored). Round them to cents first: a purchase
+/// and its return that differ in the last digit can leave a tiny purchase.
 ///
 /// # Errors
 ///
@@ -1388,7 +1406,7 @@ pub fn prepare_cbs_split(
             }
         }
 
-        let calibration = build_customer_cbs(cid, &cal_agg, config)?;
+        let calibration = build_customer_cbs(cid, cal_slice, &cal_agg, config)?;
 
         let (holdout_transactions, holdout_spend) = if hold_slice.is_empty() {
             (0, 0.0)
@@ -1426,10 +1444,14 @@ pub fn prepare_cbs_split(
 ///
 /// The timing classes compare the effective coefficient of variation `1.0 / k.sqrt()`, computed
 /// in binary64 from the returned [`TimingRegularityDiagnostic::implied_erlang_k`], with 0.85
-/// and 1.25. Near a cutoff, comparing `k` with the inverse squared cutoff can give a different
-/// answer because of rounding. With few gaps per customer, the raw
-/// [`TimingRegularityDiagnostic::within_customer_cv_mean`] is biased downwards and can lie
-/// on the other side of a threshold.
+/// and 1.25. A value within 1e-12 of a cutoff counts as on it, and on a cutoff no pattern is named.
+/// With few Erlang gaps per customer, the raw
+/// [`TimingRegularityDiagnostic::within_customer_cv_mean`] is biased downwards and can lie on the
+/// other side of a threshold.
+///
+/// An estimate beyond a cutoff is not enough for a pattern. On few customers random timing often gives one:
+/// with ten customers, two gaps each and a mean gap of 100 days it does so in 38% of samples. A pattern is
+/// therefore named only when random timing is excluded as well, as [`assess_cbs_regularity`] describes.
 ///
 /// The data minimums are checked first: below 20 repeat purchases or below 10 repeat customers
 /// the guidance is [`Self::InsufficientData`], whatever the gaps are.
@@ -1440,22 +1462,23 @@ pub enum TimingModelGuidance {
     /// window; continuous-time purchase-rate and dropout parameters are poorly identified.
     InsufficientData,
     /// The diagnostic does not reject exponential gaps: fewer than 5 customers have two positive
-    /// gaps, or the effective coefficient of variation is between 0.85 and 1.25 inclusive, or no
-    /// `implied_erlang_k` exists although some such customer has unequal gaps. It gives no reason
+    /// gaps, or the effective coefficient of variation is between 0.85 and 1.25 inclusive, or it is
+    /// outside but random timing is not excluded. It does not show that the timing is random. It gives no reason
     /// to leave [`crate::bgnbd`] or [`crate::pareto_nbd`]. It does not check that those models
     /// accept the prepared histories.
     PoissonCompatible,
-    /// Within-customer inter-purchase gaps are substantially more regular than exponential: at
-    /// least 5 customers have two positive gaps, and the effective coefficient of variation is
-    /// below 0.85 or every such customer has equal gaps (then no `implied_erlang_k` exists).
+    /// Within-customer inter-purchase gaps are more regular than exponential: at
+    /// least 5 customers have two positive gaps, the effective coefficient of variation is
+    /// below 0.85 or every such customer has equal gaps (then no `implied_erlang_k` exists), and
+    /// random timing is excluded.
     /// Prefer [`crate::bgcnbdk`] with Erlang-`k` selection (`k > 1`). The diagnostic does not
     /// check that [`crate::bgcnbdk`] accepts the prepared histories. For example, with a zero
     /// aggregation window a repeat buyer whose purchases all fall on the acquisition day has a
     /// last-repeat age of zero, which it refuses.
     RegularTiming,
-    /// Within-customer inter-purchase gaps are substantially more bursty/clumped than
-    /// exponential: at least 5 customers have two positive gaps, and the effective coefficient
-    /// of variation is above 1.25. Inspect the aggregation window or validate held-out forecasts
+    /// Within-customer inter-purchase gaps are more bursty/clumped than
+    /// exponential: at least 5 customers have two positive gaps, the effective coefficient
+    /// of variation is above 1.25, and random timing is excluded. Inspect the aggregation window or validate held-out forecasts
     /// carefully.
     ClumpedTiming,
 }
@@ -1508,6 +1531,173 @@ pub struct TimingRegularityDiagnostic {
     pub warnings: Vec<String>,
 }
 
+/// Aggregation windows from one purchase to the next one that counts. With a window of a day or none it is the gap
+/// itself.
+fn windows_between(day: i64, next: i64, window: i64) -> u64 {
+    let w = window.max(1);
+    next.div_euclid(w).abs_diff(day.div_euclid(w))
+}
+
+/// The test for exponential gaps behind [`assess_cbs_regularity`].
+///
+/// Purchases at random moments, seen by the day or by the aggregation window, fall in each window with one and the
+/// same chance. Given the first and the last window with a purchase of a customer, `S` windows apart, and the number
+/// `m` of waits `W_1..W_m` between purchases, every way to write `S` as `m` whole windows is then equally likely,
+/// whatever the customer's rate is and whenever the data end. The statistic is `sum ln W_j`, as in Moran (1951).
+/// For gamma gaps of shape `k` the likelihood given the sums is a constant times `exp((k - 1) sum ln D_j)` over
+/// the parts `D_j` of the sum, so in continuous time no other test with the same share of false alarms finds regular
+/// (large sum) or clumped timing (small sum) more often.
+///
+/// Counting draws assumes no shape for the distribution of the statistic, which has few values when the spans are short.
+#[derive(Default)]
+struct RandomDays {
+    /// `S` and `m` of each customer whose waits could have been different.
+    spans: Vec<(u64, usize)>,
+    /// The waits of these customers.
+    waits: Vec<u64>,
+}
+
+impl RandomDays {
+    /// Draws, and how many of them may be as far out as the data, for this many purchases to place in each. When random
+    /// timing goes as far in more than 2.5% of samples, so few do with a chance below one in a million:
+    /// `P(Bin(9999, 0.025) <= 174)` is 1.7e-7 and `0.975^599` is 2.6e-7.
+    fn draws(placed: u64) -> (usize, usize) {
+        if placed <= 5_000 {
+            (9_999, 174)
+        } else {
+            (599, 0)
+        }
+    }
+
+    fn add(&mut self, waits: &[u64]) {
+        let total: u64 = waits.iter().sum();
+        // A purchase in every window leaves nothing to compare.
+        if total > waits.len() as u64 {
+            self.spans.push((total, waits.len()));
+            self.waits.extend_from_slice(waits);
+        }
+    }
+
+    /// Whether random timing gives waits at least as clumped, or at least as regular, in at most 2.5% of samples.
+    /// `false` also when that cannot be shown.
+    fn exclude_random(&mut self, clumped: bool) -> bool {
+        if self.spans.is_empty() {
+            return false;
+        }
+        self.spans.sort_unstable();
+        self.waits.sort_unstable();
+        let mut seen = LogProduct::default();
+        self.waits.iter().for_each(|&w| seen.times(w));
+        let seen = seen.ln();
+        let placed = |&(total, m): &(u64, usize)| (m as u64 - 1).min(total - m as u64);
+        let (draws, most_as_far) = Self::draws(self.spans.iter().map(placed).sum());
+
+        // Equal counts as as far out, so the allowance covers all rounding. Up to `f` factors above one change a
+        // product by at most `f` epsilons, the logarithms (`L` together) by `L`, and adding them by `f L / 11`, because
+        // eleven factors or more go into each logarithm that is added. Both sides together stay below
+        // `(f + 4) (1 + L)`. A draw that is less far out by so little can count too, which only keeps a pattern back.
+        let (mut factors, mut largest) = (0.0, 1.0);
+        for &(total, m) in &self.spans {
+            let above_one = (m as u64).min(total - m as u64) as f64;
+            factors += above_one;
+            largest += above_one * (total as f64).ln();
+        }
+        let allowance = f64::EPSILON * (factors + 4.0) * largest;
+        let mut rng = SplitMix64::new(0);
+        let mut marks = Vec::new();
+        let mut as_far = 0;
+        for _ in 0..draws {
+            let mut drawn = LogProduct::default();
+            for &(total, m) in &self.spans {
+                draw_waits(&mut rng, total, m as u64, &mut marks, |w| drawn.times(w));
+            }
+            let further = if clumped {
+                seen - drawn.ln()
+            } else {
+                drawn.ln() - seen
+            };
+            as_far += usize::from(further >= -allowance);
+            if as_far > most_as_far {
+                return false;
+            }
+        }
+        true
+    }
+}
+
+/// The logarithm of a product of whole numbers.
+struct LogProduct {
+    sum: f64,
+    product: f64,
+}
+
+impl Default for LogProduct {
+    fn default() -> Self {
+        Self {
+            sum: 0.0,
+            product: 1.0,
+        }
+    }
+}
+
+impl LogProduct {
+    fn times(&mut self, factor: u64) {
+        self.product *= factor as f64;
+        if self.product > 1e200 {
+            self.sum += self.product.ln();
+            self.product = 1.0;
+        }
+    }
+
+    fn ln(&self) -> f64 {
+        self.sum + self.product.ln()
+    }
+}
+
+/// Draws one of the ways to write `total` as `m` whole numbers, each with the same chance, and hands on the numbers.
+/// Ones may be left out.
+fn draw_waits(
+    rng: &mut SplitMix64,
+    total: u64,
+    m: u64,
+    marks: &mut Vec<u64>,
+    mut wait: impl FnMut(u64),
+) {
+    // The purchases between the first and the last one fall on m - 1 of these places. The empty places are drawn
+    // instead when they are fewer.
+    let places = total - 1;
+    let few = (m - 1).min(total - m) as usize;
+    marks.clear();
+    while marks.len() < few {
+        for _ in marks.len()..few {
+            marks.push(1 + rng.next_below(places));
+        }
+        marks.sort_unstable();
+        marks.dedup();
+    }
+    let mut last = 0;
+    if m - 1 <= total - m {
+        for &purchase in marks.iter() {
+            wait(purchase - last);
+            last = purchase;
+        }
+        wait(total - last);
+    } else {
+        // A wait is one more than the empty places in a row before its purchase.
+        let mut length = 1;
+        for &empty in marks.iter() {
+            if empty == last + 1 {
+                length += 1;
+            } else {
+                wait(length);
+                length = 2;
+            }
+            last = empty;
+        }
+        wait(length);
+    }
+}
+
 /// Assesses calibration-window repeat-purchase adequacy and inter-purchase timing regularity from
 /// raw transactions using the exact aggregation, negative-amount, and zero-tenure policies of
 /// [`prepare_cbs`].
@@ -1522,16 +1712,68 @@ pub struct TimingRegularityDiagnostic {
 ///
 /// The guidance is `InsufficientData` below 20 repeat purchases or below 10 repeat customers.
 /// Otherwise, when at least 5 customers have two positive gaps, [`TimingModelGuidance`] uses
-/// the binary64 value of `1.0 / k.sqrt()` for the returned `k`. Values below 0.85 give
-/// `RegularTiming` and values above 1.25 give `ClumpedTiming`. Equal positive gaps within each
-/// such customer give `RegularTiming` and no `k`. In every other case it is `PoissonCompatible`.
+/// the binary64 value of `1.0 / k.sqrt()` for the returned `k`. Values below 0.85 can give
+/// `RegularTiming` and values above 1.25 can give `ClumpedTiming`. Equal positive gaps within each
+/// such customer can give `RegularTiming` and have no `k`. Each also needs the test below. In every other
+/// case it is `PoissonCompatible`. A value within 1e-12 of a cutoff counts as on it, and on a cutoff no pattern is
+/// named.
+///
+/// The order of the rows and the names of the customers have no part in the answer.
+///
+/// # When random timing is excluded
+///
+/// A pattern is named only when purchases at random moments would give gaps as regular, or as clumped, in at
+/// most 2.5% of samples in each direction, 5% together. The test uses the sum of the logarithms of the gaps
+/// (Moran 1951). Given how many gaps a customer has and how many days they span, purchases at random moments
+/// make every division of those days equally likely, whatever the customer's rate is.
+///
+/// The function draws samples of such divisions and counts those that are as far out as the data, equal ones included
+/// (Dwass 1957). It names a pattern when at most 174 of 9,999 are. A draw places the purchases between the first and the
+/// last one of each customer, or the days without a purchase when they are fewer. With more than 5,000 of them the
+/// function draws 599 samples, and none may be as far out. When random timing goes as far as the data in more than 2.5%
+/// of samples, the draws let a pattern pass with a chance below one in a million, in both cases. No normal approximation
+/// is used, so this also holds for few customers and for gaps of a few days, where the sum has few values.
+///
+/// The random numbers start from a fixed seed: the same purchases give the same answer every time. A clear pattern takes
+/// all the draws, and the time grows with the number of repeat purchases.
+///
+/// The divisions are counted in whole days, so the rounding of times to days does not look like regular
+/// timing. With an aggregation window of more than a day they are counted in whole windows, because no other purchase
+/// can count within the window of the one before it. The coefficient of variation still uses the gaps in days. With
+/// short gaps, or with a window of a week, it is often below 0.85 for random timing.
+///
+/// Of 10,000 simulated samples each, this many got a pattern. The last column is the share in which the coefficient
+/// of variation alone was beyond a cutoff:
+///
+/// | Customers and gaps of each | Timing | Regular | Clumped | Estimate alone |
+/// |---|---|---|---|---|
+/// | 10, two gaps, mean 100 days | Random | 1.9% | 1.7% | 38% |
+/// | 10, two gaps, mean 7 days | Random | 1.8% | 1.1% | 55% |
+/// | 20, four gaps, mean 30 days, weekly windows | Random | 1.6% | 0.0% | 50% |
+/// | 200, eight weeks, mean 10 days, weekly windows | Random | 1.7% | 0.0% | 100% |
+/// | 10, two gaps, mean 30 days | Erlang 2 | 20.6% | 0.0% | 83% |
+/// | 10, two gaps, mean 30 days | Erlang 3 | 54.2% | 0.0% | 98% |
+/// | 50, two gaps, mean 30 days | Erlang 2 | 91.2% | 0.0% | 98% |
+/// | 20, three gaps, mean 30 days | Erlang 3 | 99.9% | 0.0% | 100% |
+/// | 20, three gaps, mean 30 days | Clumped | 0.0% | 80.4% | 80% |
+///
+/// In the clumped samples, seven of ten gaps are short, a fifth of the mean gap on average.
+///
+/// An answer of `PoissonCompatible` on few customers is therefore no evidence for random timing.
+///
+/// Purchases on every single day, or in every window, are no evidence for regular timing: very many purchases at
+/// random moments look the same. The test knows random timing only. Shops that close on one day of the week, paydays or
+/// seasons are patterns to it.
+///
+/// Typed amounts are added as they are typed, so 0.40 less 0.10 is 0.30. Calculated amounts are added
+/// [as stored](crate#numbers-as-stored). Round them to cents first: a purchase
+/// and its return that differ in the last digit can leave a tiny purchase.
 ///
 /// # Errors
 ///
 /// Returns the same validation errors as [`prepare_cbs`] if `config` or `transactions` are
 /// invalid, or [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if a gap converted to
-/// the configured time unit, the sum of those gaps, or a gap moment exceeds the finite binary64
-/// range.
+/// the configured time unit or the sum of those gaps exceeds the finite binary64 range.
 pub fn assess_cbs_regularity(
     transactions: &[Transaction],
     config: &CbsConfig,
@@ -1545,29 +1787,37 @@ pub fn assess_cbs_regularity(
             cal_txns.push(txn);
         }
     }
-    cal_txns.sort_by(|a, b| {
-        a.customer_id
-            .cmp(&b.customer_id)
-            .then_with(|| a.day.cmp(&b.day))
+    // Customers stand in the order of what they bought, and purchases of one day in the order of their amounts. From here
+    // on nothing can depend on the names or on the order of the rows, a refusal included.
+    let by_purchase =
+        |a: &Transaction, b: &Transaction| (a.day.cmp(&b.day)).then(a.amount.total_cmp(&b.amount));
+    cal_txns.sort_unstable_by(|a, b| {
+        (a.customer_id.cmp(&b.customer_id)).then_with(|| by_purchase(a, b))
+    });
+    let mut customers: Vec<_> = cal_txns
+        .chunk_by(|a, b| a.customer_id == b.customer_id)
+        .collect();
+    customers.sort_unstable_by(|a, b| {
+        let differs = a.iter().zip(*b).map(|(a, b)| by_purchase(a, b));
+        (differs.into_iter().find(|order| order.is_ne())).unwrap_or(a.len().cmp(&b.len()))
     });
 
     let mut n_customers: usize = 0;
     let mut n_repeat_customers: usize = 0;
     let mut total_repeat_purchases: u64 = 0;
     let mut pooled_gaps: Vec<f64> = Vec::new();
-    let mut gap_sum_in_periods = NeumaierSum::default();
-    let mut within_cvs: Vec<(f64, usize)> = Vec::new();
+    let mut pooled_days: u128 = 0;
+    let mut gap_sum_in_periods = ExactSum::new();
+    let mut n_multi_gap_customers: usize = 0;
+    let (mut cv_sum, mut squared_cv_sum) = (ExactSum::new(), ExactSum::new());
+    // Customers by their number of positive gaps.
+    let mut by_gaps = BTreeMap::<usize, usize>::new();
+    let mut waits = RandomDays::default();
     let mut zero_gaps: u64 = 0;
 
-    let mut i = 0;
-    while i < cal_txns.len() {
-        let cid = cal_txns[i].customer_id;
-        let start = i;
-        while i < cal_txns.len() && cal_txns[i].customer_id == cid {
-            i += 1;
-        }
+    for rows in customers {
         let agg = aggregate_customer_window(
-            &cal_txns[start..i],
+            rows,
             config.aggregation_window_days,
             config.negative_amount_policy,
         )?;
@@ -1588,6 +1838,7 @@ pub fn assess_cbs_regularity(
             n_repeat_customers += 1;
             total_repeat_purchases = total_repeat_purchases.saturating_add((m - 1) as u64);
             let mut cust_gaps = Vec::with_capacity(m - 1);
+            let mut cust_waits = Vec::with_capacity(m - 1);
             for w in agg.valid_buckets.windows(2) {
                 // Keep the range checks on each converted gap and their sum. Use only days
                 // for the moments so that conversion rounding cannot affect the guidance.
@@ -1596,68 +1847,57 @@ pub fn assess_cbs_regularity(
                     w[1].min_day,
                     config.period_days,
                 )?);
-                let gap = w[1].min_day.abs_diff(w[0].min_day) as f64;
-                pooled_gaps.push(gap);
+                let gap = w[1].min_day.abs_diff(w[0].min_day);
+                pooled_gaps.push(gap as f64);
+                pooled_days += u128::from(gap);
                 // A zero gap is two purchases on one day, kept apart by a zero aggregation
                 // window. It is no observation of the time between purchases.
-                if gap > 0.0 {
+                if gap > 0 {
                     cust_gaps.push(gap);
+                    cust_waits.push(windows_between(
+                        w[0].min_day,
+                        w[1].min_day,
+                        config.aggregation_window_days,
+                    ));
                 } else {
                     zero_gaps = zero_gaps.saturating_add(1);
                 }
             }
             if cust_gaps.len() >= 2 {
-                let cv = if cust_gaps.iter().all(|&g| g == cust_gaps[0]) {
-                    0.0
-                } else {
-                    // Positive day gaps for one customer sum to at most the span of i64 dates.
-                    let c_mean = cust_gaps.iter().sum::<f64>() / (cust_gaps.len() as f64);
-                    let scaled_var = cust_gaps
-                        .iter()
-                        .map(|&g| {
-                            let d = (g - c_mean) / c_mean;
-                            d * d
-                        })
-                        .sum::<f64>()
-                        / ((cust_gaps.len() - 1) as f64);
-                    let cv = scaled_var.sqrt();
-                    if !scaled_var.is_finite() || !cv.is_finite() {
-                        return Err(Error::out_of_range(
-                            "clv_prep: within-customer gap CV overflowed binary64 range",
-                        ));
-                    }
-                    cv
-                };
-                within_cvs.push((cv, cust_gaps.len()));
+                n_multi_gap_customers += 1;
+                *by_gaps.entry(cust_gaps.len()).or_default() += 1;
+                // With `m` gaps of `S` days together, the squared CV is the sum of `((m g - S) / S)^2 / (m - 1)`. The
+                // whole number `m g - S` is exact, and below 2^127, so nothing cancels and equal gaps give zero.
+                let m = cust_gaps.len();
+                let span: i128 = cust_gaps.iter().map(|&g| i128::from(g)).sum();
+                let mut squares = ExactSum::new();
+                for &g in &cust_gaps {
+                    let d = (m as i128 * i128::from(g) - span) as f64 / span as f64;
+                    squares.add(d * d);
+                }
+                let squared_cv = squares.mean(m - 1, GAP_MOMENT_OVERFLOWED)?;
+                cv_sum.add(squared_cv.sqrt());
+                squared_cv_sum.add(squared_cv);
+                waits.add(&cust_waits);
             }
         }
     }
 
-    gap_sum_in_periods.total()?;
+    gap_sum_in_periods.sum(GAP_SUM_OVERFLOWED)?;
     let pooled_mean_days = if pooled_gaps.is_empty() {
         None
     } else if pooled_gaps.iter().all(|&g| g == pooled_gaps[0]) {
         Some(pooled_gaps[0])
     } else {
-        let mut s = NeumaierSum::default();
-        for &g in &pooled_gaps {
-            s.add(g);
-        }
-        let mean = s.total()? / (pooled_gaps.len() as f64);
-        mean.is_finite().then_some(mean)
+        Some(pooled_days as f64 / pooled_gaps.len() as f64)
     };
     let pooled_std_days = match (pooled_mean_days, pooled_gaps.len()) {
         (Some(mean), n) if n >= 2 => {
-            let var = pooled_gaps
-                .iter()
-                .map(|&g| {
-                    let d = g - mean;
-                    d * d
-                })
-                .sum::<f64>()
-                / ((n - 1) as f64);
-            let sd = var.sqrt();
-            sd.is_finite().then_some(sd)
+            let mut squares = ExactSum::new();
+            for &g in &pooled_gaps {
+                squares.add((g - mean) * (g - mean));
+            }
+            Some(squares.mean(n - 1, GAP_MOMENT_OVERFLOWED)?.sqrt())
         }
         _ => None,
     };
@@ -1669,64 +1909,45 @@ pub fn assess_cbs_regularity(
         _ => None,
     };
 
-    let n_multi_gap_customers = within_cvs.len();
-    let within_customer_cv_mean = if within_cvs.is_empty() {
+    let within_customer_cv_mean = (n_multi_gap_customers > 0)
+        .then(|| cv_sum.mean(n_multi_gap_customers, GAP_MOMENT_OVERFLOWED))
+        .transpose()?;
+    // The squared CVs are zero only when the gaps of each customer are equal.
+    let implied_erlang_k = if n_multi_gap_customers == 0 || squared_cv_sum.is_exact_zero() {
         None
     } else {
-        let m = within_cvs.iter().map(|&(cv, _)| cv).sum::<f64>() / (within_cvs.len() as f64);
-        m.is_finite().then_some(m)
-    };
-    let implied_erlang_k = if within_cvs.is_empty() {
-        None
-    } else {
-        let n_f = within_cvs.len() as f64;
-        let target_cv2 = within_cvs.iter().map(|&(cv, _)| cv * cv).sum::<f64>() / n_f;
-        if target_cv2 <= 0.0 || !target_cv2.is_finite() {
-            None
-        } else {
-            let mom_val = |k: f64| -> f64 {
-                within_cvs
-                    .iter()
-                    .map(|&(_, mi)| 1.0 / (k + 1.0 / (mi as f64)))
-                    .sum::<f64>()
-                    / n_f
-            };
-            // mom_val(0) = mean(m_i) > target_cv2 strictly when gaps are positive and non-identical.
-            let val0 = mom_val(0.0);
-            if target_cv2 >= val0 {
-                None
+        // The mean of `1 / (k + 1 / m)` over the customers. It falls as `k` rises, and as computed
+        // it never rises.
+        let expected = |k: f64| {
+            let mut sum = ExactSum::new();
+            for (&m, &customers) in &by_gaps {
+                sum.add(customers as f64 / (k + 1.0 / m as f64));
+            }
+            sum.mean(n_multi_gap_customers, GAP_MOMENT_OVERFLOWED)
+        };
+        // Unequal gaps have a squared CV below their number, so on paper this mean is below the one for `k = 0`. With one
+        // gap that is 2^53 times the others it can round to the same number.
+        let observed = squared_cv_sum
+            .mean(n_multi_gap_customers, GAP_MOMENT_OVERFLOWED)?
+            .min(expected(0.0)?.next_down());
+        let mut lo = 0.0_f64;
+        let mut hi = (1.0 / observed).max(1.0);
+        while expected(hi)? > observed {
+            lo = hi;
+            hi *= 2.0;
+        }
+        for _ in 0..80 {
+            let mid = 0.5 * (lo + hi);
+            if mid == lo || mid == hi {
+                break;
+            }
+            if expected(mid)? > observed {
+                lo = mid;
             } else {
-                let mut lo = 0.0_f64;
-                let mut hi = (1.0 / target_cv2).max(1.0);
-                for _ in 0..80 {
-                    if mom_val(hi) <= target_cv2 {
-                        break;
-                    }
-                    lo = hi;
-                    hi *= 2.0;
-                    if !hi.is_finite() {
-                        break;
-                    }
-                }
-                if hi.is_finite() {
-                    for _ in 0..80 {
-                        let mid = 0.5 * (lo + hi);
-                        if mid == lo || mid == hi {
-                            break;
-                        }
-                        if mom_val(mid) > target_cv2 {
-                            lo = mid;
-                        } else {
-                            hi = mid;
-                        }
-                    }
-                    let k = 0.5 * (lo + hi);
-                    (k > 0.0 && k.is_finite()).then_some(k)
-                } else {
-                    None
-                }
+                hi = mid;
             }
         }
+        Some(0.5 * (lo + hi))
     };
 
     let mut warnings = Vec::new();
@@ -1754,17 +1975,18 @@ pub fn assess_cbs_regularity(
     let guidance = if total_repeat_purchases < 20 || n_repeat_customers < 10 {
         TimingModelGuidance::InsufficientData
     } else if n_multi_gap_customers >= 5 {
-        if within_customer_cv_mean == Some(0.0) && implied_erlang_k.is_none() {
+        let equal_gaps = within_customer_cv_mean == Some(0.0) && implied_erlang_k.is_none();
+        let eff_cv = implied_erlang_k.map(|k| 1.0 / k.sqrt());
+        // A squared CV carries at most 5 epsilons of itself, the two means 5 more, and nothing cancels in them. Near the
+        // cutoffs `k` is at least 0.64 and there are two gaps or more, so `k` changes by less than 1.8 times as much and
+        // its root by half of that. With the end of the search, the root and the division it stays below 20 epsilons,
+        // 5e-15, and what is on a cutoff on paper lies well within this room.
+        const ROOM: f64 = 1e-12;
+        if (equal_gaps || eff_cv.is_some_and(|cv| cv < 0.85 - ROOM)) && waits.exclude_random(false)
+        {
             TimingModelGuidance::RegularTiming
-        } else if let Some(k) = implied_erlang_k {
-            let eff_cv = 1.0 / k.sqrt();
-            if eff_cv < 0.85 {
-                TimingModelGuidance::RegularTiming
-            } else if eff_cv > 1.25 {
-                TimingModelGuidance::ClumpedTiming
-            } else {
-                TimingModelGuidance::PoissonCompatible
-            }
+        } else if eff_cv.is_some_and(|cv| cv > 1.25 + ROOM) && waits.exclude_random(true) {
+            TimingModelGuidance::ClumpedTiming
         } else {
             TimingModelGuidance::PoissonCompatible
         }
@@ -2040,6 +2262,10 @@ impl BgBbResult {
 /// binary purchase event (with their amounts summed into that opportunity's spend). Every returned
 /// summary with `n >= 1` satisfies `0 <= x <= t_x <= n` and `x == 0` if and only if `t_x == 0`.
 ///
+/// Typed amounts are added as they are typed, so 0.40 less 0.10 is 0.30. Calculated amounts are added
+/// [as stored](crate#numbers-as-stored). Round them to cents first: a purchase
+/// and its return that differ in the last digit can leave a tiny purchase.
+///
 /// # Errors
 ///
 /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `config` is invalid,
@@ -2087,36 +2313,33 @@ pub fn prepare_bgbb_summaries(
             i += 1;
         }
         let slice = &in_window[start..i];
+        let amounts: Vec<f64> = slice.iter().map(|t| t.amount).collect();
 
         // Group contiguous transactions that map to the same opportunity index.
         let mut valid_opps: Vec<(usize, f64)> = Vec::new();
+        let mut first_end = 0;
         let mut idx = 0;
         while idx < slice.len() {
             let opp_rel = active_bounds.partition_point(|&b| b <= slice[idx].day) - 1;
             let opp_idx = config.first_opportunity + opp_rel;
-            let mut opp_sum = NeumaierSum::default();
-            let mut had_negative = false;
-            let mut margin = 0.0_f64;
+            let opp_start = idx;
             while idx < slice.len() {
                 let next_rel = active_bounds.partition_point(|&b| b <= slice[idx].day) - 1;
                 if config.first_opportunity + next_rel != opp_idx {
                     break;
                 }
-                let amt = slice[idx].amount;
-                opp_sum.add(amt);
-                if amt < 0.0 {
-                    had_negative = true;
-                }
-                margin += amt.abs() * f64::EPSILON;
                 idx += 1;
             }
-            let net = opp_sum.total()?;
+            let net = spend(&amounts[opp_start..idx], 1)?;
             let is_cancelled = config.negative_amount_policy
                 == NegativeAmountPolicy::NetWithinBucket
-                && nets_to_cancellation(net, had_negative, margin);
+                && nets_to_cancellation(net, &slice[opp_start..idx]);
             if is_cancelled {
                 cancelled_opportunities_excluded += 1;
             } else {
+                if valid_opps.is_empty() {
+                    first_end = idx;
+                }
                 valid_opps.push((opp_idx, net));
             }
         }
@@ -2148,15 +2371,11 @@ pub fn prepare_bgbb_summaries(
         let monetary_mean = if x == 0 {
             None
         } else {
-            let mut repeat_sum = NeumaierSum::default();
-            for &(_, net) in &valid_opps[1..] {
-                repeat_sum.add(net);
-            }
-            let mean = repeat_sum.total()? / f64::from(x);
-            if !mean.is_finite() {
-                return Err(SPEND_OVERFLOW);
-            }
-            Some(if mean == 0.0 { 0.0 } else { mean })
+            let repeat: Vec<f64> = valid_opps[1..].iter().map(|&(_, net)| net).collect();
+            let mean = spend(&repeat, x)?;
+            let nothing = config.negative_amount_policy == NegativeAmountPolicy::KeepSigned
+                && cancel_on_paper(&slice[first_end..])?;
+            Some(if nothing { 0.0 } else { mean })
         };
 
         customers.push(BgBbSummary {
@@ -2181,7 +2400,7 @@ pub fn prepare_bgbb_summaries(
 // Part 4: Subscription Cohort Survivor Table Builder for sBG
 // ============================================================================
 
-/// A contractual subscription record with an inclusive start day and optional end day.
+/// A contractual subscription record: the first day with service and, if it ended, the first day without.
 ///
 /// `end_day == None` indicates a right-censored subscription that is still active as of the
 /// observation cutoff. Any `end_day > Some(observation_end)` is likewise treated as right-censored
@@ -2191,12 +2410,17 @@ pub fn prepare_bgbb_summaries(
 pub struct Subscription {
     /// Day the subscription began (inclusive).
     pub start_day: i64,
-    /// Day the subscription ended, or `None` if active (right-censored).
+    /// First day without service, or `None` if active (right-censored). If your system stores the last day with
+    /// service, add one. For contracts of whole periods longer than a day both days give the same survivor table.
     pub end_day: Option<i64>,
 }
 
 impl Subscription {
     /// Constructs and validates a [`Subscription`].
+    ///
+    /// `end_day` is the first day without service. If your system stores the last day with service, add one. For
+    /// contracts of whole periods longer than a day both days give the same survivor table, so that a mistake
+    /// there costs nothing.
     ///
     /// # Errors
     ///
@@ -2208,7 +2432,8 @@ impl Subscription {
         Ok(sub)
     }
 
-    /// Constructs and validates a [`Subscription`] from Gregorian [`CivilDate`] values.
+    /// Constructs and validates a [`Subscription`] from Gregorian [`CivilDate`] values. `end` is the first day
+    /// without service, as in [`Subscription::new`].
     ///
     /// # Errors
     ///
@@ -2227,8 +2452,8 @@ impl Subscription {
     ///
     /// # Errors
     ///
-    /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if
-    /// `end_day < Some(start_day)`.
+    /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if an end day is given
+    /// and lies before `start_day`.
     pub fn validate(&self) -> Result<(), Error> {
         if let Some(end) = self.end_day
             && end < self.start_day
@@ -2253,8 +2478,8 @@ pub enum CohortGrouping {
     CalendarYear,
 }
 
-/// Prepared survivor table for one subscription cohort, ready for [`crate::sbg::fit`] and
-/// [`crate::sbg::fit_mean_polarization`].
+/// Prepared survivor table for one subscription cohort, in the format of [`crate::sbg::fit`] and
+/// [`crate::sbg::fit_mean_polarization`]. Both need at least two renewal opportunities.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct SbgCohort {
@@ -2266,7 +2491,7 @@ pub struct SbgCohort {
     /// Latest subscription `start_day` among included cohort members.
     pub latest_start_day: i64,
     /// Monotonically non-increasing survivor counts `[N_0, N_1, ..., N_T]` where `N_k` is the
-    /// number of cohort subscribers surviving past period `k`. Every member is observed for at
+    /// number of cohort subscribers who renewed at least `k` times. Every member is observed for at
     /// least `T` full periods as of `observation_end`.
     pub survivors: Vec<u64>,
     /// Number of input subscriptions excluded because `start_day > observation_end`.
@@ -2279,7 +2504,7 @@ impl SbgCohort {
         self.survivors.first().copied().unwrap_or(0)
     }
 
-    /// Number of observed renewal periods `T` (`survivors.len() - 1`).
+    /// Number of observed renewal periods `T` (`survivors.len() - 1`, or 0 for an empty table).
     pub fn observed_periods(&self) -> usize {
         self.survivors.len().saturating_sub(1)
     }
@@ -2356,41 +2581,47 @@ pub struct SbgCohortMatrix {
     pub post_observation_excluded: usize,
 }
 
-/// Number of completed renewal periods for a nonnegative day duration, capped at `cap`.
+/// The number of renewal days up to `duration_days` after the start, and whether the last of them is that day.
 ///
-/// A whole-number period of at most `2^53` days is divided in exact integer arithmetic. Otherwise
-/// the count is the floor
-/// of the binary64 quotient `duration_days / period_days`, rounded to nearest. A period given as
-/// `365.0 / 12.0` is stored slightly above 365/12, and the rounded quotient still counts twelve
-/// periods in 365 days. The price of that rule is that a period which ends within the rounding
-/// error of the division after the last day (about one part in `10^16`) counts as completed.
-/// A duration above `2^53` days is rounded to binary64 before the division, and the count can
-/// then be one period too low, or include a period that ends up to about two parts in `10^16`
-/// late.
-fn completed_periods_capped(duration_days: i128, period_days: f64, cap: usize) -> usize {
-    if duration_days <= 0 || cap == 0 {
-        return 0;
-    }
-    if period_days.fract() == 0.0 && period_days <= EXACT_INT_F64_LIMIT {
-        let p = period_days as i128;
-        let q = duration_days / p;
-        return if q >= cap as i128 { cap } else { q as usize };
-    }
-    let ratio = (duration_days as f64) / period_days;
-    if !ratio.is_finite() {
-        // Both numerator and denominator are strictly positive, so overflow unambiguously exceeds `cap`.
-        return cap;
-    }
-    let floored = ratio.floor();
-    if floored >= cap as f64 {
-        cap
-    } else if floored <= 0.0 {
-        0
+/// The day counts as a renewal day when the rounded quotient is a whole number, or when the last digit with which
+/// `period_days` is stored explains the distance. Thus 21 days are 30 periods of 0.7 days and 33 days are 30 of 1.1,
+/// though `binary64` gives 30.000000000000004 and 29.999999999999996.
+fn renewal_days(duration_days: i128, period_days: f64) -> (f64, bool) {
+    let days = duration_days as f64;
+    let ratio = days / period_days;
+    let nearest = ratio.round();
+    let on_paper = nearest >= 1.0
+        && (nearest.mul_add(-period_days, days)).abs() <= nearest * storage_rounding(period_days);
+    if nearest == ratio || on_paper {
+        (nearest, true)
     } else {
-        floored as usize
+        (ratio.floor(), false)
     }
 }
 
+/// How often a member renewed whose first day without service comes `duration_days` after the start, at most `cap`.
+///
+/// Renewal `k` counts when service went on after its day, `duration_days > k * period_days`. An end that is on a
+/// renewal day on paper is no renewal.
+fn renewals_capped(duration_days: i128, period_days: f64, cap: usize) -> usize {
+    if duration_days <= 0 {
+        return 0;
+    }
+    if period_days.fract() == 0.0 && period_days <= EXACT_INT_F64_LIMIT {
+        let renewals = (duration_days - 1) / period_days as i128;
+        return usize::try_from(renewals).map_or(cap, |r| r.min(cap));
+    }
+    let (count, is_last_day) = renewal_days(duration_days, period_days);
+    // An infinite quotient saturates and meets the cap.
+    (count - f64::from(u8::from(is_last_day))).min(cap as f64) as usize
+}
+
+/// Number of completed renewal periods for a nonnegative day duration.
+///
+/// A whole-number period of at most `2^53` days is divided in exact integer arithmetic. Otherwise the count follows
+/// [`renewal_days`], so that a period given as `365.0 / 12.0`, stored slightly above 365/12, completes twelve times in
+/// 365 days. A duration above `2^53` days is rounded to binary64 before the division, and the count can then be one
+/// period too low or too high.
 fn completed_periods_checked(duration_days: i128, period_days: f64) -> Result<usize, Error> {
     if duration_days <= 0 {
         return Ok(0);
@@ -2403,15 +2634,14 @@ fn completed_periods_checked(duration_days: i128, period_days: f64) -> Result<us
         }
         return Ok(q as usize);
     }
-    let ratio = (duration_days as f64) / period_days;
-    if !ratio.is_finite() {
+    if !((duration_days as f64) / period_days).is_finite() {
         return Err(DURATION_OVERFLOW);
     }
-    let floored = ratio.floor();
-    if floored > MAX_COHORT_PERIODS as f64 {
+    let (count, _) = renewal_days(duration_days, period_days);
+    if count > MAX_COHORT_PERIODS as f64 {
         return Err(COHORT_PERIODS_EXCEED_LIMIT);
     }
-    Ok(if floored <= 0.0 { 0 } else { floored as usize })
+    Ok(count as usize)
 }
 
 fn build_sbg_cohort_from_active(
@@ -2440,7 +2670,7 @@ fn build_sbg_cohort_from_active(
     let min_obs_duration = (observation_end as i128) - (latest_start as i128);
     let t_common = completed_periods_checked(min_obs_duration, period_days)?;
 
-    // Count how many subscriptions last at least `k` completed periods using a difference array.
+    // Count how many subscriptions renewed at least `k` times using a difference array.
     // `exits_at[k]` stores the count of subscriptions whose last survived period is `k` (so they
     // drop out before period `k + 1`).
     let mut exits_after = vec![0u64; t_common + 1];
@@ -2448,7 +2678,7 @@ fn build_sbg_cohort_from_active(
         let survived_k = match sub.end_day {
             Some(end) if end <= observation_end => {
                 let dur = (end as i128) - (sub.start_day as i128);
-                completed_periods_capped(dur, period_days, t_common)
+                renewals_capped(dur, period_days, t_common)
             }
             // Active or ended after observation_end: right-censored alive across all T_common.
             _ => t_common,
@@ -2473,7 +2703,7 @@ fn build_sbg_cohort_from_active(
 }
 
 /// Converts subscription records into an exact monotonically non-increasing cohort survivor table
-/// `[N_0, N_1, ..., N_T]` ready for [`crate::sbg::fit`] and
+/// `[N_0, N_1, ..., N_T]` in the format of [`crate::sbg::fit`] and
 /// [`crate::sbg::fit_mean_polarization`].
 ///
 /// Subscriptions with `start_day > observation_end` are excluded and counted in
@@ -2482,11 +2712,18 @@ fn build_sbg_cohort_from_active(
 /// integer number of full `period_days` intervals observed for every included member
 /// (`floor((observation_end - max(start_day)) / period_days)`), preventing right-censoring bias.
 /// A whole-number `period_days` of at most `2^53` days is divided in exact integer arithmetic.
-/// Otherwise the quotient is
-/// the binary64 quotient, rounded to nearest, so that a period given as `365.0 / 12.0` (stored
-/// slightly above 365/12) completes twelve times in 365 days. A period that ends within the
-/// rounding error of that division after the observation day, about one part in `10^16`, therefore
-/// counts as completed. The same rule counts the periods each member survived.
+/// Otherwise a period that ends on the observation day on paper is complete, whichever way the
+/// quotient is rounded: `365.0 / 12.0` completes twelve times in 365 days, and 1.1 thirty times in 33.
+///
+/// Every included member counts in `N_0`. For `k` of 1 or more, a member counts in `N_k` when service went on after the
+/// `k`-th renewal day, `end_day > start_day + k * period_days`,
+/// where `end_day` is the [first day without service](Subscription::end_day). A contract of 30 days that starts on day
+/// 0 and is not renewed ends on day 30 and is in `N_0` only. An end that is on a renewal day on paper counts as
+/// on it.
+///
+/// Calendar months do not fit an average month: a contract for January lasts 31 days, more than `365.0 / 12.0`, and
+/// would count as renewed. For contracts by the calendar month, count the renewals yourself and pass the table to
+/// [`crate::sbg::fit`].
 ///
 /// # Errors
 ///
@@ -2546,8 +2783,8 @@ fn cohort_anchor_day(start_day: i64, grouping: CohortGrouping) -> Result<i64, Er
     }
 }
 
-/// Groups subscriptions by start window ([`CohortGrouping`]) and builds an exact upper-triangular
-/// multi-cohort survivor matrix.
+/// Groups subscriptions by start window ([`CohortGrouping`]) and builds one exact survivor vector
+/// for each.
 ///
 /// Each cohort's survivor vector `[N_0, ..., N_{T_c}]` is constructed with the exact same rule as
 /// [`prepare_sbg_cohort`], sorted chronologically ascending by `cohort_start_day`.
@@ -2627,7 +2864,7 @@ pub struct RfmConfig {
     /// Optional inclusive start day of the RFM lookback window (`day < window_start` excluded).
     pub window_start: Option<i64>,
     /// Bucket width in days for collapsing repeat orders (`1` = same-day deduplication,
-    /// `0` = raw event level).
+    /// `0` = raw event level). The order of the rows has no part in the answer, also with `0`.
     pub aggregation_window_days: i64,
     /// Policy for negative transaction amounts (refunds and credit notes).
     pub negative_amount_policy: NegativeAmountPolicy,
@@ -2768,6 +3005,9 @@ impl RfmInputs {
     /// Computes RFM quantile scores directly via [`crate::rfm::scores`], preserving the ascending
     /// `customer_id` row order of `self.customers`.
     ///
+    /// Values are ranked [as stored](crate#numbers-as-stored). Round calculated amounts to cents before they
+    /// are prepared.
+    ///
     /// # Errors
     ///
     /// Propagates any error from [`crate::rfm::scores`] (for example, `groups == 0`).
@@ -2787,6 +3027,10 @@ impl RfmInputs {
 /// `recency_days` is measured as `as_of_day - last_purchase_day` (where `last_purchase_day` is
 /// the latest transaction day in the customer's final non-cancelled bucket), so smaller values
 /// indicate more recent activity and receive better recency ranks in [`crate::rfm::scores`].
+///
+/// Typed amounts are added as they are typed, so 0.40 less 0.10 is 0.30. Calculated amounts are added
+/// [as stored](crate#numbers-as-stored). Round them to cents first: a purchase
+/// and its return that differ in the last digit can leave a tiny purchase.
 ///
 /// # Errors
 ///
@@ -2847,11 +3091,8 @@ pub fn prepare_rfm_inputs(
         let monetary = match config.monetary_aggregation {
             RfmMonetaryAggregation::Sum => agg.total_spend,
             RfmMonetaryAggregation::Mean => {
-                let m = agg.total_spend / f64::from(frequency);
-                if !m.is_finite() {
-                    return Err(SPEND_OVERFLOW);
-                }
-                if m == 0.0 { 0.0 } else { m }
+                let amounts: Vec<f64> = in_window[start..i].iter().map(|t| t.amount).collect();
+                spend(&amounts, frequency)?
             }
         };
 
@@ -2970,5 +3211,85 @@ mod tests {
         assert_eq!(c.initial_spend, 50.0);
         assert_eq!(c.total_spend, 50.0);
         assert_eq!(c.monetary_mean, None);
+    }
+}
+
+#[cfg(kani)]
+mod timestamp_proofs {
+    use super::*;
+
+    #[kani::proof]
+    fn midnight_fits_exactly_when_representable() {
+        let day: i64 = kani::any();
+        let seconds = i128::from(day) * 86_400;
+        match epoch_day_to_unix_seconds(day) {
+            Ok(value) => {
+                assert_eq!(i128::from(value), seconds);
+            }
+            Err(_) => {
+                assert!(seconds < i128::from(i64::MIN) || seconds > i128::from(i64::MAX));
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod random_days_tests {
+    use super::*;
+
+    /// Every way to write `total` as `m` whole numbers.
+    fn ways(total: u64, m: usize) -> Vec<Vec<u64>> {
+        if m == 1 {
+            return vec![vec![total]];
+        }
+        (1..=total - m as u64 + 1)
+            .flat_map(|first| {
+                ways(total - first, m - 1).into_iter().map(move |mut rest| {
+                    rest.push(first);
+                    rest
+                })
+            })
+            .collect()
+    }
+
+    /// Few purchases or few empty places are drawn, whichever are fewer. Every way must be as likely as any other.
+    #[test]
+    fn draws_reach_every_way_equally_often() {
+        for (total, m) in [
+            (2, 2),
+            (3, 2),
+            (9, 2),
+            (9, 4),
+            (8, 5),
+            (9, 7),
+            (6, 6),
+            (7, 6),
+        ] {
+            let expected = ways(total, m).len();
+            let mut counts = BTreeMap::new();
+            let (mut rng, mut marks) = (SplitMix64::new(3), Vec::new());
+            let draws = 2_000 * expected;
+            for _ in 0..draws {
+                let mut way = Vec::new();
+                draw_waits(&mut rng, total, m as u64, &mut marks, |w| {
+                    if w > 1 {
+                        way.push(w);
+                    }
+                });
+                *counts.entry(way).or_insert(0_usize) += 1;
+            }
+            // Ways that differ only in where the ones stand look the same here.
+            let mut merged = BTreeMap::new();
+            for way in ways(total, m) {
+                let key: Vec<u64> = way.into_iter().rev().filter(|&w| w > 1).collect();
+                *merged.entry(key).or_insert(0_usize) += 1;
+            }
+            assert_eq!(counts.len(), merged.len(), "{total} {m}");
+            for (way, same) in merged {
+                let mean = 2_000.0 * same as f64;
+                let off = (counts[&way] as f64 - mean).abs() / mean.sqrt();
+                assert!(off < 5.0, "{total} {m} {way:?}: {off}");
+            }
+        }
     }
 }

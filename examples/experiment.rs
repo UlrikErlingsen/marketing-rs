@@ -223,16 +223,15 @@ fn main() -> Result<(), marketing::Error> {
             cluster_id: Some(4),
         },
     ];
-    let did_hc2 = difference_in_differences(&did_obs, DidSeMethod::Hc2, 0.95)?;
-    let did_cr1 = difference_in_differences(&did_obs, DidSeMethod::ClusterCr1, 0.95)?;
+    // Each store is seen more than once, so the stores are the clusters. Two in each arm are the fewest that give
+    // an answer, and far too few to trust its p-value.
+    let did = difference_in_differences(&did_obs, DidSeMethod::ClusterCr1, 0.95)?;
     println!(
-        "2x2 DiD geo-test: lift={:+.2} | HC2 SE={:.3} (p={:.4}) | CR1 ({} clusters) SE={:.3} (p={:.4})",
-        did_hc2.estimate,
-        did_hc2.standard_error,
-        did_hc2.p_value,
-        did_cr1.num_clusters.unwrap_or(0),
-        did_cr1.standard_error,
-        did_cr1.p_value
+        "2x2 DiD geo-test: lift={:+.2} | CR1 ({} clusters) SE={:.3} (p={:.4})",
+        did.estimate,
+        did.num_clusters.unwrap_or(0),
+        did.standard_error,
+        did.p_value
     );
 
     // 7. Multiple-hypothesis p-value adjustments across four secondary metrics.

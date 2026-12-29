@@ -775,3 +775,145 @@ fn finite_retention_search_is_stable_in_small_spend_units() {
     assert!((best.spend * 1e16 - ordinary.spend).abs() < 1e-13);
     assert!((best.future_clv * 1e16 - ordinary.future_clv).abs() < 1e-13);
 }
+
+/// Over one period the value of a customer is the margin less the cost, once for each customer who is retained:
+/// `(1 + d) * future_clv = r * (m - cost)`. This gives the cost per retained customer for both timings.
+#[test]
+fn cost_per_retained_customer_accounts_for_the_whole_value() {
+    use RetentionCostTiming::{IncurredBeforeRenewal, IncurredOnRetained};
+    let mut spec = synthetic_case_1_spec();
+    spec.horizon = Horizon::Finite(1);
+    for timing in [IncurredBeforeRenewal, IncurredOnRetained] {
+        spec.retention_cost_timing = timing;
+        for spend in [0.5, 10.0, 40.0, 120.0] {
+            let e = evaluate_prospect_equity(&spec, 30.0, spend).unwrap();
+            let cost = e.average_retention_cost.unwrap();
+            let kept = spec.recurring_margin
+                - (1.0 + spec.discount_rate) * e.future_clv / e.retention_rate;
+            assert_close(cost, kept, 1e-12, "cost per retained customer");
+            assert_close(
+                e.average_cost_ratio.unwrap(),
+                e.average_acquisition_cost.unwrap() / kept,
+                1e-12,
+                "cost ratio",
+            );
+        }
+        let o = optimal_retention_spend(&spec.retention, 90.0, 0.12, spec.horizon, timing).unwrap();
+        let kept = 90.0 - 1.12 * o.future_clv / o.retention_rate;
+        assert_close(
+            o.average_retention_cost.unwrap(),
+            kept,
+            1e-12,
+            "cost at the optimum",
+        );
+    }
+    // Nobody is retained without spend, so there is no cost per retained customer.
+    let nobody = evaluate_prospect_equity(&spec, 30.0, 0.0).unwrap();
+    assert_eq!(nobody.average_retention_cost, None);
+}
+
+/// The right prices are the derivative of the optimum at the corner with all of the budget on retention,
+/// `(1 + prospects * a(0) / customers) * V'(budget / customers)`, from sums of discounted payments with 55 digits. A bound for
+/// both marginal returns over all plans shows that this corner is the optimum.
+#[test]
+fn a_budget_that_belongs_on_retention_leaves_no_crumb_on_acquisition() {
+    use Horizon::{Finite, Infinite};
+    use RetentionCostTiming::{IncurredBeforeRenewal as Before, IncurredOnRetained as Retained};
+    // Customers, budget, recurring margin, retention floor and rate, horizon, timing, price.
+    for (customers, budget, margin, floor, rate, horizon, timing, price) in [
+        (1e6, 1e3, 5e3, 0.5, 0.001, Finite(1), Before, 0.952379047620),
+        (
+            1e6,
+            1e3,
+            5e3,
+            0.5,
+            0.001,
+            Finite(1),
+            Retained,
+            1.428568761906,
+        ),
+        (1e6, 1e3, 1e3, 0.8, 0.003, Infinite, Before, 1.039987375994),
+        (
+            1e6,
+            1e3,
+            1e3,
+            0.8,
+            0.003,
+            Infinite,
+            Retained,
+            1.839986895995,
+        ),
+        (
+            1e6,
+            1e3,
+            1e3,
+            0.8,
+            0.003,
+            Finite(12),
+            Before,
+            0.449166387493,
+        ),
+        (
+            1e7,
+            500.0,
+            1e4,
+            0.7,
+            0.02,
+            Infinite,
+            Retained,
+            340.857188408082,
+        ),
+        (
+            1e7,
+            10.0,
+            1e4,
+            0.8,
+            0.02,
+            Finite(12),
+            Retained,
+            283.330260945,
+        ),
+    ] {
+        let spec = CustomerEquitySpec {
+            acquisition: CeilingCurve::new(0.1, 0.001).unwrap(),
+            retention: CeilingCurve::with_floor(floor, 0.9, rate).unwrap(),
+            initial_margin: 0.0,
+            recurring_margin: margin,
+            discount_rate: 0.05,
+            horizon,
+            retention_cost_timing: timing,
+        };
+        let plan = optimize_constrained_budget(&spec, customers, customers, budget).unwrap();
+        assert_eq!(plan.total_acquisition_spend, 0.0);
+        assert_close(plan.shadow_price, price, 1e-11, "price at the corner");
+        let same =
+            diagnose_allocation_imbalance(&spec, customers, customers, 0.0, budget / customers)
+                .unwrap()
+                .same_budget_allocation;
+        assert_close(same.shadow_price, price, 1e-11, "price of the same budget");
+    }
+}
+
+/// With few existing customers next to the prospects, the price of a plan with both uses is that of the acquisition
+/// side: the retention side multiplies its rounding by the prospects for each customer.
+#[test]
+fn a_plan_with_both_uses_has_the_price_of_a_larger_budget() {
+    let spec = CustomerEquitySpec {
+        acquisition: CeilingCurve::new(0.7, 0.2).unwrap(),
+        retention: CeilingCurve::with_floor(0.05, 0.75, 0.45).unwrap(),
+        initial_margin: 0.0,
+        recurring_margin: 12.0,
+        discount_rate: 0.005,
+        horizon: Horizon::Finite(26),
+        retention_cost_timing: RetentionCostTiming::IncurredBeforeRenewal,
+    };
+    for (existing, budget) in [(95.0, 5e7), (1e5, 5e7), (4e7, 2e8)] {
+        let plan = |b: f64| optimize_constrained_budget(&spec, 4e7, existing, b).unwrap();
+        let now = plan(budget);
+        assert!(now.budget_binding);
+        assert!(now.total_acquisition_spend > 0.0 && now.total_retention_spend > 0.0);
+        let (more, less) = (plan(1.0001 * budget), plan(0.9999 * budget));
+        let gain = (more.total_customer_equity - less.total_customer_equity) / (2e-4 * budget);
+        assert_close(now.shadow_price, gain, 1e-7, "price inside");
+    }
+}

@@ -1,5 +1,897 @@
 # Changelog
 
+## 0.5.0
+
+Version 0.5.0 adds 12 modules, for 52 in all, and new functions in six
+existing modules. It repairs wrong forecasts of `bgnbd_complaints`, answers in
+`panel` and `experiment` that were made of rounding, and lost digits in `panel` and
+`networks`. Most customer models gain an optional
+feature, `parallel`, that fits them on several processor cores.
+
+### Upgrading from 0.4.1
+
+No public item of 0.4.1 was removed, and none changed its signature or
+fields. Rust 1.88, the default features and the runtime dependency are
+unchanged. The serialized fields of existing types are unchanged. Answers and
+refusals that differ are under "Changes to existing answers".
+
+### Changes to existing answers
+
+For the Pareto/NBD common-dropout and common-purchase-rate limits, activity
+now uses the time since the last purchase in the log odds. This avoids
+losing a short interval at very large ages. It can change the last digits
+of activity, expected purchases and discounted purchases even at ordinary
+ages. The conditional mean given activity is unchanged.
+
+The forecasts of `bgnbd_complaints` were wrong for some inputs and are
+repaired: `probability_active` with a horizon, `expected_purchases`,
+`discounted_expected_purchases` and `predict`. The errors below are relative.
+They compare version 0.4.1 with a new answer key, in
+`tests/fixtures/bgnbd_complaints_forecasts` of the repository. Two
+separate calculations of that key agree to 18 digits.
+
+The averages over the complaint share `mu` and over the dropout probability
+after a complaint `q_c` used steps of a fixed width. When customers are much
+alike, these two laws are narrower than the steps. That mattered on long
+horizons, when both shapes of a law were large after the customer's history
+was added. For one customer and a horizon of 1,000 weeks:
+
+| Shapes of `mu` or of `q_c` | Purchases were off by up to | Activity at the horizon by up to |
+|---|---|---|
+| 5 and 100 | 1 in 7 trillion | 1 in 2 trillion |
+| 50 and 500 | 8 in 10 billion | 1.2 in 1 billion |
+| 100 and 1,000 | 5 in 10 million | 8.1 in 10 million |
+| 300 and 1,000 | 4 in 100,000 | 8 in 100,000 |
+| 1,000 and 1,000 | 3 in 10,000 | 7 in 10,000 |
+
+With both laws at 1,000 and 1,000 and a horizon of 200 weeks, activity at the
+horizon was off by about 1.3 in 1,000. A customer with 250 purchases was off by
+about 8 in 10 billion at ordinary shapes. When complaints came far faster than
+purchases, both answers could be wrong altogether: with `s = 20`,
+`beta + T = 1` and a horizon of 100,000, 1e-23 purchases instead of 1e-11.
+
+Other causes repaired in the same functions:
+
+- Purchases lost digits when complaints come much faster than purchases (up
+  to 2.1 in 100,000, for an `alpha + T` of 501 and a `beta + T` of 2) or when
+  `r` is near zero (about 2 in a million at `r = 0.005` and a horizon of 10,000).
+  The second also held for `mbgnbd_expected_purchases`, `mbgnbd_predict` and
+  `mbgnbd_discounted_expected_purchases` with a finite horizon: about 8 in 10,000
+  at `r = 0.001` and a horizon of 1,000 times `alpha + T`.
+- `probability_active` at the end of the observation, and everything
+  multiplied by it, lost digits to large log-gamma terms: about
+  3 in 100 trillion for ordinary shapes, up to 1.4 in 1 trillion for shapes of
+  1,000 and 1 in 100 billion for shapes of 100,000.
+- Endless forecasts with a very small discount: about 2 in a trillion at a
+  discount of 0.0001.
+- The shortest interval of ages was 1e-12 in whatever unit of time the caller
+  used. With ages of about 1e-17 an ordinary customer was off by about 2 in
+  10 billion. This also held for the three MBG/NBD functions above: one
+  purchase forecast was about 1.6 times too small.
+- When the second shape of a dropout law was tiny, such as 1e-25, after a
+  history with no event that adds to it, the few customers who stay were not
+  counted. In one example of the key `probability_active` at the horizon was
+  about 70,000 times too small.
+- When the first shape `u_p` of the dropout law was below about 1e-20,
+  `mbgnbd_probability_active` with a horizon and the
+  MBG/NBD purchase forecasts could be close to zero or not a number. The
+  chance of being active is now the one at the end of the observation.
+
+The complaints forecasts of the key, the two probabilities of being active
+and the purchases, now agree with it to 1 part in 100 trillion, and the
+MBG/NBD purchases to 1 part in 10 trillion.
+The key's customers with ordinary shapes, few purchases and horizons up to
+1,000 change by about 2 parts in a trillion or less.
+
+Extreme inputs change in three more ways:
+
+- A probability of being active between 5e-324 and 1e-308 is returned with
+  the digits that binary64 has left, where it was zero. This holds for the
+  MBG/NBD functions as well.
+- A customer whose purchases are below the smallest binary64 number gets a
+  forecast of zero, also where shapes beyond 1e100 made such a call fail.
+- Shapes or horizons so extreme that the calculation would overflow
+  (`InsufficientPrecision`) or need over a billion points, or over a million
+  for one of its beta laws (`WorkLimit`), are refused. Such a call could return a wrong number or run for hours.
+
+`panel::fixed_effects` and `panel::pooled_ols` keep what rounding takes from
+each mean. It matters when the level is very high next to the differences
+between rows. On synthetic panels of a million rows, with outcomes and
+predictors at a billion times their spread, `fixed_effects` slopes were off
+by up to 4.2 parts in 10 million and the R-squared of `pooled_ols` by up to
+1 part in a billion. On the same panels the errors are now below 1 part in
+10 billion.
+
+`panel::random_effects` no longer carries the level of the outcomes through its
+last step, and it keeps what rounding takes from each mean. For sales near a
+billion that differ by single units, slopes and clustered standard errors were
+off by up to about 1 part in 100,000 on synthetic panels of 1,000 rows, and by
+up to 2 parts in 10,000 on a million rows. The outputs of these panels are now
+right to 1 part in 10 billion. On panels at 1,000 times their spread the errors
+were below 2 parts in 100 million. `hausman_test_panel` uses the new estimates.
+
+Where the outcomes of every entity follow the predictors exactly from a level of
+its own, such as `fee + 2 * units` in whole numbers, and the means of the entities do
+not follow them exactly too, `panel::random_effects` now returns `NotIdentified`, as
+its documentation says. Rounding could hide such a fit,
+and the intercept was then arbitrary and changed with the order of the rows. For
+prices in cents, which are stored rounded, the intercept could be off by more than
+1 percent. On 500 synthetic panels it now agrees with a reference of 80 digits
+to 1 part in 10 trillion. When one line fits every row exactly, such as the revenue
+of stores that all sell two units at any price, and the panel meets the requirements of `random_effects`, the answer is
+that of `pooled_ols`. `hausman_test` and `hausman_test_panel` return `InsufficientPrecision` where the last digits of
+the slopes would decide the statistic. The residuals of all three estimators are formed with about 32 digits, with extra
+checks for nearly perfect fits. Whole numbers near 1e15 can now count as varying within an entity. When only one entity
+changes its predictor, the clustered error of the single fixed-effects slope is zero.
+
+Panel, driver, demand, Huff and MCI regressions check whether changes in a
+predictor can come from rounding alone. A calculated price can now be refused
+as constant, also when it is one price less another. `random_effects` leaves a
+predictor out of the between step when rounding explains the differences in
+average prices, including changes calculated from a base price. A discount that
+stays fixed within each store can still differ between stores. This can change
+the variance components, standard errors and Hausman test.
+
+`logistic::fit`, `logistic::fit_firth` and `logistic::firth_profile_lr` refuse with `NotIdentified` when a
+predictor next to the intercept is constant within rounding. The rule is the one of the regressions above. A
+discount of 1.50 on every row, calculated as list price less sale price, could get a slope near -9e14, and
+the slope of the price changed with it. In other data the same column was refused with the
+text for separated outcomes. A predictor with the same number in every row returned
+`InsufficientPrecision` before, and now returns `NotIdentified` too.
+
+`driver::johnson_relative_weights` and `driver::shapley_r_squared` refuse such a predictor as well, with the
+text of `driver_regression`. They gave the fixed discount a share of the explained variance, 6 percent in
+one example of 12 rows. The versions that take correlations cannot see the predictors and answer as before.
+
+`experiment::lin_ancova_test` and `experiment::cuped_test` form their distances
+from the means and their residuals with about 32 digits. They now refuse with
+`NotIdentified` what their documentation says they refuse: in the first, outcomes
+that lie exactly on a line in both arms and an observation with leverage
+1, also with covariates of 10,000 or more; in the second, outcomes that are a
+multiple of the covariate, such as a metric that did not change. Both could answer
+such data with a p-value made of rounding. `lin_ancova_test` also refuses when, in both
+arms, every row lies on the line or has no weight in the prediction at the average
+covariate, because the robust error is then zero. These two tests and
+`difference_in_differences` with clusters now ask whether an error is zero of the numbers as typed, and for
+calculated numbers an error that rounding explains counts as zero, however small it is; everything they report
+follows the stored numbers.
+
+A covariate that varies by rounding alone no longer gets a slope in `lin_ancova_test` and `cuped_test`. A discount
+of 1.50 on every row, calculated as list price less sale price, could get a slope near 7e14 and hide a real
+effect: in one example the p-value was 0.99 and is 0.011 without the covariate. `cuped_test` now gives that answer
+without the covariate, and `lin_ancova_test` refuses with `NotIdentified`. `tracking::cochran_armitage_trend`
+refuses wave scores of this kind too.
+
+`difference_in_differences` now adds up the outcomes without rounding. The effect no longer depends on the
+order of the rows, and with clusters neither do the standard error and the p-value. Answers can change in their
+last digits, and by more for a small effect in many rows.
+
+`lin_ancova_test` and `cuped_test` now keep small real
+differences even when the adjusted values look equal after rounding.
+Changing which row comes first could previously change a CUPED result
+from an estimate to a refusal.
+
+`clustering::standardize` and `clustering::profile_clusters` treat a feature as constant
+when only rounding makes its values differ, by the rule of the regressions above. Its
+standard deviation and its standardized values are zero. A discount of 1.50 on every row,
+calculated as list price less sale price, got standardized values of about 1 in size, and so as
+much weight in a clustering as a real feature. The same could happen to a feature with one
+decimal in every row, because its rounded mean could miss the value by one digit.
+
+The same rule now holds in the functions below. A column, series or rating whose differences are within the allowance
+for rounding, such as a calculated 1.50 in every row, gets the answer or the refusal of equal numbers. In 0.4.1 it got
+an answer made of rounding:
+
+- `measure::scale_reliability`, `factor_adequacy` and `exploratory_factor_analysis` refuse an
+  item that never changes. It could have a loading of 0.99 on a factor of its own.
+  `scale_reliability` also refuses calculated items that always add up to the same total.
+- `positioning::perceptual_map` refuses such an attribute when it standardizes, and gives it zero
+  loadings otherwise. `positioning::fit_preference_vectors` refuses a coordinate that never
+  changes, where a slope could be -2e13, and gives a respondent with one rating for every brand
+  zero coefficients and zero `R^2`.
+- `positioning::fit_preference_vectors` also refuses coordinates that are collinear on paper when their level is high
+  beside their spread, such as 1000.00 to 1000.08 and the same numbers plus 0.35. In 0.4.1 the slopes could be beyond
+  1e13, one of each sign, made of the last digits. It refuses three coordinates of which one is the sum of the others
+  in every order of the brands. For brands at (5, 5, 0), (1005, 1006, 1), (2005, 2006, 1), (3005, 3005, 0), (4005,
+  4006, 1) and (5005, 5006, 1), 0.4.1 refused 346 of the 720 orders and answered 374, mostly with slopes above 4e10
+  for ratings from 1 to 6. Coordinates that differ by a cent beside a billion still have an answer.
+- `positioning::fit_preference_vectors` works with about 32 digits and reads typed decimals as they are on paper. This
+  changes the last digits of its answers, and more of them in long tables. Take one row at (1, 0) rated 1, then 225,000
+  rows at (0, 0) rated 2 and 224,999 at (1800, 1800) rated 6. The first slope is -1. In 0.4.1 it was -1.000019.
+- For these five functions, ratings and coordinates with a spread below `1e-12` of their level are
+  constant, such as ratings in decimals with `1e14` added. In 0.4.1 they got an answer, and
+  0.1 + 0.2 next to 0.3 counted as a real contrast. Whole numbers up to `2^53` get the same answers
+  as before at any level.
+- `conjoint::fit_conjoint` gives a respondent with one rating for every profile zero importances
+  and zero `R^2`. The adjusted cosine of `recommend::item_similarity_matrix` leaves out a user
+  with one rating for every item. Such users alone could make two items alike or opposite.
+  An item that every user rates at their own mean, such as 4.2 between 4.1 and 4.3, now has
+  similarity 0 with every item. Rounding could make it 1 or -1.
+- `allocation::calibrate_adbudg_least_squares` and `calibrate_hill_least_squares` count spends
+  that differ by rounding as one level, and `calibrate_adbudg_least_squares` refuses sales that
+  never change. `calibrate_adbudg`, `calibrate_hill`, `calibrate_exponential` and the two
+  calibrations of `customer_equity::CeilingCurve` refuse anchors that differ by rounding.
+  `pricing::gabor_granger` and `gabor_granger_from_counts` refuse such price steps, where an
+  elasticity could be -2e13.
+- `bass::fit` reads flat sales as one value: its `r_squared` could be -1e7. `ets::fit_smoothing`
+  refuses a flat history at the initial level, and could forecast from it before.
+- `clustering::kmeans`, `ward_linkage`, `silhouette_samples` and `mean_silhouette` take no
+  distance from such a feature. Equal points could get a silhouette of 0.67. The distances of a point
+  are now added in one order, so that two equal rows of one cluster get the same silhouette. This can change the last
+  digits of a silhouette, also the one that `kmeans` returns. `kmeans` refuses fewer different rows than clusters with
+  `NotIdentified`, where 0.3 and 0.1 + 0.2 count as equal. In 0.4.1 it split equal rows at random and gave them
+  different labels. Calculated values that rounding joins one to the next count as one, in every order of the rows:
+  1000000, 1000000.0000007 and 1000000.0000016 are one value.
+- `driver::importance_performance` compares scores with their exact mean. A score that equals the mean of the
+  typed scores reaches it. The rounded mean could lie a last digit above it.
+- An outcome that never changes follows no predictor. `driver::driver_regression`, `johnson_relative_weights`
+  and `shapley_r_squared` refuse it as they refuse equal numbers, where the two decompositions could give
+  shares that add up to 1. `pooled_ols`, `fixed_effects` and `random_effects` of `panel`, the demand fits of
+  `pricing`, `reach::fit_huff` and `fit_mci` give it a slope of zero. `fixed_effects` and `random_effects` ask
+  it of each entity as well.
+- `experiment::welch_t_test`, `anova_one_way`, `welch_anova`, `cuped_test`, `lin_ancova_test`
+  and `difference_in_differences` find no spread in an arm, a group or a cell that varies by
+  rounding alone. Arms of a calculated 1.50 and 2.50 are refused like the typed ones, where
+  the p-value could be 0. Typed numbers that differ are a real difference at any size.
+- `tracking::weighted_proportion` and `kish_summary` give such weights no spread, and `weighted_mean` and
+  `nps_from_scores` find none in such values. The last two refuse them, as said below.
+- `ets::filter` has no error on a series that stays at its level, and `gamma_gamma::fit` reports
+  `NotIdentified` for average spends that differ by rounding alone, as for equal ones.
+- Numbers that are all above `2^53` have no decimals. `experiment` and `tracking` keep them as stored.
+
+Ranks, groups, counts, ties, limits and choices follow the numbers as they are stored, as in 0.4.1. Two numbers that
+are equal on paper can differ in the last digit when one of them was calculated. The section "Numbers as stored" of the
+crate documentation says how to round them first, and the functions that rank, group or count link to it. The
+documentation of `funnel` shows a survival curve that depends on it.
+
+The functions below now compare a sum of their own after an allowance for its rounding: that of each step, and the
+last digit of each decimal in it. Amounts that are equal on paper are then equal:
+
+- `projections::payback_period`: flows of -0.40, 0.10 and 0.30 pay back. They could seem not to. Discounted flows get
+  the same allowance, and a rate of 0 is the same as none. The part of the last period comes from the same whole steps:
+  a loan of 1,000,000 with three payments of 333,333.33 and one of 0.01 is paid back after exactly 4 periods, and not
+  after 3.999999995.
+- `projections::unit_economics` sees that a margin of zero has no rate of return, which could be -0.9999, and that a
+  cost is paid back by margins that add up to it, over one period or over several, also when only a part of the
+  customers stays. It could answer that the cost is never paid back.
+- `markov::customer_equity` and `customer_equity_markov` give no elasticities for an equity of zero, also when the
+  value of a customer comes from a chain or from a mix of states. They could be about 1e16. An equity counts as zero
+  when it is at most `1e-12` of the values and costs in it. The equity itself is reported as it was worked out.
+- `clv_extended::clv_elasticities` refuses a customer who is worth the acquisition cost, as it did where the numbers
+  add up exactly.
+- `clv_prep`: under `KeepSigned` a customer whose later purchases and returns are typed amounts that add up to zero has
+  a `monetary_mean` of 0 and gives no gamma-gamma history.
+- `pricing::LinearDemandFit::profit_maximizing_price` requires demand at cost above one billionth
+  of the absolute intercept. `predict_quantity` rounds the product and sum together.
+- `pricing::linear_demand_fit` gives a slope of zero where typed prices and quantities have none. The slope could be
+  -5e-15, and then `revenue_maximizing_price` and `profit_maximizing_price` gave a price of 1e15. They refuse it now.
+- `pricing::LinearDemandFit::point_elasticity` requires demand above one billionth of the absolute intercept.
+  At the price where demand ends, the answer could be -1e16.
+- `pricing::ConstantElasticityFit::optimal_price` refuses a fitted elasticity within one millionth of −1.
+  A price above a million times the unit cost could depend on the last digits of sales. The fit also counts
+  as −1 within one millionth of its standard error or `1e-12` times one plus that error.
+  `lerner_optimal_price` still takes the elasticity as given.
+- `sbg::fit` with three or more renewals finds the shapes with two more steps with extra precision where `alpha` is within `1e-3` of 1,
+  and it and `sbg::fit_mean_polarization` then count an `alpha` within `1e-6` of 1 as 1. The expected lifetime has no
+  bound there and is `None`. For 60, 40, 30, 24 and 20 survivors it was 12.8 million periods. Two renewals are solved
+  exactly from the counts.
+- `sbg::Fit::log_covariance` is right for cohorts whose customers hardly differ in their churn. The variance of `ln alpha`
+  for 100000, 50000 and 25001 survivors was 107.5 and is 18750.5. For 10000, 9000 and 8101 survivors it was about 2.54
+  times too large. For ordinary cohorts it was right to about four digits. A variance that large says that the cohort
+  cannot tell `alpha` and `beta` apart.
+- `ets::fit_smoothing` refuses a forecast when other smoothing coefficients fit equally well and forecast something
+  else. This happens when a series follows its starting states until close to its end, such as a product with zeros and
+  then two sales. For eight periods of 10, then 12 and 11, with a trend, the fourth forecast was 12.84, and 11.5 and 12.5
+  fit as well. The refusal was there only when the last period alone differed. `FitReason::Unidentified` has a new text.
+- `ets::fit_smoothing` also searches near the limits of the coefficients and keeps the best end. It could stop at a lower
+  peak of the likelihood. A fit takes longer.
+- `ets::fit_smoothing` goes on from the bound of a coefficient when the likelihood rises from there. It could stop at
+  a bound and refuse with `BoxLimited` although a point inside was better. Some of these histories now have a
+  forecast. All six forms use the analytical derivative of the recursion. At a bound, an inward slope of the
+  mean log likelihood of at most 1e-6, with every coefficient on a scale from 0 to 1, counts as level.
+  `FitReason::BoundLimited` with neither `StabilityLimited` nor `WorkLimit` among the reasons means that no larger
+  inward slope is left, apart from rounding. A search that goes on and does not come to an end is
+  `Stalled(SolverExhausted)`, also when its point is almost level. A larger `max_evaluations` can finish it. At the
+  edge of the stability region, with a trend and seasons, a better point can still lie close by.
+- `ets::fit_smoothing` judges the slope of the likelihood at its end by the analytical derivatives of the recursion, with the
+  same limit of 1e-6. It took differences, and refused many long histories with `Stalled(UnstableScore)` or
+  `Stalled(Nonstationary)` at a true maximum. 0.4.1 gave a forecast for 1,855 of 12,000 simulated histories of 90 to
+  3,650 whole numbers, and 0.5.0 gives one for 4,099. `Diagnostics::score` reports these slopes. No fit gives
+  `FitReason::UnstableScore` any more; the name stays.
+- An answer of `ets::fit_smoothing` in 0.4.1 can change through these entries. A few fits end at another, higher peak. On
+  simulated histories the forecast then lies up to about 0.9 standard deviations of the errors from the old one. Where
+  0.4.1 accepted a slope that is a little above the limit, the search goes on and the forecast changes in its last digits.
+  Some answers become refusals: other coefficients fit as well, or a point at a limit has a higher likelihood.
+- The likelihood of an ETS model can have separate peaks, and `ets::fit_smoothing` reports the one that its search
+  reaches. A table in the documentation of `ets` counts, on simulated histories, how the fits end, how often another
+  point is higher, and how 0.4.1 answered.
+- `allocation::calibrate_hill_least_squares` and `calibrate_adbudg_least_squares` find the best curve also when it is
+  steep. The search started from shapes up to 6 only and could miss a much lower sum of squares: for eight efforts it
+  kept a curve with a sum of 555.7 where one with 293.5 exists.
+- The same two functions refuse with `NotIdentified` when a curve with the largest shape of the search fits as well as
+  any other. The response jumps then, and at most one effort lies where it rises, so nothing shows where a plan should
+  spend. Add at least two efforts where the response rises, or use `calibrate_hill` or `calibrate_adbudg` with anchor
+  points.
+- `bgcnbdk::fit`, `bgcnbdk::fit_selecting_k`, `bgnbd_complaints::fit_mbgnbd` and `bgnbd_complaints::fit` refuse with
+  `NotIdentified` when no customer had two occasions to drop out, as `bgnbd::fit` already does. The likelihood then
+  depends on the two dropout shapes at most through their ratio, and any size of the pair fitted equally well with
+  another forecast. For the two fits in `bgcnbdk`, a young shop where nobody has bought more than twice is such a
+  case. `fit_mbgnbd` counts the first purchase as an occasion too, so one repeat purchase before the end of the data
+  is enough there. The model with complaints needs a customer with two purchases without a complaint, one with two
+  complaints and one with a repeat purchase. A last event at the end of the data does not count for the first two.
+- The same four fits also search near the limits of their models and keep the best end. They could stop at a lower peak of
+  the likelihood. It was lower by more than 0.01 in log likelihood in 9 of 169 answers of `bgnbd_complaints::fit` for
+  simulated small shops, and in a smaller share of the answers of the other three. The crate's own likelihood scored
+  that search. A fit takes longer, and the `evaluations` of the two fits in `bgnbd_complaints` count all searches.
+- `bgcnbdk::expected_purchases`, and `bgnbd::Fit::predict` for a fit at a limit of the model, no longer give 0 when the
+  probability of being active is too small for a number but the expected purchases are not.
+- `logistic::prepare` finds the median of values such as -1e308 and 1e308. It was infinite.
+- `sbg::MeanPolarization::to_parameters` gives an `alpha` of exactly 1, and `sbg::mean_polarization_expected_lifetime`
+  gives `None`, where the mean and the polarization differ from those of `alpha = 1` by rounding only. Shapes of 1 and 1
+  could have a lifetime of 6e15 periods after a conversion.
+- `exponential_gamma::Fit::expected_remaining_lifetime` counts a fitted `r` within `1e-9` of 1 as 1: the lifetime has
+  no bound and the answer is `None`. `gamma_gamma::Fit::population_mean` and `conditional_mean` count a fitted `q`, or
+  `p x + q`, that close to 1 in the same way and refuse. The same rows in another order could give `None` or a
+  lifetime of 2e15. The free functions take the parameters as they are given.
+- `allocation::optimize_fixed_budget` accepts a budget equal to the least cost, which it could refuse.
+  On concave curves it uses the remaining budget between the last two trial plans when another unit
+  of spend still pays. Nearly straight curves could leave money unused. Both this function and
+  `optimize_profit` follow the slope on a concave interval even when the profits round to the same value.
+- `bundling`: a buyer's choice compares typed values, prices and costs as on paper, also their sums. Values of 0.70 and
+  0.10 reach a bundle price of 0.80, and prices of 0.10 and 0.20 are within a value of 0.30. Such a buyer could be
+  counted as buying nothing. `evaluate_bundling`, the three searches and `compare_bundling_strategies` use the same
+  choice. Known limit: whole amounts near 9 quadrillion can lose a surplus of up to 3 over buying nothing.
+- `targeting::fit_classification_tree` makes no split that leaves the same rate on both sides, and accepts one
+  that explains exactly `min_impurity_decrease`.
+- `recommend::score_items_for_user` gives a score of 0 where the ratings cancel. It could be 1e-16.
+- `measure::exploratory_factor_analysis` and `positioning::perceptual_map` count entries of a factor or an axis within
+  one millionth of the largest as equally large, and the first of them is positive. The sign could change with the
+  order of the respondents or the unit of the ratings. So could the order of Varimax factors that explain the same
+  variance: they now stand in the order of their leading items.
+- `targeting::rfm_cell_response` and `targeting_profit_curve` count a typed cost and margin as they are typed. One
+  buyer in three at a margin of 0.30 pays a contact cost of 0.10. The segment could be left out.
+- `tracking::nps_from_scores` sees respondents who all promote for every order of the weights, and refuses them, as said
+  below. The error could be 7e-9. The last digits of other scores can change.
+- `pricing::van_westendorp` finds the same four prices in cents and in dollars. A marginal price could be 33.23 where
+  it is 39.90 in whole cents.
+- `measure::factor_adequacy`, `scale_reliability` and `exploratory_factor_analysis` count a correlation that is zero on
+  paper as zero. The adequacy of two unrelated items could be 0.5 or 0 by the order of the respondents, and
+  principal axis factoring could find a factor made of rounding, where it now refuses.
+- `measure::exploratory_factor_analysis` refuses principal axis factoring when a start close beside the usual one ends
+  at other communalities, as `scale_reliability` does for omega. With few answers on a short scale correlations tie,
+  and the last digit could choose between loadings and a refusal: eight people and five yes or no questions could
+  give one factor, and none in another order of the people. A communality within `1e-6` of one now counts as one,
+  which is refused as before. An eigenvalue that is zero on paper no longer ends the search on the way, only at the
+  end. Other answers do not change. The method takes two to three times as long.
+- `clv_prep` adds typed amounts as they are typed and rounds once: 0.40 less 0.10 is 0.30. It could be
+  0.30000000000000004, and such a customer could rank above one who paid 0.30. The last digits of other totals and
+  averages of typed amounts can change.
+
+- `clv_prep::assess_cbs_regularity` names `RegularTiming` or `ClumpedTiming` only when purchases at random moments would
+  seldom look like that: the test is set to give them a pattern in at most 2.5% of samples in each direction, also with
+  few customers and gaps of a few days. It named one from the estimate alone: with ten customers and two gaps each, 38%
+  of samples of random timing got a pattern, and with more customers and weekly windows most did. Such data give
+  `PoissonCompatible` now. So do some data with a weak pattern. The test draws random samples from a fixed seed, so the
+  same purchases give the same answer every time. The estimate and the cutoffs of 0.85 and 1.25 are unchanged, but a
+  value within 1e-12 of a cutoff counts as on it, and the order of the rows and the names of the customers change no
+  digit of the answer. At exactly 0.85 or 1.25 they could decide the class.
+- `clv_prep` adds calculated amounts without rounding in between, so rounding no longer makes a total, an average or a
+  cancellation depend on the order of the rows. The last digit of some of them can change. With an aggregation window of
+  0 the rows of one day still count in the order in which they are given, and the documentation says so now.
+- `clv_extended::growing_margin_clv`, a `schedule_clv` that ends in a perpetuity, and `clv_elasticities` refuse an
+  endless sum that has no end. With a retention of 0.84, a margin that grows by 0.25 a period and a discount rate of
+  0.05, each period is worth as much as the one before: 0.84 times 1.25 is 1.05. For a margin of 100 the first function
+  answered 2.5e18, and so could other such inputs. The error is `NotConvergent`, or `InsufficientPrecision` where one
+  of the numbers was calculated and its last digit would decide.
+- With a negative discount rate, `clv::infinite_multiple` and `constant_margin_value` refuse a retention typed with few
+  decimals that equals one plus the rate. For some, such as 0.43 and -0.57, the multiple was 7.7e15. So do `future_clv`,
+  `optimal_retention_spend` and the plans of `customer_equity` with an endless horizon, also when a calculated number
+  is that close.
+- `gamma_gamma::conditional_mean` refuses parameters typed with few decimals when `p x + q` is 1. For some, such as 0.1,
+  7 purchases and 0.3, the answer could be beyond 1e17. The documentation of this function and of
+  `infinite_multiple` says what happens to numbers that were calculated.
+- Shares may miss a total of 1 by the documented tolerance itself, in any order: 0.333333 three times is accepted where
+  the tolerance is 1e-6. About half of such typed shares were refused. This holds for
+  `experiment::sample_ratio_mismatch`, `reach::fit_huff`, `fit_mci` and `mci_elasticities`, the probabilities of
+  `decision` and `markov`, and `conjoint::source_of_volume`. The correlation matrices of `driver` and the ownership
+  matrices of `pricing` have the same rule for each entry.
+- `ets::Parameters::validate` accepts an `alpha` and a `gamma` that add up to 1, such as 0.9 and 0.1. It could refuse
+  them.
+- `projections::irr_in_bracket` finds a root that is an end of the bracket on paper. It could answer `NotIdentified`.
+- `experiment::difference_in_differences` with `DidSeMethod::ClusterCr1` refuses with `NotIdentified` when an arm
+  has rows from fewer than two clusters in one of the periods, also when it has more clusters in the other period.
+  0.4.1 answered both. The residuals of one cluster alone add up to zero and add nothing to the variance, so the error
+  was too small. The documentation has the shares for two clusters and more, which still get an answer. `Hc2` and `Hc3`
+  are unchanged.
+
+Answers with a range stay in it, and a list that is a whole adds up to 1 but for the last digits. Such an answer is
+accepted where another function asks for it:
+
+- `markov::state_distribution` divides the last distribution by its total. A share could be 1.0000000000000002, and with
+  rows that miss 1 within the tolerance the total moved further from 1 with every step, until the next call refused it.
+- `decision::bayes_update` and `evsi` do the same with the probabilities of the signals. The rows that `binomial_evsi`
+  works out are divided by exact totals.
+- Shares of 1.0000000000000002 no longer come from the rules of `attribution`, `conjoint::simulate_shares` and
+  `optimize_product`, nor cumulative shares of the variance above 1 from `measure::exploratory_factor_analysis` and
+  `positioning::perceptual_map`. The normalized weights of `driver`, the shares of `reach` and `conjoint` and the mean
+  importances of `fit_conjoint` use exact totals too. The last digits of all these can change.
+- `measure::scale_reliability` keeps each alpha at 1 or below, and adds up scores exactly when they vary by less than 1%
+  of the items. An alpha without one item could be off by 3 in 10 billion when that item was 900,000 times the others.
+
+The functions of `markov` that take steps or solve now use one chain, with each row divided by its total. A row may miss
+1 within the tolerance, and then `clv_horizon`, `clv_infinite` and `customer_equity_markov` could disagree. Where
+rows add up to 1 and customers do leave each state now and then, only last digits change:
+
+- `clv_infinite` took what leaves a state from 1 less the probability of staying. With a probability of 0.999999 of
+  staying and 0.000001001 of leaving, the value was off by 1 in 1,000. In a state that customers hardly ever leave it
+  could be a large negative number for rewards above zero. It now adds up the other entries of the row, and solves
+  without a subtraction, so that rewards above zero never give a negative value.
+- `stationary_distribution` works out the residual of a chain with one state too. It said 0 where the row missed 1.
+
+`customer_equity::optimize_constrained_budget` could give a wrong `shadow_price` when the whole budget belongs on
+retention. The search left a crumb on acquisition, such as 2 in 10 billion of the budget, and reported what the crumb
+earns: 0 where one more unit earns 0.95, or 1.00 where it earns 340.86. It was seen where the budget is tiny for each
+existing customer. The budget now goes to the corner, and the price there is what the better of the two uses earns. The
+plan itself changes by the crumb. `diagnose_allocation_imbalance` reports the same price.
+
+Answers of one kind do not show how far a result can be off: 100 respondents who all promote can come from a market
+where one in fifty does not. The formula then gives an error of 0, and with it an interval without width or a p-value
+of 0 or 1. Six functions of `tracking` now refuse such data with `NotIdentified`:
+
+- `weighted_mean` for equal values, which now also names the value when one respondent has all the weight, and `nps_from_counts` and `nps_from_scores` for respondents who are all promoters,
+  all passives or all detractors. The mean or the score is in `Error::value`, from -1 to 1 for a score. As soon
+  as two answers differ, there is an interval again. More answers of the same kind do not bring one.
+- `compare_waves_proportion` when the share of a wave is 0 or 1, but for its last digits, also when the other wave
+  varies. For two independent
+  waves with counts, `experiment::two_proportion_test` answers.
+- `compare_waves_mean` when both waves have a standard deviation of 0, also when the means are equal.
+- `compare_nps_waves` when a wave has respondents of one kind only.
+
+The three comparisons of waves also refuse a full panel in which everybody moved by the same amount and kept the same
+weight: an overlap and a correlation of 1, and equal standard errors, each but for its last digits. In 0.4.1 the error
+could then be made of rounding, such as 2 in 100 million of the standard errors, with a p-value of 0. Errors that are
+apart keep the answer of 0.4.1, also with a correlation of 1. Close to that correlation its last digit decides the
+error, as `compare_waves_mean` now says. The changes of the respondents, for example in `weighted_mean`, do not have
+that limit.
+
+`compare_nps_waves` also refuses a summary whose `effective_sample_size` is not positive, with `InvalidInput`.
+
+Expected answers of the 0.4.1 tests change in three modules:
+
+- `positioning`, three: `perceptual_map` of ratings with `1e14` added; `fit_preference_vectors` of coordinates
+  of 1 and one or two last digits more; and both functions for 0.3 beside 0.1 + 0.2. All are refused as
+  constant now.
+- `measure`, one: `scale_reliability` and `factor_adequacy` of ratings with `1e14` added are refused.
+- `tracking`, two, both refused now: `nps_from_counts` of 100 promoters, which had an interval from 100 to 100; and
+  `compare_waves_mean` of two equal means without spread, which had a p-value of 1.
+
+An outcome can also vary and still be unrelated to every factor of a balanced design. In 0.4.1
+`driver::johnson_relative_weights` and `shapley_r_squared` could then give two drivers shares of 0.98 and
+0.02, `positioning::fit_preference_vectors` a direction, and `conjoint::fit_conjoint` importances of 0.5 and
+0.5, all from rounding. When rounding explains every effect, also the one of all factors together, these numbers and
+`R^2` are now zero.
+`clustering::silhouette_samples` and `mean_silhouette` likewise give 0 to a point of two clusters that stand
+at the same place but for rounding, which is asked of every coordinate by itself. Two items of
+`recommend::item_similarity_matrix` whose cosine or adjusted cosine is zero on paper get exactly 0. In 0.4.1 it could be
+`6e-16`, and `score_items_for_user` then suggested an item with a score that rested on nothing.
+
+Whole numbers one apart, a cent on a level of a million and a rate between 1.500 and 1.501
+still count as different.
+
+`measure::scale_reliability` decides from the stored ratings whether the total of the
+scale varies. Ratings in tenths that always add up to the same total could give an
+alpha near -1e30, and now return `NotIdentified`. The alpha of a total that hardly
+varies keeps its digits. Ordinary ratings give the same answers as before.
+
+`measure::scale_reliability` gives no omega where rounding would choose between two answers. The order of the
+respondents chose one of them: five respondents had an omega of 0.23 or 0.47. It also gives none where a communality
+reaches 1 to within `1e-6`: two identical items had none or an omega of 1. This happens with very few respondents.
+The other omegas can change in the last digits. The function takes longer.
+
+The clustered standard error of the intercept in `pooled_ols` and `random_effects`
+was wrong for predictors that move almost together, such as a price without and with
+tax: off by 3 percent at a correlation of 0.99999995 in one test, and by any amount
+above that. For such predictors the standard errors of all three estimators now come
+from cross-products and an inverse with about 32 digits. In a perfect fit a coefficient
+that is zero but for rounding is now exactly zero, with a t-statistic of zero.
+
+`driver::driver_regression` and the price regressions `linear_demand_fit`,
+`constant_elasticity_fit` and `cross_price_elasticity` in `pricing` could compare one
+rounding with another when the outcome follows the predictors almost exactly, such as
+sales that are a tenth of the visits. A predictor without any share in the outcome then
+had a p-value that rounding decided, on either side of 0.05: on the wrong one in 28 of 325 tests of
+`driver_regression`. Nearly perfect fits are worked out again with about 32
+digits. An exact power law over a narrow price range now gives zero standard
+errors. In a perfect fit, a zero estimate has a p-value of 1.
+
+`driver_regression`, `linear_demand_fit` and the panel estimators check a
+perfect fit against the stored observations. A small slope can no longer
+disappear just because another row came first. If the calculation cannot
+resolve a nonzero value, it can return `InsufficientPrecision`.
+
+`reach::fit_huff` and `reach::fit_mci` now give zero standard errors when the
+shares fit the model to the precision of the logarithms. A change of one
+spacing in a stored share can leave a real residual.
+
+`allocation::calibrate_adbudg_least_squares` and `calibrate_hill_least_squares` refuse a curve whose best floor or
+ceiling lies at the edge of the search, also where the search stops before the edge because the fit no longer
+changes. The same four points could give a ceiling far above the sales, or be refused, by their order. Both
+functions, and ADBUDG most of all, refuse more often than in 0.4.1. Without an observation at zero effort the floor of
+an ADBUDG curve often lies far below the data and cannot be known. An observation at or near zero effort usually
+settles it, and one at a much higher effort settles a ceiling far above the data. If there is no response without
+effort, `calibrate_hill_least_squares` has a floor of zero.
+
+`hausman_test` refuses with `NotIdentified` where the two covariances
+are equal on paper, as with a week number that all entities share. The order of the
+rows used to decide whether it answered with a p-value of 1.
+
+A result with an infinite number can be read back from JSON. JSON has no infinity, and
+`serde_json` wrote `null`. The number is now saved as `f64::MAX`, with its sign, and
+read back as infinite. This concerns `allocation::AllocationResult::marginal_returns`
+and the t-statistics of `panel`, `driver` and the price regressions in `pricing`.
+
+`networks::louvain` keeps what rounding takes from its sums of edge weights and
+modularity. On large networks, and on a star of 20,000 nodes, it could stop with
+"Louvain arithmetic lost modularity during contraction or local moves". Those
+networks no longer stop there. Some get an answer, and others still reach the limit
+on passes and return `WorkLimit`. The modularity that `louvain`, `greedy` and
+`networks::modularity` report can change in the last digits, on large networks from
+the 11th decimal, and a tie in `louvain` can fall the other way. The
+`normalized_weight` of each level of `louvain` is now an exact total, which can
+change its last digits.
+
+Three types no longer answer from damaged data. If the list that they read does not fit the number of items or states,
+`get`, `common_count` and `row` of `recommend::ItemSimilarityMatrix` and `get` and `row` of `markov::TransitionMatrix`
+return `None`. They could return the value of another cell. `conjoint::ConjointFit::pooled_utility` returns
+`InvalidInput` if a part-worth is missing. It could use the one of the next level. Both it and
+`conjoint::RespondentPartWorths::utility` return `InvalidInput` if any part-worth is not a finite number. They looked
+only at the levels of the profile.
+
+`clv_prep::prepare_sbg_cohort` and `prepare_sbg_cohort_matrix` count a renewal only when service
+went on after the renewal day. `Subscription::end_day` is the first day without service. A
+contract for days 0 to 29 that was not renewed, with `end_day` 30, counted as renewed once, so
+that every lifetime was one period too long: of 100 such customers, 20 of whom leave after one
+period and 20 after two, the table was `[100, 100, 80, 60]` and is now `[100, 80, 60, 60]`. If you store the
+last day with service, add one. For contracts of whole periods longer than a day the table is
+the same without it. With a period of one day it is one renewal short.
+
+Both functions also count periods that are not a whole number of days as on paper. 33 days gave 29
+completed periods of 1.1 days instead of 30, because the quotient rounds down, and the last column
+of the table was missing.
+
+`average_retention_cost` of `customer_equity::ProspectEvaluation` and
+`customer_equity::RetentionOptimum` is the retention spend itself when that spend is paid
+only for customers who renew (`RetentionCostTiming::IncurredOnRetained`). It was divided by the
+retention rate once more: 20 where 10 is paid, at a rate of one half.
+`average_cost_ratio` was too low by the same factor. Spends, customer
+equity and the results for `IncurredBeforeRenewal` are unchanged.
+
+The text of two fields of `bundling::BundlingEvaluation` named the conditions of Adams and
+Yellen (1976) the wrong way round. `excluded_positive_surplus_weight`
+counts buyers who break their Inclusion condition, and `inefficient_inclusion_weight` buyers who
+break Exclusion. Each counts only a part of them, as the text now says. The numbers are
+unchanged.
+
+### Choices between large amounts with small differences
+
+`decision::prior_analysis`, `evpi`, `evsi` and `binomial_evsi` choose by
+exact sums of the probabilities times the payoffs. They used plain sums, where the rounding over
+many states could hide a small difference between two actions. With 32,768 equally likely states, one
+action at 9,000,000,000 in each and another that earns 0.01 more in the second half of them, 0.4.1 chose the first
+and gave an EVPI of 0.005. It now chooses the second, and the EVPI is 0. In
+a case with 262,144 states `optimal_test_sample_size` said to pay for one sample that could change nothing. It now adds
+with about 32 digits, and exactly where the rounding could change which action is better. The order of the
+states no longer matters, except for the last digits of that search. The action with the largest expected
+payoff has the smallest `expected_opportunity_losses` up to rounding, and `evpi` is its loss. `evsi` is 0 when the
+prior choice is best after every signal.
+
+Probabilities that miss 1 within the tolerance count as shares of their total: the priors, and each row of a
+likelihood matrix by itself, in `bayes_update` too. So the prior payoff, EVPI, EVSI and the results after each signal
+fit each other, and a test with the same row for every state is worth exactly 0. The search divides
+the binomial probabilities by their total, as `binomial_evsi` does. The probability of each signal, the distribution of
+the states after it and the payoff after it come from one exact sum. With hundreds of thousands of states the
+probabilities could miss the other numbers in the eleventh digit. A signal with a probability below 1e-250 adds
+nothing to `evsi`.
+
+`markov::customer_equity` and `customer_equity_markov` divide a `CohortValue::StateDistribution` by its exact total in
+the same way. Where it misses 1, `per_customer_clv`, the totals and the elasticities change by as much as it misses, and
+by more where a customer is worth hardly more than the acquisition cost. The value of a distribution, the totals over
+the cohorts and the sum in the retention elasticity are now exact sums, rounded once. With hundreds of thousands of
+cohorts and little equity left, the gross value less the acquisition cost missed the equity by more than 10 millionths
+of it, and the retention elasticity could miss by as much.
+
+The last digits of these outputs can change: `expected_payoffs`, `expected_opportunity_losses`,
+`optimal_expected_payoff`, `expected_value_with_perfect_info`, `evpi`, `prior_expected_payoff`,
+`expected_value_with_sample_info`, `evsi`, `engs`, `information_efficiency`,
+`posterior_expected_payoff_by_signal`, `signal_probabilities` and `posteriors`. Where two actions or two sample sizes
+were closer than the old rounding, `optimal_action`, `prior_optimal_action`, `optimal_action_by_signal` and
+`optimal_sample_size` can change too.
+
+`clustering::standardize` and `profile_clusters` measure from the exact mean of a
+feature. `StandardizedData::transform` measures from that mean rounded to a double, and now says how far its scores can
+be from those of `standardize`. The mean was a plain sum divided by the number of rows.
+For 262,144 rows of 1000 and as many of 1000.002 the scores were -0.999987 and 1.000013 instead of -1 and 1. For 512
+rows of 1,000,000 and 523,776 of 1,000,001.1 the score of the many was 0.03154 instead of 0.03127. The last digits of
+`means`, `std_devs`, `data`, `overall_means`, `overall_std_devs`, `feature_means` and `standardized_diffs` can change.
+
+`clustering::kmeans` sums each coordinate exactly before taking its mean.
+A constant feature could move rows to the other cluster. In a file of 90,000 prices of 10,
+200 of 10.01 and 2,000 of 10.03, adding a column of 9,000,000,000.03 could move all 200 middle prices.
+The fit also adds the squared distances exactly before comparing starts. Centroids, inertia,
+labels, the winning start, iteration count, convergence and silhouette can change.
+`mean_silhouette` adds the signed scores exactly before taking their mean.
+
+`bass::fit` adds scaled sales exactly and measures their variation before scaling.
+On nearly flat sales, rounding in the total could distort `r_squared`. The fitted
+parameters, fitted sales, standard errors, `sse`, `rmse` and convergence can also change.
+
+`allocation::optimize_profit` and `optimize_fixed_budget` sum the stored costs, gross margins
+and net profits exactly before rounding each total. The budget check also sums the minimum
+costs this way. When the search spends too much, the plan now reduces effort to fit the budget.
+This can change the efforts and every result calculated from them. If the minimum costs alone
+reach the budget within rounding, the reported cost stops at the budget.
+
+`conjoint::fit_conjoint` keeps small terms when averaging ratings and pooling coefficients.
+It also keeps them in the sums for R². Intercepts, part-worths, predictions, importances and
+individual and pooled R² can change. `simulate_shares` and `optimize_product` sum respondent
+weights and weighted probabilities exactly. `optimize_product` also sums margin components
+exactly. Shares, expected contributions and the order of designs can change.
+`source_of_volume` keeps small losses when other losses and gains cancel in `total_cannibalized_share`.
+
+`networks::Graph::total_weight` and `degrees` round each sum once. The total used to normalize
+edge weights for `modularity`, `greedy` and `louvain` keeps its low part. Scores can change
+in their last digits and a close choice of communities can change.
+
+`targeting::rfm_cell_response` adds the stored profits of recommended segments exactly
+before rounding `recommended_total_profit`.
+
+### Repeated rows
+
+Adding the same terms thousands of times can round the same way at every step.
+These calculations now keep the rounding remainders.
+
+- In `pricing`, the slopes, intercepts, R², standard errors and tests from `linear_demand_fit`,
+  `constant_elasticity_fit` and `cross_price_elasticity` can change. So can prices based on a fit.
+- In `allocation`, `optimize_fixed_budget` checks trial costs against the budget and compares
+  finished plans before rounding the sums. Many fixed costs could hide the money left for
+  another channel. The Hill and ADBUDG least-squares fits also keep more digits in trial scores.
+- `measure::scale_reliability` can give different variances, correlations and raw and standardized
+  alpha, including alpha after dropping an item. The difference is easiest to see near zero.
+- `tracking::kish_summary` computes `weight_cv` from the spread of the positive survey
+  weights. It could return zero for nearly equal weights. The design effect and effective
+  sample size are unchanged.
+- In `experiment`, a different order of the same observations now gives a difference of zero
+  in `welch_t_test`. The two one-way ANOVAs, `cuped_test`, `lin_ancova_test` and
+  `sample_ratio_mismatch` can change in their estimates, statistics and tests. The check for
+  zero variation in `difference_in_differences` keeps more digits too.
+- R² and uncertainty can change in the panel fits. The map in `positioning::perceptual_map`
+  and the checks for a perfect fit in `reach::fit_mci` and `geo_experiment::time_based_regression`
+  also keep more digits. In `bass::fit` this includes the search itself.
+- `bundling::evaluate_bundling` and the menus returned by the searches use each buyer's original
+  values and costs for total welfare, first-best welfare and deadweight loss. Equal gains give zero
+  loss even when the buyer gets a different combination. Subtracting rounded totals could show a loss.
+  A close choice of starting
+  centers in `clustering::kmeans` or of a spending boundary in
+  `targeting::fractional_uplift_allocation` can change too.
+
+Some customer models still use plain sums for log likelihoods. Logistic fits use them
+for column means and scales. In tests with up to 200,000 customers, keeping the remainders
+changed each estimate by less than one thousandth of its standard error.
+
+The paired calculation of `clustering::silhouette_samples` still uses plain sums of distances
+when the means differ by more than one part in 10,000 of the larger one. Nearer than that,
+it recomputes the means with rounding remainders. `ets::filter` rounds its level at every
+step so a saved state can restart the calculation.
+The crate page explains when to subtract a common level under "Large amounts with small differences".
+
+`targeting::CartTree::predict_probability` now says that it checks only the nodes on the way of a row
+to its leaf. It said that it refuses every malformed tree. `markov::TransitionMatrix` now says that its methods
+read a deserialized matrix without checking it again, apart from `validate`. The code of both is the same.
+
+### Logistic regression without an intercept
+
+Without a first column of ones, `logistic::fit` tested against a model with an intercept, which the
+fitted model does not contain, and counted one column too few. `null_log_likelihood`, `lr_statistic`,
+`lr_df` and `lr_p_value` now compare with all coefficients at zero and count every column, as
+`fit_firth` does. Two columns for two groups gave p = 0.028 where 0.089 is right. This changes
+nothing for fits with an intercept, which is what `logistic::prepare` makes.
+
+### Long files that a few rows decide
+
+A regression adds up the products of two columns over all rows. When a hundred thousand rows are the same, a few others
+can decide the answer, and in 0.4.1 the rounding of the long sums could hide them. The products are now added with about
+32 digits in `pooled_ols`, `fixed_effects`, `random_effects` and `hausman_test_panel` of `panel`, in
+`measure::scale_reliability`, `factor_adequacy` and `exploratory_factor_analysis`, in `driver::johnson_relative_weights`
+and `shapley_r_squared`, in `pricing::cross_price_elasticity`, and in `logistic::fit`, `fit_firth` and
+`firth_profile_lr`. The answers below come from the first two files in `tests/long_runs_05.rs` of the repository. They
+have 141,009 and 147,006 rows, of which all but nine and six are in runs of equal rows. The expected values were
+worked out with 60 digits.
+
+| Function | Number | 0.4.1 | 0.5.0 and expected |
+|---|---|---|---|
+| `pooled_ols`, `random_effects` | clustered standard error of the intercept | 0 | 0.0001112 |
+| `fixed_effects` | third slope | 0.007582 | 0.007604 |
+| `hausman_test_panel` | statistic, in the second file | 0.2300 | 1.3342 |
+| `factor_adequacy` | adequacy of the second item | 0.71194 | 0.71165 |
+| `logistic::fit` | standard error of the first slope | 0.04204 | 0.04221 |
+
+A cross-price elasticity could lose digits in the same way. For ordinary files the last digits change.
+
+The likelihood-ratio statistics of `logistic::fit`, `fit_firth` and `firth_profile_lr` were differences between two long
+sums. They now add up what each row gains. Take one group of 240,000 customers of whom 120,000 bought, and another of
+240,001 with 120,001. The statistic of `firth_profile_lr` is 0.00000208331. In 0.4.1 it was 0 or 0.0000035483, by the
+order of the rows, and the profile standard error was 0.0044 instead of 0.0058. A coefficient that moves no row has a
+statistic of 0, a p-value of 1 and no profile standard error.
+
+These functions take longer. On 200,000 rows with 11 predictors and an intercept, `logistic::fit` took about
+0.6 seconds instead of 0.3, `fit_firth` 3.2 instead of 0.3, and the three panel fits together 1.1 instead of 0.3.
+
+The critical value in `tracking::weighted_mean` changes too, by less than one part in 10 million at levels from 1% to
+99.9%.
+
+### A small budget goes to the channel that pays
+
+`allocation::optimize_fixed_budget` could give nothing to an S-shaped channel that pays only above a
+certain effort, and give it everything when the same amounts came in cents. Spending the whole
+budget means an effort of `budget / unit_cost`, whose cost can round to the next number above the
+budget. Such a plan was thrown away. The solver now reduces effort if needed and checks
+the cost again. The reported `total_cost` is capped at the budget.
+
+`allocation::calibrate_hill_least_squares` refuses with `NotIdentified` when only two different efforts lie above
+zero, next to rows at zero. They fit a ceiling of 100 and one of 9,372 equally well, and an answer came anyway. Fewer
+than three rows, or three rows at only two different efforts, are still refused with `InvalidInput`. The module now
+says how many efforts each curve needs.
+
+### Firth's logistic regression next to a far value
+
+`logistic::fit_firth` and `firth_profile_lr` could stop at a local maximum and report it. One
+visitor with 51 visits among 40 with none or two was enough: the penalized log likelihood was -23.25
+where -11.64 exists, and the p-value 0.21 where it is below 0.00001. A far row makes several maxima
+possible: one where it is almost certain and the other rows decide, and others where it is not. The
+search now starts from each such case for up to five far rows, checks that it ended on a maximum,
+and keeps the best one. The rows of a rare dummy hide a better maximum in the same way, so the search
+also takes the best maxima it found and changes the part of one such row at a time, for up to three rounds. It can
+still miss a better maximum. Fits that were at the best maximum keep their numbers but for rounding, unless another
+one is equally high. They take longer, most of all with far rows.
+`firth_profile_lr` refuses with `SearchFailed` when it finds more than the fit it is given has.
+
+### The Hausman test on one scale
+
+`panel::hausman_test` and `hausman_test_panel` put the residual variance of fixed effects into both
+covariances. Each had its own, so their difference was often no covariance: the test refused, or rejected
+too often. Statistics, p-values and `diff_covariance` change. Four stores over
+nine weeks that were refused now give p = 0.038.
+
+A predictor with the same mean in every entity, such as a campaign that all stores ran in the
+same weeks, no longer counts as a degree of freedom in `hausman_test_panel`. With such a campaign the test
+refused about a third of simulated panels and rejected in none of the others, whatever the number of stores.
+`hausman_test` sees only the two fits and refuses there.
+
+### Overlap between weighted waves
+
+The text of `tracking::compare_waves_proportion`, `compare_waves_mean` and `compare_nps_waves` gave a
+wrong formula for `overlap_fraction` with survey weights. It is the sum of the products of the two
+weights of everybody who is in both waves, divided by `sqrt(sum(w1^2) * sum(w2^2))`. The count of
+people that the old text used can say 0.96 where 0.24 is right, and then far too many changes look
+real. Without weights nothing changes. The functions are the same: check the number you give them.
+
+### How far to trust an answer
+
+The page of the crate has four new sections. "How far to trust a small sample" and "Rows that belong together" give
+measured shares of intervals and p-values that miss the truth, by function and by number of rows, and "Many tests at
+once" names the corrections. "A method that picks always picks something" shows what groups, prices and designs come
+out of data without any. The functions concerned link there. The shares are drawn again in `tests/small_samples_05.rs`
+and `tests/error_rates_05.rs` of the repository.
+
+### Faster customer models
+
+No answer changes in this section, except as said for the last item.
+
+- The new cargo feature `parallel`, off by default, lets the fits of
+  `bgnbd`, `pareto_nbd`, `bgbb`, `bgcnbdk`, `bgnbd_complaints`,
+  `exponential_gamma` and `gamma_gamma`, and the purchase forecasts of
+  `bgnbd_complaints`, use several processor cores. In the tests, teams of two, three
+  and eight threads gave the same results and refusals as one thread. How much faster a fit gets
+  depends on the data and the machine. Small fits stay on one core.
+- `bgnbd_complaints::fit` and `bgnbd_complaints::fit_mbgnbd` work out the
+  gamma functions once for customers with the same counts, also without the
+  feature. This can make an evaluation of the likelihood faster when many
+  customers share their counts.
+- `bgnbd_complaints::expected_purchases`, `discounted_expected_purchases`
+  and `predict` are much faster over long horizons, such as 1,000 weeks. An
+  average that was worked out hundreds of thousands of times now comes from a
+  table made for each call. The table's interpolation error is bounded by 3 parts in
+  100 quadrillion, and what the table cannot hold to that is worked out one
+  by one. The changes in the answers are listed under "Changes to existing
+  answers".
+
+### New in 0.5.0
+
+Twelve modules are new, and `experiment`, `funnel`, `pricing`,
+`recommend`, `targeting` and `tracking` have new functions. With the feature
+`serde`, the result types and many of the input types derive `Serialize` and
+`Deserialize`. An input struct that borrows its data derives neither. Results
+such as `pricing::LinearCrossDemandFit`, `discrete_choice::ConditionalLogitFit`,
+`stockout::AvailabilityMnlFit` and `funnel::CompetingRisksResult` check their
+fields before they answer a question, and their pages say which. The
+`MAX_*` constants are size and work limits. A calculation above one returns
+`ErrorKind::WorkLimit`. A requested itemset length above
+`recommend::MAX_APRIORI_ITEMSET_LEN` returns `ErrorKind::InvalidInput`.
+`changepoint::PeltResult::mean_jumps` only reads the segments and has no limit.
+
+- **`marketing::experiment`**:
+  - Added `experiment::incremental_roas`, `experiment::IncrementalRoasInput`, `experiment::OutcomeMargin`, `experiment::IncrementalRoas`, and `experiment::MAX_IROAS_OBSERVATIONS`, computing empirical incremental return on ad spend (`iROAS`) as the treatment-minus-control mean outcome difference divided by mean spend difference with named control/treatment fields, explicit `OutcomeMargin` (`GrossMarginFraction` vs `UnitContribution`) for margin-adjusted contribution `iROAS`, and `break_even_margin` (Chen and Au 2022, eq. 1.3), refusing zero incremental spend with `NotIdentified`.
+  - Added `experiment::switchback_zero_carryover`, `experiment::SwitchbackInput`, `experiment::SwitchbackArm`, `experiment::SwitchbackResult`, and `experiment::MAX_SWITCHBACK_BLOCKS` for zero-carryover Bernoulli switchback experiments (`assignment_probability` in `(0, 1)`, arbitrary unequal splits with at least one treated and one control block), computing the Horvitz-Thompson effect (eq. 4) and conservative randomization `variance` and `standard_error` (derived here for zero carryover with the inequality in Appendix EC.4.3), with neither when every outcome is zero, while refusing non-zero carryover orders (Bojinov, Simchi-Levi, and Zhao 2023).
+  - Added `experiment::lee_bounds`, `experiment::LeeBoundsInput`, `experiment::TrimmedArm`, `experiment::LeeBoundsResult`, and `experiment::MAX_LEE_BOUNDS_OBSERVATIONS` for bounds under selective response with named control/treatment fields, `trimmed_share`, tail trimming cutoffs, naive arm means, and bound width (Lee 2008 working paper; the documentation notes Semenova's 2025 retained-share convention) with deterministic equal-weight fractional tie splitting.
+  - Added `experiment::callaway_santanna_att` (`StaggeredObservation`, `StaggeredControlGroup`, `GroupTimeAtt`, `CohortAggregateAtt`, `EventTimeAtt`, `CalendarTimeAtt`, `CallawaySantAnnaResult`) and `experiment::sun_abraham_event_study` (`SunAbrahamControl`, `SunAbrahamCohortEffect`, `SunAbrahamEventTimeEffect`, `SunAbrahamResult`), with the limits `experiment::MAX_STAGGERED_OBSERVATIONS`, `experiment::MAX_STAGGERED_CELLS` and `experiment::MAX_STAGGERED_CELL_WORK`, for staggered-adoption balanced panels using harmonized `event_time` indexing, giving no standard error where neither arm of a cell varies, and refusing unbalanced panels, period gaps, and always-treated or missing-control cohorts (Callaway and Sant'Anna 2021; Sun and Abraham 2021).
+- **`marketing::funnel`**:
+  - Added `funnel::competing_risks_cif`, `funnel::CompetingRisksInput`, `funnel::CompetingRiskObs`, `funnel::CompetingRiskStep`, `funnel::CompetingRisksResult`, `funnel::MAX_COMPETING_CAUSES`, and `funnel::MAX_COMPETING_RISK_CELLS` implementing the nonparametric Aalen-Johansen product-integral cumulative incidence function (with per-step `total_hazard` and `total_cif`) for multi-cause right-censored competing risks (Aalen and Johansen 1977 Copenhagen IMS Preprint No. 6).
+- **`marketing::risk`**:
+  - Added `risk` with `risk::cvar`, `risk::weighted_cvar`, `risk::weighted_exceedance_curve`, `risk::CvarInput`, `risk::WeightedCvarInput`, `risk::WeightedExceedanceInput`, `risk::CvarResult`, `risk::ExceedancePoint`, and `risk::MAX_SCENARIOS` implementing Value-at-Risk (`VaR_beta`), Conditional Value-at-Risk (`CVaR_beta`), tail-severity diagnostics (`tail_excess`, `tail_severity_ratio`, `flat_minimizer_width`), and weighted empirical exceedance curves, with tied losses split at the quantile and `BelowNormal`/`OutOfRange` checks (Rockafellar and Uryasev 2000).
+- **`marketing::sensitivity`**:
+  - Added `sensitivity` with `sensitivity::e_value_risk_ratio`, `sensitivity::e_value_risk_ratio_ci`, `sensitivity::confounding_bias_factor`, `sensitivity::e_value_contour`, `sensitivity::e_value_contour_curve`, `sensitivity::EValueCiInput`, `sensitivity::EValueContourCurveInput`, `sensitivity::EValuePoint`, `sensitivity::EValueResult`, `sensitivity::EValueContourPoint`, `sensitivity::EValueContour`, and `sensitivity::MAX_CONTOUR_POINTS` for point-estimate and confidence-limit-nearest-one E-values and full `(RR_EU, RR_UD)` bias-factor contour curves covering both harmful (`RR >= 1`) and protective (`0 < RR < 1`) risk ratios (Ding and VanderWeele 2016; VanderWeele and Ding 2017).
+- **`marketing::costing`**:
+  - Added `costing` with `costing::tdabc_pool`, `costing::TdabcPoolInput`, `costing::TdabcCase`, `costing::TdabcCaseResult`, `costing::TdabcPoolResult`, and `costing::MAX_TDABC_OPERATIONS` implementing Time-Driven Activity-Based Costing (capacity cost rate, linear driver time equations, per-case cost, per-driver and base time/cost attributions, and unused capacity reporting; Kaplan and Anderson 2003 HBS WP #04-045).
+- **`marketing::tracking`**:
+  - Added `tracking::ppi_mean`, `tracking::PpiMeanInput`, `tracking::PpiMeanResult`, and `tracking::MAX_PPI_OBSERVATIONS` implementing prediction-powered inference (equivalent to the survey-sampling difference estimator) with `1 / n` and `1 / N` empirical variance normal intervals and variance-share decomposition, and without error and interval when the predictions miss every checked row by the same amount, or by amounts within a billionth of the largest number they come from (Angelopoulos et al. 2023, Algorithm 1).
+- **`marketing::price_index`**:
+  - Added `price_index` with `price_index::bilateral_indexes`, `price_index::PeriodObservation`, `price_index::MatchedProduct`, `price_index::BilateralIndexes`, and `price_index::MAX_PRICE_INDEX_PRODUCTS` computing matched-assortment Laspeyres, Paasche, and Fisher price and volume indexes alongside entrant/exit turnover (SNA 2008, Ch. 15, eqs. 1–4 and 8).
+- **`marketing::conformal`**:
+  - Added `conformal` with `conformal::aci_step`, `conformal::aci_trajectory`, `conformal::AciStepInput`, `conformal::AciTrajectoryInput`, `conformal::AciRegime` (with `AciRegime::from_alpha`), `conformal::AciStepResult`, `conformal::AciTrajectory`, and `conformal::MAX_ACI_STEPS` implementing Adaptive Conformal Inference updates without clamping alongside regime counts and the Proposition 4.1 long-run miscoverage bound, which is `None` when the supplied hits and misses contradict the coverage rule at levels at or below 0 or at or above 1 (Gibbs and Candès 2021).
+  - Added `conformal::split_conformal_interval`, `conformal::cqr_interval`, `conformal::SplitConformalInput`, `conformal::CqrInput`, `conformal::SplitConformalInterval`, `conformal::CqrInterval`, and `conformal::MAX_CONFORMAL_SAMPLES` implementing split conformal and Conformalized Quantile Regression intervals from the rank `ceil((n + 1)(1 - alpha))`, with a refusal when the rank exceeds `n` (Romano, Patterson, and Candès 2019, eqs. 7–11; Lei et al. 2018). A value whose score ties with the one at the rank lies inside, so an end can lie beyond the result on paper by rounding alone.
+- **`marketing::recommend`**:
+  - Added `recommend::ips_ranking_evaluation`, `recommend::IpsRankingInput`, `recommend::LoggedRankingObservation`, `recommend::QueryIpsLoss`, and `recommend::IpsRankingEvaluation` for inverse-propensity ranking risk estimation under position bias with `NotIdentified` on a zero propensity, optional propensity floor clipping (`propensity_clip_floor`), naive-loss baseline, position-bias gap, per-query losses and a standard error, which is absent for a single query and for queries that all lose the same (Joachims, Swaminathan, and Schnabel 2017, Sec. 5.1 eq. (5) and Sec. 7.2; Strehl et al. 2010, Sec. 2 eq. (2)).
+  - Added `recommend::mine_itemset_rules`, `recommend::AprioriConfig`, `recommend::FrequentItemset`, `recommend::MultiItemRule`, `recommend::AprioriResult`, `recommend::MAX_APRIORI_ITEMSET_LEN`, `recommend::MAX_APRIORI_CANDIDATES`, `recommend::MAX_APRIORI_WORK`, `recommend::MAX_APRIORI_RULES`, and `recommend::DEFAULT_MAX_FREQUENT_ITEMSETS` for level-wise Apriori discovery of frequent itemsets of up to 16 items, and association rules from sets of two or more items (Agrawal and Srikant 1994).
+- **`marketing::geo_experiment`**:
+  - Added `geo_experiment::time_based_regression`, `geo_experiment::TimeBasedRegressionInput`, `geo_experiment::TimeBasedRegressionResult`, `geo_experiment::TbrPointwisePrediction`, `geo_experiment::TbrCumulativeStep`, and `geo_experiment::MAX_TBR_PERIODS` implementing Time-Based Regression (`TBR`) pre-post counterfactual cumulative lift, pre-period fitted values and residuals, pointwise and cumulative predictive trajectories, Student-t predictive intervals, posterior probability of positive lift, and fixed-spend `iROAS`, without scales, intervals and probabilities after a perfect fit of the pre-period (Kerman, Wang, and Vaver 2017, eqs. 1–9, 12).
+- **`marketing::reconciliation`**:
+  - Added `reconciliation::reconcile_forecasts`, `reconciliation::ReconciliationInput`, `reconciliation::ReconciliationMethod`, `reconciliation::ReconciliationResult`, `reconciliation::MAX_RECONCILIATION_SERIES`, and `reconciliation::MAX_RECONCILIATION_RESIDUAL_OPS` implementing coherent hierarchical and grouped forecast reconciliation (with per-series `adjustments` and pre/post coherence residuals) under `OLS`, structural `WLS`, variance `WLS`, supplied-covariance `MinT`, sample `MinT`, and Schäfer-Strimmer diagonal correlation-shrinkage `MinT` (Hyndman et al. 2011; Wickramasuriya, Athanasopoulos, and Hyndman 2019; Schäfer and Strimmer 2005).
+- **`marketing::changepoint`**:
+  - Added `changepoint::pelt_segment`, `changepoint::sic_penalty`, `changepoint::PeltInput`, `changepoint::SicPenaltyInput`, `changepoint::PeltCost`, `changepoint::PeltSegment`, `changepoint::PeltMeanJump`, `changepoint::PeltResult` (with `series_len`, `fitted_means`, `residuals`, `rms_residual`, `mean_jumps`), `changepoint::MAX_CHANGEPOINT_LEN`, and `changepoint::MAX_PELT_EVALUATIONS` implementing multiple changepoint segmentation via Pruned Exact Linear Time (`PELT`) under quadratic mean-shift and Gaussian mean-variance likelihood costs, with pruning delayed to respect `min_segment_len` (Killick, Fearnhead, and Eckley 2012). `sic_penalty` takes the parameters that one more changepoint adds, its position included: 2 for a change in mean and 3 for a change in mean and variance. Bounds on the segment costs settle most comparisons, so a noisy series of 20,000 values without a changepoint is answered. So is a constant series of that length under the quadratic mean-shift cost.
+- **`marketing::pricing`**:
+  - Added `pricing::linear_cross_demand_fit`, `pricing::bertrand_linear_equilibrium`, `pricing::bertrand_implied_marginal_costs`, `pricing::CrossDemandInput`, `pricing::BertrandEquilibriumInput`, `pricing::BertrandImpliedCostsInput`, `pricing::LinearCrossDemandFit`, `pricing::BertrandEquilibrium`, `pricing::BertrandImpliedCosts`, `pricing::MAX_PORTFOLIO_PRODUCTS`, and `pricing::MAX_PORTFOLIO_GRAM_OPS` for multi-product linear cross-demand OLS (without standard errors, t-statistics and p-values for a product that the line fits perfectly, and for prices or quantities whose range is a billionth of their size or less), ownership-adjusted Bertrand-Nash equilibrium prices, Lerner indices, revenues, implied intercepts/profits, and implied marginal cost recovery (Conlon and Gortmaker 2020, eqs. 5–6).
+  - Added `pricing::fit_bid_response`, `pricing::optimal_bid_price`, `pricing::evaluate_bid_grid`, `pricing::BidResponseFitInput`, `pricing::BidQuote`, `pricing::BidDeal`, `pricing::OptimalBidInput`, `pricing::BidGridInput`, `pricing::BidResponseFit` (with `predict_win_probabilities`), `pricing::OptimalBid`, `pricing::BidGridPoint`, `pricing::MAX_BID_QUOTES`, and `pricing::MAX_BID_GRID_POINTS` for B2B logistic bid-response estimation (with the separation screening of `logistic`) and the profit-maximizing quote under the fitted curve by Lambert W inversion (Agrawal and Ferguson 2007, Sec. 3.1–3.2 and 3.5). `BidResponseFit::optimal_bid` refuses a fitted price effect of at most a millionth of its standard error, which is zero as far as the search can tell.
+- **`marketing::discrete_choice`**:
+  - Added `discrete_choice` with `fit_conditional_logit`, `marginal_wtp`, `evaluate_price_tiers`, `ChoiceAlternative`, `ChoiceTask`, `WtpIndices`, `MarginalWtpInput`, `PriceTiersInput`, `ConditionalLogitFit` (with `predict_task_probabilities`, `lr_statistic`, `lr_p_value`), `WtpEstimate`, `TierSpec`, `TierMenuEvaluation` (with `capture_rate`, `tier_margins`, `tier_revenues`, `expected_revenue`), `MAX_CHOICE_FEATURES`, `MAX_CHOICE_ALTERNATIVES`, and `MAX_PRICE_TIERS` for McFadden (1974) individual and aggregate choice-based conjoint (CBC) conditional logit MLE, Delta-method willingness to pay, and Good/Better/Best price-tier menu evaluation. `ConditionalLogitFit::marginal_wtp` refuses a fitted price effect of at most a millionth of its standard error.
+- **`marketing::assortment`**:
+  - Added `assortment` with `optimize_mnl_assortment`, `mnl_assortment_profit`, `AssortmentOptimizeInput`, `AssortmentProfitInput`, `AssortmentResult` (with `product_expected_profits` and `capture_rate`), `MAX_ASSORTMENT_PRODUCTS`, and `MAX_ASSORTMENT_WORK` implementing cardinality-constrained multinomial logit shelf assortment optimization via pairwise line-intersection geometry, with ties flagged within `1e-12` relative (Rusmevichientong, Shen, and Shmoys 2010, Theorem 2.2).
+- **`marketing::targeting`**:
+  - Added `targeting::budgeted_uplift_knapsack`, `targeting::fractional_uplift_allocation`, `targeting::evaluate_policy_ope`, `targeting::UpliftKnapsackInput`, `targeting::FractionalUpliftInput`, `targeting::PolicyOpeInput`, `targeting::UpliftKnapsackResult`, `targeting::FractionalUpliftResult`, `targeting::OpeObservation`, `targeting::OpeResult`, `targeting::MAX_TARGETING_CANDIDATES`, and `targeting::MAX_KNAPSACK_CELLS` for 0–1 budgeted uplift selection over integer costs, stochastic fractional uplift allocation under variable costs (Luedtke and van der Laan 2016, Theorem 2 and Sec. 8), and holdout IPS / DM / Doubly Robust off-policy evaluation that refuses a propensity of zero, leaves out the IPS and DR values when no logged action matches the policy, and leaves out standard errors and intervals when the terms have no spread (Dudík, Langford, and Li 2011, eq. 1).
+- **`marketing::geo_experiment`** (continued):
+  - Added `geo_experiment::synthetic_control`, `geo_experiment::augmented_synthetic_control`, `geo_experiment::SyntheticControlInput`, `geo_experiment::AugmentedScmInput`, `geo_experiment::SyntheticControlResult`, `geo_experiment::AugmentedScmResult`, `geo_experiment::MAX_SYNTHETIC_DONORS`, `geo_experiment::MAX_SYNTHETIC_PERIODS`, and `geo_experiment::MAX_SYNTHETIC_WORK` implementing simplex Synthetic Control with optimal-face post-prediction uniqueness checking, pre/post trajectories, RMSE diagnostics, and HHI concentration (Abadie and Gardeazabal 2003; Abadie, Diamond, and Hainmueller 2010) and centered Ridge Augmented SCM with SCM vs augmented comparisons (Ben-Michael, Feller, and Rothstein 2021, Lemma 1 eqs. 10–14). The weights are solved in double-double arithmetic, so that small penalties and high outcome levels keep their digits. Up to 512 donors.
+  - Both synthetic controls return `NotIdentified` when the tie check
+    finds conflicting predictions. Later outcomes, including zeros,
+    allow for rounding of `1e-13` of their magnitude plus `1e-15` of the
+    largest magnitude that period among donors whose weights can change.
+    For histories treated as exact and whole outcomes through `2^53` the second factor
+    is `1e-27`. One rounded predictor can affect the whole panel.
+    A weight below one millionth can be set aside in this check if
+    rounding explains it. This can hide a change in prediction when the
+    other weights shift. In a panel of whole numbers through `2^53`
+    every positive weight counts. When tied mixes agree the solver
+    can keep the closest mix if it cannot find the most even one.
+    Long panels share the calculation across later periods and can
+    return `WorkLimit` for repeated agreement checks. Both fits check
+    sizes before sorting and return series in the supplied period order.
+    A tied fit returns `NotIdentified` if a nonzero gap between participating
+    donors is below `1e-26` of their range in the same weighted period.
+  - Added `geo_experiment::synthetic_did`, `geo_experiment::sdid_weighted_contrast`, `geo_experiment::SdidInput`, `geo_experiment::SdidContrastInput`, `geo_experiment::SdidResult`, `geo_experiment::MAX_SDID_DIM`, and `geo_experiment::MAX_SDID_CELLS` implementing Synthetic Difference-in-Differences with regularized unit weights, footnote-3 uniquely regularized time weights, full treated/synthetic/shifted trajectories, dynamic post effects, unweighted DiD benchmark, and weighted two-way fixed-effects contrast (Arkhangelsky et al. 2021, Algorithm 1 eqs. 1.1 and 2.1–2.3). Both sets of weights are solved in double-double arithmetic with a bound on their error. `synthetic_did` returns `SearchFailed` when that bound is above `1e-9`. Up to 512 control units and 512 periods before treatment.
+- **`marketing::stockout`**:
+  - Added `stockout` with `stockout_diversion`, `fit_availability_mnl`, `fit_latent_stockout`, `StockoutDiversionInput`, `StockoutDiversion`, `AvailabilityRegime`, `AvailabilityShares`, `SingleStockoutImpact`, `AvailabilityMnlFit` (with `predict_shares`, `predict_regime_shares`, `single_stockout_impacts`), `LatentStockoutPeriod`, `LatentPeriodDemand`, `LatentStockoutFit` (with `predict_period_demand`, regime counts, observed-information standard errors, `information_condition`, and `fraction_missing_information`), `MAX_AVAILABILITY_PRODUCTS`, `MAX_AVAILABILITY_REGIMES`, `MAX_AVAILABILITY_WORK`, `MAX_LATENT_ARRIVALS`, `MAX_LATENT_PERIODS`, and `MAX_LATENT_EM_WORK` implementing empirical two-regime diversion, Type 1/2 perpetual-inventory availability MNL MLE, and Type 3 periodic-inventory latent stockout-time EM + Newton estimation, which refuses with `NotIdentified` when a share runs to zero or one or has a standard error above one (Conlon and Mortimer 2013, BC WP 799 eqs. 1–11).
+  - `fit_latent_stockout` searches from five points and returns the highest peak
+    of the likelihood that it finds. It refuses with `NotIdentified` when two
+    separate sets of shares fit the periods about equally well (within 1.92 in
+    log-likelihood) and give different answers, which happens with few periods.
+- **`marketing::experiment`** (sequential A/B inference):
+  - Added `experiment::optimal_normal_mixture_rho`, `experiment::msprt_normal_step`, `experiment::msprt_normal_trajectory`, `experiment::msprt_two_sample_trajectory`, `experiment::normal_mixture_confidence_sequence`, `experiment::bounded_confidence_sequence`, `experiment::OptimalRhoInput`, `experiment::MsprtNormalStepInput`, `experiment::MsprtNormalTrajectoryInput`, `experiment::MsprtTwoSampleInput`, `experiment::NormalMixtureCsInput`, `experiment::BoundedCsInput`, `experiment::MsprtStepResult`, `experiment::MsprtTrajectory`, `experiment::MsprtTrajectoryStep`, `experiment::ConfidenceSequenceResult`, `experiment::ConfidenceSequenceStep`, and `experiment::MAX_SEQUENTIAL_STEPS` implementing always-valid `mSPRT` p-values and confidence intervals (Johari et al. 2022) and time-uniform conjugate-mixture normal and bounded Hoeffding confidence sequences with Lambert-W optimal tuning (Howard et al. 2021).
+- **`marketing::forecast_accuracy`**:
+  - Added `forecast_accuracy` with `forecast_accuracy`, `rolling_seasonal_naive_comparison`, `ForecastAccuracyInput`, `RollingComparisonInput`, `ForecastAccuracy`, `RollingComparison` (with `step_origins` and `seasonal_naive_forecasts`), and `MAX_FORECAST_POINTS` implementing scale-dependent (`ME`, `MAE`, `MSE`, `RMSE`, `MdAE`), percentage (`MAPE`), relative (`RelMAE`, `RelRMSE`, percent better), and scaled (`MASE`, `RMSSE`, `MdASE`) accuracy measures together with a rolling-origin seasonal naive comparison that uses no value after each origin (Hyndman and Koehler 2006).
+- **`marketing::tracking`** (randomized response):
+  - Added `tracking::randomized_response_prevalence`, `tracking::randomized_response_power`, `tracking::RandomizedResponseInput`, `tracking::RandomizedResponsePowerInput`, `tracking::RandomizedResponseDesign`, and `tracking::RandomizedResponseResult` implementing prevalence MLE/MoM estimation, Fisher information, `standard_error`, unconstrained and `[0, 1]`-constrained Wilson-mapped confidence intervals (`confidence_level`; the constrained interval is `None` when the mapped interval lies outside `(0, 1)`), and one-sided power analysis across mirrored, forced, disguised, and unrelated-question randomized response designs (Blair, Imai, and Zhou 2015).
+- **Common to the new functions**:
+  - Functions with several arguments of the same type take a named input struct (`*Input`, `BidQuote`, `BidDeal`, `WtpIndices`) or an enum such as `OutcomeMargin`, so that the call shows which value is which. Positional arguments to these do not compile. The one exception is `sensitivity::confounding_bias_factor`, whose two arguments can change places without changing the answer. Common slips, such as a percentage where a fraction is expected, are refused with a message that names the likely mistake.
+  - Most sums whose terms can cancel keep the low-order part of each addition.
+
 ## 0.4.1
 
 The first release of the 0.4 line on crates.io. Version 0.4.0 was not published
@@ -199,6 +1091,9 @@ identical quadrature inputs within a forecast. The changes to searches and forec
   products in the mean-polarization likelihood use sums of logs. Discounted
   duration can use one bounded geometric contribution within the term cap.
   This covers the daily discount equivalent of 1% a year at shapes 0.704 and 1.182.
+  These are the Regular segment estimates to three decimals in Fader and Hardie (2007),
+  [“How to Project Customer Retention”](https://doi.org/10.1002/dir.20074), *Journal of Interactive Marketing*
+  21(1), 76–90, p. 9 of the [May 2006 working paper](https://www.brucehardie.com/papers/021/sbg_2006-05-30.pdf#page=11).
 - Near the finite-mean threshold, exponential-gamma fits can refine the score
   to reduce sensitivity to time units. ETS can keep a qualified
   centred fit when the raw objective fails and the likelihoods tie.
@@ -287,11 +1182,11 @@ rate of 0.1, `Fit::discounted_expected_purchases` gives about 3.37880e-309.
   sums in 106-bit double-double arithmetic, avoiding catastrophic cancellation on
   extreme shapes, high-frequency cohorts, and rare-purchase histories and
   resolving 6 wide-range refusals on `predict` to finite answers.
-  Across 50,237 shape-suite calls compared against 0.3.0, 3,228 `log_likelihood`
-  and 5,930 `predict` calls stay bit-identical while 47,009 `log_likelihood`
-  and 44,304 `predict` calls (including the 6 former refusals) match
-  the independent 106-bit evaluator (`0.00` ULP max) and 80-digit `mpmath`
-  (`<= 0.586` ULP on audited sets; `<= 0.958` ULP across `synthetic` diffs).
+  In a comparison of 50,237 calls of each function on synthetic inputs, 3,228
+  `log_likelihood` and 5,930 `predict` calls kept the bits of 0.3.0. The other
+  answers changed, mostly in the last digits. They match a separate 106-bit
+  calculation, and 80-digit `mpmath` within one unit in the last place where
+  the two were compared.
 - `bgbb::discounted_expected_purchases` and interior
   `bgbb::Fit::discounted_expected_purchases` evaluate the finite hypergeometric
   series in 106-bit double-double arithmetic stopping at `<= 1e-17` times the
@@ -757,9 +1652,9 @@ math library versions.
     fits changed from 220, 207, 197 and 0 to 181 in all four units, with 1,935 identical across all
     four units (none before).
   - **Identification, 9 limit models, second search and exact screen:** on data with no counted
-    history having `x >= 3` or (`x == 2` and `tx < T`), only `a / b` is identified and the fit
-    reports `FitStatus::NotIdentified` (`converged() == false`, no covariance, checked forecast
-    refuses). Otherwise the fit fits nine limit models (`PurchaseRates::{Gamma, Common}` paired with
+    history having `x >= 3` or (`x == 2` and `tx < T`), the likelihood depends on
+    `a` and `b` at most through `a / b` and the fit reports `FitStatus::NotIdentified`
+    (`converged() == false`, no covariance, checked forecast refuses). Otherwise the fit fits nine limit models (`PurchaseRates::{Gamma, Common}` paired with
     `Dropout::{Beta, Common, Polarized, Never, Immediate}`, excluding `(Gamma, Beta)`), compares
     them with the first search's end, and runs one second search of the full model from seven starts
     placed 3 log units inside `[-12, 16]` along the fitted non-immediate limit paths, replacing the
@@ -783,9 +1678,9 @@ math library versions.
     stayed finite (for example small base 4556 of seed 20261124 scaled by `2^1023`).
   - **Observed sizes (Linux x86_64, release, tools under `tools/reference/` in the crate's
     repository):** on 20,000 small bases (`tools/reference/bgnbd_two_starts/generate.py`, seed
-    20261124), after the second search 1,973 are `InteriorMaximum` (including all 77 bases previously
+    20261124), after the second search 1,971 are `InteriorMaximum` (including all 77 bases previously
     missed against the 192-Halton multi-start 50-digit oracle, leaving 0 of 20,000 small bases and
-    0 of 35 large bases missed against that oracle), 17,536 are `AtModelLimit` and 491 are
+    0 of 35 large bases missed against that oracle), 17,538 are `AtModelLimit` and 491 are
     `NotIdentified`; `575,542` previously refused forecasts now answer from a limit model, while
     1,418 forecasts on 187 `NotIdentified` bases now refuse. On the 52 simulated bases of
     `tests/fixtures/bgnbd_customer_bases`, 21 are `InteriorMaximum`, 30 `AtModelLimit` (all 12

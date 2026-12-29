@@ -1,0 +1,148 @@
+{
+  "cases": [
+    {
+      "covariates": [],
+      "eval_covariates": [],
+      "expected": {
+        "covariate_slopes": [],
+        "intercept": 2.0794415416798357,
+        "log_likelihood": -3.819085009768877,
+        "optimal_expected_contribution": 0.5178009322022449,
+        "optimal_price": 1.7391484526467267,
+        "optimal_price_elasticity": 1.4035029047020462,
+        "optimal_win_probability": 0.4178683604020661,
+        "price_sensitivity": 1.3862943611198906,
+        "price_slope": -1.3862943611198906,
+        "std_errors": [
+          2.7386127875258306,
+          1.7320508075688772
+        ]
+      },
+      "name": "two_price_levels_exact_ln2",
+      "prices": [
+        1.0,
+        1.0,
+        1.0,
+        2.0,
+        2.0,
+        2.0
+      ],
+      "quantity": 1.0,
+      "unit_cost": 0.5,
+      "won": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "covariates": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0
+        ],
+        [
+          12.0,
+          11.5,
+          12.0,
+          12.5,
+          12.0,
+          13.0,
+          12.5,
+          13.0,
+          12.0,
+          13.0,
+          12.0,
+          12.5,
+          11.5,
+          13.0,
+          12.5,
+          12.0
+        ]
+      ],
+      "eval_covariates": [
+        1.0,
+        12.5
+      ],
+      "expected": {
+        "covariate_slopes": [
+          -2.6644365357455255,
+          9.100248616709518
+        ],
+        "intercept": -79.18858382166864,
+        "log_likelihood": -4.663884243122268,
+        "optimal_expected_contribution": 414.68886015524635,
+        "optimal_price": 11.537491292206974,
+        "optimal_price_elasticity": 2.5427026850767347,
+        "optimal_win_probability": 0.9139165971898701,
+        "price_sensitivity": 2.5601462148772156,
+        "price_slope": -2.5601462148772156,
+        "std_errors": [
+          47.37780046998357,
+          2.2066919946220436,
+          2.67426615390864,
+          5.774945706877401
+        ]
+      },
+      "name": "b2b_quotes_with_segment_and_competitor_price",
+      "prices": [
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        11.5,
+        12.5,
+        10.5,
+        13.5,
+        11.0,
+        12.0
+      ],
+      "quantity": 100.0,
+      "unit_cost": 7.0,
+      "won": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false
+      ]
+    }
+  ],
+  "method": "pricing::bid_response",
+  "schema_version": 1,
+  "source": "Agrawal and Ferguson (2007), J. Revenue Pricing Manag. 6, 212-228 (GaTech manuscript pp. 9-10, 12, 14-15)"
+}

@@ -36,7 +36,7 @@
 //! - **Expected Value of Sample Information and Expected Net Gain of Sampling** ([`evsi`]):
 //!   evaluates the pre-posterior expected payoff of an imperfect marketing research signal, its
 //!   `EVSI` (`0 <= EVSI <= EVPI`), `ENGS = EVSI - sample_cost`, information efficiency
-//!   `EVSI / EVPI`, and the optimal signal-contingent decision rule.
+//!   `EVSI / EVPI` where `EVPI > 0`, and the optimal signal-contingent decision rule.
 //! - **Binomial test-market EVSI and sample size search** ([`binomial_evsi`],
 //!   [`optimal_test_sample_size`]): computes the `n`-trial binomial likelihood table
 //!   `P(k | s_j)` in log space and searches for the test-market sample size `n*`
@@ -64,11 +64,19 @@
 //! - Likelihood matrices are state-major: `likelihood_matrix[state][signal] = P(signal | state)`,
 //!   with each row summing to `1.0` within `1e-9`.
 //! - Prior probabilities must be nonnegative and sum to `1.0` within `1e-9`.
-//! - The optimal action has the largest computed expected payoff, and the smallest action index
-//!   wins when computed payoffs are equal. Mathematically equal payoffs, such as the same
-//!   payoffs in another state order, can compute to different values.
-//! - Zero-probability signals (`P(z_k) == 0.0`) record `None` for their posterior distribution,
-//!   optimal action, and posterior expected payoff, contributing `0.0` to the pre-posterior sum.
+//! - Probabilities that miss 1 within that tolerance count as shares of their total: the priors as one list, and each
+//!   row of a likelihood matrix by itself. Every result is worked out from the same shares, rounded to doubles.
+//! - The optimal action has the largest expected payoff, and the smallest action index wins when two are
+//!   equal. The sums of probabilities times payoffs are compared exactly, from the numbers
+//!   [as stored](crate#numbers-as-stored). So the order of the states does not matter, and neither does a high
+//!   level that all payoffs share.
+//! - [`optimal_test_sample_size`] adds up what a sample gains with about 32 digits, and exactly only where the rounding
+//!   could change which action is better. So the order of the states can change the last digits of its `evsi` and `engs`.
+//! - A signal with a probability of 0, or one too small to store as a double, records `None` for its
+//!   posterior distribution, optimal action, and posterior expected payoff, contributing `0.0` to the
+//!   pre-posterior sum.
+//! - A signal with a probability below `1e-250` adds nothing to `EVwSI` and `EVSI`. Its action, payoff and posterior
+//!   distribution are still given.
 //! - [`binomial_evsi`] and [`optimal_test_sample_size`] enforce
 //!   [`MAX_BINOMIAL_SAMPLE_SIZE`] (`100_000`) before allocation.
 //!
@@ -105,7 +113,12 @@
 //! ```
 
 use crate::Error;
+use crate::bgbb::dd::{self, Dd};
+use crate::close_fit::add_up_to_one;
+use crate::exact_sum::ExactSum;
+use crate::whole::shares_out;
 use statrs::function::gamma::ln_gamma;
+use std::ops::RangeInclusive;
 
 /// Maximum binomial sample size admitted by [`binomial_evsi`] and [`optimal_test_sample_size`].
 pub const MAX_BINOMIAL_SAMPLE_SIZE: u32 = 100_000;
@@ -174,16 +187,16 @@ pub struct PriorAnalysis {
     /// Expected opportunity loss `EOL(a) = sum_s P(s) * (max_{a'} U(a', s) - U(a, s))` for each
     /// action `a`.
     pub expected_opportunity_losses: Vec<f64>,
-    /// Index of the action with the largest computed prior expected payoff (smallest index when
-    /// computed payoffs are equal).
+    /// Index of the action with the largest prior expected payoff (smallest index when two are equal). Two
+    /// payoffs that differ can still round to the same number in `expected_payoffs`.
     pub optimal_action: usize,
     /// Maximum prior expected payoff `max_a EMV(a)`.
     pub optimal_expected_payoff: f64,
     /// Expected payoff with perfect information `EVwPI = sum_s P(s) * max_a U(a, s)`.
     pub expected_value_with_perfect_info: f64,
-    /// Expected opportunity loss of the action with highest computed expected payoff.
-    /// In the model this equals both `min_a EOL(a)` and `EVwPI - optimal_expected_payoff`.
-    /// Rounding can affect the action selected and both identities.
+    /// Expected opportunity loss of the optimal action, the smallest of `expected_opportunity_losses`.
+    /// In the model this is also `EVwPI - optimal_expected_payoff`. That difference of two rounded numbers can
+    /// be off in its last digits.
     pub evpi: f64,
 }
 
@@ -191,10 +204,12 @@ pub struct PriorAnalysis {
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct BayesUpdateResult {
-    /// Marginal probability `P(z_k) = sum_s P(s) * P(z_k | s)` for each signal `k`.
+    /// Marginal probability `P(z_k) = sum_s P(s) * P(z_k | s)` for each signal `k`, divided by the total over all
+    /// signals. That total is 1 but for rounding, or as far from 1 as the priors are.
+    /// The probabilities are accepted as the priors of a [`DecisionProblem`].
     pub signal_probabilities: Vec<f64>,
     /// Posterior state distribution `P(s | z_k)` for each signal `k`, or `None` when
-    /// `P(z_k) == 0.0`.
+    /// `P(z_k)` is 0 or too small to store as a double.
     pub posteriors: Vec<Option<Vec<f64>>>,
 }
 
@@ -220,9 +235,11 @@ pub struct EvsiResult {
     pub information_efficiency: Option<f64>,
     /// Marginal probability `P(z_k)` of each signal outcome `k`.
     pub signal_probabilities: Vec<f64>,
-    /// Optimal action conditional on observing signal `k` (`None` when `P(z_k) == 0`).
+    /// Optimal action conditional on observing signal `k` (`None` when `P(z_k)` is 0 or too small to
+    /// store as a double).
     pub optimal_action_by_signal: Vec<Option<usize>>,
-    /// Posterior expected payoff conditional on observing signal `k` (`None` when `P(z_k) == 0`).
+    /// Posterior expected payoff conditional on observing signal `k` (`None` when `P(z_k)` is 0
+    /// or too small to store as a double).
     pub posterior_expected_payoff_by_signal: Vec<Option<f64>>,
 }
 
@@ -252,51 +269,76 @@ fn validate_prob_vector(probs: &[f64], label: &'static str) -> Result<(), Error>
     if probs.is_empty() {
         return Err(Error::invalid(label));
     }
-    let mut sum = 0.0;
-    for &p in probs {
-        if !p.is_finite() || p < 0.0 {
-            return Err(Error::invalid(label));
-        }
-        sum += p;
-    }
-    if !sum.is_finite() || (sum - 1.0).abs() > PROB_SUM_TOL {
+    if probs.iter().any(|&p| !p.is_finite() || p < 0.0) || !add_up_to_one(probs, PROB_SUM_TOL) {
         return Err(Error::invalid(label));
     }
     Ok(())
 }
 
-fn validate_likelihood_matrix(
-    n_states: usize,
-    likelihood_matrix: &[Vec<f64>],
-) -> Result<usize, Error> {
-    if likelihood_matrix.len() != n_states {
-        return Err(Error::invalid(
-            "likelihood_matrix must have one row per state",
-        ));
-    }
-    let n_signals = likelihood_matrix[0].len();
-    if n_signals == 0 {
-        return Err(Error::invalid(
-            "likelihood_matrix must have at least one signal column",
-        ));
-    }
-    for row in likelihood_matrix {
-        if row.len() != n_signals {
+/// The probabilities of the signals: one row of shares for each state.
+///
+/// A row becomes shares of its exact total once, on the way in, and every sum behind it uses those numbers. Otherwise a
+/// row that misses 1 would shift the weight of its state between one result and the next. With payoffs of both signs
+/// such a shift can be large next to what the signal is worth.
+struct Likelihood {
+    rows: Vec<Vec<f64>>,
+}
+
+impl Likelihood {
+    fn of(n_states: usize, likelihood_matrix: &[Vec<f64>]) -> Result<Self, Error> {
+        if likelihood_matrix.len() != n_states {
             return Err(Error::invalid(
-                "all rows of likelihood_matrix must have equal length",
+                "likelihood_matrix must have one row per state",
             ));
         }
-        validate_prob_vector(
-            row,
-            "each row of likelihood_matrix must be nonnegative and sum to 1",
-        )?;
+        let n_signals = likelihood_matrix[0].len();
+        if n_signals == 0 {
+            return Err(Error::invalid(
+                "likelihood_matrix must have at least one signal column",
+            ));
+        }
+        for row in likelihood_matrix {
+            if row.len() != n_signals {
+                return Err(Error::invalid(
+                    "all rows of likelihood_matrix must have equal length",
+                ));
+            }
+            validate_prob_vector(
+                row,
+                "each row of likelihood_matrix must be nonnegative and sum to 1",
+            )?;
+        }
+        let mut rows = likelihood_matrix.to_vec();
+        for row in &mut rows {
+            shares_out(row);
+        }
+        Ok(Self { rows })
     }
-    Ok(n_signals)
+
+    fn signals(&self) -> usize {
+        self.rows[0].len()
+    }
+
+    /// The probability of one signal in each state.
+    fn signal(&self, k: usize) -> impl Iterator<Item = f64> {
+        self.rows.iter().map(move |row| row[k])
+    }
+}
+
+fn validate_cost(sample_cost: f64) -> Result<(), Error> {
+    if !sample_cost.is_finite() || sample_cost < 0.0 {
+        return Err(Error::invalid("sample_cost must be finite and nonnegative"));
+    }
+    Ok(())
 }
 
 /// Perform prior Bayesian decision analysis and compute Expected Opportunity Loss and EVPI
 /// (Raiffa & Schlaifer 1961, eqs. (4-14) and (4-29)-(4-32), pp. 84-88; Howard 1966, eqs. (13), (14) and
 /// (17), pp. 24-25).
+///
+/// Expected payoffs are compared exactly, from the numbers [as stored](crate#numbers-as-stored). When two actions
+/// are worth the same on paper, either is a right answer, and the last digit of a stored number can decide which one
+/// is returned.
 ///
 /// # Errors
 ///
@@ -304,27 +346,7 @@ fn validate_likelihood_matrix(
 /// [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) on numerical overflow.
 pub fn prior_analysis(problem: &DecisionProblem) -> Result<PriorAnalysis, Error> {
     problem.validate()?;
-    let n_actions = problem.payoffs.len();
     let n_states = problem.priors.len();
-
-    let mut expected_payoffs = Vec::with_capacity(n_actions);
-    let mut best_action = 0usize;
-    let mut best_emv = f64::NEG_INFINITY;
-
-    for (a, row) in problem.payoffs.iter().enumerate() {
-        let mut emv = 0.0;
-        for (&p, &u) in problem.priors.iter().zip(row.iter()) {
-            emv += p * u;
-        }
-        if !emv.is_finite() {
-            return Err(Error::out_of_range("expected payoff overflowed"));
-        }
-        expected_payoffs.push(emv);
-        if emv > best_emv {
-            best_emv = emv;
-            best_action = a;
-        }
-    }
 
     // Best payoff achievable in each state under perfect information.
     let mut best_in_state = vec![f64::NEG_INFINITY; n_states];
@@ -336,41 +358,258 @@ pub fn prior_analysis(problem: &DecisionProblem) -> Result<PriorAnalysis, Error>
         }
     }
 
-    let mut evwpi = 0.0;
-    for (&p, &u_best) in problem.priors.iter().zip(best_in_state.iter()) {
-        evwpi += p * u_best;
-    }
-    if !evwpi.is_finite() {
-        return Err(Error::out_of_range(
-            "expected value with perfect information overflowed",
-        ));
-    }
+    // Every sum is exact. So neither the order of the states nor a high level that all actions share can hide a
+    // difference between them.
+    const OVERFLOW: &str = "expected payoff overflowed";
+    let total = total_of(&problem.priors);
+    let sums: Vec<ExactSum> = (problem.payoffs.iter())
+        .map(|row| weighted_sum(&problem.priors, row, OVERFLOW))
+        .collect::<Result<_, _>>()?;
+    let expected_payoffs: Vec<f64> = (sums.iter())
+        .map(|sum| sum.over(&total, OVERFLOW))
+        .collect::<Result<_, _>>()?;
+    let optimal_action = largest(&sums);
 
-    let mut eols = Vec::with_capacity(n_actions);
-    for row in &problem.payoffs {
-        let mut eol = 0.0;
-        for s in 0..n_states {
-            let regret = (best_in_state[s] - row[s]).max(0.0);
-            eol += problem.priors[s] * regret;
-        }
-        if !eol.is_finite() {
-            return Err(Error::out_of_range("expected opportunity loss overflowed"));
-        }
-        eols.push(eol);
-    }
+    const PERFECT_OVERFLOW: &str = "expected value with perfect information overflowed";
+    let perfect = weighted_sum(&problem.priors, &best_in_state, PERFECT_OVERFLOW)?;
+    let expected_value_with_perfect_info = perfect.over(&total, PERFECT_OVERFLOW)?;
 
-    // Computing EVPI via the selected action's EOL avoids subtractive cancellation when EVwPI and EMV*
-    // are both large and close!
-    let evpi = eols[best_action].max(0.0);
+    // The largest expected payoff leaves the smallest loss, because each loss is the exact difference.
+    let expected_opportunity_losses: Vec<f64> = (sums.iter())
+        .map(|sum| {
+            let mut loss = perfect.clone();
+            loss.sub_assign(sum);
+            loss.over(&total, "expected opportunity loss overflowed")
+        })
+        .collect::<Result<_, _>>()?;
 
     Ok(PriorAnalysis {
+        optimal_action,
+        optimal_expected_payoff: expected_payoffs[optimal_action],
+        evpi: expected_opportunity_losses[optimal_action],
         expected_payoffs,
-        expected_opportunity_losses: eols,
-        optimal_action: best_action,
-        optimal_expected_payoff: best_emv,
-        expected_value_with_perfect_info: evwpi,
-        evpi,
+        expected_opportunity_losses,
+        expected_value_with_perfect_info,
     })
+}
+
+/// The exact sum of the probabilities, which divides every sum over the states.
+fn total_of(priors: &[f64]) -> ExactSum {
+    let mut total = ExactSum::new();
+    priors.iter().for_each(|&p| total.add(p));
+    total
+}
+
+/// The exact sum of `weights[s] * values[s]`.
+fn weighted_sum(
+    weights: &[f64],
+    values: &[f64],
+    overflow_msg: &'static str,
+) -> Result<ExactSum, Error> {
+    let mut sum = ExactSum::new();
+    for (&w, &v) in weights.iter().zip(values) {
+        if !sum.add_product(w, v) {
+            return Err(Error::out_of_range(overflow_msg));
+        }
+    }
+    Ok(sum)
+}
+
+/// The place of the largest sum, the first of equal ones.
+fn largest(sums: &[ExactSum]) -> usize {
+    let mut best = 0;
+    for a in 1..sums.len() {
+        if sums[a].is_above(&sums[best]) {
+            best = a;
+        }
+    }
+    best
+}
+
+/// Below this probability a signal adds nothing to a sum over signals, and what holds after it is worked out from products
+/// on a larger scale. Its products with the payoffs can be too small to keep their digits.
+const RARE: f64 = 1e-250;
+/// `2^300`. Both factors of the probability of a rare signal are multiplied by it for what holds after that signal,
+/// where the scale divides out.
+const RARE_SCALE: f64 = f64::from_bits((1023_u64 + 300) << 52);
+
+/// One signal: the probability of each state together with it. The probability of the signal, the distribution of the
+/// states after it and the payoffs after it all come from these products.
+struct Signal<'a> {
+    priors: &'a [f64],
+    joint: Vec<Dd>,
+}
+
+/// The totals of the products of one signal.
+struct Totals {
+    /// The probability of the signal.
+    probability: ExactSum,
+    /// The total of the products as they stand, which are on a larger scale for a rare signal.
+    joint: ExactSum,
+    rare: bool,
+}
+
+impl<'a> Signal<'a> {
+    fn new(priors: &'a [f64]) -> Self {
+        Self {
+            priors,
+            joint: vec![dd::ZERO; priors.len()],
+        }
+    }
+
+    /// Forms the products for signal `k` without rounding. Both factors are multiplied by `scale`.
+    fn observe(&mut self, likelihood: &Likelihood, k: usize, scale: f64) {
+        for ((joint, &p), l) in (self.joint.iter_mut().zip(self.priors)).zip(likelihood.signal(k)) {
+            *joint = dd::two_prod(p * scale, l * scale);
+        }
+    }
+
+    /// The exact total of the products.
+    fn total(&self) -> ExactSum {
+        let mut sum = ExactSum::new();
+        for joint in &self.joint {
+            sum.add(joint.hi);
+            sum.add(joint.lo);
+        }
+        sum
+    }
+
+    /// Takes signal `k`. The products of a rare signal are left on the larger scale.
+    fn take(&mut self, likelihood: &Likelihood, k: usize) -> Totals {
+        self.observe(likelihood, k, 1.0);
+        let probability = self.total();
+        let rare = probability.sum("").is_ok_and(|sum| sum < RARE);
+        let joint = if rare && !probability.is_exact_zero() {
+            self.observe(likelihood, k, RARE_SCALE);
+            self.total()
+        } else {
+            probability.clone()
+        };
+        Totals {
+            probability,
+            joint,
+            rare,
+        }
+    }
+
+    /// The distribution of the states after the signal.
+    fn posterior(&self, totals: &Totals) -> Result<Vec<f64>, Error> {
+        const OVERFLOW: &str = "posterior overflowed";
+        let total = totals.joint.divisor(OVERFLOW)?;
+        let mut part = ExactSum::new();
+        (self.joint.iter())
+            .map(|joint| {
+                part.clear();
+                part.add(joint.hi);
+                part.add(joint.lo);
+                part.over_divisor(&total, OVERFLOW)
+            })
+            .collect()
+    }
+}
+
+/// The probabilities of all signals, each divided by their exact total.
+fn shown(probabilities: &[ExactSum]) -> Result<(Vec<f64>, ExactSum), Error> {
+    const OVERFLOW: &str = "signal probabilities overflowed";
+    let mut total = ExactSum::new();
+    for probability in probabilities {
+        total.add_assign(probability);
+    }
+    let divisor = total.divisor(OVERFLOW)?;
+    let shares = (probabilities.iter())
+        .map(|probability| probability.over_divisor(&divisor, OVERFLOW))
+        .collect::<Result<_, _>>()?;
+    Ok((shares, total))
+}
+
+/// The actions after one signal: each payoff times the probability of its state together with the signal. The probability
+/// of the signal is not divided out, because that would round, and it changes no choice.
+struct AfterSignal<'a> {
+    problem: &'a DecisionProblem,
+    prior_action: usize,
+    signal: Signal<'a>,
+    /// The payoff of each action.
+    payoffs: Vec<ExactSum>,
+}
+
+impl<'a> AfterSignal<'a> {
+    fn new(problem: &'a DecisionProblem, prior_action: usize) -> Self {
+        Self {
+            problem,
+            prior_action,
+            signal: Signal::new(&problem.priors),
+            payoffs: vec![ExactSum::new(); problem.payoffs.len()],
+        }
+    }
+
+    /// The best action, by exact sums.
+    fn best(&mut self, overflow_msg: &'static str) -> Result<usize, Error> {
+        for (sum, row) in self.payoffs.iter_mut().zip(&self.problem.payoffs) {
+            sum.clear();
+            for (joint, &u) in self.signal.joint.iter().zip(row) {
+                if joint.hi != 0.0
+                    && !(sum.add_product(joint.hi, u)
+                        && (joint.lo == 0.0 || sum.add_product(joint.lo, u)))
+                {
+                    return Err(Error::out_of_range(overflow_msg));
+                }
+            }
+        }
+        Ok(largest(&self.payoffs))
+    }
+
+    /// How much more the best action earns than the prior choice: exactly 0 when that choice is best. `more` holds the
+    /// exact difference of each action from the prior choice in each state, and `total` the gain of the signals before.
+    ///
+    /// The sums carry about 32 digits. Where their error could change a sign, exact sums decide, unless the
+    /// amount in question is far too small to change `total`.
+    fn gain(
+        &mut self,
+        more: &[Vec<Dd>],
+        total: Dd,
+        overflow_msg: &'static str,
+    ) -> Result<Dd, Error> {
+        // Each product and each step of a sum rounds by less than 2^-102 of the sizes added up.
+        const STEP: f64 = 1.0 / (1_u128 << 102) as f64;
+        // Below this size a product can lose digits.
+        const SMALL: f64 = 1e-250;
+        let (mut best, mut doubt) = (dd::ZERO, 0.0_f64);
+        for row in more {
+            let (mut sum, mut size) = (dd::ZERO, 0.0);
+            for (&joint, &m) in self.signal.joint.iter().zip(row) {
+                let product = dd::mul(joint, m);
+                sum = dd::add(sum, product);
+                size += product.hi.abs();
+            }
+            let error = if !size.is_finite() {
+                f64::INFINITY
+            } else if size < SMALL {
+                size
+            } else {
+                STEP * (row.len() + 2) as f64 * size
+            };
+            if sum.hi > error {
+                if (sum.hi, sum.lo) > (best.hi, best.lo) {
+                    best = sum;
+                }
+            } else if error > 0.0 && (sum.hi >= -error || sum.hi.is_nan()) {
+                doubt = doubt.max(error);
+            }
+        }
+        if best.hi > doubt || doubt < 1e-40 * total.hi {
+            return Ok(best);
+        }
+        if doubt == 0.0 {
+            return Ok(dd::ZERO);
+        }
+        let action = self.best(overflow_msg)?;
+        let mut gain = self.payoffs[action].clone();
+        gain.sub_assign(&self.payoffs[self.prior_action]);
+        match gain.double_or_zero() {
+            Some(gain) => Ok(gain),
+            None => Ok(Dd::from_f64(gain.sum(overflow_msg)?)),
+        }
+    }
 }
 
 /// Compute the Expected Value of Perfect Information `EVPI >= 0` for a [`DecisionProblem`].
@@ -389,6 +628,8 @@ pub fn evpi(problem: &DecisionProblem) -> Result<f64, Error> {
 /// The marginal likelihood and the posterior follow Raiffa & Schlaifer (1961, eqs. (2-1) and (2-2), p. 29),
 /// where the posterior is defined only for a signal with positive marginal probability.
 ///
+/// A row of `likelihood_matrix` that misses 1 within `1e-9` is divided by its total first, as in [`evsi`].
+///
 /// # Errors
 ///
 /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `priors` or
@@ -401,29 +642,20 @@ pub fn bayes_update(
         priors,
         "prior probabilities must be nonnegative and sum to 1",
     )?;
-    let n_states = priors.len();
-    let n_signals = validate_likelihood_matrix(n_states, likelihood_matrix)?;
-
-    let mut signal_probabilities = vec![0.0; n_signals];
-    let mut posteriors = Vec::with_capacity(n_signals);
-
-    for (k, sig_p) in signal_probabilities.iter_mut().enumerate() {
-        let mut marg = 0.0;
-        for s in 0..n_states {
-            marg += priors[s] * likelihood_matrix[s][k];
-        }
-        *sig_p = marg;
-        if marg > 0.0 {
-            let mut post = Vec::with_capacity(n_states);
-            for s in 0..n_states {
-                post.push((priors[s] * likelihood_matrix[s][k]) / marg);
-            }
-            posteriors.push(Some(post));
+    let likelihood = Likelihood::of(priors.len(), likelihood_matrix)?;
+    let mut signal = Signal::new(priors);
+    let mut probabilities = Vec::with_capacity(likelihood.signals());
+    let mut posteriors = Vec::with_capacity(likelihood.signals());
+    for k in 0..likelihood.signals() {
+        let totals = signal.take(&likelihood, k);
+        posteriors.push(if totals.probability.is_exact_zero() {
+            None
         } else {
-            posteriors.push(None);
-        }
+            Some(signal.posterior(&totals)?)
+        });
+        probabilities.push(totals.probability);
     }
-
+    let (signal_probabilities, _) = shown(&probabilities)?;
     Ok(BayesUpdateResult {
         signal_probabilities,
         posteriors,
@@ -437,6 +669,13 @@ pub fn bayes_update(
 /// (Raiffa & Schlaifer 1961, eqs. (4-33)-(4-38), pp. 89-91). Howard (1966, p. 25) bounds the value of any
 /// information by the value of clairvoyance.
 ///
+/// A row of `likelihood_matrix` that misses 1 within `1e-9` is divided by its total first, as in [`bayes_update`].
+/// When all rows are equal, the test says nothing, and the EVSI is exactly 0.
+///
+/// Expected payoffs are compared exactly, from the numbers [as stored](crate#numbers-as-stored). When two actions
+/// are worth the same on paper, either is a right answer, and the last digit of a stored number can decide which one
+/// is returned.
+///
 /// # Errors
 ///
 /// Returns [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `problem` or
@@ -447,57 +686,51 @@ pub fn evsi(
     likelihood_matrix: &[Vec<f64>],
     sample_cost: f64,
 ) -> Result<EvsiResult, Error> {
-    if !sample_cost.is_finite() || sample_cost < 0.0 {
-        return Err(Error::invalid("sample_cost must be finite and nonnegative"));
-    }
+    validate_cost(sample_cost)?;
     let prior = prior_analysis(problem)?;
-    let bayes = bayes_update(&problem.priors, likelihood_matrix)?;
-    let n_states = problem.priors.len();
-    let n_signals = bayes.signal_probabilities.len();
+    let likelihood = Likelihood::of(problem.priors.len(), likelihood_matrix)?;
+    evsi_of(problem, prior, &likelihood, sample_cost)
+}
 
-    let mut evwsi = 0.0;
-    let mut evsi_direct = 0.0;
+fn evsi_of(
+    problem: &DecisionProblem,
+    prior: PriorAnalysis,
+    likelihood: &Likelihood,
+    sample_cost: f64,
+) -> Result<EvsiResult, Error> {
+    const OVERFLOW: &str = "posterior expected payoff overflowed";
+    let n_signals = likelihood.signals();
+    let mut after = AfterSignal::new(problem, prior.optimal_action);
+    // Over all signals but the rare ones: the best action for each, and the prior choice for each.
+    let (mut informed, mut uninformed) = (ExactSum::new(), ExactSum::new());
+    let mut probabilities = Vec::with_capacity(n_signals);
     let mut opt_action_by_sig = Vec::with_capacity(n_signals);
     let mut post_emv_by_sig = Vec::with_capacity(n_signals);
 
     for k in 0..n_signals {
-        let pz = bayes.signal_probabilities[k];
-        let Some(post) = &bayes.posteriors[k] else {
+        let totals = after.signal.take(likelihood, k);
+        if totals.probability.is_exact_zero() {
             opt_action_by_sig.push(None);
             post_emv_by_sig.push(None);
-            continue;
-        };
-
-        let mut best_a = 0usize;
-        let mut best_val = f64::NEG_INFINITY;
-        let mut prior_action_post_val = 0.0;
-        for (a, row) in problem.payoffs.iter().enumerate() {
-            let mut val = 0.0;
-            for s in 0..n_states {
-                val += post[s] * row[s];
+        } else {
+            let best = after.best(OVERFLOW)?;
+            if !totals.rare {
+                informed.add_assign(&after.payoffs[best]);
+                uninformed.add_assign(&after.payoffs[prior.optimal_action]);
             }
-            if !val.is_finite() {
-                return Err(Error::out_of_range("posterior expected payoff overflowed"));
-            }
-            if a == prior.optimal_action {
-                prior_action_post_val = val;
-            }
-            if val > best_val {
-                best_val = val;
-                best_a = a;
-            }
+            opt_action_by_sig.push(Some(best));
+            post_emv_by_sig.push(Some(after.payoffs[best].over(&totals.joint, OVERFLOW)?));
         }
-
-        evwsi += pz * best_val;
-        // Cancellation-free EVSI = sum_k P(z_k) * (max_a E[U(a)|z_k] - E[U(a_prior*)|z_k]) >= 0!
-        evsi_direct += pz * (best_val - prior_action_post_val).max(0.0);
-        opt_action_by_sig.push(Some(best_a));
-        post_emv_by_sig.push(Some(best_val));
+        probabilities.push(totals.probability);
     }
 
-    if !evwsi.is_finite() || !evsi_direct.is_finite() {
-        return Err(Error::out_of_range("EVSI calculation overflowed"));
-    }
+    // The total is that of the priors, but for the rounding of the shares.
+    let (signal_probabilities, total_probability) = shown(&probabilities)?;
+    let evwsi = informed.over(&total_probability, "EVSI calculation overflowed")?;
+    // Never negative, and exactly 0 when the prior choice is best for each signal.
+    let mut gain = informed;
+    gain.sub_assign(&uninformed);
+    let evsi_direct = gain.over(&total_probability, "EVSI calculation overflowed")?;
 
     // Clamp tiny floating-point overshoot against EVPI to preserve 0 <= EVSI <= EVPI.
     let evsi_val = evsi_direct.clamp(0.0, prior.evpi);
@@ -517,36 +750,10 @@ pub fn evsi(
         sample_cost,
         engs,
         information_efficiency: efficiency,
-        signal_probabilities: bayes.signal_probabilities,
+        signal_probabilities,
         optimal_action_by_signal: opt_action_by_sig,
         posterior_expected_payoff_by_signal: post_emv_by_sig,
     })
-}
-
-/// Exact binomial PMF `P(K = k | n, p)` evaluated in log space via `ln_gamma`.
-#[inline]
-fn binomial_pmf(n: u32, k: u32, p: f64, ln_n_fact: f64) -> f64 {
-    if p == 0.0 {
-        return if k == 0 { 1.0 } else { 0.0 };
-    }
-    if p == 1.0 {
-        return if k == n { 1.0 } else { 0.0 };
-    }
-    if n == 1 {
-        return if k == 1 { p } else { 1.0 - p };
-    }
-    if n == 2 {
-        return match k {
-            0 => (1.0 - p) * (1.0 - p),
-            1 => 2.0 * p * (1.0 - p),
-            _ => p * p,
-        };
-    }
-    let nf = f64::from(n);
-    let kf = f64::from(k);
-    let log_comb = ln_n_fact - ln_gamma(kf + 1.0) - ln_gamma(nf - kf + 1.0);
-    let log_p = log_comb + kf * p.ln() + (nf - kf) * (-p).ln_1p();
-    if log_p < -745.0 { 0.0 } else { log_p.exp() }
 }
 
 fn validate_binomial_probs(n_states: usize, probs: &[f64]) -> Result<(), Error> {
@@ -565,112 +772,122 @@ fn validate_binomial_probs(n_states: usize, probs: &[f64]) -> Result<(), Error> 
     Ok(())
 }
 
-/// Fast allocation-light binomial EVSI scalar evaluation using precomputed `ln(k!)` and
-/// per-state Bernstein tail bounds so out-of-support `k` values are skipped without `ln_gamma`.
-#[allow(clippy::too_many_arguments)]
-fn eval_binomial_evsi_fast(
-    problem: &DecisionProblem,
-    prior: &PriorAnalysis,
-    state_success_probs: &[f64],
-    ln_p: &[f64],
-    ln_q: &[f64],
-    ln_fact: &[f64],
-    sample_size: u32,
-    cache: &mut [f64],
-    joint: &mut [f64],
-    k_lo_state: &mut [u32],
-    k_hi_state: &mut [u32],
+/// The binomial distributions of all states, for samples up to a size.
+struct Binomial<'a> {
+    probs: &'a [f64],
+    ln_p: Vec<f64>,
+    ln_q: Vec<f64>,
+    ln_fact: Vec<f64>,
+}
+
+impl<'a> Binomial<'a> {
+    fn new(probs: &'a [f64], max_sample_size: u32) -> Self {
+        Self {
+            probs,
+            ln_p: probs.iter().map(|p| p.ln()).collect(),
+            ln_q: probs.iter().map(|p| (-p).ln_1p()).collect(),
+            ln_fact: (0..=max_sample_size)
+                .map(|k| ln_gamma(f64::from(k) + 1.0))
+                .collect(),
+        }
+    }
+
+    /// The counts of positive responses that can have a probability above zero in state `s`.
+    fn support(&self, s: usize, n: u32) -> RangeInclusive<u32> {
+        let p = self.probs[s];
+        if p == 0.0 {
+            return 0..=0;
+        }
+        if p == 1.0 {
+            return n..=n;
+        }
+        // Bernstein inequality guarantees P(|K - np| >= t) <= 2 exp(-t^2 / (2np(1-p) + 2t/3)).
+        // Choosing t >= sqrt(1520 np(1-p)) + 1000 ensures exponent < -760 (< 2^-1075 = 0.0 in f64).
+        let nf = f64::from(n);
+        let mean = nf * p;
+        let delta = (1520.0 * (mean * (1.0 - p))).sqrt() + 1000.0;
+        (mean - delta).floor().max(0.0) as u32..=(mean + delta).ceil().min(nf) as u32
+    }
+
+    /// The counts that can have a probability above zero in any state.
+    fn joint_support(&self, n: u32) -> RangeInclusive<u32> {
+        let (mut low, mut high) = (n, 0);
+        for s in 0..self.probs.len() {
+            let support = self.support(s, n);
+            low = low.min(*support.start());
+            high = high.max(*support.end());
+        }
+        low..=high
+    }
+
+    /// `P(K = k | n, p)`, in log space from three trials on.
+    #[inline]
+    fn pmf(&self, s: usize, n: u32, k: u32) -> f64 {
+        let p = self.probs[s];
+        if p == 0.0 {
+            return if k == 0 { 1.0 } else { 0.0 };
+        }
+        if p == 1.0 {
+            return if k == n { 1.0 } else { 0.0 };
+        }
+        match (n, k) {
+            (0, _) => return 1.0,
+            (1, 0) => return 1.0 - p,
+            (1, _) => return p,
+            (2, 0) => return (1.0 - p) * (1.0 - p),
+            (2, 1) => return 2.0 * p * (1.0 - p),
+            (2, _) => return p * p,
+            _ => {}
+        }
+        let ln_fact = |i: u32| self.ln_fact[i as usize];
+        let log_comb = ln_fact(n) - ln_fact(k) - ln_fact(n - k);
+        let log_p = log_comb + f64::from(k) * self.ln_p[s] + f64::from(n - k) * self.ln_q[s];
+        if log_p < -745.0 { 0.0 } else { log_p.exp() }
+    }
+
+    /// Fills in the probabilities of `counts` positive responses among `n`. The counts must hold the joint support.
+    ///
+    /// The logarithms round, more so for a large `n`. So each row is divided by its total, like a row that is given.
+    fn fill(&self, n: u32, counts: RangeInclusive<u32>, likelihood: &mut Likelihood) {
+        likelihood.rows.resize_with(self.probs.len(), Vec::new);
+        for (s, row) in likelihood.rows.iter_mut().enumerate() {
+            let support = self.support(s, n);
+            let first = (support.start() - counts.start()) as usize;
+            row.clear();
+            row.resize(first, 0.0);
+            row.extend(support.map(|k| self.pmf(s, n, k)));
+            shares_out(&mut row[first..]);
+            row.resize((counts.end() - counts.start()) as usize + 1, 0.0);
+        }
+    }
+}
+
+/// The EVSI of a binomial sample, from the difference `more` of each other action from the prior choice.
+fn binomial_gain(
+    after: &mut AfterSignal<'_>,
+    more: &[Vec<Dd>],
+    evpi: f64,
+    likelihood: &Likelihood,
 ) -> Result<f64, Error> {
-    if sample_size == 0 {
-        return Ok(0.0);
-    }
-    let idx = sample_size as usize;
-    if !cache[idx].is_nan() {
-        return Ok(cache[idx]);
-    }
-
-    let n_states = problem.priors.len();
-    let nf = f64::from(sample_size);
-    let ln_n_fact = ln_fact[idx];
-
-    let mut global_k_lo = sample_size;
-    let mut global_k_hi = 0u32;
-    for s in 0..n_states {
-        let p = state_success_probs[s];
-        let (lo, hi) = if p == 0.0 {
-            (0, 0)
-        } else if p == 1.0 {
-            (sample_size, sample_size)
-        } else {
-            // Bernstein inequality guarantees P(|K - np| >= t) <= 2 exp(-t^2 / (2np(1-p) + 2t/3)).
-            // Choosing t >= sqrt(1520 np(1-p)) + 1000 ensures exponent < -760 (< 2^-1075 = 0.0 in f64).
-            let var = nf * p * (1.0 - p);
-            let delta = (1520.0 * var).sqrt() + 1000.0;
-            let mean = nf * p;
-            let lo = (mean - delta).floor().max(0.0) as u32;
-            let hi = (mean + delta).ceil().min(nf) as u32;
-            (lo, hi)
-        };
-        k_lo_state[s] = lo;
-        k_hi_state[s] = hi;
-        if lo < global_k_lo {
-            global_k_lo = lo;
-        }
-        if hi > global_k_hi {
-            global_k_hi = hi;
-        }
-    }
-
-    let mut evsi_direct = 0.0;
-    for k in global_k_lo..=global_k_hi {
-        let mut pz = 0.0;
-        let k_usize = k as usize;
-        let n_minus_k_usize = idx - k_usize;
-        let kf = f64::from(k);
-        let nmkf = f64::from(sample_size - k);
-        for s in 0..n_states {
-            if k < k_lo_state[s] || k > k_hi_state[s] {
-                joint[s] = 0.0;
-                continue;
-            }
-            let p = state_success_probs[s];
-            let pmf = if sample_size <= 2 || p == 0.0 || p == 1.0 {
-                binomial_pmf(sample_size, k, p, ln_n_fact)
-            } else {
-                let log_comb = ln_n_fact - ln_fact[k_usize] - ln_fact[n_minus_k_usize];
-                let log_p = log_comb + kf * ln_p[s] + nmkf * ln_q[s];
-                if log_p < -745.0 { 0.0 } else { log_p.exp() }
-            };
-            let j = problem.priors[s] * pmf;
-            joint[s] = j;
-            pz += j;
-        }
-        if pz <= 0.0 {
+    const OVERFLOW: &str = "binomial EVSI overflowed";
+    let mut total = dd::ZERO;
+    for k in 0..likelihood.signals() {
+        after.signal.observe(likelihood, k, 1.0);
+        // A single product above the limit settles it.
+        let joint = &after.signal.joint;
+        if joint.iter().all(|joint| joint.hi < RARE) && after.signal.total().sum(OVERFLOW)? < RARE {
             continue;
         }
-        let mut best_unnorm = f64::NEG_INFINITY;
-        let mut prior_unnorm = 0.0;
-        for (a, row) in problem.payoffs.iter().enumerate() {
-            let mut sum = 0.0;
-            for s in 0..n_states {
-                sum += joint[s] * row[s];
-            }
-            if !sum.is_finite() {
-                return Err(Error::out_of_range("binomial EVSI overflowed"));
-            }
-            if a == prior.optimal_action {
-                prior_unnorm = sum;
-            }
-            if sum > best_unnorm {
-                best_unnorm = sum;
-            }
+        total = dd::add(total, after.gain(more, total, OVERFLOW)?);
+        if !total.hi.is_finite() {
+            return Err(Error::out_of_range(OVERFLOW));
         }
-        evsi_direct += (best_unnorm - prior_unnorm).max(0.0);
     }
 
-    let result = evsi_direct.clamp(0.0, prior.evpi);
-    cache[idx] = result;
-    Ok(result)
+    // Per unit of prior probability, as EVPI is. The priors add up to nearly 1, so their total has 32 digits.
+    let priors = total_of(&after.problem.priors).double();
+    let result = dd::div(total, priors.unwrap_or(Dd::from_f64(1.0))).hi;
+    Ok(result.clamp(0.0, evpi))
 }
 
 /// Compute Expected Value of Sample Information (`EVSI`) for an `n`-trial binomial test
@@ -679,6 +896,10 @@ fn eval_binomial_evsi_fast(
 ///
 /// Signal `k` (`0..=sample_size`) corresponds to observing `k` positive responses out of
 /// `sample_size` independent Bernoulli trials.
+///
+/// Expected payoffs are compared exactly, from the numbers [as stored](crate#numbers-as-stored). When two actions
+/// are worth the same on paper, either is a right answer, and the last digit of a stored number can decide which one
+/// is returned.
 ///
 /// # Errors
 ///
@@ -700,27 +921,15 @@ pub fn binomial_evsi(
             "sample_size exceeds MAX_BINOMIAL_SAMPLE_SIZE",
         ));
     }
-    let n_states = problem.priors.len();
-    let n_signals = (sample_size as usize) + 1;
-    let ln_n_fact = ln_gamma(f64::from(sample_size) + 1.0);
-    let mut likelihood_matrix = Vec::with_capacity(n_states);
-    for &p in state_success_probs {
-        let mut row = Vec::with_capacity(n_signals);
-        let mut row_sum = 0.0;
-        for k in 0..=sample_size {
-            let pmf = binomial_pmf(sample_size, k, p, ln_n_fact);
-            row_sum += pmf;
-            row.push(pmf);
-        }
-        // Normalize tiny rounding drift on large n so row sums to 1.0 cleanly.
-        if row_sum > 0.0 {
-            for v in &mut row {
-                *v /= row_sum;
-            }
-        }
-        likelihood_matrix.push(row);
-    }
-    evsi(problem, &likelihood_matrix, sample_cost)
+    validate_cost(sample_cost)?;
+    let prior = prior_analysis(problem)?;
+    let mut likelihood = Likelihood { rows: Vec::new() };
+    Binomial::new(state_success_probs, sample_size).fill(
+        sample_size,
+        0..=sample_size,
+        &mut likelihood,
+    );
+    evsi_of(problem, prior, &likelihood, sample_cost)
 }
 
 /// Search for a sample size `n*` in `0..=max_sample_size` for a binomial test market or
@@ -735,6 +944,9 @@ pub fn binomial_evsi(
 /// bounds use floating-point estimates. At zero variable cost it can skip later
 /// sizes whose upper bound is within `1e-11 * (1 + EVPI + |best ENGS|)` of a positive
 /// incumbent. Rounding and pruning can change which size wins.
+///
+/// Net gains are rounded, and compared [as stored](crate#numbers-as-stored). When two sample sizes are worth the same on
+/// paper, either is a right answer, and the last digit can decide which one is returned.
 ///
 /// # Errors
 ///
@@ -807,53 +1019,33 @@ pub fn optimal_test_sample_size(
                 valid_hi.clamp(1, max_sample_size)
             };
 
-            let n_states = problem.priors.len();
-            let max_idx = effective_max as usize;
-            let ln_fact: Vec<f64> = (0..=max_idx).map(|k| ln_gamma((k as f64) + 1.0)).collect();
-            let ln_p: Vec<f64> = state_success_probs
-                .iter()
-                .map(|&p| if p == 0.0 { f64::NEG_INFINITY } else { p.ln() })
-                .collect();
-            let ln_q: Vec<f64> = state_success_probs
-                .iter()
-                .map(|&p| {
-                    if p == 1.0 {
-                        f64::NEG_INFINITY
-                    } else {
-                        (-p).ln_1p()
-                    }
-                })
-                .collect();
-            let mut cache = vec![f64::NAN; max_idx + 1];
-            let mut joint = vec![0.0_f64; n_states];
-            let mut k_lo_state = vec![0u32; n_states];
-            let mut k_hi_state = vec![0u32; n_states];
+            let binomial = Binomial::new(state_success_probs, effective_max);
+            let mut cache = vec![f64::NAN; effective_max as usize + 1];
+            let mut likelihood = Likelihood { rows: Vec::new() };
 
             let mut best = (best_n, best_evsi, best_cost, best_engs);
-            let consider_n = |n: u32,
-                              best: &mut (u32, f64, f64, f64),
-                              cache: &mut [f64],
-                              joint: &mut [f64],
-                              k_lo_state: &mut [u32],
-                              k_hi_state: &mut [u32]|
-             -> Result<f64, Error> {
+            let mut after = AfterSignal::new(problem, prior.optimal_action);
+            let usual = &problem.payoffs[prior.optimal_action];
+            let more: Vec<Vec<Dd>> = (problem.payoffs.iter().enumerate())
+                .filter(|&(a, _)| a != prior.optimal_action)
+                .map(|(_, row)| {
+                    row.iter()
+                        .zip(usual)
+                        .map(|(&u, &v)| dd::two_diff(u, v))
+                        .collect()
+                })
+                .collect();
+            let mut consider_n = |n: u32, best: &mut (u32, f64, f64, f64)| -> Result<f64, Error> {
                 let cost = fixed_cost + variable_cost_per_unit * f64::from(n);
                 if !cost.is_finite() {
                     return Err(Error::out_of_range("sample cost overflowed"));
                 }
-                let evsi_n = eval_binomial_evsi_fast(
-                    problem,
-                    &prior,
-                    state_success_probs,
-                    &ln_p,
-                    &ln_q,
-                    &ln_fact,
-                    n,
-                    cache,
-                    joint,
-                    k_lo_state,
-                    k_hi_state,
-                )?;
+                let known = &mut cache[n as usize];
+                if known.is_nan() {
+                    binomial.fill(n, binomial.joint_support(n), &mut likelihood);
+                    *known = binomial_gain(&mut after, &more, prior.evpi, &likelihood)?;
+                }
+                let evsi_n = *known;
                 let engs_n = evsi_n - cost;
                 if engs_n > best.3 || (engs_n == best.3 && best.0 > 0 && n < best.0) {
                     *best = (n, evsi_n, cost, engs_n);
@@ -863,32 +1055,11 @@ pub fn optimal_test_sample_size(
 
             if effective_max <= 64 {
                 for n in 1..=effective_max {
-                    consider_n(
-                        n,
-                        &mut best,
-                        &mut cache,
-                        &mut joint,
-                        &mut k_lo_state,
-                        &mut k_hi_state,
-                    )?;
+                    consider_n(n, &mut best)?;
                 }
             } else {
-                let _ = consider_n(
-                    1,
-                    &mut best,
-                    &mut cache,
-                    &mut joint,
-                    &mut k_lo_state,
-                    &mut k_hi_state,
-                )?;
-                let evsi_max = consider_n(
-                    effective_max,
-                    &mut best,
-                    &mut cache,
-                    &mut joint,
-                    &mut k_lo_state,
-                    &mut k_hi_state,
-                )?;
+                let _ = consider_n(1, &mut best)?;
+                let evsi_max = consider_n(effective_max, &mut best)?;
                 if effective_max > 2 {
                     // Explicit stack holds `(lo, hi, evsi_at_hi)` intervals processed left-first.
                     let mut stack = vec![(2u32, effective_max - 1, evsi_max)];
@@ -913,25 +1084,11 @@ pub fn optimal_test_sample_size(
                                 if evsi_hi - cost_n + tol < best.3 {
                                     break;
                                 }
-                                consider_n(
-                                    n,
-                                    &mut best,
-                                    &mut cache,
-                                    &mut joint,
-                                    &mut k_lo_state,
-                                    &mut k_hi_state,
-                                )?;
+                                consider_n(n, &mut best)?;
                             }
                         } else {
                             let mid = lo + (hi - lo) / 2;
-                            let evsi_mid = consider_n(
-                                mid,
-                                &mut best,
-                                &mut cache,
-                                &mut joint,
-                                &mut k_lo_state,
-                                &mut k_hi_state,
-                            )?;
+                            let evsi_mid = consider_n(mid, &mut best)?;
                             // Push right child first so left child is popped and explored first.
                             if mid < hi {
                                 stack.push((mid + 1, hi, evsi_hi));

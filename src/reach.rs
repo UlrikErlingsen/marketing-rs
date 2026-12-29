@@ -29,9 +29,11 @@
 //! - M. Nakanishi and L. G. Cooper (1974, not opened), "Parameter Estimation for a Multiplicative Competitive
 //!   Interaction Model: Least Squares Approach", *Journal of Marketing Research* 11(3), 303-311,
 //!   <https://doi.org/10.2307/3151146>.
-//! - G. J. Goodhardt, A. S. C. Ehrenberg, and C. Chatfield (1984, not opened), "The Dirichlet: A Comprehensive
+//! - G. J. Goodhardt, A. S. C. Ehrenberg, and C. Chatfield (1984), "The Dirichlet: A Comprehensive
 //!   Model of Buying Behaviour", *Journal of the Royal Statistical Society: Series A (General)*
-//!   147(5), 621-655, <https://doi.org/10.2307/2981696>.
+//!   147(5), 621-655, <https://doi.org/10.2307/2981696>. The Duplication of Purchase Law
+//!   `b_{j|i} = D b_j`, with one `D` for all pairs of brands, is in Section 4.1, p. 635. The
+//!   Dirichlet model itself is not in this crate.
 //!
 //! Conventions of this module:
 //!
@@ -51,6 +53,18 @@
 //!   `D_{ij} = n_{ij} / n_i` is well-defined. The empirical diversion ratio from brand `i` to
 //!   brand `j != i` is `n_{ij} / sum_{k != i} n_{ik}` (or `0.0` if brand `i` has only sole
 //!   buyers), and the theoretical proportional benchmark is `b_j / sum_{k != i} b_k`.
+//!   Goodhardt, Ehrenberg, and Chatfield (1984) give the law. The two estimates of `D`, the partition
+//!   matrix and the diversion ratios are definitions of this crate.
+//!
+//! # What the standard errors assume
+//!
+//! Both fits take every row for an independent one: see
+//! [Rows that belong together](crate#rows-that-belong-together).
+//!
+//! In [`fit_huff`], a store that is more liked than its size explains is often so in every origin.
+//! More origins can then add little to what the data say about `alpha`; more stores add more. In
+//! [`fit_mci`], a week is often like the week before, and the errors can then be too small, also
+//! with 100 weeks.
 //!
 //! # Numerical formulation
 //!
@@ -67,6 +81,23 @@
 //!   applies the doubly-centered Frisch-Waugh-Lovell decomposition so only a
 //!   `K x K` symmetric positive definite system is factored, recovering the zero-sum brand
 //!   intercepts and their full OLS variances `sigma^2 * ((M - 1) / (M * T) + zbar_i' B zbar_i)`.
+//! - Both fits use the rules for [predictor precision](crate::panel#predictor-precision).
+//!   Huff checks distances separately for each origin. MCI checks each brand
+//!   over time, and the brands within each period, in the original units using
+//!   the group rule. It also carries four last places of each value through the
+//!   logarithm and period centering, then compares the intervals for each brand
+//!   across periods.
+//! - Near the condition limit of `1e10`, rounding can cost about two parts
+//!   per million in a fitted slope, even with well measured inputs.
+//! - Near a perfect fit, recalculate centered log ratios with about 32 digits.
+//!   A residual norm within `1e-26` of the sum of the norms of the fitted terms
+//!   and residual counts as zero. For MCI the scale also includes the outcome
+//!   and fitted terms before removing brand means. At zero residual variance
+//!   every standard error is zero, which is no evidence of a relation: a few rows can
+//!   fit perfectly [by chance](crate#how-far-to-trust-a-small-sample). A slope within that resolution times the
+//!   square root of its inverse Gram diagonal counts as zero. An MCI instrument
+//!   retaining at most `1e-26` of its norm after removing brand means cannot
+//!   identify a slope.
 //! - **Co-buyer totals.** Duplication of Purchase uses checked `u128` sums of counts
 //!   and pair products. If either sum overflows, the coefficient uses compensated
 //!   floating-point sums of penetrations and their products.
@@ -141,7 +172,14 @@
 // SOFTWARE.
 
 use crate::Error;
+use crate::bgbb::dd::{self, Dd};
 use crate::cholesky;
+use crate::close_fit::{
+    Columns, LOG_FLOOR, NEARLY_PERFECT, add_up_to_one, close_fit, leveled, log_ratio,
+};
+use crate::products::RowSum;
+use crate::whole::shares_out;
+use std::borrow::Cow;
 
 /// Largest admitted number of demand origins in Huff spatial models.
 pub const MAX_ORIGINS: usize = 200_000;
@@ -226,7 +264,8 @@ pub struct HuffFit {
     pub beta_se: f64,
     /// Row-major `2 x 2` classical OLS covariance matrix for `(alpha, beta)`.
     pub covariance: [f64; 4],
-    /// Coefficient of determination `R^2 = 1 - RSS / TSS` in the log-centered model.
+    /// Coefficient of determination `R^2 = 1 - RSS / TSS` in the log-centered model, or 0 when
+    /// `TSS` is zero.
     pub r_squared: f64,
     /// Residual variance estimate `sigma^2 = RSS / df`.
     pub residual_variance: f64,
@@ -278,7 +317,8 @@ pub struct MciFit {
     pub beta_se: Vec<f64>,
     /// Row-major `n_instruments x n_instruments` classical OLS covariance matrix of `beta`.
     pub beta_covariance: Vec<f64>,
-    /// Coefficient of determination `R^2 = 1 - RSS / TSS` in the period-centered log-share model.
+    /// Coefficient of determination `R^2 = 1 - RSS / TSS` in the period-centered log-share model,
+    /// or 0 when `TSS` is zero.
     pub r_squared: f64,
     /// Residual variance estimate `sigma^2 = RSS / df`.
     pub residual_variance: f64,
@@ -290,7 +330,8 @@ pub struct MciFit {
     pub n_periods: usize,
     /// Number of marketing-mix instruments `K`.
     pub n_instruments: usize,
-    /// Sample mean observed market share of each brand across all periods (`n_brands`).
+    /// Sample mean observed market share of each brand across all periods (`n_brands`). They add up to 1 as closely as
+    /// the observed shares of the periods do.
     pub mean_shares: Vec<f64>,
     /// Own-share elasticities `beta_k * (1 - mean_shares[i])` (`n_instruments x n_brands`).
     pub own_elasticities: Vec<Vec<f64>>,
@@ -431,24 +472,128 @@ fn softmax_utilities(utilities: &[f64]) -> Result<Vec<f64>, Error> {
             max_u = u;
         }
     }
-    let mut weights = Vec::with_capacity(utilities.len());
-    let mut sum = 0.0;
-    let mut comp = 0.0;
-    for &u in utilities {
-        let w = (u - max_u).exp();
-        neumaier_add(&mut sum, &mut comp, w);
-        weights.push(w);
-    }
-    let total = sum + comp;
+    let mut weights: Vec<f64> = utilities.iter().map(|&u| (u - max_u).exp()).collect();
+    let total = shares_out(&mut weights);
     if !total.is_finite() || total <= 0.0 {
         return Err(Error::out_of_range(
             "reach: softmax normalizer is not finite and positive",
         ));
     }
-    for w in &mut weights {
-        *w /= total;
-    }
     Ok(weights)
+}
+
+/// Form contrasts before taking logs when levels would swamp variation.
+/// A constant row then gives an exact zero, however large the common level.
+fn log_row(values: &[f64], out: &mut [f64]) {
+    let base = values.iter().copied().fold(f64::INFINITY, f64::min);
+    let narrow = values.iter().all(|&x| x - base <= 1e-4 * base);
+    for (&x, v) in values.iter().zip(out) {
+        *v = if narrow {
+            ((x - base) / base).ln_1p()
+        } else {
+            x.ln()
+        };
+    }
+}
+
+/// A column of centered logarithms. For MCI the second centering removes
+/// the brand intercepts. Keep the means for restoring those intercepts.
+struct Contrasts {
+    values: Vec<Dd>,
+    means: Vec<Dd>,
+    norm: f64,
+}
+
+/// The shares of each period. Brands with equal shares in a period get one value where rounding alone
+/// parts them, and then so does a brand with the same share in every period. Shares that `fit_mci` will
+/// refuse stay as they are.
+fn leveled_shares(periods: &[MciPeriod], n_brands: usize) -> Vec<Vec<f64>> {
+    let is_usable = |period: &MciPeriod| {
+        period.shares.len() == n_brands && period.shares.iter().all(|s| s.is_finite())
+    };
+    if !periods.iter().all(is_usable) {
+        return periods.iter().map(|period| period.shares.clone()).collect();
+    }
+    let rows = periods.iter().map(|period| leveled(&period.shares));
+    let mut shares: Vec<Vec<f64>> = rows.map(Cow::into_owned).collect();
+    for brand in 0..n_brands {
+        let over_time: Vec<f64> = shares.iter().map(|row| row[brand]).collect();
+        for (row, &share) in shares.iter_mut().zip(&*leveled(&over_time)) {
+            row[brand] = share;
+        }
+    }
+    shares
+}
+
+fn contrasts(
+    rows: usize,
+    width: usize,
+    brands: bool,
+    value: impl Fn(usize, usize) -> f64,
+) -> Contrasts {
+    let mut values = Vec::with_capacity(rows * width);
+    let mut means = vec![dd::ZERO; width];
+    let mut ss = RowSum::default();
+    for t in 0..rows {
+        let min = (0..width)
+            .map(|i| value(t, i))
+            .fold(f64::INFINITY, f64::min);
+        let mut sum = dd::ZERO;
+        for i in 0..width {
+            let d = log_ratio(value(t, i), min);
+            values.push(d);
+            sum = dd::add(sum, d);
+        }
+        let mean = dd::div(sum, Dd::from_f64(width as f64));
+        for (x, s) in values[t * width..].iter_mut().zip(&mut means) {
+            *x = dd::sub(*x, mean);
+            ss.add(x.hi * x.hi);
+            if brands {
+                *s = dd::add(*s, *x);
+            }
+        }
+    }
+    if brands {
+        for s in &mut means {
+            *s = dd::div(*s, Dd::from_f64(rows as f64));
+        }
+        for (x, &mean) in values.iter_mut().zip(means.iter().cycle()) {
+            *x = dd::sub(*x, mean);
+        }
+    }
+    Contrasts {
+        values,
+        means,
+        norm: ss.total().sqrt(),
+    }
+}
+
+/// The first centering gives the log of a brand weight 1 - 1/B
+/// and each other log weight -1/B. Carry their input intervals through
+/// that contrast. Subtracting the same brand mean from every period
+/// does not change whether the intervals intersect.
+fn common_brand_levels(periods: &[MciPeriod], k: usize, centered: &[Dd]) -> bool {
+    let n = periods[0].shares.len();
+    let mut low = vec![f64::NEG_INFINITY; n];
+    let mut high = vec![f64::INFINITY; n];
+    let mut widths = vec![0.; n];
+    for (period, row) in periods.iter().zip(centered.chunks_exact(n)) {
+        for (r, point) in widths.iter_mut().zip(&period.instruments) {
+            let x = point[k];
+            // The lower endpoint gives the larger absolute log change.
+            *r = -(-crate::close_fit::radius(x) / x).ln_1p();
+        }
+        let mean = neumaier_sum(widths.iter().copied()) / n as f64;
+        for i in 0..n {
+            let width = mean + (1. - 2. / n as f64) * widths[i];
+            low[i] = low[i].max(row[i].hi - width);
+            high[i] = high[i].min(row[i].hi + width);
+            if low[i] > high[i] {
+                return false;
+            }
+        }
+    }
+    true
 }
 
 fn solve_normal_equations(
@@ -621,11 +766,12 @@ fn trade_area_from_probabilities(
         }
     }
 
-    let market_shares = if total_demand > 0.0 {
-        expected_demand.iter().map(|&e| e / total_demand).collect()
-    } else {
-        vec![0.0; n_stores]
-    };
+    let mut market_shares = expected_demand.clone();
+    if !shares_out(&mut market_shares).is_finite() {
+        return Err(Error::out_of_range(
+            "reach: expected store demand overflowed finite binary64 range",
+        ));
+    }
 
     Ok(HuffTradeAreaResult {
         probabilities,
@@ -827,22 +973,19 @@ pub fn huff_new_store_impact<R: AsRef<[f64]>>(
         .map(|j| {
             let pre = before.expected_demand[j];
             if pre > 0.0 {
-                cannibalized_demand[j] / pre
+                (cannibalized_demand[j] / pre).min(1.0)
             } else {
                 0.0
             }
         })
         .collect();
 
-    let source_of_volume = (0..n_existing)
-        .map(|j| {
-            if new_store_demand > 0.0 {
-                cannibalized_demand[j] / new_store_demand
-            } else {
-                0.0
-            }
-        })
-        .collect();
+    let mut source_of_volume = cannibalized_demand.clone();
+    if !shares_out(&mut source_of_volume).is_finite() {
+        return Err(Error::out_of_range(
+            "reach: cannibalized demand overflowed finite binary64 range",
+        ));
+    }
 
     Ok(HuffNewStoreImpact {
         before,
@@ -909,30 +1052,41 @@ pub fn fit_huff<R1: AsRef<[f64]>, R2: AsRef<[f64]>>(
                 "reach: each observed_shares row must have length equal to attractiveness",
             ));
         }
-        let mut row_sum = 0.0;
-        let mut row_comp = 0.0;
         for &p in r {
             if !p.is_finite() || p <= 0.0 || p > 1.0 {
                 return Err(Error::invalid(
                     "reach: observed patronage shares must be finite and in (0.0, 1.0]",
                 ));
             }
-            neumaier_add(&mut row_sum, &mut row_comp, p);
         }
-        if ((row_sum + row_comp) - 1.0).abs() > SHARE_SUM_TOLERANCE {
+        if !add_up_to_one(r, SHARE_SUM_TOLERANCE) {
             return Err(Error::invalid(
                 "reach: each observed_shares row must sum to 1.0 within SHARE_SUM_TOLERANCE",
             ));
         }
     }
 
+    // Log is monotone, so test for a common level before taking it.
+    if crate::close_fit::constant(attractiveness.iter().copied())
+        || distances
+            .iter()
+            .all(|row| crate::close_fit::constant(row.as_ref().iter().copied()))
+    {
+        return Err(Error::not_identified(
+            "reach: a Huff predictor is constant within rounding.",
+        ));
+    }
     // Centered log attractiveness x1_j = ln(S_j) - mean_k(ln(S_k)).
     let n_stores_f = n_stores as f64;
-    let ln_s: Vec<f64> = attractiveness.iter().map(|&s| s.ln()).collect();
+    let mut ln_s = vec![0.; n_stores];
+    log_row(attractiveness, &mut ln_s);
     let mean_ln_s = neumaier_sum(ln_s.iter().copied()) / n_stores_f;
-    let sum_sq_ln_s = neumaier_sum(ln_s.iter().map(|&v| v * v)) * (n_origins as f64);
     let x1: Vec<f64> = ln_s.into_iter().map(|v| v - mean_ln_s).collect();
 
+    // Equal shares of an origin, such as thirds, differ by rounding alone.
+    let observed_shares: Vec<_> = (observed_shares.iter())
+        .map(|row| leveled(row.as_ref()))
+        .collect();
     let n_total = n_origins * n_stores;
     let mut y_cent = Vec::with_capacity(n_total);
     let mut x2_cent = Vec::with_capacity(n_total);
@@ -944,22 +1098,13 @@ pub fn fit_huff<R1: AsRef<[f64]>, R2: AsRef<[f64]>>(
     let (mut r0, mut r0_c) = (0.0, 0.0);
     let (mut r1, mut r1_c) = (0.0, 0.0);
     let (mut tss, mut tss_c) = (0.0, 0.0);
-    let (mut sum_sq_ln_d, mut sum_sq_ln_d_c) = (0.0, 0.0);
-    let (mut sum_sq_ln_p, mut sum_sq_ln_p_c) = (0.0, 0.0);
-
     let mut ln_d_row = vec![0.0; n_stores];
     let mut ln_p_row = vec![0.0; n_stores];
     for i in 0..n_origins {
         let d_row = distances[i].as_ref();
-        let p_row = observed_shares[i].as_ref();
-        for j in 0..n_stores {
-            let ld = d_row[j].ln();
-            ln_d_row[j] = ld;
-            neumaier_add(&mut sum_sq_ln_d, &mut sum_sq_ln_d_c, ld * ld);
-            let lp = p_row[j].ln();
-            ln_p_row[j] = lp;
-            neumaier_add(&mut sum_sq_ln_p, &mut sum_sq_ln_p_c, lp * lp);
-        }
+        let p_row = &observed_shares[i];
+        log_row(d_row, &mut ln_d_row);
+        log_row(p_row, &mut ln_p_row);
         let mean_ln_d = neumaier_sum(ln_d_row.iter().copied()) / n_stores_f;
         let mean_ln_p = neumaier_sum(ln_p_row.iter().copied()) / n_stores_f;
         for j in 0..n_stores {
@@ -979,16 +1124,6 @@ pub fn fit_huff<R1: AsRef<[f64]>, R2: AsRef<[f64]>>(
 
     let gram = [g00 + g00_c, g01 + g01_c, g01 + g01_c, g11 + g11_c];
     let rhs = [r0 + r0_c, r1 + r1_c];
-    let sum_sq_ln_d = sum_sq_ln_d + sum_sq_ln_d_c;
-    let sum_sq_ln_p = sum_sq_ln_p + sum_sq_ln_p_c;
-    // Guard against constant attractiveness or origin-constant distances leaving floating-point
-    // rounding dust after log-centering.
-    let roundoff_floor = 64.0 * (n_total as f64) * f64::EPSILON * f64::EPSILON;
-    if gram[0] <= roundoff_floor * sum_sq_ln_s || gram[3] <= roundoff_floor * sum_sq_ln_d {
-        return Err(Error::not_identified(
-            "reach: Huff design matrix is rank-deficient (constant attractiveness or distances)",
-        ));
-    }
     let solver = solve_normal_equations(
         2,
         &gram,
@@ -996,8 +1131,8 @@ pub fn fit_huff<R1: AsRef<[f64]>, R2: AsRef<[f64]>>(
         "reach: Huff normal equations are too ill-conditioned for the accuracy limit",
     )?;
     let coef = solver.solve(&rhs)?;
-    let alpha = coef[0];
-    let beta = coef[1];
+    let mut alpha = coef[0];
+    let mut beta = coef[1];
 
     let mut rss = 0.0;
     let mut rss_c = 0.0;
@@ -1011,13 +1146,36 @@ pub fn fit_huff<R1: AsRef<[f64]>, R2: AsRef<[f64]>>(
     }
     let rss_raw = rss + rss_c;
     let tss_raw = tss + tss_c;
-    if !rss_raw.is_finite() || !tss_raw.is_finite() || !sum_sq_ln_p.is_finite() {
+    if !rss_raw.is_finite() || !tss_raw.is_finite() {
         return Err(Error::out_of_range(
             "reach: Huff residual or total sum of squares overflowed finite binary64 range",
         ));
     }
-    let rss = rss_raw.max(0.0);
+    let mut rss = rss_raw.max(0.0);
     let tss = tss_raw.max(0.0);
+    let size = tss.sqrt() + alpha.abs() * gram[0].sqrt() + beta.abs() * gram[3].sqrt();
+    if rss.sqrt() <= NEARLY_PERFECT * size {
+        let a = contrasts(1, n_stores, false, |_, j| attractiveness[j]);
+        let d = contrasts(n_origins, n_stores, false, |i, j| distances[i].as_ref()[j]);
+        let y = contrasts(n_origins, n_stores, false, |i, j| observed_shares[i][j]);
+        let columns = Columns {
+            n_obs: n_total,
+            n_predictors: 2,
+            removed: 0.,
+            step: |j, t: usize| match j {
+                0 => a.values[t % n_stores],
+                1 => dd::neg(d.values[t]),
+                _ => y.values[t],
+            },
+            centered: |j, t: usize| if j == 0 { x1[t % n_stores] } else { x2_cent[t] },
+            gram: &gram,
+            solver: &solver,
+        };
+        let refined = close_fit(&columns, &coef, None)?;
+        alpha = refined.slopes[0];
+        beta = refined.slopes[1];
+        rss = refined.rss;
+    }
 
     let residual_variance = rss / (df as f64);
     let inv = solver.inverse();
@@ -1034,7 +1192,7 @@ pub fn fit_huff<R1: AsRef<[f64]>, R2: AsRef<[f64]>>(
     }
     let alpha_se = covariance[0].max(0.0).sqrt();
     let beta_se = covariance[3].max(0.0).sqrt();
-    let r_squared = if tss <= roundoff_floor * sum_sq_ln_p {
+    let r_squared = if tss == 0. {
         0.0
     } else {
         (1.0 - rss / tss).clamp(0.0, 1.0)
@@ -1066,7 +1224,8 @@ pub fn fit_huff<R1: AsRef<[f64]>, R2: AsRef<[f64]>>(
 /// - Cross-share elasticity (`j != i`): `e_{ji,k} = -beta[k] * shares[i]`.
 ///
 /// When `sum_j shares[j] == 1.0`, both the share-weighted column sum `sum_j shares[j] * e_{ji,k}`
-/// and the unweighted row sum `sum_i e_{ji,k}` are zero up to rounding.
+/// and the unweighted row sum `sum_i e_{ji,k}` are zero up to rounding. The shares are used as given: they are not
+/// divided by their total.
 ///
 /// # Errors
 ///
@@ -1104,17 +1263,14 @@ pub fn mci_elasticities(beta: &[f64], shares: &[f64]) -> Result<Vec<Vec<Vec<f64>
             return Err(Error::invalid("reach: beta entries must be finite"));
         }
     }
-    let mut sum = 0.0;
-    let mut comp = 0.0;
     for &s in shares {
         if !s.is_finite() || !(0.0..=1.0).contains(&s) {
             return Err(Error::invalid(
                 "reach: market shares must be finite and in [0.0, 1.0]",
             ));
         }
-        neumaier_add(&mut sum, &mut comp, s);
     }
-    if ((sum + comp) - 1.0).abs() > SHARE_SUM_TOLERANCE {
+    if !add_up_to_one(shares, SHARE_SUM_TOLERANCE) {
         return Err(Error::invalid(
             "reach: market shares must sum to 1.0 within SHARE_SUM_TOLERANCE",
         ));
@@ -1209,8 +1365,8 @@ pub fn predict_mci<R: AsRef<[f64]>>(
         }
     }
 
-    // Store ln(X_{ik}) and pre-center each instrument column by its minimum to guarantee scale
-    // invariance and prevent spurious overflow for large X_{ik}.
+    // Store ln(X_{ik}) and pre-center each instrument column by its minimum, so that a common scale
+    // changes no more than rounding, and to prevent spurious overflow for large X_{ik}.
     let mut ln_x = vec![0.0; n_brands * n_inst];
     let mut ln_x_min = vec![f64::INFINITY; n_inst];
     for (i, row) in instruments.iter().enumerate() {
@@ -1262,6 +1418,13 @@ pub fn predict_mci<R: AsRef<[f64]>>(
 /// Estimates a Multiplicative Competitive Interaction (MCI) market-share model using the
 /// Nakanishi and Cooper (1974, not opened) log-centering OLS estimator.
 ///
+/// The check for a nearly perfect fit keeps the rounding remainders in the
+/// squared lengths of the contrasts over the periods.
+///
+/// Round calculated instruments to their intended decimals before fitting,
+/// especially after subtraction or conversion from single precision.
+/// See [predictor precision](crate::panel#predictor-precision).
+///
 /// Transforms each period `t` by subtracting within-period means across brands:
 /// `ln(s_{it} / g_t(s)) = a_i + sum_k beta_k * ln(X_{ikt} / g_t(X_k)) + u_{it}`,
 /// subject to zero-sum log-scale brand intercepts `sum_i a_i == 0`.
@@ -1281,7 +1444,7 @@ pub fn predict_mci<R: AsRef<[f64]>>(
 ///   [`MAX_MCI_INSTRUMENTS`], `n_periods * n_brands * n_instruments > MAX_CELLS`, or
 ///   `n_instruments * n_brands * n_brands > MAX_CELLS`.
 /// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if doubly-centered log
-///   instruments are rank-deficient or collinear.
+///   instruments are rank-deficient, collinear or vary only by rounding.
 /// - [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) if the normal
 ///   equations exceed the Cholesky solver's scaled condition limit (`1e10`).
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if intermediate sums, brand
@@ -1350,8 +1513,8 @@ pub fn fit_mci(periods: &[MciPeriod]) -> Result<MciFit, Error> {
     let mut mean_shares_c = vec![0.0; n_brands];
     let mut sum_sq_ln_x = vec![0.0; n_inst];
     let mut sum_sq_ln_x_c = vec![0.0; n_inst];
-    let (mut sum_sq_ln_s, mut sum_sq_ln_s_c) = (0.0, 0.0);
 
+    let shares = leveled_shares(periods, n_brands);
     let mut ln_s_buf = vec![0.0; n_brands];
     let mut ln_x_buf = vec![0.0; n_brands * n_inst];
 
@@ -1366,19 +1529,13 @@ pub fn fit_mci(periods: &[MciPeriod]) -> Result<MciFit, Error> {
                 "reach: period instruments row count must match shares length",
             ));
         }
-        let mut s_sum = 0.0;
-        let mut s_comp = 0.0;
         for (i, &s) in period.shares.iter().enumerate() {
             if !s.is_finite() || s <= 0.0 || s > 1.0 {
                 return Err(Error::invalid(
                     "reach: observed brand shares must be finite and in (0.0, 1.0]",
                 ));
             }
-            neumaier_add(&mut s_sum, &mut s_comp, s);
             neumaier_add(&mut mean_shares[i], &mut mean_shares_c[i], s);
-            let ls = s.ln();
-            ln_s_buf[i] = ls;
-            neumaier_add(&mut sum_sq_ln_s, &mut sum_sq_ln_s_c, ls * ls);
 
             let row = &period.instruments[i];
             if row.len() != n_inst {
@@ -1397,12 +1554,13 @@ pub fn fit_mci(periods: &[MciPeriod]) -> Result<MciFit, Error> {
                 neumaier_add(&mut sum_sq_ln_x[k], &mut sum_sq_ln_x_c[k], lx * lx);
             }
         }
-        if ((s_sum + s_comp) - 1.0).abs() > SHARE_SUM_TOLERANCE {
+        if !add_up_to_one(&period.shares, SHARE_SUM_TOLERANCE) {
             return Err(Error::invalid(
                 "reach: each period's brand shares must sum to 1.0 within SHARE_SUM_TOLERANCE",
             ));
         }
 
+        log_row(&shares[t], &mut ln_s_buf);
         let mean_ln_s = neumaier_sum(ln_s_buf.iter().copied()) / n_brands_f;
         for i in 0..n_brands {
             let y_ti = ln_s_buf[i] - mean_ln_s;
@@ -1435,6 +1593,57 @@ pub fn fit_mci(periods: &[MciPeriod]) -> Result<MciFit, Error> {
         for k in 0..n_inst {
             let idx = i * n_inst + k;
             z_bar[idx] = (z_bar[idx] + z_bar_c[idx]) / n_periods_f;
+        }
+    }
+
+    // Recompute weak contrasts before testing rank. A period multiplier
+    // common to all brands supplies no information about the slope.
+    let n_obs = n_periods * n_brands;
+    let instrument = |k: usize| {
+        contrasts(n_periods, n_brands, true, |t, i| {
+            periods[t].instruments[i][k]
+        })
+    };
+    let mut weak = false;
+    for k in 0..n_inst {
+        // A calculated discount can carry the rounding of the list
+        // price. Compare it in the instrument's units before taking logs.
+        let column = || {
+            periods
+                .iter()
+                .flat_map(|p| p.instruments.iter().map(|x| x[k]))
+        };
+        let over_time = |i: usize| periods.iter().map(move |p| p.instruments[i][k]);
+        if crate::close_fit::constant_within(n_brands, over_time, column()) {
+            return Err(Error::not_identified(
+                "reach: an MCI instrument is constant within each brand up to rounding",
+            ));
+        }
+        let across_brands = |t: usize| periods[t].instruments.iter().map(|x| x[k]);
+        if crate::close_fit::constant_within(n_periods, across_brands, column()) {
+            return Err(Error::not_identified(
+                "reach: an MCI instrument is the same for every brand within each period up to rounding",
+            ));
+        }
+        let ss = neumaier_sum(
+            (0..n_obs)
+                .map(|t| (z_cent[t * n_inst + k] - z_bar[(t % n_brands) * n_inst + k]).powi(2)),
+        );
+        if ss <= 1e-16 * (n_obs as f64 + sum_sq_ln_x[k] + sum_sq_ln_x_c[k]) {
+            let z = instrument(k);
+            let norm = neumaier_sum(z.values.iter().map(|d| d.hi * d.hi)).sqrt();
+            if norm <= LOG_FLOOR * z.norm || common_brand_levels(periods, k, &z.values) {
+                return Err(Error::not_identified(
+                    "reach: an MCI instrument has no relative variation over time beyond rounding",
+                ));
+            }
+            weak = true;
+            for (t, x) in z.values.iter().enumerate() {
+                z_cent[t * n_inst + k] = x.hi;
+            }
+            for i in 0..n_brands {
+                z_bar[i * n_inst + k] = 0.;
+            }
         }
     }
 
@@ -1476,26 +1685,13 @@ pub fn fit_mci(periods: &[MciPeriod]) -> Result<MciFit, Error> {
         }
     }
 
-    // Guard against time-invariant or brand-constant instruments leaving floating-point rounding
-    // dust after two-way log-centering.
-    let n_obs = n_periods * n_brands;
-    let roundoff_floor = 64.0 * (n_obs as f64) * f64::EPSILON * f64::EPSILON;
-    for k in 0..n_inst {
-        let raw_sq = sum_sq_ln_x[k] + sum_sq_ln_x_c[k];
-        if gram[k * n_inst + k] <= roundoff_floor * raw_sq {
-            return Err(Error::not_identified(
-                "reach: MCI doubly-centered instrument matrix is rank-deficient or collinear",
-            ));
-        }
-    }
-
     let solver = solve_normal_equations(
         n_inst,
         &gram,
         "reach: MCI doubly-centered instrument matrix is rank-deficient or collinear",
         "reach: MCI normal equations are too ill-conditioned for the accuracy limit",
     )?;
-    let beta = solver.solve(&rhs)?;
+    let mut beta = solver.solve(&rhs)?;
 
     // Zero-sum brand intercepts a_i = y_bar_i - z_bar_i' beta (re-centered to eliminate rounding drift).
     let mut brand_intercepts = Vec::with_capacity(n_brands);
@@ -1510,17 +1706,6 @@ pub fn fit_mci(periods: &[MciPeriod]) -> Result<MciFit, Error> {
     let a_mean = neumaier_sum(brand_intercepts.iter().copied()) / n_brands_f;
     for a in &mut brand_intercepts {
         *a -= a_mean;
-    }
-
-    let mut brand_attractiveness = Vec::with_capacity(n_brands);
-    for &a in &brand_intercepts {
-        let alpha_i = a.exp();
-        if !alpha_i.is_finite() {
-            return Err(Error::out_of_range(
-                "reach: brand_attractiveness exp(a_i) overflowed finite binary64 range",
-            ));
-        }
-        brand_attractiveness.push(alpha_i);
     }
 
     // Residual sum of squares over full period-centered model: y_{it} - a_i - z_{it}' beta.
@@ -1540,16 +1725,60 @@ pub fn fit_mci(periods: &[MciPeriod]) -> Result<MciFit, Error> {
     }
     let rss_raw = rss + rss_c;
     let tss_raw = tss + tss_c;
-    let sum_sq_ln_s = sum_sq_ln_s + sum_sq_ln_s_c;
-    if !rss_raw.is_finite() || !tss_raw.is_finite() || !sum_sq_ln_s.is_finite() {
+
+    if !rss_raw.is_finite() || !tss_raw.is_finite() {
         return Err(Error::out_of_range(
             "reach: MCI residual or total sum of squares overflowed finite binary64 range",
         ));
     }
-    let rss = rss_raw.max(0.0);
+    let mut rss = rss_raw.max(0.0);
     let tss = tss_raw.max(0.0);
+    let size = tss.sqrt()
+        + beta
+            .iter()
+            .enumerate()
+            .map(|(k, b)| b.abs() * (sum_sq_ln_x[k] + sum_sq_ln_x_c[k]).sqrt())
+            .sum::<f64>();
+    if weak || rss.sqrt() <= NEARLY_PERFECT * size {
+        let z: Vec<_> = (0..n_inst).map(instrument).collect();
+        let y = contrasts(n_periods, n_brands, true, |t, i| shares[t][i]);
+        let removed = y.norm
+            + z.iter()
+                .zip(&beta)
+                .map(|(x, b)| x.norm * b.abs())
+                .sum::<f64>();
+        let columns = Columns {
+            n_obs,
+            n_predictors: n_inst,
+            removed,
+            step: |j, t: usize| z.get(j).unwrap_or(&y).values[t],
+            centered: |j: usize, t: usize| z[j].values[t].hi,
+            gram: &gram,
+            solver: &solver,
+        };
+        let refined = close_fit(&columns, &beta, None)?;
+        for i in 0..n_brands {
+            for k in 0..n_inst {
+                z_bar[i * n_inst + k] = z[k].means[i].hi;
+            }
+            brand_intercepts[i] = refined.intercept(|k| z.get(k).unwrap_or(&y).means[i])?;
+        }
+        beta = refined.slopes;
+        rss = refined.rss;
+    }
+    let mut brand_attractiveness = Vec::with_capacity(n_brands);
+    for &a in &brand_intercepts {
+        let alpha_i = a.exp();
+        if !alpha_i.is_finite() {
+            return Err(Error::out_of_range(
+                "reach: brand_attractiveness exp(a_i) overflowed finite binary64 range",
+            ));
+        }
+        brand_attractiveness.push(alpha_i);
+    }
+
     let residual_variance = rss / (df as f64);
-    let r_squared = if tss <= roundoff_floor * sum_sq_ln_s {
+    let r_squared = if tss == 0. {
         0.0
     } else {
         (1.0 - rss / tss).clamp(0.0, 1.0)
@@ -1626,15 +1855,17 @@ pub fn fit_mci(periods: &[MciPeriod]) -> Result<MciFit, Error> {
 }
 
 // ---------------------------------------------------------------------------
-// 3. Duplication of Purchase & Brand Diversion Ratios (Goodhardt et al. 1984, not opened)
+// 3. Duplication of Purchase & Brand Diversion Ratios (Goodhardt et al. 1984, Section 4.1)
 // ---------------------------------------------------------------------------
 
-/// Computes Duplication of Purchase (Goodhardt, Ehrenberg, and Chatfield 1984, not opened) diagnostics and
+/// Computes Duplication of Purchase (Goodhardt, Ehrenberg, and Chatfield 1984, p. 635) diagnostics and
 /// brand diversion ratios from a binary buyer-by-brand purchase matrix (`n_buyers x n_brands`).
 ///
 /// Entry `purchases[n][j]` is `true` if buyer `n` purchased brand `j` during the observation
 /// period. Buyers who purchased no brand in the category (`all false`) are included in the panel
 /// base `n_buyers`. Every brand must have at least one buyer (`brand_buyers[j] >= 1`).
+///
+/// Buying both brands is not switching: the ratios do not say where buyers go when a brand is gone.
 ///
 /// # Errors
 ///
@@ -1702,12 +1933,14 @@ pub fn duplication_of_purchase<R: AsRef<[bool]>>(
     duplication_of_purchase_from_counts(n_buyers as u64, &co_buyers)
 }
 
-/// Computes Duplication of Purchase (Goodhardt, Ehrenberg, and Chatfield 1984, not opened) diagnostics and
+/// Computes Duplication of Purchase (Goodhardt, Ehrenberg, and Chatfield 1984, p. 635) diagnostics and
 /// brand diversion ratios from a panel size `n_buyers` and a symmetric `n_brands x n_brands`
 /// pairwise co-buyer count matrix.
 ///
 /// Diagonal entry `co_buyers[i][i]` is the buyer count `n_i` of brand `i`, and off-diagonal entry
 /// `co_buyers[i][j]` is the number of buyers `n_{ij}` who bought both brand `i` and brand `j`.
+///
+/// Buying both brands is not switching: the ratios do not say where buyers go when a brand is gone.
 ///
 /// # Errors
 ///

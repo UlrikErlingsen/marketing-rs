@@ -1445,27 +1445,79 @@ mod numerical_boundaries {
     #[test]
 
     fn large_common_offset_does_not_change_reliability_or_adequacy() {
-        let d: Vec<Vec<f64>> = lcg_ratings(30, 4, 7)
-            .iter()
-            .map(|r| r.iter().map(|v| v + 1e14).collect())
-            .collect();
-        let rel = scale_reliability(&d).expect("valid data");
-        assert!(
-            (rel.cronbach_alpha - 0.798_803_537_136_627_9).abs() < 1e-9,
-            "alpha {}",
-            rel.cronbach_alpha
-        );
-        let a = factor_adequacy(&d).expect("valid data");
-        assert!(
-            (a.kmo - 0.672_419_935_513_460_6).abs() < 1e-9,
-            "kmo {}",
-            a.kmo
-        );
-        assert!(
-            (a.bartlett_p_value / 4.622_535_802_009_181e-7 - 1.0).abs() < 1e-6,
-            "p {}",
-            a.bartlett_p_value
-        );
+        let shifted = |offset: f64, unit: f64| -> Vec<Vec<f64>> {
+            // Ratings in steps of 1/64, the last digit at 1e14, so that every offset here is exact.
+            let step = |v: &f64| (v + 1e14) - 1e14;
+            lcg_ratings(30, 4, 7)
+                .iter()
+                .map(|r| r.iter().map(|v| offset + unit * step(v)).collect())
+                .collect()
+        };
+        // A spread of a few units is less than 1e-12 of 1e14, which rounding alone can give, so the
+        // items count as constant.
+        for error in [
+            scale_reliability(&shifted(1e14, 1.0)).unwrap_err(),
+            factor_adequacy(&shifted(1e14, 1.0)).unwrap_err(),
+        ] {
+            assert_eq!(error.kind(), ErrorKind::InvalidInput);
+        }
+        // The largest offset at which every item, the total and every total without one item still vary
+        // by more than that share.
+        let ratings = shifted(0.0, 1.0);
+        let share = |items: &[usize]| {
+            let scores = || {
+                ratings
+                    .iter()
+                    .map(|r| items.iter().map(|&j| r[j]).sum::<f64>())
+            };
+            let spread = scores().fold(f64::MIN, f64::max) - scores().fold(f64::MAX, f64::min);
+            spread / items.len() as f64
+        };
+        let sets: [&[usize]; 9] = [
+            &[0],
+            &[1],
+            &[2],
+            &[3],
+            &[0, 1, 2, 3],
+            &[1, 2, 3],
+            &[0, 2, 3],
+            &[0, 1, 3],
+            &[0, 1, 2],
+        ];
+        let limit = |sets: &[&[usize]]| {
+            let least = sets.iter().map(|&s| share(s)).fold(f64::MAX, f64::min);
+            least * 1e12
+        };
+        // Just above the limit of the items, one of them counts as constant.
+        let above = shifted((1.001 * limit(&sets[..4])).round(), 1.0);
+        for error in [
+            scale_reliability(&above).unwrap_err(),
+            factor_adequacy(&above).unwrap_err(),
+        ] {
+            assert_eq!(error.kind(), ErrorKind::InvalidInput);
+        }
+        // The whole numbers in the last case are 64 times the ratings, and no offset hides those.
+        let below = (0.999 * limit(&sets)).round();
+        for (offset, unit) in [(0.0, 1.0), (below, 1.0), (1e14, 64.0)] {
+            let d = shifted(offset, unit);
+            let rel = scale_reliability(&d).expect("valid data");
+            assert!(
+                (rel.cronbach_alpha - 0.798_803_537_136_627_9).abs() < 1e-9,
+                "alpha {}",
+                rel.cronbach_alpha
+            );
+            let a = factor_adequacy(&d).expect("valid data");
+            assert!(
+                (a.kmo - 0.672_419_935_513_460_6).abs() < 1e-9,
+                "kmo {}",
+                a.kmo
+            );
+            assert!(
+                (a.bartlett_p_value / 4.622_535_802_009_181e-7 - 1.0).abs() < 1e-6,
+                "p {}",
+                a.bartlett_p_value
+            );
+        }
     }
 
     #[test]
@@ -1543,4 +1595,51 @@ mod numerical_boundaries {
             );
         }
     }
+}
+
+#[test]
+fn omega_matches_the_hand_calculation_for_unequal_loadings() {
+    // Chosen for this test: five items with loadings 1.2, 0.9, 1.1, 0.8 and 1.0 on one factor and
+    // unique variances 1.5, 1.2, 0.9, 1.6 and 1.05. By McDonald (1999), eq. (6.20b), omega is
+    // 5^2 / (5^2 + 6.25) = 0.8. The covariances follow from the loadings.
+    let cov: [[f64; 5]; 5] = [
+        [2.94, 1.08, 1.32, 0.96, 1.2],
+        [1.08, 2.01, 0.99, 0.72, 0.9],
+        [1.32, 0.99, 2.11, 0.88, 1.1],
+        [0.96, 0.72, 0.88, 2.24, 0.8],
+        [1.2, 0.9, 1.1, 0.8, 2.05],
+    ];
+    // Six rows of ratings with exactly these covariances: Helmert contrasts times the Cholesky factor.
+    let mut lower = [[0.0; 5]; 5];
+    for i in 0..5 {
+        for j in 0..=i {
+            let done: f64 = (0..j).map(|k| lower[i][k] * lower[j][k]).sum();
+            lower[i][j] = if i == j {
+                (cov[i][i] - done).sqrt()
+            } else {
+                (cov[i][j] - done) / lower[j][j]
+            };
+        }
+    }
+    let ratings: Vec<Vec<f64>> = (0..6)
+        .map(|row| {
+            (0..5)
+                .map(|item| {
+                    (1..6)
+                        .map(|c| {
+                            let contrast = match row {
+                                _ if row < c => 1.0,
+                                _ if row == c => -(c as f64),
+                                _ => 0.0,
+                            };
+                            let scale = (5.0 / (c * (c + 1)) as f64).sqrt();
+                            lower[item][c - 1] * contrast * scale
+                        })
+                        .sum()
+                })
+                .collect()
+        })
+        .collect();
+    let got = scale_reliability(&ratings).unwrap();
+    assert_close(got.omega_total.unwrap(), 0.8, 1e-10, "omega");
 }

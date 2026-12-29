@@ -30,7 +30,7 @@
 //
 //     P(z) = S_m(z) [(z - 1 + a)(z - p) + p b z] + g (z - p)
 //
-// lies strictly inside the unit circle. That holds only for strictly positive
+// lies strictly inside the unit circle. This is used for strictly positive
 // gains, which the fitter's transformation always produces. In descending
 // powers P has the coefficients
 //
@@ -94,8 +94,8 @@ impl Interval {
         );
         Self::outward(a.min(b).min(c.min(d)), a.max(b).max(c.max(d)))
     }
-    // The square, which is never negative, unlike the product of the interval
-    // with itself.
+    // The square. For an interval around zero its lower end is zero, unlike that
+    // of the product of the interval with itself.
     fn square(self) -> Self {
         if self.lo >= 0. {
             Self::outward(self.lo * self.lo, self.hi * self.hi)

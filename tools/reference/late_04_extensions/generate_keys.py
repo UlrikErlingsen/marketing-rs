@@ -703,7 +703,10 @@ def main() -> None:
     body = {
         "schema_version": 1,
         "generator": "tools/reference/late_04_extensions/generate_keys.py",
-        "method": "Exact Fraction OLS/sandwich/ANOVA/RFM/CART/CV + 64-digit Decimal Hill calibration",
+        "method": (
+            "Exact fractions for ANOVA, OLS and its covariances, RFM cells and gap variances. 64-digit "
+            "decimals for the Hill calibration. Binary64 for square roots, limits, p-values and trees."
+        ),
         "anova_cases": anova_cases,
         "did_cases": did_cases,
         "hill_cases": hill_cases,

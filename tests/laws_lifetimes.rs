@@ -66,8 +66,7 @@ fn log_rising_ratio(a: f64, c: f64, s: u32) -> f64 {
 }
 
 /// The observed information of an sBG cohort in `(ln alpha, ln beta)` at `p`: the Hessian of
-/// the negative log likelihood from the central differences that `Fit::log_covariance`
-/// documents, with step `1e-3` in each log shape.
+/// the negative log likelihood from central differences with step `1e-3` in each log shape.
 fn sbg_information(p: sbg::Parameters, counts: &[u64]) -> Result<[[f64; 2]; 2], TestCaseError> {
     let (h, z) = (1e-3, [p.alpha.ln(), p.beta.ln()]);
     let f = |da: f64, db: f64| -> Result<f64, TestCaseError> {

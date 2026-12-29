@@ -227,38 +227,34 @@ pub fn discounted_remaining_lifetime(
 /// increase towards one. Summing at the next retention rate and at one brackets
 /// the tail, so only the gap is omitted. [`DiscountedLifetime::remaining_upper_bound`]
 /// reports the remaining bound. Insufficient precision, a discount too small to change `1 / (1 + d)`,
-/// or a reached term cap returns an error, never a partial sum.
+/// or a term cap reached before the bound is within the tolerance returns an error, never a partial sum.
 ///
-/// The work grows as the discount falls, because each term shrinks by a
-/// factor of about `1 / (1 + d)` once retention approaches one. The term cap
-/// bounds the work of every call: at most 1,000,000 terms, or `max_terms`.
-/// Median time per call of [`discounted_lifetime`], measured on 2026-12-08 on a
-/// Linux x86_64 server, in release mode (`tests/sbg_duration_work.rs` in the
-/// crate's repository):
+/// The work usually grows as the discount falls, because each term shrinks by a
+/// factor of about `1 / (1 + d)` once retention approaches one. The term cap,
+/// 1,000,000 or `max_terms`, holds for each pass over the series, and a call can need more than one.
+/// Terms that [`discounted_lifetime`] adds, as `tests/sbg_duration_work.rs` in the
+/// crate's repository counts them:
 ///
-/// | `alpha`, `beta` | `d = 0.1` | `d = 0.01` | `d = 0.001` | near the cap |
+/// | `alpha`, `beta` | `d = 0.1` | `d = 0.01` | `d = 0.001` | a small discount |
 /// |---|---|---|---|---|
-/// | 0.704, 1.182 | 303 terms, 0.0026 ms | 2,850 terms, 0.056 ms | 28,230 terms, 0.57 ms | `d = 3.0121305183748832e-5`: 934,023 terms, 19 ms |
-/// | 2, 7 | 268 terms, 0.0014 ms | 2,349 terms, 0.022 ms | 20,577 terms, 0.41 ms | `d = 1.7910235218841227e-5`: 943,865 terms, 19 ms |
-/// | 40, 160 | 125 terms, 0.0012 ms | 226 terms, 0.0021 ms | 271 terms, 0.0024 ms | not reached |
+/// | 0.704, 1.182 | 303 | 2,850 | 28,230 | `d = 3.0121305183748832e-5`: 934,023 |
+/// | 2, 7 | 268 | 2,349 | 20,577 | `d = 1.7910235218841227e-5`: 943,865 |
+/// | 40, 160 | 125 | 226 | 271 | see below |
 ///
-/// The "near the cap" column is the smallest discount that answers on the grid
-/// of the test, 0.01 multiplied by `2^(-1/8)` again and again, 67 times for the
-/// first row and 73 times for the second. The term count depends on every digit
-/// of the discount.
+/// A small change of the discount can change the number of terms.
 ///
 /// The first row uses the published estimates named in the module documentation
 /// ([`crate::sbg`]): the Regular segment's estimates first reported in
 /// Fader and Hardie (2007), p. 9 of the May 2006 working paper (page 11 of the PDF file).
 ///
 /// The series skips its certification check while terms remain above a
-/// necessary-condition screen, so a call that refuses at the term cap takes
-/// about 19 ms for a discount slightly below the "near the cap" column. For
-/// `alpha = 40, beta = 160` the double-word evaluator certifies the series in
-/// fewer than 1,000 terms down to discounts just above `2^-53` whenever it
-/// converges within the term cap (for example `d = 1.195e-16`, 773 terms,
-/// 0.0066 ms). At `2^-53`, about `1.11e-16`, and below, `1 + d` and
-/// `1 / (1 + d)` round to one and the call refuses for that reason.
+/// necessary-condition screen. A call that refuses at the term cap takes about
+/// as long as one that answers close to it. For `alpha = 40, beta = 160` the
+/// double-word evaluator certifies the series in fewer than 1,000 terms down to
+/// discounts just above `2^-53` whenever it converges within the term cap (for
+/// example `d = 1.195e-16`, 773 terms). At `2^-53`, about `1.11e-16`, and
+/// below, `1 + d` and `1 / (1 + d)` round to one and the call refuses for that
+/// reason.
 ///
 /// # Errors
 ///

@@ -63,8 +63,9 @@
 //!
 //! - [`FitStatus::InteriorMaximum`](crate::FitStatus::InteriorMaximum): no
 //!   limit model beats the full-model likelihood, and the full-model point
-//!   passes the Newton screen strictly inside `[-16, 8.5]` (negative-definite
-//!   analytic Hessian and predicted quadratic gain at most `1e-10`). Checked
+//!   passes the Newton screen (negative-definite analytic Hessian, predicted
+//!   quadratic gain at most `1e-10`, and a Newton step that ends inside
+//!   `[-16, 8.5]`). Checked
 //!   forecasts ([`Fit::predict`] and [`Fit::discounted_expected_purchases`])
 //!   answer from [`Fit::parameters`] with [`FitForecast::warning`] equal to
 //!   `None`. This is a local result; it does not prove a global maximum.
@@ -231,8 +232,8 @@
 //!   value for which this crate evaluates the model. Check that s is the
 //!   intended value."
 //! - `r + x + s > 10000`: "Pareto/NBD shape r plus the customer's repeat
-//!   purchase count x plus shape s is above 10,000, the largest total for which
-//!   this crate evaluates the model. Check that x counts one customer's repeat
+//!   purchase count x plus shape s is above 10,000, the largest total that
+//!   this crate's forecasts accept. Check that x counts one customer's repeat
 //!   purchases and that r and s are the intended values."
 //!
 //! [`log_likelihood`], [`predict`] and [`discounted_expected_purchases`] can
@@ -241,7 +242,7 @@
 //! [`Fit::discounted_expected_purchases`] at `InteriorMaximum` refuse the total
 //! limit with a text of their own, since the fit chose the shapes: "Pareto/NBD
 //! fitted shapes r and s plus this customer's repeat purchase count x exceed
-//! 10,000, the largest total for which this crate evaluates the model. Check
+//! 10,000, the largest total that this crate's forecasts accept. Check
 //! that x counts one customer's repeat purchases." A fit's log shapes stay
 //! inside `[-16, 8.5]` (`r, s >= exp(-16) ≈ 1.125e-7 > 1e-8`), so these methods
 //! never meet the lower shape limits. After scaling times by `max(alpha, beta, T)`,
@@ -262,7 +263,8 @@
 //! so the search does not depend on the order of the rows. A change of time unit
 //! can still move the result through the rounding of the scaled ages: dividing
 //! every age by 7 can change `r` in its tenth significant digit. It fits all five
-//! limiting submodels ([`LimitModel`]) via analytic-derivative damped Newton, then
+//! limiting submodels ([`LimitModel`]), one in closed form and four via
+//! analytic-derivative damped Newton, then
 //! maximizes the full-model weighted mean log-likelihood over the scaled log
 //! box `[-16, 8.5]` using multi-start analytic-derivative damped Newton (seeded
 //! from four fixed starts, two inter-purchase-gap-scaled starts, and near-limit
@@ -281,17 +283,17 @@
 //! with no repeat purchase contributes the probability of no purchase before
 //! `T`, which rises toward one as the purchase rate falls toward zero, whatever
 //! the dropout parameters. Such data have no maximum of the likelihood inside
-//! the parameter space and carry no information about dropout. A fit in which
+//! the parameter space and cannot fix the dropout parameters. A fit in which
 //! every positive-weight repeat purchaser has `last_repeat_age == 0.0` also
 //! refuses immediately with
 //! [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified), because the
-//! ordered-history density grows without bound as `alpha -> 0+`.
+//! likelihood grows without bound as `alpha` and `beta` fall to zero together.
 //!
 //! Any positive-weight row with `x >= 10,000` refuses immediately before the
 //! search with: "Pareto/NBD fit cannot evaluate the model on these data: a
 //! customer with a positive weight has 10,000 or more repeat purchases, so shape
-//! r plus that count plus shape s is above 10,000, the largest total for which
-//! this crate evaluates the model, at every point the search can try. Check that
+//! r plus that count plus shape s is above 10,000, the largest total that
+//! this crate's forecasts accept, at every point the search can try. Check that
 //! x counts one customer's repeat purchases." Because the full-model search box
 //! caps both log shapes at `8.5` (`exp(8.5) ≈ 4,915`, so `r + s < 9,830`) and
 //! analytic derivatives are differentiated under the positive integral
@@ -302,7 +304,7 @@
 //! [`FitStatus::InteriorMaximum`](crate::FitStatus::InteriorMaximum) when no
 //! limit model achieves a strictly higher log-likelihood and the analytic
 //! score and Hessian pass the crate's shared Newton screen (`g' (-H)^-1 g / 2 <= 1e-10`
-//! with a negative-definite Hessian) strictly inside `[-16, 8.5]`. When a limit
+//! with a negative-definite Hessian and a step that ends inside `[-16, 8.5]`). When a limit
 //! model has strictly higher log-likelihood, [`Fit::status`] reports
 //! [`FitStatus::AtModelLimit`](crate::FitStatus::AtModelLimit) with that limit
 //! (preferring a simpler nested limit within `1e-10 * (1 + |ll|)`). Only a
@@ -483,7 +485,7 @@ const SHAPE_S_BELOW_LIMIT: &str = "Pareto/NBD dropout-rate shape s is below 1e-8
      this crate evaluates the model. Check that s is the intended value.";
 /// Refusal when `r + x + s`, computed as `(r + x) + s` in binary64, is above 10,000.
 const TOTAL_ABOVE_LIMIT: &str = "Pareto/NBD shape r plus the customer's repeat purchase count x plus shape s is \
-     above 10,000, the largest total for which this crate evaluates the model. Check that x counts one \
+     above 10,000, the largest total that this crate's forecasts accept. Check that x counts one \
      customer's repeat purchases and that r and s are the intended values.";
 
 /// The quadrature accepts a panel when its 16- and 8-point rules agree to this relative tolerance; the bound of
@@ -533,13 +535,13 @@ fn components_detail(p: Parameters, h: History) -> Result<Components, Error> {
             - p.s * (t / beta).ln_1p(),
     )?;
     // The log ratio is a scale-free function of six rounded numbers: alpha, beta, tx and t divided by `scale`, and
-    // the sums alpha + tx and beta + tx below. Each carries one rounding of relative size at most EPSILON / 2.
-    // Writing the ratio as ln(1 + D/A), with D the dropout term over A the active term, its derivative with respect
-    // to the logarithm of each number is at most k for alpha, s + 1 for beta, k + 2 s for t, and about
-    // 1.6 (k + s + 1) for tx, through the lower end of the dropout integral; together at most about 6 times
-    // (EPSILON / 2) (k + s + 1). This error does not shrink with 1 - P(active), so it is added whole. When the
-    // scaled tx and t round to the same number although tx < t, the true ratio is at most about
-    // s (t - tx) / (beta + t), below EPSILON s, which the same term covers.
+    // the sums alpha + tx and beta + tx below. In the normal range each carries one rounding of relative size at most
+    // EPSILON / 2. Writing the ratio as ln(1 + D/A), with D the dropout term over A the active term, its derivative
+    // with respect to the logarithm of each number is at most k for alpha, s + 1 for beta, k + 2 s for t, and about 1.6
+    // (k + s + 1) for tx, through the lower end of the dropout integral; together at most about 6 times (EPSILON / 2)
+    // (k + s + 1). This error does not shrink with 1 - P(active), so it is added whole. When the scaled tx and t round
+    // to the same number although tx < t, the true ratio is at most about s (t - tx) / (beta + t), below EPSILON s,
+    // which the same term covers.
     let input_rounding = 3. * f64::EPSILON * (k + p.s + 1.);
     if tx == t {
         return Ok(Components {
@@ -569,9 +571,10 @@ fn components_detail(p: Parameters, h: History) -> Result<Components, Error> {
         + p.s * (width / b).ln_1p();
     let ratio = finite(logadd(0., log_da))?;
     // Each term of `log_da` and each exponent inside the integral carries a few roundings relative to its own
-    // size; the exponents inside are at most `end + k ln(1 + width/a) + (s + 1) ln(1 + width/b)`. Four
-    // `f64::EPSILON` per unit of these sizes covers them, and the quadrature adds its agreement. An error `e` in
-    // `log_da` moves `ratio = ln(1 + exp(log_da))` by at most `e * (1 - exp(-ratio))`.
+    // size, and `input_rounding` counts those of its arguments; the exponents inside are at most
+    // `end + k ln(1 + width/a) + (s + 1) ln(1 + width/b)`. Four `f64::EPSILON` per unit of these sizes covers them, and
+    // the quadrature adds its agreement. An error `e` in `log_da` moves `ratio = ln(1 + exp(log_da))` by
+    // `e * (1 - exp(-ratio))` to first order.
     let sizes = p.s.ln().abs()
         + c.ln().abs()
         + b.ln().abs()
@@ -701,7 +704,7 @@ pub(crate) fn row_ll_cached(cache: &LikelihoodCache, h: History) -> Result<f64, 
     finite(active + ratio)
 }
 
-/// Expected purchases over a finite future horizon, allowing every positive `s`.
+/// Expected purchases over a finite future horizon, for `s` below, at and above one.
 /// This function takes supplied parameters and does not check a fit. For fitted parameters use
 /// [`Fit::predict`], which refuses a fit that did not qualify.
 ///

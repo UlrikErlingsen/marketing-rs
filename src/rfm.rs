@@ -206,6 +206,9 @@ impl RowGroups {
 /// Empty columns give an empty list. A column with no usable value gives every row a missing
 /// band on that dimension, as a single missing value does for its row.
 ///
+/// Values are ranked [as stored](crate#numbers-as-stored), and equal ones in the order of the rows. When a value
+/// was calculated, its last digit can count instead. Round amounts to cents and times to days first.
+///
 /// # Errors
 /// Rejects unequal column lengths and zero groups, both with
 /// [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput). Partial rows remain in place

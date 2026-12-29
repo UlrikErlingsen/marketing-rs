@@ -19,9 +19,9 @@
 //! terms. A phase-one simplex adds an artificial variable to each equation and minimises their sum, from the
 //! basis of the artificials. When no column can lower the sum and the sum is still positive, the prices `pi` of
 //! the basis satisfy `pi a_i <= 0` for every column (no reduced cost is negative) and `pi r > 0`, so
-//! `d = -pi` has `s_i x_i d >= 0` for every row and a positive sum; that `d` is then confirmed exactly. That
-//! the program always finds such a `d` when the outcomes are separated is the theorem of the alternative; the
-//! test does not rely on it, because it never answers `true` without the exact confirmation.
+//! `d = -pi` has `s_i x_i d >= 0` for every row and a positive sum; that `d` is then confirmed exactly. By
+//! the theorem of the alternative such a `d` exists when the outcomes are separated. The program can miss it,
+//! and the test never answers `true` without the exact confirmation.
 //!
 //! Details of the program: Dantzig's rule on partial pricing (the columns are scanned in segments of
 //! `max(256, n / 32)` from where the last scan stopped, and the best column of the first segment that has a
@@ -43,9 +43,7 @@
 //! `tests/logistic_separation.rs` (including the ignored test `where_the_separation_test_can_miss`), the
 //! separation test confirms all 1,798 separated designs across those four families (`0` missed and `0`
 //! answered) and returns `false` for every overlapping design tested. `tools/reference/logistic_cost/` in
-//! the repository measures its cost: on Linux x86_64 at 1,000,000 rows and 64 terms, both the 0/1 dummy and
-//! the 0.1/1.1 dummy refused as separated in 27–29 seconds (standardising included), alongside 28 seconds for
-//! an ordinary fit of that size.
+//! the repository measures its cost, which is close to that of an ordinary fit.
 
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // MIT License
@@ -292,8 +290,9 @@ fn try_single_predictor_snap(
 }
 
 /// Interior-margin perceptron / soft-margin ascent in standardised coordinates starting from the
-/// simplex vertex `c0`, moving strictly inside the feasible cone whenever complete separation
-/// holds so that mapping back to original coordinates cannot flip boundary rows.
+/// simplex vertex `c0`. It tries to move strictly inside the feasible cone, away from the boundary
+/// rows that mapping back to the original coordinates can flip. It stops at the first direction that
+/// is strict and confirmed, and it can find none.
 fn interior_margin_fallback(
     given: &[Vec<f64>],
     standardised: &[Vec<f64>],
@@ -379,7 +378,7 @@ fn interior_margin_fallback(
         if !(gnorm > 0.0 && gnorm.is_finite()) {
             break;
         }
-        // Step size decays gently to settle smoothly into the maximum-margin interior.
+        // The step size decays gently.
         let eta = 0.5 / (1.0 + 0.05 * (pass as f64));
         for j in 0..k {
             c[j] += eta * (grad[j] / gnorm);
@@ -481,8 +480,8 @@ pub(crate) fn find_separating_direction(
         return Some(done);
     }
 
-    // 4. Interior-margin fallback in standardised coordinates (pushes strictly inside the
-    //    separating cone so back-transformation cannot flip boundary rows on real-valued planes).
+    // 4. Interior-margin fallback in standardised coordinates (tries to move strictly
+    //    inside the separating cone, away from boundary rows that the back-transformation can flip).
     if let Some(found) =
         interior_margin_fallback(given, standardised, y, means, scales, has_intercept, &c)
         && let Some(done) = record_confirmed(&mut best, found)

@@ -162,17 +162,18 @@ fn bundling_pure_components_both_goods_and_mixed_canonicalization() {
     assert_rel(single.profit, 10.0, 1e-12, "single buyer both goods");
 
     let three_seg = [
-        ReservationProfile::additive(10.0, 1.0),
-        ReservationProfile::additive(6.0, 6.0),
-        ReservationProfile::additive(1.0, 10.0),
+        ReservationProfile::additive(14.375, 1.125),
+        ReservationProfile::additive(8.625, 9.25),
+        ReservationProfile::additive(1.875, 13.375),
     ];
     let ev = evaluate_bundling(
         &three_seg,
-        UnitCosts::additive(2.0, 2.0),
-        PriceMenu::pure_components(6.0, 6.0),
+        UnitCosts::additive(2.875, 3.125),
+        PriceMenu::pure_components(8.625, 9.25),
     )
     .unwrap();
-    assert_rel(ev.profit, 16.0, 1e-12, "3-segment pure components profit");
+    // Two sales of each good, with margins of 5.75 and 6.125.
+    assert_rel(ev.profit, 23.75, 1e-12, "3-segment pure components profit");
 
     // Mixed bundling cannot exceed pure components by setting p_bundle > p1 + p2.
     let dom = [

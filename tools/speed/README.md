@@ -51,7 +51,9 @@ with a revision after it.
 
 The checks fail on changed fit decisions, parameter values, refusals or
 numerical results. Timings can differ. The extra high-precision sample
-helps diagnose discrepancies.
+helps diagnose discrepancies. Version 0.5.0 changes the forecasts of
+`bgnbd_complaints` and can change the last digits of the Pareto/NBD limit
+forecasts, so the last two checks report those against an older base.
 
 The default BG/NBD sweep includes `boundary_0332` with seed 20261211.
 This case distinguishes a stalled fit from one qualified for forecasts.

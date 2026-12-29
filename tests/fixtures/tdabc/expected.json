@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "method": "tdabc_pool",
+  "source": "Kaplan & Anderson (2003), HBS Working Paper #04-045, pp. 7-13",
+  "cases": [
+    {
+      "name": "worked_nok_1800_single_account",
+      "supplied_cost": 1800.0,
+      "practical_capacity": 120.0,
+      "driver_unit_times": [
+        3.0,
+        8.0
+      ],
+      "cases": [
+        {
+          "base_time": 5.0,
+          "driver_counts": [
+            2.0,
+            1.0
+          ]
+        }
+      ],
+      "expected": {
+        "capacity_cost_rate": 15.0,
+        "cases": [
+          {
+            "assigned_time": 19.0,
+            "assigned_cost": 285.0
+          }
+        ],
+        "used_capacity": 19.0,
+        "assigned_cost_total": 285.0,
+        "unused_capacity": 101.0,
+        "unused_capacity_cost": 1515.0,
+        "utilization_ratio": 0.15833333333333333,
+        "over_capacity": false
+      }
+    },
+    {
+      "name": "three_activities_with_unused_capacity",
+      "supplied_cost": 412500.0,
+      "practical_capacity": 550000.0,
+      "driver_unit_times": [
+        7.0,
+        38.0,
+        12.0
+      ],
+      "cases": [
+        {
+          "base_time": 0.0,
+          "driver_counts": [
+            41000.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "base_time": 0.0,
+          "driver_counts": [
+            0.0,
+            3500.0,
+            0.0
+          ]
+        },
+        {
+          "base_time": 0.0,
+          "driver_counts": [
+            0.0,
+            0.0,
+            620.0
+          ]
+        }
+      ],
+      "expected": {
+        "capacity_cost_rate": 0.75,
+        "cases": [
+          {
+            "assigned_time": 287000.0,
+            "assigned_cost": 215250.0
+          },
+          {
+            "assigned_time": 133000.0,
+            "assigned_cost": 99750.0
+          },
+          {
+            "assigned_time": 7440.0,
+            "assigned_cost": 5580.0
+          }
+        ],
+        "used_capacity": 427440.0,
+        "assigned_cost_total": 320580.0,
+        "unused_capacity": 122560.0,
+        "unused_capacity_cost": 91920.0,
+        "utilization_ratio": 0.7771636363636364,
+        "over_capacity": false
+      }
+    },
+    {
+      "name": "fractional_repeating_cost_rate",
+      "supplied_cost": 100.0,
+      "practical_capacity": 300.0,
+      "driver_unit_times": [
+        2.5,
+        7.25
+      ],
+      "cases": [
+        {
+          "base_time": 1.5,
+          "driver_counts": [
+            4.0,
+            2.0
+          ]
+        },
+        {
+          "base_time": 0.5,
+          "driver_counts": [
+            12.0,
+            4.0
+          ]
+        }
+      ],
+      "expected": {
+        "capacity_cost_rate": 0.3333333333333333,
+        "cases": [
+          {
+            "assigned_time": 26.0,
+            "assigned_cost": 8.666666666666666
+          },
+          {
+            "assigned_time": 59.5,
+            "assigned_cost": 19.833333333333332
+          }
+        ],
+        "used_capacity": 85.5,
+        "assigned_cost_total": 28.5,
+        "unused_capacity": 214.5,
+        "unused_capacity_cost": 71.5,
+        "utilization_ratio": 0.285,
+        "over_capacity": false
+      }
+    },
+    {
+      "name": "full_capacity_exact_utilization",
+      "supplied_cost": 900.0,
+      "practical_capacity": 60.0,
+      "driver_unit_times": [
+        10.0
+      ],
+      "cases": [
+        {
+          "base_time": 5.0,
+          "driver_counts": [
+            2.0
+          ]
+        },
+        {
+          "base_time": 5.0,
+          "driver_counts": [
+            3.0
+          ]
+        }
+      ],
+      "expected": {
+        "capacity_cost_rate": 15.0,
+        "cases": [
+          {
+            "assigned_time": 25.0,
+            "assigned_cost": 375.0
+          },
+          {
+            "assigned_time": 35.0,
+            "assigned_cost": 525.0
+          }
+        ],
+        "used_capacity": 60.0,
+        "assigned_cost_total": 900.0,
+        "unused_capacity": 0.0,
+        "unused_capacity_cost": 0.0,
+        "utilization_ratio": 1.0,
+        "over_capacity": false
+      }
+    },
+    {
+      "name": "over_capacity_bottleneck_negative_slack",
+      "supplied_cost": 1000.0,
+      "practical_capacity": 100.0,
+      "driver_unit_times": [
+        15.0
+      ],
+      "cases": [
+        {
+          "base_time": 10.0,
+          "driver_counts": [
+            5.0
+          ]
+        },
+        {
+          "base_time": 10.0,
+          "driver_counts": [
+            3.0
+          ]
+        }
+      ],
+      "expected": {
+        "capacity_cost_rate": 10.0,
+        "cases": [
+          {
+            "assigned_time": 85.0,
+            "assigned_cost": 850.0
+          },
+          {
+            "assigned_time": 55.0,
+            "assigned_cost": 550.0
+          }
+        ],
+        "used_capacity": 140.0,
+        "assigned_cost_total": 1400.0,
+        "unused_capacity": -40.0,
+        "unused_capacity_cost": -400.0,
+        "utilization_ratio": 1.4,
+        "over_capacity": true
+      }
+    },
+    {
+      "name": "zero_supplied_cost_free_tier",
+      "supplied_cost": 0.0,
+      "practical_capacity": 240.0,
+      "driver_unit_times": [
+        4.0
+      ],
+      "cases": [
+        {
+          "base_time": 2.0,
+          "driver_counts": [
+            3.0
+          ]
+        }
+      ],
+      "expected": {
+        "capacity_cost_rate": 0.0,
+        "cases": [
+          {
+            "assigned_time": 14.0,
+            "assigned_cost": 0.0
+          }
+        ],
+        "used_capacity": 14.0,
+        "assigned_cost_total": 0.0,
+        "unused_capacity": 226.0,
+        "unused_capacity_cost": 0.0,
+        "utilization_ratio": 0.058333333333333334,
+        "over_capacity": false
+      }
+    },
+    {
+      "name": "empty_workload_all_unused",
+      "supplied_cost": 1500.0,
+      "practical_capacity": 300.0,
+      "driver_unit_times": [],
+      "cases": [],
+      "expected": {
+        "capacity_cost_rate": 5.0,
+        "cases": [],
+        "used_capacity": 0.0,
+        "assigned_cost_total": 0.0,
+        "unused_capacity": 300.0,
+        "unused_capacity_cost": 1500.0,
+        "utilization_ratio": 0.0,
+        "over_capacity": false
+      }
+    }
+  ],
+  "payload_sha256": "c0d70a6ae66b8409499e36261482fcc2c1d28e913fb455807ee8e3c573ac4346"
+}

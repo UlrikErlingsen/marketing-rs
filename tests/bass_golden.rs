@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Copyright (c) 2026 Ulrik Øhrn Erlingsen
+
 //! Golden, unit-invariance, edge-case, and serde tests for [`marketing::bass`].
 
 use marketing::ErrorKind;
@@ -259,7 +262,7 @@ fn fit_is_unit_invariant_to_the_accuracy_of_the_search() {
 
     // Test both noisy S-curve, noiseless pure innovation, and OLS-fallback series.
     let target_names = [
-        "noisy_classic_s_curve",
+        "noisy_series_spanning_the_peak",
         "noiseless_pure_innovation",
         "noisy_innovation_dominated",
         "synthetic_ols_fallback_noisy",
@@ -573,7 +576,7 @@ fn edge_cases_and_invalid_inputs_behave_cleanly() {
 #[cfg(feature = "serde")]
 #[test]
 fn serde_round_trip_public_bass_types() {
-    let params = BassParams::new(0.03, 0.38, 10_000.0).unwrap();
+    let params = BassParams::new(0.0467, 0.4931, 13_879.0).unwrap();
     let json = serde_json::to_string(&params).unwrap();
     let back: BassParams = serde_json::from_str(&json).unwrap();
     assert_eq!(params, back);
@@ -694,6 +697,23 @@ fn rounding_noise_does_not_establish_convergence() {
         for middle in [base.next_up(), base.next_up().next_up()] {
             let f = fit(&[base, base, middle, base, base]).unwrap();
             assert!(!f.converged, "unresolved signal at {middle:?}: {f:?}");
+        }
+    }
+}
+
+#[test]
+fn purchase_intent_matches_the_hand_calculation_under_two_weight_schemes() {
+    // The weighted sum of Jamieson and Bass (1989), equation (1). The weights on "definitely" and
+    // "probably will buy" and the counts of answers are chosen for this test.
+    for (definitely, probably, asked, first, second) in [
+        (12.0, 30.0, 80.0, 0.206_25, 0.247_5),
+        (9.0, 21.0, 125.0, 0.096, 0.115_2),
+        (3.0, 14.0, 40.0, 0.143_75, 0.172_5),
+    ] {
+        for ((top, next), by_hand) in [((0.75, 0.25), first), ((0.9, 0.3), second)] {
+            let share: f64 =
+                adjust_purchase_intent(definitely / asked, probably / asked, top, next).unwrap();
+            assert!((share - by_hand).abs() < 1e-15, "{share} {by_hand}");
         }
     }
 }

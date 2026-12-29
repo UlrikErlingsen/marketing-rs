@@ -20,45 +20,94 @@
 //!   elasticity matrix `E_{ij} = d ln Q_i / d ln P_j` together with standard errors, t-statistics,
 //!   two-sided p-values, and per-product `R^2`.
 //! - [`van_westendorp`]: Empirical cumulative curves and piecewise-linear price intersections for
-//!   the Van Westendorp (1976, not opened) Price Sensitivity Meter (Point of Marginal Cheapness `PMC`,
-//!   Point of Marginal Expensiveness `PME`, Optimal Price Point `OPP`, and Indifference Price
-//!   Point `IDP`).
+//!   the Van Westendorp Price Sensitivity Meter (Point of Marginal Cheapness `PMC`, Point of
+//!   Marginal Expensiveness `PME`, Optimal Price Point `OPP`, and Indifference Price Point `IDP`).
 //! - [`gabor_granger`] and [`gabor_granger_from_counts`]: Empirical demand curve `D(p)`,
 //!   expected revenue `R(p) = p * D(p)`, expected gross profit `(p - c) * D(p)`, midpoint arc
 //!   price elasticities between consecutive price rungs, revenue- and profit-maximizing price
 //!   points, non-monotonicity diagnostics, and non-increasing isotonic demand projection, all
-//!   computed as this crate defines them from a Gabor-Granger price ladder (Gabor and Granger,
-//!   1966, not opened).
+//!   computed as this crate defines them from a price ladder in the manner of Gabor and Granger
+//!   (1966).
+//! - [`linear_cross_demand_fit`], [`bertrand_linear_equilibrium`], and
+//!   [`bertrand_implied_marginal_costs`]: Multi-product linear cross-price demand OLS
+//!   (`Q_i = a_i + sum_j B_{ij} P_j`), multi-product Bertrand-Nash equilibrium prices under an
+//!   ownership matrix `H`, and implied marginal costs from observed prices and quantities
+//!   (Conlon and Gortmaker, 2020).
+//! - [`fit_bid_response`], [`optimal_bid_price`], and [`evaluate_bid_grid`]: B2B customized
+//!   logistic bid-response estimation (wrapping [`crate::logistic`] with its
+//!   separation screening), the profit-maximizing bid price under that curve via Lambert W
+//!   inversion, and bid-grid evaluation (Agrawal and Ferguson, 2007).
 //!
 //! # Sources and conventions
 //!
 //! - A. P. Lerner (1934, not opened), "The Concept of Monopoly and the Measurement of Monopoly Power,"
 //!   *The Review of Economic Studies* 1(3), 157-175. <https://doi.org/10.2307/2967480>.
-//! - A. Gabor and C. W. J. Granger (1966, not opened), "Price as an Indicator of Quality: Report on an
-//!   Enquiry," *Economica* 33(129), 43-70. <https://doi.org/10.2307/2552272>.
+//! - A. Gabor and C. W. J. Granger (1966), "Price as an Indicator of Quality: Report on an
+//!   Enquiry," *Economica* 33(129), 43-70. <https://doi.org/10.2307/2552272>. One method
+//!   asks each person for a lowest and a highest price. The other names six prices to each person,
+//!   who answers that they would buy, or that the price is too high or too low (pp. 45-46 and
+//!   69). The lists held 24 or 36 prices, split into sets of six, so each price has its own group of
+//!   respondents (pp. 69-70), and the shares are taken within that group (p. 49). This crate uses
+//!   the second method. The share who would buy at each price is the buy-response curve, which says
+//!   nothing about quantities (pp. 46-47). It can rise with the price where prices are low, and its
+//!   peak need not be the most profitable price (p. 48). The revenue, profit, arc elasticity and
+//!   isotonic steps of [`gabor_granger`] are choices of this crate and are not in the paper.
 //! - P. H. van Westendorp (1976, not opened), "NSS-Price Sensitivity Meter (PSM): A New Approach to Study
 //!   Consumer Perception of Price," *Proceedings of the ESOMAR 29th Congress*, Venice, 139-167.
+//! - D. Kloss and M. Kunter (2016), "The Van Westendorp Price-Sensitivity Meter as a direct measure
+//!   of willingness-to-pay," *European Journal of Management* 16(2), 45-54.
+//!   <https://doi.org/10.18374/EJM-16-2.4> (read as the nine-page manuscript, whose own page
+//!   numbers are used here: the four questions, the six curves, PMC and PME on p. 2; OPP, the
+//!   indifference point and the acceptable range on p. 3).
+//! - M. Huettermann, F. Haefliger and V. Stallone (2021), "Video Production and Distribution
+//!   Platform in Swiss Sports Teams: An Analysis of Acceptance and Willingness to Pay,"
+//!   *Frontiers in Sports and Active Living* 3, 722043.
+//!   <https://doi.org/10.3389/fspor.2021.722043> (open access; the same four intersections, p. 3).
+//! - C. Conlon and J. Gortmaker (2020), "Best Practices for Differentiated Products Demand
+//!   Estimation with PyBLP," *The RAND Journal of Economics* 51(4), 1108-1161.
+//!   <https://doi.org/10.1111/1756-2171.12352> (author manuscript
+//!   `https://chrisconlon.github.io/site/pyblp.pdf`, pp. 7-8, eqs. 5-6).
+//! - V. Agrawal and M. Ferguson (2007), "Bid-Response Models for Customised Pricing,"
+//!   *Journal of Revenue and Pricing Management* 6, 212-228.
+//!   <https://doi.org/10.1057/palgrave.rpm.5160085> (Georgia Tech manuscript, pp. 9-15).
 //! - Two-sided Student's t p-values evaluate the regularized incomplete beta function via
 //!   the continued fraction of NIST DLMF 8.17(v) and the modified Lentz method. The crate cites
 //!   I. J. Thompson and A. R. Barnett (1986, not opened), *Journal of Computational Physics* 64(2),
 //!   490-509.
 //!
-//! Conventions of this module:
+//! # Conventions
 //! - OLS estimators center predictors and outcomes around shifted-anchor means to avoid
 //!   cancellation on large price offsets. In [`cross_price_elasticity`], the centered `m x m`
 //!   log-price Gram matrix is factored once by the crate's checked Cholesky solver, enforcing a
 //!   maximum scaled condition number of `1e10` and a maximum product count of [`MAX_PRODUCTS`]
 //!   (`128`).
+//! - The rules for [predictor precision](crate::panel#predictor-precision)
+//!   determine whether an entire predictor is constant.
+//! - Near the condition limit of `1e10`, rounding can cost about two parts
+//!   per million in a fitted slope, even with well measured inputs.
+//! - Near a perfect fit, use about 32 digits on differences between observations.
+//!   For linear demand, check the plane and zero coefficients on the original
+//!   numbers modulo two primes. A false zero requires a nonzero numerator divisible
+//!   by both primes, whose product exceeds `2^123`. For log demand, form the
+//!   relative change before taking the logarithm when prices are close.
+//! - In centered units, the resolution is `1e-26` times the sum of the norms of the
+//!   fitted terms and the residual. A slope uses that resolution times the square
+//!   root of its inverse Gram diagonal. The intercept includes the resulting
+//!   uncertainty at the column minima. On perfect log fits, coefficients within
+//!   this resolution count as zero. A linear fit that cannot resolve a verified
+//!   nonzero returns `InsufficientPrecision`.
 //! - In [`van_westendorp`], the empirical cumulative curves on the sorted unique price grid are
 //!   `too_cheap(p) = P(too_cheap >= p)`, `cheap(p) = P(cheap >= p)`,
 //!   `not_cheap(p) = P(cheap <= p)`, `expensive(p) = P(expensive <= p)`,
 //!   `not_expensive(p) = P(expensive >= p)`, and `too_expensive(p) = P(too_expensive <= p)`.
-//!   For the Van Westendorp (1976, not opened) meter the module uses `PMC` (`too_cheap` intersects
-//!   `not_cheap`), `PME` (`not_expensive` intersects `too_expensive`), `OPP` (`too_cheap`
-//!   intersects `too_expensive`), and `IDP` (`cheap` intersects `expensive`). Each intersection
-//!   uses piecewise-linear interpolation on the two relevant price columns.
-//!   If this puts OPP or IDP outside the range, all four use the midpoint
-//!   of the corresponding empirical step-curve crossing interval.
+//!   Kloss and Kunter (2016, manuscript pp. 2-3) give the pairs of curves: `PMC` (`too_cheap`
+//!   intersects `not_cheap`), `PME` (`not_expensive` intersects `too_expensive`), `OPP`
+//!   (`too_cheap` intersects `too_expensive`), and `IDP` (`cheap` intersects `expensive`).
+//!   They do not say how to compute a crossing from a sample, so the rest is this crate's
+//!   convention. An answer equal to `p` counts in both the rising and the falling curve. Each
+//!   intersection uses piecewise-linear interpolation on the two relevant price columns, and a
+//!   flat crossing gives its midpoint. If this puts OPP or IDP outside the range, all four use
+//!   the midpoint of the corresponding empirical step-curve crossing interval.
 //! - In [`gabor_granger`], the maximum is taken over the computed values `p * D(p)` and
 //!   `(p - c) * D(p)`, and the lowest price rung wins when computed values are equal. Rungs
 //!   with mathematically equal revenue or profit can compute to different values, so a rung
@@ -66,6 +115,21 @@
 //!   (such as price-as-quality effects) are accepted and flagged via `is_monotone_non_increasing`,
 //!   `non_monotone_steps`, and the unit-weighted non-increasing Pool Adjacent Violators
 //!   projection `isotonic_demand`.
+//!
+//! # What the fits can show
+//!
+//! The demand fits take the periods as independent, and their errors can be too small when one period
+//! is like the one before: see [Rows that belong together](crate#rows-that-belong-together).
+//! [`linear_cross_demand_fit`] gives a p-value for each pair of products: see [Many tests at
+//! once](crate#many-tests-at-once).
+//!
+//! The price must have moved for reasons of its own. When promotions or a season moved with it, the fits credit the
+//! price with their effect, and the best price can point the wrong way. Compare periods that differ only in price.
+//!
+//! A best price asks for a slope of the right sign, and with [`LinearDemandFit`] also for demand at the unit cost. It
+//! does not ask whether the slope is known. [`LinearDemandFit::profit_maximizing_price`] and
+//! [`BidResponseFit::optimal_bid`] gave one in half of the simulated samples in which the price had no effect. Look
+//! at the standard error of the slope first.
 //!
 //! ```
 //! use marketing::pricing::{
@@ -125,8 +189,29 @@
 // SOFTWARE.
 
 use crate::Error;
+use crate::bgbb::dd::{self, Dd};
 use crate::cholesky;
+use crate::close_fit::{
+    Columns, NEARLY_PERFECT, Numbers, Own, cancels_on_paper, close_fit, has_no_sign,
+    has_no_sign_after_search,
+};
+use crate::experiment::typed::whole_steps;
+use crate::products::{self, Products, RowSum};
 use std::f64::consts::PI;
+
+mod bid_response;
+mod portfolio;
+
+pub use bid_response::{
+    BidDeal, BidGridInput, BidGridPoint, BidQuote, BidResponseFit, BidResponseFitInput,
+    MAX_BID_GRID_POINTS, MAX_BID_QUOTES, OptimalBid, OptimalBidInput, evaluate_bid_grid,
+    fit_bid_response, optimal_bid_price,
+};
+pub use portfolio::{
+    BertrandEquilibrium, BertrandEquilibriumInput, BertrandImpliedCosts, BertrandImpliedCostsInput,
+    CrossDemandInput, LinearCrossDemandFit, MAX_PORTFOLIO_GRAM_OPS, MAX_PORTFOLIO_PRODUCTS,
+    bertrand_implied_marginal_costs, bertrand_linear_equilibrium, linear_cross_demand_fit,
+};
 
 /// Maximum number of products admitted by [`cross_price_elasticity`].
 ///
@@ -150,8 +235,8 @@ pub const MAX_PRODUCTS: usize = cholesky::MAX_WIDE_ORDER;
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `unit_cost` is not finite or
-///   not strictly positive, if `elasticity` is not finite, or if `elasticity >= -1.0` (where
-///   monopoly profit under constant elasticity is unbounded).
+///   not strictly positive, if `elasticity` is not finite, or if `elasticity >= -1.0`. Above -1
+///   profit rises with the price without limit. At -1 it comes ever closer to a limit that no finite price reaches.
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if the optimal price overflows
 ///   finite binary64 arithmetic.
 pub fn lerner_optimal_price(unit_cost: f64, elasticity: f64) -> Result<f64, Error> {
@@ -191,9 +276,13 @@ pub struct ConstantElasticityFit {
     pub intercept_se: f64,
     /// Classical OLS standard error of `elasticity`.
     pub elasticity_se: f64,
-    /// t-statistic `intercept / intercept_se`.
+    /// t-statistic `intercept / intercept_se`. Next to a standard error of
+    /// zero, the t-statistic of an estimate that is not zero is infinite, and that of zero is zero.
+    /// An infinite one is saved as `f64::MAX`, because JSON has no infinity, and read back as infinite.
+    #[cfg_attr(feature = "serde", serde(with = "crate::saved_infinity"))]
     pub intercept_t_stat: f64,
     /// t-statistic `elasticity / elasticity_se`.
+    #[cfg_attr(feature = "serde", serde(with = "crate::saved_infinity"))]
     pub elasticity_t_stat: f64,
     /// Two-sided Student's t p-value for `H0: intercept = 0` with `df` degrees of freedom.
     pub intercept_p_value: f64,
@@ -211,6 +300,9 @@ pub struct ConstantElasticityFit {
 
 impl ConstantElasticityFit {
     /// Predicts quantity `Q(price) = exp(intercept + elasticity * ln(price))`.
+    ///
+    /// This is the typical quantity, not the average. When the errors of the logarithms are normal,
+    /// the average is higher by a factor of about `exp(residual_std_error^2 / 2)`.
     ///
     /// # Errors
     ///
@@ -246,13 +338,37 @@ impl ConstantElasticityFit {
     /// # Errors
     ///
     /// Returns the same errors as [`lerner_optimal_price`], including refusing when
-    /// `self.elasticity >= -1.0`.
+    /// `self.elasticity >= -1.0`. A fit counts as −1 within one millionth of −1.
+    /// Just below −1 in that range the price would exceed a million times the unit
+    /// cost, and the last digits of sales could decide it. The fit also counts as −1
+    /// within one millionth of its standard error or `1e-12` times one plus that error.
+    /// The direct formula in [`lerner_optimal_price`] takes the elasticity as given.
     pub fn optimal_price(&self, unit_cost: f64) -> Result<f64, Error> {
-        lerner_optimal_price(unit_cost, self.elasticity)
+        let gap = self.elasticity + 1.0;
+        let is_unit = gap.abs() <= 1e-6
+            || has_no_sign(gap, 1.0 + self.elasticity_se)
+            || has_no_sign_after_search(gap, self.elasticity_se);
+        lerner_optimal_price(unit_cost, if is_unit { -1.0 } else { self.elasticity })
     }
 }
 
 /// Fits a constant-elasticity (log-log) demand model `ln Q = alpha + epsilon * ln P` by OLS.
+///
+/// The fit scales differences by powers of two and keeps the rounding remainders
+/// in centered products for the slope, intercept, R² and standard errors.
+///
+/// The price must have moved for reasons of its own (see [what the fits can
+/// show](crate::pricing#what-the-fits-can-show)).
+///
+/// # A perfect fit
+///
+/// A residual norm no larger than the [logarithmic resolution](crate::pricing#conventions)
+/// counts as zero. A perfect fit gives zero standard errors. A zero estimate
+/// gives t = 0 and p = 1. Any other estimate gives signed infinite t and p = 0.
+/// The numbers count as they are stored, so decimals that fit on paper leave tiny errors of rounding in place of zeros.
+/// Both, and the p-values that go with them, come from the formula. They are no evidence of a relation, because a
+/// few rows can lie on a line [by chance](crate#how-far-to-trust-a-small-sample), and an intercept with a p-value of
+/// 1 is not proven to be zero.
 ///
 /// # Errors
 ///
@@ -291,9 +407,13 @@ pub fn constant_elasticity_fit(
             ));
         }
     }
-    let (x_mean, xc) = shifted_log_center(prices)?;
-    let (y_mean, yc) = shifted_log_center(quantities)?;
-    let ols = simple_ols_from_centered(x_mean, &xc, y_mean, &yc, "Log-prices have zero variance.")?;
+    if crate::close_fit::constant(prices.iter().copied()) {
+        return Err(Error::not_identified(
+            "Prices are constant within rounding.",
+        ));
+    }
+    let quantities = &crate::close_fit::leveled(quantities)[..];
+    let ols = simple_ols([Values::Logs(prices), Values::Logs(quantities)])?;
     Ok(ConstantElasticityFit {
         intercept: ols.intercept,
         elasticity: ols.slope,
@@ -322,9 +442,13 @@ pub struct LinearDemandFit {
     pub intercept_se: f64,
     /// Classical OLS standard error of `slope`.
     pub slope_se: f64,
-    /// t-statistic `intercept / intercept_se`.
+    /// t-statistic `intercept / intercept_se`. Next to a standard error of
+    /// zero, the t-statistic of an estimate that is not zero is infinite, and that of zero is zero.
+    /// An infinite one is saved as `f64::MAX`, because JSON has no infinity, and read back as infinite.
+    #[cfg_attr(feature = "serde", serde(with = "crate::saved_infinity"))]
     pub intercept_t_stat: f64,
     /// t-statistic `slope / slope_se`.
+    #[cfg_attr(feature = "serde", serde(with = "crate::saved_infinity"))]
     pub slope_t_stat: f64,
     /// Two-sided Student's t p-value for `H0: intercept = 0` with `df` degrees of freedom.
     pub intercept_p_value: f64,
@@ -358,11 +482,16 @@ impl LinearDemandFit {
         if !self.intercept.is_finite() || !self.slope.is_finite() {
             return Err(Error::invalid("Fitted parameters must be finite."));
         }
-        let q = self.intercept + self.slope * price;
+        let q = self.slope.mul_add(price, self.intercept);
         if !q.is_finite() {
             return Err(Error::out_of_range("Predicted quantity is not finite."));
         }
         Ok(q)
+    }
+
+    /// Whether the demand left on the fitted line is large enough to use.
+    fn has_demand(&self, quantity: f64) -> bool {
+        quantity > 1e-9 * self.intercept.abs()
     }
 
     /// Computes point price elasticity `e(price) = b * price / (a + b * price)`.
@@ -370,14 +499,16 @@ impl LinearDemandFit {
     /// # Errors
     ///
     /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `price` is not finite or
-    ///   not strictly positive, or if predicted demand `a + b * price` is not strictly positive.
+    ///   not strictly positive, or if predicted demand `a + b * price` is at most one
+    ///   billionth of `|a|`. Near the price where demand ends, the last digits of
+    ///   the sales can dominate this ratio.
     /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if the elasticity overflows
     ///   finite binary64 arithmetic.
     pub fn point_elasticity(&self, price: f64) -> Result<f64, Error> {
         let q = self.predict_quantity(price)?;
-        if q <= 0.0 {
+        if !self.has_demand(q) {
             return Err(Error::invalid(
-                "Predicted demand must be strictly positive to compute point elasticity.",
+                "Predicted demand must be above one billionth of the absolute intercept to compute point elasticity.",
             ));
         }
         let e = (self.slope * price) / q;
@@ -426,8 +557,10 @@ impl LinearDemandFit {
     /// # Errors
     ///
     /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `unit_cost` is not finite
-    ///   or negative, if fitted parameters are not finite, if `slope >= 0.0`, or if the choke
-    ///   price `-a / b` does not strictly exceed `unit_cost` (so profitable demand is zero).
+    ///   or negative, if fitted parameters are not finite, or if `slope >= 0.0`.
+    ///   Demand at cost, `a + b * unit_cost`, must exceed one billionth of `|a|`.
+    ///   Below that limit the last digits of sales could decide whether any
+    ///   profitable price exists.
     /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if the optimal price overflows
     ///   finite binary64 arithmetic.
     pub fn profit_maximizing_price(&self, unit_cost: f64) -> Result<f64, Error> {
@@ -446,9 +579,11 @@ impl LinearDemandFit {
         if !choke_price.is_finite() {
             return Err(Error::out_of_range("Demand choke price is not finite."));
         }
-        if choke_price <= unit_cost || self.intercept + self.slope * unit_cost <= 0.0 {
+        if choke_price <= unit_cost
+            || !self.has_demand(self.slope.mul_add(unit_cost, self.intercept))
+        {
             return Err(Error::invalid(
-                "Demand choke price (-intercept / slope) must strictly exceed unit cost.",
+                "Demand choke price (-intercept / slope) must exceed unit cost, with a predicted demand at that cost above one billionth of the absolute intercept.",
             ));
         }
         let price = unit_cost + 0.5 * (choke_price - unit_cost);
@@ -463,8 +598,24 @@ impl LinearDemandFit {
 
 /// Fits a linear demand model `Q = a + b * P` by OLS.
 ///
+/// The fit scales differences by powers of two and keeps the rounding remainders
+/// in centered products for the slope, intercept, R² and standard errors.
+///
 /// Prices must be strictly positive and quantities must be non-negative (allowing zero quantity
 /// at or above the choke price).
+///
+/// The price must have moved for reasons of its own (see [what the fits can
+/// show](crate::pricing#what-the-fits-can-show)).
+///
+/// # A perfect fit
+///
+/// A perfect fit requires the stored observations to lie on a common line.
+/// All standard errors are then zero. A zero estimate gives t = 0 and p = 1. Any other estimate gives signed infinite t and p = 0.
+/// The numbers count as they are stored, so decimals that lie on a line on paper leave tiny errors of rounding in place
+/// of zeros. Typed prices and quantities that have no slope on paper give a slope of zero.
+/// Both kinds of error, and the p-values that go with them, come from the formula. They are no evidence of a relation, because a
+/// few rows can lie on a line [by chance](crate#how-far-to-trust-a-small-sample), and an intercept with a p-value of
+/// 1 is not proven to be zero.
 ///
 /// # Errors
 ///
@@ -476,7 +627,8 @@ impl LinearDemandFit {
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if an intermediate statistic
 ///   overflows finite binary64 arithmetic.
 /// - [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) if the
-///   two-sided Student's t p-value cannot be evaluated to full precision.
+///   two-sided Student's t p-value cannot be evaluated to full precision or a
+///   nearly perfect fit cannot resolve a nonzero residual or coefficient.
 pub fn linear_demand_fit(prices: &[f64], quantities: &[f64]) -> Result<LinearDemandFit, Error> {
     if prices.len() != quantities.len() {
         return Err(Error::invalid(
@@ -500,7 +652,13 @@ pub fn linear_demand_fit(prices: &[f64], quantities: &[f64]) -> Result<LinearDem
             ));
         }
     }
-    let ols = simple_ols(prices, quantities, "Prices have zero variance.")?;
+    if crate::close_fit::constant(prices.iter().copied()) {
+        return Err(Error::not_identified(
+            "Prices are constant within rounding.",
+        ));
+    }
+    let quantities = crate::close_fit::leveled(quantities);
+    let ols = simple_ols([Values::Plain(prices), Values::Plain(&quantities)])?;
     Ok(LinearDemandFit {
         intercept: ols.intercept,
         slope: ols.slope,
@@ -540,7 +698,10 @@ pub struct CrossPriceElasticity {
     pub elasticities: Vec<Vec<f64>>,
     /// `m x m` classical OLS standard errors aligned with `elasticities`.
     pub standard_errors: Vec<Vec<f64>>,
-    /// `m x m` t-statistics aligned with `elasticities`.
+    /// `m x m` t-statistics aligned with `elasticities`. Next to a standard error of
+    /// zero, the t-statistic of an estimate that is not zero is infinite, and that of zero is zero.
+    /// An infinite one is saved as `f64::MAX`, because JSON has no infinity, and read back as infinite.
+    #[cfg_attr(feature = "serde", serde(with = "crate::saved_infinity"))]
     pub t_stats: Vec<Vec<f64>>,
     /// `m x m` two-sided Student's t p-values (`df` degrees of freedom) aligned with `elasticities`.
     pub p_values: Vec<Vec<f64>>,
@@ -572,6 +733,8 @@ impl CrossPriceElasticity {
 
 /// Estimates the `m x m` own- and cross-price elasticity matrix by log-log OLS.
 ///
+/// The sums for total and residual variation keep rounding remainders over the observations.
+///
 /// For each product `i in 0..m`, fits
 ///
 /// `ln Q_{t,i} = alpha_i + sum_{j=0}^{m-1} E_{ij} ln P_{t,j} + eps_{t,i}`
@@ -580,6 +743,18 @@ impl CrossPriceElasticity {
 /// is the quantity of product `i` in observation `t`.
 ///
 /// The centered log-price Gram matrix is factored once via the crate's checked Cholesky solver.
+///
+/// Each of the `m x m` elasticities has a p-value of its own: see [Many tests at once](crate#many-tests-at-once).
+///
+/// # A perfect fit
+///
+/// A residual norm no larger than the [logarithmic resolution](crate::pricing#conventions)
+/// counts as zero. A perfect fit gives zero standard errors. A zero estimate
+/// gives t = 0 and p = 1. Any other estimate gives signed infinite t and p = 0.
+/// The numbers count as they are stored, so decimals that fit on paper leave tiny errors of rounding in place of zeros.
+/// Both, and the p-values that go with them, come from the formula. They are no evidence of a relation, because a
+/// few rows can lie on a line [by chance](crate#how-far-to-trust-a-small-sample), and an intercept with a p-value of
+/// 1 is not proven to be zero.
 ///
 /// # Errors
 ///
@@ -651,32 +826,40 @@ pub fn cross_price_elasticity<P: AsRef<[f64]>, Q: AsRef<[f64]>>(
         }
     }
 
+    for q_col in &mut q_cols {
+        *q_col = crate::close_fit::leveled(q_col).into_owned();
+    }
+
     let mut lp_mean = vec![0.0; m];
     let mut z_cols = vec![vec![0.0; n]; m];
     for j in 0..m {
+        if crate::close_fit::constant(p_cols[j].iter().copied()) {
+            return Err(Error::not_identified(
+                "A price column is constant within rounding.",
+            ));
+        }
         let (mean, centered) = shifted_log_center(&p_cols[j])?;
         lp_mean[j] = mean;
         z_cols[j] = centered;
     }
 
-    let mut gram = vec![0.0; m * m];
-    for r in 0..m {
-        for c in 0..=r {
-            let mut sum = 0.0;
-            for t in 0..n {
-                sum += z_cols[r][t] * z_cols[c][t];
-            }
-            if !sum.is_finite() {
-                return Err(Error::out_of_range(
-                    "Log-price Gram matrix entry is not finite.",
-                ));
-            }
-            gram[r * m + c] = sum;
-            gram[c * m + r] = sum;
+    let mut products = Products::new(m);
+    let mut z_row = vec![0.0; m];
+    for t in 0..n {
+        for (z, column) in z_row.iter_mut().zip(&z_cols) {
+            *z = column[t];
         }
+        products.add(1.0, &z_row);
+    }
+    let gram_dd = products.matrix();
+    let gram = products::rounded(&gram_dd);
+    if gram.iter().any(|v| !v.is_finite()) {
+        return Err(Error::out_of_range(
+            "Log-price Gram matrix entry is not finite.",
+        ));
     }
 
-    let solver = match cholesky::wide_solver(m, &gram) {
+    let solver = match cholesky::precise_wide_solver(m, &gram_dd) {
         Ok(s) => s,
         Err(e)
             if e == cholesky::NOT_POSITIVE_DIAGONAL
@@ -697,14 +880,13 @@ pub fn cross_price_elasticity<P: AsRef<[f64]>, Q: AsRef<[f64]>>(
     let g_inv = solver.inverse();
 
     // Compute mu^T G^{-1} mu once for intercept standard errors across all products.
-    let mut mu_ginv_mu = 0.0;
-    for r in 0..m {
-        let mut row_dot = 0.0;
-        for c in 0..m {
-            row_dot += g_inv[r * m + c] * lp_mean[c];
-        }
-        mu_ginv_mu += lp_mean[r] * row_dot;
-    }
+    let mu: Vec<Dd> = lp_mean.iter().map(|&v| Dd::from_f64(v)).collect();
+    let mu_ginv_mu = solver
+        .solve_double(&mu)?
+        .iter()
+        .zip(&mu)
+        .fold(dd::ZERO, |sum, (&v, &mu)| dd::add(sum, dd::mul(v, mu)))
+        .hi;
     let intercept_var_scale = 1.0 / (n as f64) + mu_ginv_mu;
     if !intercept_var_scale.is_finite() {
         return Err(Error::out_of_range(
@@ -720,46 +902,79 @@ pub fn cross_price_elasticity<P: AsRef<[f64]>, Q: AsRef<[f64]>>(
     let mut p_values = Vec::with_capacity(m);
     let mut r_squared = Vec::with_capacity(m);
 
-    let mut rhs = vec![0.0; m];
+    let mut rhs = vec![dd::ZERO; m];
+    // The logarithms of the prices with about 32 digits, for a fit that needs them.
+    let mut price_steps: Option<Vec<Vec<Dd>>> = None;
     for q_col in &q_cols {
         let (y_mean, yc) = shifted_log_center(q_col)?;
         for j in 0..m {
-            let mut sum = 0.0;
-            for (&zv, &yv) in z_cols[j].iter().zip(&yc) {
-                sum += zv * yv;
-            }
-            if !sum.is_finite() {
+            let pairs = z_cols[j].iter().zip(&yc);
+            let sum = pairs.fold(dd::ZERO, |sum, (&z, &y)| dd::add(sum, dd::two_prod(z, y)));
+            if !sum.hi.is_finite() {
                 return Err(Error::out_of_range(
                     "Normal-equation right-hand side is not finite.",
                 ));
             }
             rhs[j] = sum;
         }
-        let e_row = solver.solve(&rhs)?;
-        let mut alpha = y_mean;
-        for j in 0..m {
-            alpha -= e_row[j] * lp_mean[j];
-        }
-        if !alpha.is_finite() {
-            return Err(Error::out_of_range(
-                "Estimated log-demand intercept is not finite.",
-            ));
-        }
-
-        let mut rss = 0.0;
-        let mut tss = 0.0;
+        let mut e_row = products::rounded(&solver.solve_double(&rhs)?);
+        let mut rss = RowSum::default();
+        let mut tss = RowSum::default();
         for t in 0..n {
             let mut pred_c = 0.0;
             for (col, &coef) in z_cols.iter().zip(&e_row) {
                 pred_c += col[t] * coef;
             }
             let resid = yc[t] - pred_c;
-            rss += resid * resid;
-            tss += yc[t] * yc[t];
+            rss.add(resid * resid);
+            tss.add(yc[t] * yc[t]);
         }
+        let mut rss = rss.total();
+        let tss = tss.total();
         if !rss.is_finite() || !tss.is_finite() {
             return Err(Error::out_of_range(
                 "Residual or total sum of squares is not finite.",
+            ));
+        }
+
+        let parts = tss.sqrt()
+            + e_row
+                .iter()
+                .enumerate()
+                .map(|(j, e)| e.abs() * gram[j * m + j].sqrt())
+                .sum::<f64>();
+        let mut close = None;
+        if rss.sqrt() <= NEARLY_PERFECT * parts {
+            let price_steps = price_steps
+                .get_or_insert_with(|| p_cols.iter().map(|p| Values::Logs(p).steps(1.0)).collect());
+            let quantity_steps = Values::Logs(q_col).steps(1.0);
+            let columns = Columns {
+                removed: 0.,
+                n_obs: n,
+                n_predictors: m,
+                step: |j: usize, t: usize| price_steps.get(j).unwrap_or(&quantity_steps)[t],
+                centered: |j: usize, t: usize| z_cols[j][t],
+                gram: &gram,
+                solver: &solver,
+            };
+            close = Some(close_fit(&columns, &e_row, None)?);
+        }
+        if let Some(fit) = &close {
+            e_row.clone_from(&fit.slopes);
+            rss = fit.rss;
+        }
+        let alpha = match &close {
+            Some(fit) => {
+                fit.intercept(|j| Values::Logs(p_cols.get(j).unwrap_or(q_col)).anchor())?
+            }
+            None => e_row
+                .iter()
+                .zip(&lp_mean)
+                .fold(y_mean, |left, (e, mean)| left - e * mean),
+        };
+        if !alpha.is_finite() {
+            return Err(Error::out_of_range(
+                "Estimated log-demand intercept is not finite.",
             ));
         }
 
@@ -819,8 +1034,7 @@ pub fn cross_price_elasticity<P: AsRef<[f64]>, Q: AsRef<[f64]>>(
 // 2. Van Westendorp Price Sensitivity Meter
 // ---------------------------------------------------------------------------
 
-/// One respondent's four price-threshold answers for the Van Westendorp (1976, not opened) Price
-/// Sensitivity Meter.
+/// One respondent's four price-threshold answers for the Van Westendorp Price Sensitivity Meter.
 ///
 /// Valid responses must be finite, strictly positive, and monotonically non-decreasing:
 /// `too_cheap <= cheap <= expensive <= too_expensive`.
@@ -869,7 +1083,7 @@ pub struct VanWestendorpCurvePoint {
     pub too_expensive: f64,
 }
 
-/// Output of the Van Westendorp (1976, not opened) Price Sensitivity Meter ([`van_westendorp`]).
+/// Output of the Van Westendorp Price Sensitivity Meter ([`van_westendorp`]).
 ///
 /// See [`van_westendorp`] for the interpolation and tie conventions.
 #[derive(Debug, Clone, PartialEq)]
@@ -891,15 +1105,20 @@ pub struct VanWestendorpResult {
     pub curves: Vec<VanWestendorpCurvePoint>,
 }
 
-/// Evaluates the Van Westendorp (1976, not opened) Price Sensitivity Meter on respondent price thresholds.
+/// Evaluates the Van Westendorp Price Sensitivity Meter on respondent price thresholds.
 ///
 /// Computes the empirical cumulative curves (`too_cheap`, `cheap`, `not_cheap`, `expensive`,
 /// `not_expensive`, `too_expensive`) on the sorted unique price grid and locates the four
-/// standard Van Westendorp intersections (`PMC`, `PME`, `OPP`, `IDP`), each on the sorted
+/// intersections in Kloss and Kunter (2016, manuscript pp. 2-3): `PMC`, `PME`, `OPP` and `IDP`.
+///
+/// How a crossing is computed is this crate's convention. Each is found on the sorted
 /// unique knot grid of only the two curves being intersected. A flat zero
 /// span contributes its midpoint. If independent interpolation inverts
 /// the order of the crossings, the four prices use the empirical steps
 /// instead. Each is the midpoint of the two central pooled thresholds.
+///
+/// Prices are ranked and counted [as stored](crate#numbers-as-stored), so two that are equal on paper can be
+/// parted when one of them was calculated. Round them to cents first.
 ///
 /// # Errors
 ///
@@ -966,7 +1185,7 @@ pub fn van_westendorp(responses: &[VanWestendorpResponse]) -> Result<VanWestendo
         });
     }
 
-    // This module's Van Westendorp intersections on each pair's own 2-curve knot grid:
+    // Pairs of curves from Kloss and Kunter (2016), on each pair's own 2-curve knot grid:
     //   PMC = too_cheap ∩ not_cheap       (P(too_cheap >= p) vs P(cheap <= p))
     //   PME = not_expensive ∩ too_expensive (P(expensive >= p) vs P(too_expensive <= p))
     //   OPP = too_cheap ∩ too_expensive   (P(too_cheap >= p) vs P(too_expensive <= p))
@@ -976,8 +1195,11 @@ pub fn van_westendorp(responses: &[VanWestendorpResponse]) -> Result<VanWestendo
     let opp = vw_intersect_pair(&tc_sorted, &te_sorted);
     let idp = vw_intersect_pair(&ch_sorted, &ex_sorted);
 
-    let (pmc, pme, opp, idp) = if pmc <= opp.min(idp) && opp.max(idp) <= pme {
-        (pmc, pme, opp, idp)
+    let in_order = [&opp, &idp]
+        .iter()
+        .all(|middle| !pmc.is_above(middle) && !middle.is_above(&pme));
+    let (pmc, pme, opp, idp) = if in_order {
+        (pmc.price, pme.price, opp.price, idp.price)
     } else {
         // Between thresholds the count difference is n minus the
         // number of pooled thresholds already crossed. The two central
@@ -1007,10 +1229,49 @@ pub fn van_westendorp(responses: &[VanWestendorpResponse]) -> Result<VanWestendo
     })
 }
 
+/// Where two curves cross: a price between two answers, each with a whole weight.
+struct Crossing {
+    price: f64,
+    ends: [f64; 2],
+    weights: [f64; 2],
+}
+
+impl Crossing {
+    fn new(price: f64, ends: [f64; 2], weights: [f64; 2]) -> Self {
+        Self {
+            price,
+            ends,
+            weights,
+        }
+    }
+
+    /// Whether this price is the higher one, from the answers and their weights before any division. Typed answers
+    /// count in whole steps, exactly. Others count with their rounding.
+    fn is_above(&self, other: &Self) -> bool {
+        let [[a, b], [c, d]] = [self.ends, other.ends];
+        let ends = [a, b, c, d];
+        if let Some(steps) = whole_steps([&ends]) {
+            let part = |at: usize, from: &Self, of: &Self| {
+                let sum: i128 = (from.weights.iter().enumerate())
+                    .map(|(i, &w)| steps.lists[0][at + i] as i128 * w as i128)
+                    .sum();
+                sum * (of.weights[0] + of.weights[1]) as i128
+            };
+            return part(0, self, other) > part(2, other, self);
+        }
+        let part = |ends: &[f64], from: &Self, of: &Self| {
+            let sum = Own::of(ends[0]) * Own::of(from.weights[0])
+                + Own::of(ends[1]) * Own::of(from.weights[1]);
+            sum * Own::of(of.weights[0] + of.weights[1])
+        };
+        (part(&ends[2..], other, self) - part(&ends[..2], self, other)).is_below_zero()
+    }
+}
+
 /// Exact piecewise-linear intersection of `P(upper_sorted >= p)` (non-increasing) and
 /// `P(lower_sorted <= p)` (non-decreasing) evaluated strictly on the sorted unique knot grid
 /// of ONLY those two columns.
-fn vw_intersect_pair(upper_sorted: &[f64], lower_sorted: &[f64]) -> f64 {
+fn vw_intersect_pair(upper_sorted: &[f64], lower_sorted: &[f64]) -> Crossing {
     let n = upper_sorted.len();
     let mut grid = Vec::with_capacity(n * 2);
     grid.extend_from_slice(upper_sorted);
@@ -1037,24 +1298,23 @@ fn vw_intersect_pair(upper_sorted: &[f64], lower_sorted: &[f64]) -> f64 {
     }
 
     if let (Some(lo), Some(hi)) = (first_zero, last_zero) {
-        if lo == hi {
-            return grid[lo];
-        }
-        return grid[lo] + 0.5 * (grid[hi] - grid[lo]);
+        let ends = [grid[lo], grid[hi]];
+        return Crossing::new(ends[0] + 0.5 * (ends[1] - ends[0]), ends, [1.0; 2]);
     }
 
     for i in 0..(k - 1) {
         let d0 = diffs[i];
         let d1 = diffs[i + 1];
         if d0 > 0 && d1 < 0 {
+            let ends = [grid[i], grid[i + 1]];
             let t = (d0 as f64) / ((d0 - d1) as f64);
-            let p = grid[i] + (grid[i + 1] - grid[i]) * t;
-            return p.clamp(grid[i], grid[i + 1]);
+            let price = (ends[0] + (ends[1] - ends[0]) * t).clamp(ends[0], ends[1]);
+            return Crossing::new(price, ends, [-d1 as f64, d0 as f64]);
         }
     }
 
     // Unreachable for valid monotonic inputs because diffs[0] >= 0 and diffs[k - 1] <= 0.
-    grid[k - 1]
+    Crossing::new(grid[k - 1], [grid[k - 1]; 2], [1.0; 2])
 }
 
 // ---------------------------------------------------------------------------
@@ -1089,7 +1349,7 @@ pub struct GaborGrangerArc {
     pub elasticity: Option<f64>,
 }
 
-/// Output of the Gabor-Granger (1966, not opened) price-demand analysis ([`gabor_granger`]).
+/// Output of the price-demand analysis of a Gabor-Granger price ladder ([`gabor_granger`]).
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct GaborGrangerResult {
@@ -1120,14 +1380,25 @@ pub struct GaborGrangerResult {
     pub isotonic_demand: Vec<f64>,
 }
 
-/// Evaluates Gabor-Granger (1966, not opened) empirical demand, expected revenue, optional expected gross
-/// profit, midpoint arc price elasticities, and demand monotonicity diagnostics.
+/// Evaluates empirical demand on a Gabor-Granger price ladder, with expected revenue, optional
+/// expected gross profit, midpoint arc price elasticities, and demand monotonicity diagnostics.
+///
+/// The demand is the buy-response of Gabor and Granger (1966): the share who would buy at each
+/// price (pp. 46-47). Revenue, profit, elasticity and the isotonic projection are choices of this
+/// crate and are not in the paper.
+///
+/// Revenues and profits are compared [as stored](crate#numbers-as-stored). When two prices earn the same on
+/// paper, the last digit can decide which one is returned.
+///
+/// With few answers for each price, chance can pick the best price and make it look better than it is:
+/// see [A method that picks always picks something](crate#a-method-that-picks-always-picks-something).
 ///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `prices` and
 ///   `purchase_probabilities` differ in length, have fewer than 2 rungs, contain any non-finite
-///   or non-positive price, are not strictly increasing (duplicates or unsorted prices), contain
+///   or non-positive price, are not strictly increasing (unsorted prices, or duplicates,
+///   also when [only rounding](crate::panel#predictor-precision) makes them differ), contain
 ///   any probability outside `[0.0, 1.0]`, or if `unit_cost` is `Some(c)` with `c` non-finite or
 ///   negative.
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if an expected revenue, expected
@@ -1162,9 +1433,9 @@ pub fn gabor_granger(
                 "All prices must be finite and strictly positive.",
             ));
         }
-        if i > 0 && p <= prices[i - 1] {
+        if i > 0 && (p <= prices[i - 1] || crate::close_fit::same(prices[i - 1], p)) {
             return Err(Error::invalid(
-                "Gabor-Granger price ladder must be strictly increasing.",
+                "Gabor-Granger prices must each be above the one before by more than rounding.",
             ));
         }
         if !d.is_finite() || !(0.0..=1.0).contains(&d) {
@@ -1274,6 +1545,16 @@ pub fn gabor_granger(
 /// Converts each rung's purchase probability to `buyers[i] as f64 / respondents[i] as f64`
 /// and delegates to [`gabor_granger`].
 ///
+/// `respondents[i]` is the number of people asked about price `i`. It can differ between prices, as
+/// in the survey of Gabor and Granger (1966, pp. 69-70), where each person was asked about six
+/// prices of a longer list.
+///
+/// Revenues and profits are compared [as stored](crate#numbers-as-stored). When two prices earn the same on
+/// paper, the last digit can decide which one is returned.
+///
+/// With few answers for each price, chance can pick the best price and make it look better than it is:
+/// see [A method that picks always picks something](crate#a-method-that-picks-always-picks-something).
+///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `prices`, `buyers`, and
@@ -1341,6 +1622,53 @@ fn pava_non_increasing(values: &[f64]) -> Vec<f64> {
 // Internal OLS & pure-Rust Student's t two-sided p-value helpers
 // ---------------------------------------------------------------------------
 
+/// The numbers behind a centered column, for a fit that is worked out again with about 32 digits.
+#[derive(Clone, Copy)]
+enum Values<'a> {
+    Plain(&'a [f64]),
+    Logs(&'a [f64]),
+}
+
+impl Values<'_> {
+    fn anchor(self) -> Dd {
+        match self {
+            Self::Plain(v) => Dd::from_f64(v.iter().copied().fold(f64::INFINITY, f64::min)),
+            Self::Logs(v) => dd::ln(Dd::from_f64(
+                v.iter().copied().fold(f64::INFINITY, f64::min),
+            )),
+        }
+    }
+
+    /// Every value less the column minimum, in units of `unit`.
+    fn steps(self, unit: f64) -> Vec<Dd> {
+        let unit = Dd::from_f64(unit);
+        match self {
+            Self::Plain(v) => {
+                let base = self.anchor().hi;
+                v.iter()
+                    .map(|&x| dd::div(dd::two_diff(x, base), unit))
+                    .collect()
+            }
+            Self::Logs(v) => {
+                let first = v.iter().copied().fold(f64::INFINITY, f64::min);
+                // Repeated prices and sales need only one precise logarithm
+                // per value while it remains in this small table.
+                let mut recent = [(0., dd::ZERO); 64];
+                v.iter()
+                    .map(|&x| {
+                        let slot = (x.to_bits().wrapping_mul(0x9e37_79b9_7f4a_7c15) >> 58) as usize;
+                        if recent[slot].0 != x {
+                            recent[slot] =
+                                (x, dd::div(crate::close_fit::log_ratio(x, first), unit));
+                        }
+                        recent[slot].1
+                    })
+                    .collect()
+            }
+        }
+    }
+}
+
 struct SimpleOls {
     intercept: f64,
     slope: f64,
@@ -1356,38 +1684,11 @@ struct SimpleOls {
     df: usize,
 }
 
-fn shifted_center(xs: &[f64]) -> Result<(f64, Vec<f64>), Error> {
-    let n = xs.len();
-    let anchor = xs[0];
-    let mut sum_delta = 0.0;
-    for &x in xs {
-        sum_delta += x - anchor;
-    }
-    if !sum_delta.is_finite() {
-        return Err(Error::out_of_range("Sample mean computation overflowed."));
-    }
-    let mean_delta = sum_delta / (n as f64);
-    let mean = anchor + mean_delta;
-    if !mean.is_finite() {
-        return Err(Error::out_of_range("Sample mean is not finite."));
-    }
-    let mut centered = Vec::with_capacity(n);
-    for &x in xs {
-        let c = (x - anchor) - mean_delta;
-        if !c.is_finite() {
-            return Err(Error::out_of_range("Centered observation is not finite."));
-        }
-        centered.push(c);
-    }
-    Ok((mean, centered))
-}
-
 fn shifted_log_center(xs: &[f64]) -> Result<(f64, Vec<f64>), Error> {
     let n = xs.len();
     let anchor = xs[0];
     let ln_anchor = anchor.ln();
     let mut deltas = Vec::with_capacity(n);
-    let mut sum_delta = 0.0;
     for &x in xs {
         let ratio = x / anchor;
         let d = if (0.5..=2.0).contains(&ratio) {
@@ -1398,9 +1699,9 @@ fn shifted_log_center(xs: &[f64]) -> Result<(f64, Vec<f64>), Error> {
         if !d.is_finite() {
             return Err(Error::out_of_range("Log-deviation is not finite."));
         }
-        sum_delta += d;
         deltas.push(d);
     }
+    let sum_delta = products::mapped_sum(&deltas, |d| d);
     if !sum_delta.is_finite() {
         return Err(Error::out_of_range("Sample mean computation overflowed."));
     }
@@ -1430,80 +1731,192 @@ fn ratio_t_stat(coef: f64, se: f64) -> f64 {
     }
 }
 
-fn simple_ols(x: &[f64], y: &[f64], zero_var_msg: &'static str) -> Result<SimpleOls, Error> {
-    let (x_mean, xc) = shifted_center(x)?;
-    let (y_mean, yc) = shifted_center(y)?;
-    simple_ols_from_centered(x_mean, &xc, y_mean, &yc, zero_var_msg)
+// A shift by the smallest observation keeps the products well scaled even
+// when all prices are large and differ by only a few cents. The unit is a
+// power of two, so conversion to it loses no digits in ordinary arithmetic.
+struct Shifted<'a> {
+    rows: std::borrow::Cow<'a, [f64]>,
+    base: f64,
+    unit: f64,
+    origin: Dd,
 }
 
-fn simple_ols_from_centered(
-    x_mean: f64,
-    xc: &[f64],
-    y_mean: f64,
-    yc: &[f64],
-    zero_var_msg: &'static str,
-) -> Result<SimpleOls, Error> {
-    let n = xc.len();
-    let df = n - 2;
-
-    // Normalize centered observations by max-abs scales so sums of squares never underflow
-    // at tiny scales (e.g. 1e-170) or overflow at large scales (e.g. 1e155).
-    let sx = xc.iter().fold(0.0_f64, |m, &v| m.max(v.abs()));
-    if sx == 0.0 {
-        return Err(Error::not_identified(zero_var_msg));
-    }
-    let sy = yc.iter().fold(0.0_f64, |m, &v| m.max(v.abs()));
-
-    let mut sxx_scaled = 0.0;
-    let mut sxy_scaled = 0.0;
-    let mut syy_scaled = 0.0;
-    for (&xci, &yci) in xc.iter().zip(yc.iter()) {
-        let u = xci / sx;
-        sxx_scaled += u * u;
-        if sy > 0.0 {
-            let v = yci / sy;
-            sxy_scaled += u * v;
-            syy_scaled += v * v;
+impl<'a> Shifted<'a> {
+    fn new(column: Values<'a>) -> Self {
+        let (rows, base, origin) = match column {
+            Values::Plain(v) => {
+                let origin = column.anchor();
+                (std::borrow::Cow::Borrowed(v), origin.hi, origin)
+            }
+            Values::Logs(v) => {
+                let low = v.iter().copied().fold(f64::INFINITY, f64::min);
+                let origin = dd::ln(Dd::from_f64(low));
+                let logs = v
+                    .iter()
+                    .map(|&x| {
+                        if x <= 2. * low {
+                            ((x - low) / low).ln_1p()
+                        } else {
+                            let ratio = x / low;
+                            if ratio.is_finite() {
+                                ratio.ln()
+                            } else {
+                                x.ln() - origin.hi
+                            }
+                        }
+                    })
+                    .collect();
+                (std::borrow::Cow::Owned(logs), 0., origin)
+            }
+        };
+        let span = rows.iter().copied().fold(base, f64::max) - base;
+        let unit = if span == 0. {
+            1.
+        } else {
+            crate::exact_sum::power_of_two_below(span).max(f64::MIN_POSITIVE)
+        };
+        Self {
+            rows,
+            base,
+            unit,
+            origin,
         }
     }
+
+    fn rows(&self) -> impl ExactSizeIterator<Item = Dd> + '_ {
+        let scale = self.unit.recip();
+        self.rows.iter().map(move |&value| {
+            let d = dd::two_diff(value, self.base);
+            Dd {
+                hi: d.hi * scale,
+                lo: d.lo * scale,
+            }
+        })
+    }
+
+    fn mean(&self, shifted: Dd) -> Dd {
+        dd::add(self.origin, dd::mul_f64(shifted, self.unit))
+    }
+}
+
+fn simple_ols(values: [Values<'_>; 2]) -> Result<SimpleOls, Error> {
+    let [x, y] = values.map(Shifted::new);
+    let n = x.rows.len();
+    let df = n - 2;
+    let (sx, sy) = (x.unit, y.unit);
+    let mut sums = if matches!(values[0], Values::Logs(_)) {
+        // Log ratios already have their origin removed.
+        let (ix, iy) = (sx.recip(), sy.recip());
+        products::moments(
+            x.rows
+                .iter()
+                .zip(y.rows.iter())
+                .map(|(&u, &v)| [Dd::from_f64(u * ix), Dd::from_f64(v * iy)]),
+        )
+    } else {
+        products::moments(x.rows().zip(y.rows()).map(|(u, v)| [u, v]))
+    };
+    let mut precise = None;
+    if matches!(values[0], Values::Logs(_)) && sums.xx.hi > 0. && sums.yy.hi > 0. {
+        // The sizes of the projected and residual parts, relative to the
+        // centered log sales, are |r| and sqrt(1 - r²). Recompute the logarithms
+        // when cancellation can magnify their errors by four decimal places.
+        // Check the intercept and the distance to unit elasticity as well.
+        const REFINE_SHARE: f64 = 1e-4;
+        let r = sums.xy.hi / (sums.xx.hi * sums.yy.hi).sqrt();
+        let slope = (sums.xy.hi / sums.xx.hi) * (sy / sx);
+        let fitted = slope * x.mean(sums.means[0]).hi;
+        let level = y.mean(sums.means[1]).hi;
+        if r.abs() <= REFINE_SHARE
+            || 1. - r * r <= REFINE_SHARE * REFINE_SHARE
+            || (level - fitted).abs() <= REFINE_SHARE * level.abs()
+            || (1. + slope).abs() * r.abs() <= REFINE_SHARE * slope.abs()
+        {
+            let steps = [values[0].steps(sx), values[1].steps(sy)];
+            sums = products::moments(steps[0].iter().zip(&steps[1]).map(|(&u, &v)| [u, v]));
+            precise = Some(steps);
+        }
+    }
+    let x_bar = x.mean(sums.means[0]);
+    let y_bar = y.mean(sums.means[1]);
+    let x_mean = x_bar.hi;
+    let [sxx_scaled, sxy_scaled, syy_scaled] = [sums.xx, sums.xy, sums.yy].map(|v| v.hi);
     if !sxx_scaled.is_finite() || !sxy_scaled.is_finite() || !syy_scaled.is_finite() {
         return Err(Error::out_of_range(
             "Scaled sum of squares overflowed finite binary64 range.",
         ));
     }
     if sxx_scaled <= 0.0 {
-        return Err(Error::not_identified(zero_var_msg));
-    }
-
-    let slope_scaled = if sy > 0.0 {
-        sxy_scaled / sxx_scaled
-    } else {
-        0.0
-    };
-    let slope = if sy > 0.0 {
-        slope_scaled * (sy / sx)
-    } else {
-        0.0
-    };
-    let intercept = y_mean - slope * x_mean;
-    if !slope.is_finite() || !intercept.is_finite() {
-        return Err(Error::out_of_range(
-            "Estimated regression coefficients are not finite.",
+        return Err(Error::not_identified(
+            "Prices must differ by more than rounding.",
         ));
     }
 
-    let mut rss_scaled = 0.0;
-    if sy > 0.0 {
-        for (&xci, &yci) in xc.iter().zip(yc.iter()) {
-            let u = xci / sx;
-            let v = yci / sy;
-            let resid_scaled = v - slope_scaled * u;
-            rss_scaled += resid_scaled * resid_scaled;
-        }
-    }
+    let cancels = match values {
+        [Values::Plain(x), Values::Plain(y)] => cancels_on_paper(x, y),
+        _ => false,
+    };
+    let coefficient = if cancels {
+        dd::ZERO
+    } else {
+        dd::div(sums.xy, sums.xx)
+    };
+    let mut slope_scaled = coefficient.hi;
+    let mut rss_scaled = dd::sub(sums.yy, dd::mul(coefficient, sums.xy)).hi.max(0.);
     if !rss_scaled.is_finite() {
         return Err(Error::out_of_range(
             "Residual sum of squares is not finite.",
+        ));
+    }
+
+    let mut close = None;
+    if syy_scaled > 0.0 && rss_scaled.sqrt() <= NEARLY_PERFECT * (1.0 + slope_scaled.abs()) {
+        let gram = [sxx_scaled];
+        let steps = precise.unwrap_or_else(|| [values[0].steps(sx), values[1].steps(sy)]);
+        let columns = Columns {
+            removed: 0.,
+            n_obs: n,
+            n_predictors: 1,
+            step: |j: usize, t: usize| steps[j][t],
+            centered: |_, t: usize| steps[0][t].hi - sums.means[0].hi,
+            gram: &gram,
+            solver: &cholesky::solver(1, &gram)?,
+        };
+        let raw = |t: usize, j: usize| match values[j] {
+            Values::Plain(v) => v[t],
+            _ => unreachable!(),
+        };
+        close = Some(close_fit(
+            &columns,
+            &[slope_scaled],
+            if matches!(values[0], Values::Plain(_)) {
+                Some((&raw, Numbers::AsStored))
+            } else {
+                None
+            },
+        )?);
+    }
+    if let Some(fit) = &close {
+        slope_scaled = fit.slopes[0];
+        rss_scaled = fit.rss;
+    }
+    let slope = slope_scaled * (sy / sx);
+    let mut intercept = dd::sub(y_bar, dd::mul(x_bar, dd::mul_f64(coefficient, sy / sx))).hi;
+    if let Some(fit) = &close {
+        let units = [sx, sy];
+        let precise = fit.intercept(|j| dd::div(values[j].anchor(), Dd::from_f64(units[j])))? * sy;
+        if precise.is_finite() {
+            intercept = precise;
+        }
+    }
+    if slope_scaled != 0. && slope == 0. {
+        return Err(Error::out_of_range(
+            "The fitted slope is too small for binary64.",
+        ));
+    }
+    if !slope.is_finite() || !intercept.is_finite() {
+        return Err(Error::out_of_range(
+            "Estimated regression coefficients are not finite.",
         ));
     }
 
@@ -1528,12 +1941,23 @@ fn simple_ols_from_centered(
         ));
     }
 
+    if rss_scaled > 0. && (slope_se == 0. || intercept_se == 0.) {
+        return Err(Error::out_of_range(
+            "A fitted standard error is too small for binary64.",
+        ));
+    }
     let slope_t = ratio_t_stat(slope, slope_se);
     let intercept_t = ratio_t_stat(intercept, intercept_se);
     let slope_p = student_t_two_sided_p_value(slope_t, df)?;
     let intercept_p = student_t_two_sided_p_value(intercept_t, df)?;
     let r_squared = if syy_scaled > 0.0 {
-        (1.0 - rss_scaled / syy_scaled).clamp(0.0, 1.0)
+        // With an intercept and one predictor R² is the squared correlation.
+        // Subtracting residual and total variation would lose a small effect.
+        if close.is_some() {
+            (1.0 - rss_scaled / syy_scaled).clamp(0.0, 1.0)
+        } else {
+            (slope_scaled * sxy_scaled / syy_scaled).clamp(0.0, 1.0)
+        }
     } else {
         0.0
     };
@@ -1735,6 +2159,15 @@ fn student_t_two_sided_p_value(t: f64, df: usize) -> Result<f64, Error> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn one_step_between_two_crossings_decides() {
+        // The products of these prices, in cents, with their weights have more digits than a stored number.
+        let below = Crossing::new(0.0, [1e13, 1e13 + 0.02], [999.0, 1001.0]);
+        let above = Crossing::new(0.0, [1e13, 1e13 + 0.02], [998.0, 1002.0]);
+        assert!(above.is_above(&below));
+        assert!(!below.is_above(&above) && !below.is_above(&below));
+    }
 
     #[test]
     fn ln_beta_half_boundary_agreement() {

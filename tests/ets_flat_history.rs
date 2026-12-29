@@ -8,9 +8,10 @@
 // a zero error. The sum of squared errors is the same for every coefficient, so
 // the data cannot determine the level coefficient alpha. The forecast does
 // depend on it: the last level is the old level plus alpha times the last error.
-// A fit there may not qualify its forecast. Histories with a second error above
-// the tolerance of `fit_smoothing` (8 * n * f64::EPSILON times the scale of the
-// data and initial states) keep their forecast.
+// A fit there may not qualify its forecast. For the level-only form, histories with
+// a second error above the tolerance of `fit_smoothing` (8 * n * f64::EPSILON times
+// the scale of the data and initial states) keep their forecast. The forms with
+// more coefficients need more errors: see `tests/ets_open_coefficients.rs`.
 
 use marketing::ets::{
     FitOptions, FitReason, Model, Parameters, State, Trend, filter, fit_smoothing,
@@ -78,7 +79,7 @@ fn assert_flat_and_refused(name: &str, m: Model, s: &State, y: &[f64]) {
         assert!(
             error
                 .to_string()
-                .contains("cannot determine the level smoothing coefficient"),
+                .contains("cannot determine the smoothing coefficients"),
             "{name}: {error}"
         );
     }
@@ -114,7 +115,9 @@ fn reason_names_the_cause() {
     let f = fit_smoothing(&y, m, &initial(m, 0.), FitOptions::default()).unwrap();
     let message = f.forecast(1).unwrap_err().to_string();
     assert!(
-        message.contains("every prediction error before the last is within rounding of zero"),
+        message.contains(
+            "other coefficients fit equally well, up to rounding, and give a different forecast"
+        ),
         "{message}"
     );
 }
@@ -130,10 +133,8 @@ fn refusal_message_is_exactly_the_documented_one() {
         for horizon in [0, 1, 12] {
             assert_eq!(
                 f.forecast(horizon).unwrap_err().to_string(),
-                "ets: every prediction error before the last is within rounding of zero and \
-                 only the last is larger, so the data cannot determine the level smoothing \
-                 coefficient; every level coefficient fits equally well up to rounding and \
-                 gives a different forecast",
+                "ets: the data cannot determine the smoothing coefficients; other coefficients \
+                 fit equally well, up to rounding, and give a different forecast",
                 "{name} {horizon}"
             );
         }
@@ -174,13 +175,34 @@ fn controls() -> [(&'static str, Vec<f64>, f64); 4] {
     ]
 }
 
+// The early shock of the controls is in period 10 of 12, and the seasons have four
+// periods. Its season comes back in period 14, so every gamma fits equally well.
+#[test]
+fn a_shock_whose_season_has_not_come_back_leaves_gamma_open() {
+    let (_, m) = forms()[3];
+    let (_, y, level) = controls().into_iter().next().unwrap();
+    let s = initial(m, level);
+    let f = fit_smoothing(&y, m, &s, FitOptions::default()).unwrap();
+    let with = |gamma: f64| {
+        let mut p = f.parameters();
+        p.gamma = Some(gamma);
+        let r = filter(&y, m, p, &s).unwrap();
+        (r.sse(), r.forecast(4).unwrap())
+    };
+    let (low, high) = (with(0.1), with(0.4));
+    assert_eq!(low.0, high.0);
+    assert_ne!(low.1, high.1);
+    assert_eq!(f.diagnostics().reasons, [FitReason::Unidentified]);
+}
+
 #[test]
 fn histories_with_two_nonzero_errors_keep_their_forecast() {
     let approved: [&[&str]; 6] = [
         &["shock", "noisy", "seasonal"],
         &["trend", "noisy"],
         &["trend"],
-        &["shock", "noisy"],
+        // Not "shock": see the test below.
+        &["noisy"],
         &["trend", "noisy", "seasonal"],
         &["seasonal"],
     ];
@@ -208,30 +230,23 @@ fn histories_with_two_nonzero_errors_keep_their_forecast() {
     }
 }
 
-// Histories with a second nonzero error that is either the second-to-last one
-// or small: 1e-12 at scale 5 and 13 observations, above the tolerance of
-// 8 * 13 * f64::EPSILON * 5 = 1.15e-13. Some forms refuse these fits for other
-// reasons, but none may call the level coefficient unidentified: the second
-// error makes the sum of squares depend on alpha.
+// A second error of 1e-12 at scale 5 and 13 observations is above the tolerance of
+// 8 * 13 * f64::EPSILON * 5 = 1.15e-13. It comes early, so every later error says
+// something about each coefficient, and no form may call them open.
 #[test]
-fn a_second_nonzero_error_is_never_called_unidentified() {
-    let mut last_two = vec![0.; 10];
-    last_two.extend([2., 5.]);
-    let mut tiny = vec![0.; 12];
-    tiny[3] = 1e-12;
-    tiny.push(5.);
+fn an_early_error_above_the_tolerance_is_never_called_unidentified() {
+    let mut y = vec![0.; 12];
+    y[3] = 1e-12;
+    y.push(5.);
     for (name, m) in forms() {
-        for y in [&last_two, &tiny] {
-            let f = fit_smoothing(y, m, &initial(m, 0.), FitOptions::default()).unwrap();
-            let residuals = f.filter().residuals();
-            let nonzero = residuals.iter().filter(|e| **e != 0.).count();
-            assert!(nonzero >= 2, "{name} {y:?}");
-            assert!(
-                !f.diagnostics().reasons.contains(&FitReason::Unidentified),
-                "{name} {y:?}: {:?}",
-                f.diagnostics()
-            );
-        }
+        let f = fit_smoothing(&y, m, &initial(m, 0.), FitOptions::default()).unwrap();
+        let nonzero = f.filter().residuals().iter().filter(|e| **e != 0.).count();
+        assert!(nonzero >= 2, "{name}");
+        assert!(
+            !f.diagnostics().reasons.contains(&FitReason::Unidentified),
+            "{name}: {:?}",
+            f.diagnostics()
+        );
     }
 }
 
@@ -271,7 +286,7 @@ fn assert_rounding_flat_and_refused(name: &str, m: Model, s: &State, y: &[f64]) 
         assert!(
             error
                 .to_string()
-                .contains("cannot determine the level smoothing coefficient"),
+                .contains("cannot determine the smoothing coefficients"),
             "{name}: {error}"
         );
     }
@@ -367,6 +382,10 @@ fn an_earlier_error_at_the_tolerance_is_rounding_and_one_just_above_is_not() {
             (above, false),
             (-above, false),
         ] {
+            // The forms with more coefficients need more than two errors.
+            if !unidentified && name != "ANN" {
+                continue;
+            }
             let mut y = vec![0.; n - 2];
             y.extend([d, 5.]);
             let f = fit_smoothing(&y, m, &initial(m, 0.), FitOptions::default()).unwrap();
@@ -382,7 +401,7 @@ fn an_earlier_error_at_the_tolerance_is_rounding_and_one_just_above_is_not() {
             assert!(reasons.contains(&FitReason::BoundLimited), "{name} {d:e}");
             let message = f.forecast(1).unwrap_err().to_string();
             assert_eq!(
-                message.contains("cannot determine the level smoothing coefficient"),
+                message.contains("cannot determine the smoothing coefficients"),
                 unidentified,
                 "{name} {d:e}: {message}"
             );

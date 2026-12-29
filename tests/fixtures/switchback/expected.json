@@ -1,0 +1,284 @@
+{
+  "schema_version": 1,
+  "method": "switchback_zero_carryover",
+  "source": "Bojinov, Simchi-Levi & Zhao (2023), Management Science 69(7), 3759-3777, arXiv:2009.00148 Sec. 2 eq. (4) and Prop. 1 with m=0. The variance bound is derived for m=0 with the inequality in the proof of Cor. 1, App. EC.4.3.",
+  "cases": [
+    {
+      "name": "worked_alternating_4_blocks",
+      "assignments": [
+        "T",
+        "C",
+        "T",
+        "C"
+      ],
+      "outcomes": [
+        12.0,
+        8.0,
+        14.0,
+        10.0
+      ],
+      "carryover_order": 0,
+      "assignment_probability": 0.5,
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "treatment_blocks": 2,
+        "control_blocks": 2,
+        "total_blocks": 4,
+        "treatment_mean": 13.0,
+        "control_mean": 9.0,
+        "effect": 4.0,
+        "variance": 126.0,
+        "standard_error": 11.224972160321824
+      }
+    },
+    {
+      "name": "minimum_balanced_2_blocks",
+      "assignments": [
+        "C",
+        "T"
+      ],
+      "outcomes": [
+        9.5,
+        13.0
+      ],
+      "carryover_order": 0,
+      "assignment_probability": 0.5,
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "treatment_blocks": 1,
+        "control_blocks": 1,
+        "total_blocks": 2,
+        "treatment_mean": 13.0,
+        "control_mean": 9.5,
+        "effect": 3.5,
+        "variance": 259.25,
+        "standard_error": 16.101242188104617
+      }
+    },
+    {
+      "name": "paired_non_alternating_balanced_8_blocks",
+      "assignments": [
+        "T",
+        "T",
+        "C",
+        "T",
+        "C",
+        "C",
+        "C",
+        "T"
+      ],
+      "outcomes": [
+        105.0,
+        115.0,
+        90.0,
+        120.0,
+        95.0,
+        85.0,
+        90.0,
+        100.0
+      ],
+      "carryover_order": 0,
+      "assignment_probability": 0.5,
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "treatment_blocks": 4,
+        "control_blocks": 4,
+        "total_blocks": 8,
+        "treatment_mean": 110.0,
+        "control_mean": 90.0,
+        "effect": 20.0,
+        "variance": 5068.75,
+        "standard_error": 71.1951543294907
+      }
+    },
+    {
+      "name": "negative_and_shifted_outcomes",
+      "assignments": [
+        "T",
+        "C",
+        "T",
+        "C",
+        "T",
+        "C"
+      ],
+      "outcomes": [
+        1000000003.0,
+        1000000005.0,
+        1000000001.0,
+        1000000003.0,
+        1000000002.0,
+        1000000004.0
+      ],
+      "carryover_order": 0,
+      "assignment_probability": 0.5,
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "treatment_blocks": 3,
+        "control_blocks": 3,
+        "total_blocks": 6,
+        "treatment_mean": 1000000002.0,
+        "control_mean": 1000000004.0,
+        "effect": -2.0,
+        "variance": 6.666666706666666e+17,
+        "standard_error": 816496583.3772157
+      }
+    },
+    {
+      "name": "unequal_split_3t_1c_fair_coin",
+      "assignments": [
+        "T",
+        "T",
+        "T",
+        "C"
+      ],
+      "outcomes": [
+        12.0,
+        14.0,
+        13.0,
+        9.0
+      ],
+      "carryover_order": 0,
+      "assignment_probability": 0.5,
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "treatment_blocks": 3,
+        "control_blocks": 1,
+        "total_blocks": 4,
+        "treatment_mean": 13.0,
+        "control_mean": 9.0,
+        "effect": 15.0,
+        "variance": 147.5,
+        "standard_error": 12.144957801491119
+      }
+    },
+    {
+      "name": "odd_block_count_5_blocks_fair_coin",
+      "assignments": [
+        "T",
+        "C",
+        "T",
+        "C",
+        "T"
+      ],
+      "outcomes": [
+        12.0,
+        8.0,
+        14.0,
+        10.0,
+        11.0
+      ],
+      "carryover_order": 0,
+      "assignment_probability": 0.5,
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "treatment_blocks": 3,
+        "control_blocks": 2,
+        "total_blocks": 5,
+        "treatment_mean": 12.333333333333334,
+        "control_mean": 9.0,
+        "effect": 7.6,
+        "variance": 100.0,
+        "standard_error": 10.0
+      }
+    },
+    {
+      "name": "unequal_probability_q_0_25_and_unequal_split",
+      "assignments": [
+        "T",
+        "C",
+        "C",
+        "T",
+        "C"
+      ],
+      "outcomes": [
+        15.0,
+        9.0,
+        11.0,
+        13.0,
+        10.0
+      ],
+      "carryover_order": 0,
+      "assignment_probability": 0.25,
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "treatment_blocks": 2,
+        "control_blocks": 3,
+        "total_blocks": 5,
+        "treatment_mean": 14.0,
+        "control_mean": 10.0,
+        "effect": 14.4,
+        "variance": 273.6355555555556,
+        "standard_error": 16.54193324722221
+      }
+    },
+    {
+      "name": "refuse_nonzero_carryover_m1",
+      "assignments": [
+        "T",
+        "C",
+        "T",
+        "C"
+      ],
+      "outcomes": [
+        12.0,
+        8.0,
+        14.0,
+        10.0
+      ],
+      "carryover_order": 1,
+      "assignment_probability": 0.5,
+      "expected_status": "invalid",
+      "expected": {
+        "status": "invalid"
+      }
+    },
+    {
+      "name": "refuse_boundary_assignment_probability_one",
+      "assignments": [
+        "T",
+        "C",
+        "T",
+        "C"
+      ],
+      "outcomes": [
+        12.0,
+        8.0,
+        14.0,
+        10.0
+      ],
+      "carryover_order": 0,
+      "assignment_probability": 1.0,
+      "expected_status": "invalid",
+      "expected": {
+        "status": "invalid"
+      }
+    },
+    {
+      "name": "refuse_single_arm_all_treated",
+      "assignments": [
+        "T",
+        "T",
+        "T"
+      ],
+      "outcomes": [
+        12.0,
+        14.0,
+        13.0
+      ],
+      "carryover_order": 0,
+      "assignment_probability": 0.5,
+      "expected_status": "not_identified",
+      "expected": {
+        "status": "not_identified"
+      }
+    }
+  ],
+  "payload_sha256": "e259a86329fcfda805938d58a53126885aec4bff432507effe7049396d65d1ec"
+}

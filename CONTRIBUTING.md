@@ -11,6 +11,21 @@ cargo test --locked --features serde
 RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --features serde
 ```
 
+## Rules for public methods
+
+For each new public function or inherent method, document its contract
+and add a generated test in `tests/rules/`. Write the rule above the test
+and list the full paths on `// checks` lines. Include invalid inputs and
+the limits, ties, orders and units that matter to the result. Enumerate
+small spaces. Use the shared generator or count completed exhaustive
+cases with `report`. Keep failures as small fixed regression tests.
+
+Run `python3 tests/rules/record.py --write` from the repository root and
+commit the updated `docs/RULES.md`. Run `python3 tests/rules/record.py`
+before submitting. It checks both feature sets and reruns the ordinary
+rules. `tests/rules/not_covered.txt` lists functions without a rule. It is
+empty. Do not add a new function to it. See `docs/CHECKS.md` for the deeper run and the proof bounds.
+
 ## Sources and answers
 
 Each model needs a named primary peer-reviewed article or a standard textbook. Cite authors, year, title, journal or publisher, and DOI where available. Explain assumptions, required inputs, units, limits and situations where the result should not be trusted. Add a short compiling example and an answer-key test against a reference implementation or independent high-precision values.

@@ -577,6 +577,7 @@ fn regression_constant_brand_coordinate_dimension_is_refused_as_not_identified()
 }
 
 mod numerical_boundaries {
+    use marketing::ErrorKind;
     use marketing::positioning::{PerceptualMapConfig, fit_preference_vectors, perceptual_map};
 
     #[test]
@@ -657,16 +658,32 @@ mod numerical_boundaries {
     #[test]
 
     fn large_offset_ratings_are_centred_accurately() {
-        let r: Vec<Vec<f64>> = BASE
-            .iter()
-            .map(|x| x.iter().map(|v| 1e14 + v).collect())
-            .collect();
-        let m = perceptual_map(&r, &PerceptualMapConfig::new(2, true)).unwrap();
-        assert!(
-            rel(m.eigenvalues[1], 0.16855101503864875) < 1e-9,
-            "{:?}",
-            m.eigenvalues
-        );
+        // Ratings in steps of 1/64, the last digit at 1e14, so that every offset here is exact.
+        let ratings = BASE.map(|r| r.map(|v| (1e14 + v) - 1e14));
+        let map = |offset: f64, unit: f64| {
+            let rows = ratings.map(|r| r.map(|v| offset + unit * v));
+            perceptual_map(&rows, &PerceptualMapConfig::new(2, true))
+        };
+        // A spread of a few units is less than 1e-12 of 1e14, which rounding alone can give, so the
+        // attributes count as constant.
+        assert_eq!(map(1e14, 1.0).unwrap_err().kind(), ErrorKind::InvalidInput);
+        // The largest offset at which every attribute still varies by more than that share.
+        let spread = |j: usize| {
+            let attribute = || ratings.iter().map(|r| r[j]);
+            attribute().fold(f64::MIN, f64::max) - attribute().fold(f64::MAX, f64::min)
+        };
+        let limit = (0..4).map(spread).fold(f64::MAX, f64::min) * 1e12;
+        let refused = map((1.001 * limit).round(), 1.0);
+        assert_eq!(refused.unwrap_err().kind(), ErrorKind::InvalidInput);
+        // The whole numbers in the last case are 64 times the ratings, and no offset hides those.
+        for (offset, unit) in [(0.0, 1.0), ((0.999 * limit).round(), 1.0), (1e14, 64.0)] {
+            let m = map(offset, unit).unwrap();
+            assert!(
+                rel(m.eigenvalues[1], 0.16855101503864875) < 1e-9,
+                "{:?}",
+                m.eigenvalues
+            );
+        }
     }
 
     #[test]
@@ -699,30 +716,49 @@ mod numerical_boundaries {
 
 #[test]
 fn adjacent_coordinates_fit_the_line_through_two_distinct_points() {
+    let line = |high: f64| fit_preference_vectors(&[[1.], [1.], [high]], &[[1., 1., 2.]]);
+    // Rounding alone can put one or two last digits between equal numbers, so this is no contrast.
     let x = 1.0_f64.next_up();
     for high in [x, x.next_up()] {
-        let fit = fit_preference_vectors(&[[1.], [1.], [high]], &[[1., 1., 2.]]).unwrap();
+        assert_eq!(line(high).unwrap_err().kind(), ErrorKind::NotIdentified);
+    }
+    // A step just above the 1e-12 that rounding explains is a contrast.
+    for high in [1. + 1.01e-12, 1. + 2.02e-12] {
+        let fit = line(high).unwrap();
         let v = &fit.vectors[0];
         let slope = 1. / (high - 1.);
         assert!((v.coefficients[0] / slope - 1.).abs() < 1e-14, "{v:?}");
         assert!(((v.intercept - 1.) / slope + 1.).abs() < 1e-14, "{v:?}");
         assert_eq!(v.r_squared, 1.);
     }
+    // A typed step counts as it is on paper.
+    let v = &line(1.000_000_000_002).unwrap().vectors[0];
+    assert_eq!(v.coefficients, [500_000_000_000.]);
+    assert_eq!(v.intercept, -499_999_999_999.);
 }
 
 #[test]
 fn decimal_rounding_gives_a_real_contrast_in_binary_input() {
     let a = 0.3_f64;
-    let b = 0.1 + 0.2;
-    assert_eq!(b, a.next_up());
-    // The standardized first column is a two-level indicator. The
-    // second column is orthogonal to it and has nonzero variance.
-    let rows = [[a, -1.], [a, 1.], [b, -1.], [b, 1.]];
-    let map = perceptual_map(&rows, &PerceptualMapConfig::new(2, true)).unwrap();
+    let map = |b: f64| {
+        // The standardized first column is a two-level indicator. The
+        // second column is orthogonal to it and has nonzero variance.
+        let rows = [[a, -1.], [a, 1.], [b, -1.], [b, 1.]];
+        perceptual_map(&rows, &PerceptualMapConfig::new(2, true))
+    };
+    let line = |b: f64| fit_preference_vectors(&[[a], [a], [b]], &[[1., 1., 2.]]);
+    // 0.1 + 0.2 is 0.3 on paper and one last digit more as stored, so it is no contrast.
+    let sum = 0.1 + 0.2;
+    assert_eq!(sum, a.next_up());
+    assert_eq!(map(sum).unwrap_err().kind(), ErrorKind::InvalidInput);
+    assert_eq!(line(sum).unwrap_err().kind(), ErrorKind::NotIdentified);
+    // A step just above the 1e-12 that rounding explains is one.
+    let b = a * (1. + 1.01e-12);
+    let map = map(b).unwrap();
     for value in map.eigenvalues {
         assert!((value - 1.).abs() < 1e-14);
     }
-    let fit = fit_preference_vectors(&[[a], [a], [b]], &[[1., 1., 2.]]).unwrap();
+    let fit = line(b).unwrap();
     assert!((fit.vectors[0].coefficients[0] * (b - a) - 1.).abs() < 1e-14);
     assert_eq!(fit.vectors[0].r_squared, 1.);
 }

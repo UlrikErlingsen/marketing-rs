@@ -99,46 +99,87 @@ mod bound_policy_tests {
         }
     }
     #[test]
-    fn only_last_error_test_reads_every_error_against_the_tolerance() {
-        let t = 1e-12;
-        assert!(only_last_error_exceeds(&[0., 0., 0., 5.], t));
-        assert!(only_last_error_exceeds(&[-0., 0., -2.], t));
-        assert!(only_last_error_exceeds(&[7.], t));
-        // The first, a middle and the second-to-last error each count when they
-        // exceed the tolerance.
-        assert!(!only_last_error_exceeds(&[3., 0., 0., 5.], t));
-        assert!(!only_last_error_exceeds(&[0., 0., 2., 5.], t));
-        // An error at or below the tolerance before the last is rounding.
-        assert!(only_last_error_exceeds(&[0., 1e-300, 0., 5.], t));
-        // An all-zero history is not this case; the fit refuses it earlier as zero SSE.
-        assert!(!only_last_error_exceeds(&[0., 0., 0.], t));
-        assert!(!only_last_error_exceeds(&[], t));
-    }
-    #[test]
     fn flat_tolerance_is_eight_n_epsilon_times_the_scale() {
         assert_eq!(flat_tolerance(1, 1.), 8. * f64::EPSILON);
         assert_eq!(flat_tolerance(13, 5.), 520. * f64::EPSILON);
         assert_eq!(flat_tolerance(1_000_000, 1.), 8e6 * f64::EPSILON);
         assert_eq!(flat_tolerance(12, 0.1), 96. * f64::EPSILON * 0.1);
     }
+    /// Whether the errors `y`, with every state at zero and alpha at one half, leave alpha open.
+    fn alpha_open(y: &[f64], scale: f64) -> bool {
+        let m = Model { trend: Trend::None, seasonal_period: None };
+        let s = State { level: 0., trend: None, seasons: vec![], phase: 0 };
+        let mut r = filter_within(y, m, decode([0.5; 4], m), &s, 0.).unwrap();
+        // The rule reads the errors, so put the wanted ones in place of the filter's.
+        r.residuals.copy_from_slice(y);
+        leaves_forecast_open(&r, None, &[0.5], &[false], scale).unwrap()
+    }
     #[test]
     fn errors_at_the_tolerance_are_rounding_and_the_last_must_exceed_it() {
         let t = flat_tolerance(4, 5.);
         let above = t.next_up();
         // An earlier error equal to the tolerance is rounding, in any sign and position.
-        assert!(only_last_error_exceeds(&[t, 0., 0., 5.], t));
-        assert!(only_last_error_exceeds(&[0., -t, 0., 5.], t));
-        assert!(only_last_error_exceeds(&[0., 0., t, 5.], t));
-        assert!(only_last_error_exceeds(&[t, -t, t, 5.], t));
-        // Just above it, in any position, the history is identified.
-        assert!(!only_last_error_exceeds(&[above, 0., 0., 5.], t));
-        assert!(!only_last_error_exceeds(&[0., -above, 0., 5.], t));
-        assert!(!only_last_error_exceeds(&[0., 0., above, 5.], t));
-        // A last error equal to the tolerance is not refused; just above it is.
-        assert!(!only_last_error_exceeds(&[0., 0., 0., t], t));
-        assert!(!only_last_error_exceeds(&[0., 0., 0., -t], t));
-        assert!(only_last_error_exceeds(&[0., 0., 0., above], t));
-        assert!(only_last_error_exceeds(&[0., 0., 0., -above], t));
+        for y in [[t, 0., 0., 5.], [0., -t, 0., 5.], [0., 0., t, 5.], [t, -t, t, 5.], [0., 0., 0., -2.]] {
+            assert!(alpha_open(&y, 5.), "{y:?}");
+        }
+        // Two real errors settle alpha, wherever the first is.
+        for y in [[above, 0., 0., 5.], [0., -above, 0., 5.], [0., 0., above, 5.], [3., 0., 0., 5.]] {
+            assert!(!alpha_open(&y, 5.), "{y:?}");
+        }
+        // Without a last error above the tolerance no coefficient moves the forecast.
+        for last in [0., t, -t] {
+            assert!(!alpha_open(&[0., 0., 0., last], 5.), "{last}");
+        }
+        for last in [above, -above] {
+            assert!(alpha_open(&[0., 0., 0., last], 5.), "{last}");
+        }
+    }
+    #[test]
+    fn a_direction_that_leaves_a_bound_is_not_open() {
+        // Eight periods at the level, then 2 and 5: the last error is 5 - 2 (alpha + beta), so the best
+        // fit is the corner where both are largest. Moving one down and the other up is not allowed there.
+        let m = Model { trend: Trend::Additive, seasonal_period: None };
+        let s = State { level: 0., trend: Some(0.), seasons: vec![], phase: 0 };
+        let y = [0., 0., 0., 0., 0., 0., 0., 0., 2., 5.];
+        for (z, bound, open) in [
+            ([1., 1., 0., 0.], [true, true], false),
+            ([0., 0., 0., 0.], [true, true], false),
+            ([1., 0., 0., 0.], [true, true], true),
+            ([1., 0.5, 0., 0.], [true, false], true),
+            ([0.5, 0.5, 0., 0.], [false, false], true),
+        ] {
+            let r = filter_within(&y, m, decode(z, m), &s, 0.).unwrap();
+            assert_eq!(leaves_forecast_open(&r, s.trend, &z[..2], &bound, 5.).unwrap(), open, "{z:?}");
+        }
+    }
+    #[test]
+    fn the_smallest_singular_vector_of_two_columns() {
+        // Columns (3, 0) and (3, 4): the matrix has the singular values sqrt(17 -+ sqrt(145)).
+        let mut factor = [[0.; 4]; 4];
+        for row in [[3., 3., 0., 0.], [0., 4., 0., 0.]] {
+            add_row(&mut factor, row, 2);
+        }
+        let (size, v) = smallest_singular(&factor, 0b11);
+        assert!((size - (17. - 145f64.sqrt()).sqrt()).abs() < 1e-14, "{size}");
+        let image = [3. * v[0] + 3. * v[1], 4. * v[1]];
+        assert!((image[0].hypot(image[1]) - size).abs() < 1e-14);
+        assert!((v[0].hypot(v[1]) - 1.).abs() < 1e-14);
+        assert_eq!(smallest_singular(&factor, 0b10).1, [0., 1., 0., 0.]);
+    }
+    #[test]
+    fn both_fits_find_the_open_coefficients() {
+        for (season, seasons) in [(None, vec![]), (Some(4), vec![0.; 4])] {
+            for scale in [1., 1000., 0.01] {
+                let m = Model { trend: Trend::Additive, seasonal_period: season };
+                let mut y = vec![10. * scale; 8];
+                y.extend([12. * scale, 11. * scale]);
+                let s = State { level: 10. * scale, trend: Some(0.), seasons: seasons.clone(), phase: 0 };
+                for fit in [fit_as_given, fit_centred] {
+                    let f = fit(&y, m, &s, FitOptions::default()).unwrap();
+                    assert!(f.diagnostics.reasons.contains(&FitReason::Unidentified), "{season:?} {scale}");
+                }
+            }
+        }
     }
     #[test]
     fn finish_measures_errors_against_the_scale_it_is_given() {
@@ -1026,6 +1067,32 @@ mod stability_tests {
         assert!(finish(&y, m, &s, solution, 4.).is_err());
     }
 
+    // Daily counts of 100 with 110 every 24 days: the search ends at the smallest alpha, and the cost falls from there.
+    #[test]
+    fn a_search_that_leaves_a_limit_and_runs_out_says_so() {
+        let y: Vec<f64> = (0..365).map(|t| if t % 24 == 0 { 110. } else { 100. }).collect();
+        let m = Model { trend: Trend::Additive, seasonal_period: None };
+        let s = State { level: 100., trend: Some(0.), seasons: vec![], phase: 0 };
+        let end = Diagnostics {
+            termination: Termination::Converged,
+            evaluations: 100,
+            coordinates: vec![0., 0.373_789_344_904_819_3],
+            mean_negative_log_likelihood: 0.,
+            finite_objective: true,
+            bound_limited: vec![true, false],
+            score: None,
+            reasons: vec![FitReason::BoundLimited],
+        };
+        for (limit, termination) in [(3, Termination::WorkLimit), (1_000, Termination::Converged)] {
+            let fit = as_given_from(&y, m, &s, FitOptions { max_evaluations: limit }, Some(&end)).unwrap();
+            assert_eq!(fit.diagnostics.termination, termination);
+            assert!(fit.diagnostics.evaluations <= 100 + limit);
+            let unfinished = fit.diagnostics.reasons.first() == Some(&FitReason::WorkLimit);
+            assert_eq!(unfinished, limit == 3);
+            assert!(!fit.diagnostics.reasons.contains(&FitReason::BoundLimited) || unfinished);
+        }
+    }
+
     #[test]
     fn the_four_other_forms_never_run_the_test() {
         for (trend, season) in [(Trend::None, None), (Trend::Additive, None), (Trend::DampedAdditive, None), (Trend::None, Some(52))] {
@@ -1158,7 +1225,7 @@ mod stability_tests {
         assert!(stability.contains("within the score step of the boundary"), "{stability}");
         fit.diagnostics.reasons = vec![FitReason::StabilityLimited, FitReason::Unidentified];
         let flat = fit.forecast(1).unwrap_err().to_string();
-        assert!(flat.contains("cannot determine the level smoothing coefficient"), "{flat}");
+        assert!(flat.contains("cannot determine the smoothing coefficients"), "{flat}");
     }
 
     #[test]
@@ -1257,6 +1324,116 @@ mod stability_tests {
                 }
                 let chosen = fit_smoothing(&y, m, &s, FitOptions::default()).unwrap();
                 assert!(fits.iter().any(|f| f.result.parameters == chosen.result.parameters));
+            }
+        }
+    }
+}
+
+/// The slopes of the likelihood against `tools/reference/ets_scores/generate.py`, which takes them at 50 digits. The limits
+/// lie on the bounds of the coordinates, where a fit gives no score.
+#[cfg(test)]
+#[rustfmt::skip]
+mod slope_tests {
+    use super::*;
+
+    /// Form, periods, seasonal period, seed, coordinates and slopes of the mean cost.
+    type Limit = (&'static str, usize, usize, u64, &'static [f64], &'static [f64]);
+    /// The same at the end of a fit, and the derivatives of the slopes, row by row.
+    type Ended = (&'static str, usize, usize, u64, &'static [f64], &'static [f64], &'static [f64]);
+    const FITS: [Ended; 12] = [
+        ("ANN", 60, 0, 1, &[0.23945672988891634], &[1.3713645297511e-8], &[2.5063293]),
+        ("AAN", 60, 0, 4, &[0.20009984350685384, 0.05422980880683523], &[9.2533865800737e-8, 1.0844466872558e-7], &[2.4877668, 3.8384267, 3.8384267, 13.527839]),
+        ("AAdN", 60, 0, 6, &[0.2279208398401779, 0.07137650532190243, 0.8106151867174624], &[2.8386544109314e-8, 2.8354061125153e-8, -8.548269858412e-9], &[2.9586552, 2.2188106, 0.080447328, 2.2188106, 3.582497, 0.2355368, 0.080447328, 0.2355368, 0.083089335]),
+        ("ANA", 60, 4, 1, &[0.1631853716367504, 0.3550815351075463], &[9.0123359827086e-9, -3.4568741543595e-8], &[4.4518085, 0.65149946, 0.65149946, 1.7465836]),
+        ("AAA", 60, 4, 2, &[0.1331051695543547, 0.04398073864535432, 0.20711911900641206], &[1.5968138250284e-8, 7.8361188119915e-9, -1.628146455334e-8], &[3.9183864, 2.3734977, 0.36467189, 2.3734977, 7.0553829, 0.056952885, 0.36467189, 0.056952885, 0.97720474]),
+        ("AAdA", 60, 4, 4, &[0.13639146558622972, 0.5429564756786769, 0.18019665823470973, 0.2735855945197312], &[5.4330952973361e-9, 4.1437283303322e-9, 3.4812021945913e-8, 4.3844816523158e-9], &[10.046838, 1.6087179, 0.80865363, 0.4295074, 1.6087179, 0.29069314, 0.15620174, 0.092074624, 0.80865363, 0.15620174, 1.5260269, 0.031959297, 0.4295074, 0.092074624, 0.031959297, 0.057923751]),
+        ("ANN", 1095, 0, 1, &[0.27015674591064454], &[-2.0788815178965e-8], &[2.047565]),
+        ("AAN", 1095, 0, 1, &[0.4283705077422947, 0.002317290420654293], &[3.0529760818657e-8, 1.4036800344411e-7], &[1.6383173, 1.4006158, 1.4006158, 171.30215]),
+        ("AAdN", 1095, 0, 1, &[0.40934448743894053, 0.022330748906050454, 0.9203435317943696], &[1.1510763203461e-8, -1.467118505641e-9, -1.4541573794538e-9], &[1.66662, 1.3982901, 0.011409746, 1.3982901, 7.6994848, 0.4515783, 0.011409746, 0.4515783, 0.039725981]),
+        ("ANA", 1095, 7, 1, &[0.20790872834404917, 0.2935786295187399], &[-4.6467200588155e-8, 6.0853493905986e-9], &[2.5685558, -0.2938006, -0.2938006, 1.6811093]),
+        ("AAA", 1095, 7, 1, &[0.33224269110510535, 0.0026961781327786904, 0.325791697767139], &[-8.7737492631775e-9, -2.9136125499665e-8, -4.0799462037356e-9], &[2.305308, 1.3912444, -0.34019898, 1.3912444, 10.491288, 0.28296478, -0.34019898, 0.28296478, 1.1853895]),
+        ("AAdA", 1095, 7, 1, &[0.28489275196754593, 0.06767382074498984, 0.29871055550513137, 0.6184584757863474], &[-3.9756126347665e-9, 9.2168000191859e-9, 3.8698362904417e-8, 1.3684886487624e-9], &[2.665406, 1.4197186, -0.33650156, 0.037056969, 1.4197186, 2.1164439, 0.24092698, 0.15723743, -0.33650156, 0.24092698, 1.4039876, 0.0064450004, 0.037056969, 0.15723743, 0.0064450004, 0.022245557]),
+    ];
+    const LIMITS: [Limit; 12] = [
+        ("ANN", 60, 0, 1, &[0.0], &[-19.62851251433]),
+        ("AAN", 60, 0, 4, &[0.25, 1.0], &[0.16025258345857, 0.24444670077533]),
+        ("AAdN", 60, 0, 6, &[0.0, 0.5, 1.0], &[-114.61432216864, -0.019385190771473, -0.016019239477139]),
+        ("ANA", 60, 4, 1, &[0.5, 0.0], &[0.47287690711499, -1.8172529753176]),
+        ("AAA", 60, 4, 2, &[0.125, 0.0, 1.0], &[-0.08882693673682, -0.027045484394553, 0.31849351021146]),
+        ("AAdA", 60, 4, 4, &[0.25, 0.0, 0.0, 0.0], &[-0.32962942464778, -0.31262925085048, -0.87679035426024, -2.1790498436622e-5]),
+        ("ANN", 1095, 0, 1, &[1.0], &[0.49687916856225]),
+        ("AAN", 1095, 0, 1, &[0.0, 0.0], &[-327.59189995854, -8.038157010956]),
+        ("AAdN", 1095, 0, 1, &[0.5, 0.0, 0.0], &[0.090047314376042, 0.013334612821344, -3.7237201895859e-6]),
+        ("ANA", 1095, 7, 1, &[0.0, 1.0], &[-0.72291787229385, 0.34846334220372]),
+        ("AAA", 1095, 7, 1, &[0.0, 0.5, 0.0], &[-4469.7434858286, -0.85197803297356, -31.486870436701]),
+        ("AAdA", 1095, 7, 1, &[0.25, 0.125, 0.0, 1.0], &[0.4231212571685, 0.13692223313714, -33.205867719352, 0.013946990726276]),
+    ];
+
+    /// Whole numbers around 1000 whose level, trend and seasons wander.
+    fn history(form: &str, n: usize, period: usize, seed: u64) -> (Vec<f64>, Model, State) {
+        let mut state = seed;
+        let mut pick = |k: u64| {
+            state = state.wrapping_add(0x9e37_79b9_7f4a_7c15);
+            let mut v = state;
+            v = (v ^ (v >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+            v = (v ^ (v >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+            i32::try_from((v ^ (v >> 31)) % k).unwrap()
+        };
+        let trend = match form {
+            "ANN" | "ANA" => Trend::None,
+            "AAN" | "AAA" => Trend::Additive,
+            _ => Trend::DampedAdditive,
+        };
+        let (mut level, mut slope, mut seasons) = (1000, 0, vec![0; period.max(1)]);
+        let y = (0..n)
+            .map(|t| {
+                level += pick(3) - 1;
+                if trend != Trend::None {
+                    slope = slope * 7 / 8 + 8 * (pick(3) - 1);
+                    level += slope / 16;
+                }
+                if period > 0 {
+                    seasons[t % period] += pick(3) - 1;
+                }
+                f64::from(level + seasons[t % period.max(1)] + pick(9) - 4)
+            })
+            .collect();
+        let m = Model { trend, seasonal_period: (period > 0).then_some(period) };
+        let s = State { level: 1000., trend: (trend != Trend::None).then_some(0.), seasons: vec![0.; period], phase: 0 };
+        (y, m, s)
+    }
+
+    #[test]
+    fn the_score_of_a_fit_is_the_exact_slope() {
+        for (form, n, period, seed, at, slopes, bends) in FITS {
+            let (y, m, s) = history(form, n, period, seed);
+            let fit = fit_smoothing(&y, m, &s, FitOptions::default()).unwrap();
+            assert_eq!(fit.status(), crate::FitStatus::InteriorMaximum, "{form} {n}");
+            let (d, k) = (fit.diagnostics(), at.len());
+            let score = d.score.as_ref().unwrap();
+            assert_eq!((d.coordinates.len(), score.len()), (k, k));
+            for i in 0..k {
+                // The search can end a few units further in the last digits.
+                let moved: f64 = (0..k).map(|j| bends[k * i + j] * (d.coordinates[j] - at[j])).sum();
+                assert!((d.coordinates[i] - at[i]).abs() < 1e-6, "{form} {n}: {:?}", d.coordinates);
+                assert!((score[i] - slopes[i] - moved).abs() < 1e-11, "{form} {n}: {score:?} is not {slopes:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_slope_at_a_limit_is_exact() {
+        for (form, n, period, seed, at, slopes) in LIMITS {
+            let (y, m, s) = history(form, n, period, seed);
+            let scale = magnitude(&y, &s);
+            let y: Vec<f64> = y.iter().map(|v| v / scale).collect();
+            let s = State { level: s.level / scale, ..s };
+            let mut z = [0.; 4];
+            z[..at.len()].copy_from_slice(at);
+            let found = Objective::new(&y, m, &s).unwrap().slopes(z).unwrap();
+            for (i, expected) in slopes.iter().enumerate() {
+                let near = 1e-11 * expected.abs().max(1.);
+                assert!((found.slope(i) - expected).abs() < near, "{form} {n} {i}: {} is not {expected}", found.slope(i));
             }
         }
     }

@@ -22,9 +22,9 @@
 //!   (`ddof = 1`), yielding PCA on the sample correlation matrix `S = (1 / (n - 1)) Z^T Z`.
 //!   When `false`, PCA is performed on the sample covariance matrix of centered ratings.
 //! - Symmetric eigendecomposition of `S` is computed in pure Rust via cyclic Jacobi rotations
-//!   with Rutishauser updates, sorted in descending eigenvalue order. Each eigenvector uses the
-//!   deterministic sign convention that its largest-magnitude entry (ties broken by lowest index)
-//!   is positive.
+//!   with Rutishauser updates, sorted in descending eigenvalue order. Each eigenvector
+//!   has one sign: entries within one millionth of the largest count as equally large, and the
+//!   first of them is positive. A mirrored map says the same.
 //! - For the retained `m = n_components` components, [`perceptual_map`] pairs this crate's
 //!   row-metric brand scores with column-metric attribute loadings rather than a single
 //!   inner-product `Y = G H'` factorization:
@@ -96,7 +96,12 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-use crate::Error;
+use crate::bgbb::dd::{self, Dd};
+use crate::exact_sum::exact_mean;
+use crate::experiment::typed::{Steps, whole_steps};
+use crate::geo_experiment::nearest::{dot, normalize, subtract};
+use crate::{Error, close_fit};
+use std::borrow::Cow;
 
 /// Configuration for [`perceptual_map`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -295,7 +300,7 @@ fn center_column(column: &mut [f64]) -> Result<(f64, f64), Error> {
     for v in column.iter_mut() {
         *v = (*v - origin) / span;
     }
-    let mean = column.iter().sum::<f64>() / column.len() as f64;
+    let mean = crate::products::row_sum(column.iter().copied()) / column.len() as f64;
     for v in column {
         *v -= mean;
     }
@@ -303,18 +308,7 @@ fn center_column(column: &mut [f64]) -> Result<(f64, f64), Error> {
 }
 
 fn vec_norm(v: &[f64]) -> f64 {
-    let max_abs = v.iter().map(|x| x.abs()).fold(0.0_f64, f64::max);
-    if max_abs == 0.0 {
-        return 0.0;
-    }
-    let ss: f64 = v
-        .iter()
-        .map(|&x| {
-            let s = x / max_abs;
-            s * s
-        })
-        .sum();
-    max_abs * ss.sqrt()
+    crate::products::norm(v)
 }
 
 fn euclidean_distance(a: &[f64], b: &[f64]) -> Result<f64, Error> {
@@ -351,8 +345,8 @@ fn euclidean_distance(a: &[f64], b: &[f64]) -> Result<f64, Error> {
 /// Cyclic Jacobi eigendecomposition of a symmetric `p × p` matrix `sym` (row-major).
 ///
 /// Returns `(eigenvalues, eigenvectors)` sorted in descending eigenvalue order, where
-/// `eigenvectors[k]` is the unit-length eigenvector for `eigenvalues[k]` with its
-/// largest-magnitude entry positive.
+/// `eigenvectors[k]` is the unit-length eigenvector for `eigenvalues[k]` with the sign of
+/// [`close_fit::leading_place`].
 fn jacobi_symmetric_eigen(sym: &[f64], p: usize) -> Result<(Vec<f64>, Vec<Vec<f64>>), Error> {
     let mut a = sym.to_vec();
     let mut v = vec![0.0_f64; p * p];
@@ -463,22 +457,11 @@ fn jacobi_symmetric_eigen(sym: &[f64], p: usize) -> Result<(Vec<f64>, Vec<Vec<f6
             .then_with(|| a_idx.cmp(&b_idx))
     });
 
-    let mut eigenvalues = Vec::with_capacity(p);
+    let eigenvalues: Vec<f64> = order.iter().map(|&col| raw_evals[col]).collect();
     let mut eigenvectors = Vec::with_capacity(p);
     for col in order {
-        eigenvalues.push(raw_evals[col]);
         let mut vec_col: Vec<f64> = (0..p).map(|r| v[r * p + col]).collect();
-        // Deterministic sign convention: largest-magnitude entry positive (ties: lowest index).
-        let mut max_idx = 0usize;
-        let mut max_mag = -1.0_f64;
-        for (idx, &val) in vec_col.iter().enumerate() {
-            let mag = val.abs();
-            if mag > max_mag + 4.0 * f64::EPSILON {
-                max_mag = mag;
-                max_idx = idx;
-            }
-        }
-        if vec_col[max_idx] < 0.0 {
+        if vec_col[close_fit::leading_place(vec_col.iter().copied())] < 0.0 {
             for val in &mut vec_col {
                 *val = -*val;
             }
@@ -492,8 +475,17 @@ fn jacobi_symmetric_eigen(sym: &[f64], p: usize) -> Result<(Vec<f64>, Vec<Vec<f6
 /// Compute a PCA perceptual map / biplot (Gabriel 1971, not opened; Jolliffe 2002, not opened) from a
 /// brand-by-attribute rating matrix.
 ///
+/// The calculation of the attribute spreads and covariances keeps the rounding remainders across brands.
+///
 /// Requires at least 2 brands (`n_brands >= 2`), at least 2 attributes (`n_attrs >= 2`),
 /// and `1 <= config.n_components <= n_attrs`.
+///
+/// An attribute is constant also when [only rounding](crate::panel#predictor-precision) makes its ratings
+/// differ. Without standardizing it has zero loadings.
+///
+/// Two components with the same eigenvalue have no axes of their own: every rotation of the pair explains as much, and
+/// the last digit picks one. A map with both has the same distances either way. A map with only one of them can change
+/// with the order of the brands. To see it, ask for one component more and compare the last two eigenvalues.
 ///
 /// # Errors
 ///
@@ -526,11 +518,10 @@ pub fn perceptual_map<R: AsRef<[f64]>>(
     // Mean-center and optionally standardize by sample standard deviation (ddof = 1).
     let mut z = vec![vec![0.0_f64; n_attrs]; n_brands];
     for j in 0..n_attrs {
-        let first = ratings[0].as_ref()[j];
-        if ratings.iter().all(|r| r.as_ref()[j] == first) {
+        if close_fit::constant(ratings.iter().map(|r| r.as_ref()[j])) {
             if config.standardize {
                 return Err(Error::invalid(
-                    "cannot standardize an attribute with zero variance across brands",
+                    "cannot standardize an attribute that is the same for every brand up to rounding",
                 ));
             }
             for row_z in &mut z {
@@ -553,10 +544,7 @@ pub fn perceptual_map<R: AsRef<[f64]>>(
     let mut cov = vec![0.0_f64; n_attrs * n_attrs];
     for a in 0..n_attrs {
         for b in a..n_attrs {
-            let mut dot = 0.0_f64;
-            for row_z in &z {
-                dot += row_z[a] * row_z[b];
-            }
+            let dot = crate::products::row_sum(z.iter().map(|row_z| row_z[a] * row_z[b]));
             // A correlation matrix has an exact unit diagonal. A one-ulp
             // mismatch here can reverse the sign of a tied loading.
             let entry = if config.standardize && a == b {
@@ -595,10 +583,10 @@ pub fn perceptual_map<R: AsRef<[f64]>>(
     let mut cumulative_variance_ratio = Vec::with_capacity(m);
     let mut cum = 0.0_f64;
     for &ev in &eigenvalues {
-        let ratio = ev / total_var;
-        cum += ratio;
-        explained_variance_ratio.push(ratio);
-        cumulative_variance_ratio.push(cum);
+        // Added up in the order of the total, which is therefore never smaller.
+        cum += ev;
+        explained_variance_ratio.push(ev / total_var);
+        cumulative_variance_ratio.push(cum / total_var);
     }
 
     // Brand scores: Z * V_m (`n_brands × m`).
@@ -651,6 +639,143 @@ pub fn perceptual_map<R: AsRef<[f64]>>(
     })
 }
 
+/// The least part of its length that a dimension must have for itself beside the others.
+const OWN_PART: f64 = 1e-9;
+
+/// A slope or an intercept below this share of the terms it is made of is what 32 digits leave of zero.
+const NOTHING_LEFT: f64 = 1e-26;
+
+/// A column less its mean, with about 32 digits: as typed on paper, or as stored when it was calculated. One step here
+/// is `2^exponent / per_unit` of the caller's numbers.
+struct Centered {
+    values: Vec<Dd>,
+    mean: Dd,
+    exponent: i32,
+    per_unit: f64,
+    /// The length of what rounding can have added to the values: zero for a typed column.
+    rounding: f64,
+}
+
+impl Centered {
+    fn new(column: &[f64]) -> Self {
+        let (numbers, per_unit, rounding) = match whole_steps([column]) {
+            Some(Steps {
+                lists: [list],
+                per_unit,
+            }) => (Cow::Owned(list), per_unit, Vec::new()),
+            None => {
+                let moved = column.iter().map(|&v| close_fit::radius(v)).collect();
+                (Cow::Borrowed(column), 1.0, moved)
+            }
+        };
+        let (values, mean, unit) = close_fit::centered(numbers.iter().copied());
+        Self {
+            values,
+            mean,
+            exponent: dd::normalize_pow2(Dd::from_f64(unit)).1,
+            per_unit,
+            rounding: vec_norm(&rounding) / unit,
+        }
+    }
+
+    fn length(&self) -> f64 {
+        dot(&self.values, &self.values).hi.sqrt()
+    }
+}
+
+/// The dimensions less their means, turned into unit vectors at right angles to each other (Gram-Schmidt).
+struct Dimensions {
+    columns: Vec<Centered>,
+    across: Vec<Vec<Dd>>,
+    /// Row `j` takes the parts of the ratings along `across` to the slope of dimension `j`.
+    back: Vec<Vec<Dd>>,
+}
+
+impl Dimensions {
+    /// `None` when the dimensions are dependent, or could be before the numbers were rounded.
+    ///
+    /// Let `own[j]` be the length of what the other columns leave of column `j`, and `r[j]` the length of what rounding
+    /// can have added to it. When the columns were dependent before the rounding, the stored ones have a sum
+    /// `sum_j c[j] x[j]` no longer than `sum_j |c[j]| r[j]`. Take the `j` with the largest `|c[j]| r[j]`. Then
+    /// `|c[j]| own[j] <= d |c[j]| r[j]` for `d` columns, so `own[j] <= d r[j]` (derived here). The test asks this of
+    /// each column by itself, so that rounding in one says nothing about the others. No order changes `own`.
+    fn new(columns: Vec<Centered>) -> Option<Self> {
+        let d = columns.len();
+        let mut across: Vec<Vec<Dd>> = Vec::with_capacity(d);
+        // Column `j` of the inverse of the triangular factor holds the shares of `across[j]` in the dimensions.
+        let mut back = vec![vec![dd::ZERO; d]; d];
+        for (j, column) in columns.iter().enumerate() {
+            let mut left = column.values.clone();
+            let parts = take_out(&mut left, &across);
+            if dot(&left, &left).hi.sqrt() <= OWN_PART * column.length() {
+                return None;
+            }
+            let rest = normalize(&mut left);
+            across.push(left);
+            back[j][j] = dd::div(dd::ONE, rest);
+            for row in &mut back[..j] {
+                row[j] = dd::neg(dd::div(dot(&row[..j], &parts), rest));
+            }
+        }
+        let has_own_part = |(row, column): (&Vec<Dd>, &Centered)| {
+            let own = 1.0 / length(row);
+            own > (OWN_PART * column.length()).max(d as f64 * column.rounding)
+        };
+        let is_identified = back.iter().zip(&columns).all(has_own_part);
+        is_identified.then_some(Self {
+            columns,
+            across,
+            back,
+        })
+    }
+
+    /// The intercept, the slopes and `R^2` for ratings that vary, in the units of the caller.
+    fn fit(&self, ratings: &[f64]) -> (f64, Vec<f64>, f64) {
+        let mut y = Centered::new(ratings);
+        let total = y.length();
+        let parts = take_out(&mut y.values, &self.across);
+        let missed = y.length() / total;
+
+        let mut intercept = y.mean;
+        let mut size = y.mean.hi.abs();
+        let mut slopes = Vec::with_capacity(self.columns.len());
+        for (row, x) in self.back.iter().zip(&self.columns) {
+            let most = length(row) * total;
+            let slope = or_zero(dot(row, &parts), most);
+            intercept = dd::sub(intercept, dd::mul(slope, x.mean));
+            size += most * x.mean.hi.abs();
+            let slope = dd::div(dd::mul_f64(slope, x.per_unit), Dd::from_f64(y.per_unit));
+            slopes.push(dd::mul_pow2_dd(slope, y.exponent - x.exponent).hi);
+        }
+        let intercept = dd::div(or_zero(intercept, size), Dd::from_f64(y.per_unit));
+        let intercept = dd::mul_pow2_dd(intercept, y.exponent).hi;
+        (intercept, slopes, (1.0 - missed * missed).clamp(0.0, 1.0))
+    }
+}
+
+/// Takes the part along each of the unit vectors `across` out of `v`, and returns those parts.
+fn take_out(v: &mut [Dd], across: &[Vec<Dd>]) -> Vec<Dd> {
+    let mut parts = Vec::with_capacity(across.len());
+    for e in across {
+        let part = dot(v, e);
+        subtract(v, part, e);
+        parts.push(part);
+    }
+    parts
+}
+
+fn length(v: &[Dd]) -> f64 {
+    vec_norm(&v.iter().map(|v| v.hi).collect::<Vec<_>>())
+}
+
+fn or_zero(v: Dd, size: f64) -> Dd {
+    if v.hi.abs() <= NOTHING_LEFT * size {
+        dd::ZERO
+    } else {
+        v
+    }
+}
+
 /// Fit linear joint-space preference vectors by OLS with this crate's model
 /// `y_i = alpha_i + X beta_i` (a PREFMAP-style vector model; Carroll 1972, not opened) for each
 /// respondent or segment across brands positioned at `brand_coords`.
@@ -659,13 +784,29 @@ pub fn perceptual_map<R: AsRef<[f64]>>(
 /// rank after mean-centering. `preferences` has shape `n_respondents × n_brands`
 /// (`n_respondents >= 1`), where `preferences[i][b]` is respondent `i`'s rating of brand `b`.
 ///
+/// A respondent whose ratings are equal, or differ [only by rounding](crate::panel#predictor-precision), has
+/// zero coefficients and zero `R^2`. So does one whose ratings are unrelated to every dimension
+/// [but for rounding](crate::panel#effects-of-zero).
+///
+/// The fit is worked out with about 32 digits. Coordinates and ratings typed with a few decimals count as they are on
+/// paper.
+///
+/// The closer two dimensions move together, the more the slopes rest on the last digits of the coordinates. The
+/// function refuses when a dimension has less than about a billionth of its spread for itself beside the others. It also
+/// refuses when moving calculated coordinates by up to four units in the last place might make the dimensions dependent.
+/// The rounding of one dimension does not count against the others, and the order of the brands and of the dimensions
+/// does not decide. Round calculated coordinates first, and those converted from single precision too.
+///
+/// A share of explained variation (R²) below about `1e-16` can appear as zero.
+///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `brand_coords` or
 ///   `preferences` is empty, ragged, contains non-finite values, has mismatched `n_brands`,
 ///   or has `n_brands < d + 1`.
 /// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if centered `brand_coords`
-///   is collinear or numerically rank-deficient.
+///   is collinear up to rounding, as said above, or a dimension is
+///   constant [within rounding](crate::panel#predictor-precision).
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if intermediate sums or OLS
 ///   coefficients overflow finite binary64 range.
 pub fn fit_preference_vectors<R1: AsRef<[f64]>, R2: AsRef<[f64]>>(
@@ -695,165 +836,58 @@ pub fn fit_preference_vectors<R1: AsRef<[f64]>, R2: AsRef<[f64]>>(
         ));
     }
 
-    for j in 0..d {
-        let first = brand_coords[0].as_ref()[j];
-        if brand_coords.iter().all(|row| row.as_ref()[j] == first) {
-            return Err(Error::not_identified(
-                "brand coordinates contain a constant dimension; preference vector is not identified",
-            ));
-        }
-    }
-
-    let mut x_mean = vec![0.0; d];
-    let mut x_scale = vec![0.0; d];
-    let mut r_mat = vec![0.0; n_brands * d];
-    for j in 0..d {
-        let mut column: Vec<_> = brand_coords.iter().map(|r| r.as_ref()[j]).collect();
-        (x_mean[j], x_scale[j]) = center_column(&mut column)?;
-        for (b, v) in column.into_iter().enumerate() {
-            r_mat[b * d + j] = v;
-        }
-    }
-
-    let mut reflectors: Vec<Vec<f64>> = Vec::with_capacity(d);
-    for k in 0..d {
-        let col_slice: Vec<f64> = (k..n_brands).map(|row| r_mat[row * d + k]).collect();
-        let sigma = vec_norm(&col_slice);
-        if !sigma.is_finite() {
-            return Err(Error::out_of_range(
-                "brand coordinate norm exceeds finite range",
-            ));
-        }
-        if sigma == 0.0 {
-            return Err(Error::not_identified(
-                "brand coordinates are rank-deficient; preference vector is not identified",
-            ));
-        }
-        let sign = if col_slice[0] >= 0.0 { 1.0 } else { -1.0 };
-        let mut v = col_slice;
-        v[0] += sign * sigma;
-        let v_norm = vec_norm(&v);
-        if v_norm == 0.0 || !v_norm.is_finite() {
-            return Err(Error::not_identified(
-                "brand coordinates are rank-deficient; preference vector is not identified",
-            ));
-        }
-        for entry in &mut v {
-            *entry /= v_norm;
-        }
-
-        // Apply H_k = I - 2 v v^T to columns k..d of `r_mat`.
-        r_mat[k * d + k] = -sign * sigma;
-        for row in (k + 1)..n_brands {
-            r_mat[row * d + k] = 0.0;
-        }
-        for col in (k + 1)..d {
-            let mut dot = 0.0_f64;
-            for (idx, &vi) in v.iter().enumerate() {
-                dot += vi * r_mat[(k + idx) * d + col];
-            }
-            for (idx, &vi) in v.iter().enumerate() {
-                r_mat[(k + idx) * d + col] -= 2.0 * dot * vi;
-            }
-        }
-        reflectors.push(v);
-    }
-
-    // Numerical rank check on diagonal of R.
-    let mut max_diag = 0.0_f64;
-    let mut min_diag = f64::INFINITY;
-    for k in 0..d {
-        let diag = r_mat[k * d + k].abs();
-        if !diag.is_finite() {
-            return Err(Error::out_of_range("QR factor exceeds finite range"));
-        }
-        if diag > max_diag {
-            max_diag = diag;
-        }
-        if diag < min_diag {
-            min_diag = diag;
-        }
-    }
-    if max_diag == 0.0 || min_diag <= 1e-12 * max_diag {
+    let columns: Vec<Vec<f64>> = (0..d)
+        .map(|j| brand_coords.iter().map(|row| row.as_ref()[j]).collect())
+        .collect();
+    let each = || columns.iter().map(|column| column.iter().copied());
+    if each().any(close_fit::constant) {
         return Err(Error::not_identified(
-            "brand coordinates are collinear or numerically rank-deficient",
+            "brand coordinates contain a dimension that is constant up to rounding; preference vector is not identified",
         ));
     }
+    let centered = columns.iter().map(|column| Centered::new(column)).collect();
+    let dimensions = Dimensions::new(centered).ok_or(Error::not_identified(
+        "brand coordinates are collinear up to rounding; preference vector is not identified",
+    ))?;
 
     let mut vectors = Vec::with_capacity(n_resp);
     for resp in preferences {
         let y = resp.as_ref();
-        let first = y[0];
-        if y.iter().all(|&v| v == first) {
+        let level = match close_fit::level(y) {
+            None if close_fit::no_effect(each(), y, close_fit::rounding) => {
+                Some(exact_mean(y, "preference mean exceeds finite range")?)
+            }
+            level => level,
+        };
+        if let Some(level) = level {
             vectors.push(PreferenceVector {
-                intercept: first,
+                intercept: level,
                 coefficients: vec![0.0; d],
                 direction: vec![0.0; d],
                 r_squared: 0.0,
             });
             continue;
         }
-        let mut qty = y.to_vec();
-        let (y_mean, y_scale) = center_column(&mut qty)?;
-        let ss_tot: f64 = qty.iter().map(|v| v * v).sum();
-
-        // Apply Q^T = H_{d-1} ... H_0 to centered preference ratings.
-        for (k, v) in reflectors.iter().enumerate() {
-            let mut dot = 0.0_f64;
-            for (idx, &vi) in v.iter().enumerate() {
-                dot += vi * qty[k + idx];
-            }
-            for (idx, &vi) in v.iter().enumerate() {
-                qty[k + idx] -= 2.0 * dot * vi;
-            }
-        }
-
-        // Back-substitution on upper-triangular R (top d × d block of `r_mat`).
-        let mut beta = vec![0.0_f64; d];
-        for k in (0..d).rev() {
-            let mut rhs = qty[k];
-            for col in (k + 1)..d {
-                rhs -= r_mat[k * d + col] * beta[col];
-            }
-            let val = rhs / r_mat[k * d + k];
-            if !val.is_finite() {
-                return Err(Error::out_of_range(
-                    "OLS preference coefficient exceeds finite range",
-                ));
-            }
-            beta[k] = val;
-        }
-
-        let mut intercept = y_mean;
-        for j in 0..d {
-            beta[j] = (beta[j] * y_scale) / x_scale[j];
-            if !beta[j].is_finite() {
-                return Err(Error::out_of_range(
-                    "preference slope overflowed in original units",
-                ));
-            }
-            intercept = (-x_mean[j]).mul_add(beta[j], intercept);
+        let (intercept, coefficients, r_squared) = dimensions.fit(y);
+        if coefficients.iter().any(|v| !v.is_finite()) {
+            return Err(Error::out_of_range(
+                "preference slope overflowed in original units",
+            ));
         }
         if !intercept.is_finite() {
             return Err(Error::out_of_range(
                 "OLS preference intercept exceeds finite range",
             ));
         }
-
-        // Orthogonal transformations preserve lengths. The last n-d
-        // entries of Q^T y are exactly the residual in rotated coordinates.
-        let ss_res: f64 = qty[d..].iter().map(|v| v * v).sum();
-        let r_squared = (1.0 - ss_res / ss_tot).clamp(0.0, 1.0);
-        let beta_norm = vec_norm(&beta);
-        let direction = if beta_norm == 0.0 {
+        let norm = vec_norm(&coefficients);
+        let direction = if norm == 0.0 {
             vec![0.0; d]
         } else {
-            beta.iter().map(|&v| v / beta_norm).collect()
+            coefficients.iter().map(|&v| v / norm).collect()
         };
-
         vectors.push(PreferenceVector {
             intercept,
-            coefficients: beta,
+            coefficients,
             direction,
             r_squared,
         });

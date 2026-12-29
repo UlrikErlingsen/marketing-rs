@@ -521,8 +521,8 @@ fn the_checked_forecast_follows_the_status() {
         StallReason::NonfiniteObjective,
     ];
     const NOT_IDENTIFIED: &str = "The BG/NBD fit is not identified: no history that the fit counts has three or more \
-         repeat purchases, or two with the last before the end of its observation, so the data fix only a / b and not \
-         a + b; no forecast is available.";
+         repeat purchases, or two with the last before the end of its observation, so the likelihood depends \
+         on a and b at most through a / b, which leaves a + b open; no forecast is available.";
     const FAILED: &str =
         "The model fit failed or reached a parameter bound; no forecast is available.";
     const NO_LIMIT_MODEL: &str = "The BG/NBD fit names a model limit but does not hold a limit model of that limit; no \

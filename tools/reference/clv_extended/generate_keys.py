@@ -455,13 +455,15 @@ def growing_clv_dec(
 def build_growing_margin_cases() -> list[dict]:
     specs = [
         {
+            # The margin grows but the retention cost stays fixed. Their separate
+            # end-of-period sums are 151.38 and 21.75 before the acquisition cost.
             "name": "infinite_end_with_growth_and_costs",
-            "initial_margin": "100",
-            "retention": "0.80",
-            "growth_rate": "0.05",
-            "discount_rate": "0.10",
-            "retention_cost": "12",
-            "acquisition_cost": "75",
+            "initial_margin": "69.22",
+            "retention": "0.725",
+            "growth_rate": "0.044",
+            "discount_rate": "0.103",
+            "retention_cost": "11.34",
+            "acquisition_cost": "58.79",
             "timing": "EndOfPeriod",
             "horizon": None,
         },
@@ -945,6 +947,10 @@ def build_pareto_nbd_cases() -> list[dict]:
     specs = [
         {
             "name": "continuous_standard_repeat",
+            # Chosen near the CDNOW estimates (0.55, 10.58, 0.61, 11.67) of Fader,
+            # Hardie and Lee (2005), Journal of Marketing Research 42(4), p. 420,
+            # also in Table 2 of their Marketing Science 24(2), p. 281.
+            # The repeat-purchase history was chosen for this test.
             "params": {"r": "0.55", "alpha": "10.5", "s": "0.61", "beta": "11.6"},
             "history": {"x": 4, "tx": "28.0", "T": "36.0"},
             "horizon": {"kind": "ContinuousInfinite", "continuous_rate": "0.005"},

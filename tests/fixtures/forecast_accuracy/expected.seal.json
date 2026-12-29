@@ -1,0 +1,5 @@
+{
+  "file": "tests/fixtures/forecast_accuracy/expected.json",
+  "payload_sha256": "493ab4f78c20b5fb76113e5054263bf66f68d390c3eefa01e18a5ac5ea6fb64a",
+  "raw_sha256": "e5e1783f7ed132cc81fec96654757d79089b67d8d3862df323ae33296d78ccf6"
+}

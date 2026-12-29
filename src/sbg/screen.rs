@@ -21,8 +21,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-//! The exact score and Hessian of the sBG mean log likelihood in the log parameters `z = (ln alpha, ln beta)`, and
-//! the Newton screen and the wall test of [`crate::fit_screen`] on the box and the wall margin of [`super::fit`].
+//! The exact score and Hessian of the sBG mean log likelihood in the log parameters `z = (ln alpha, ln beta)`, the
+//! covariance of a fit, and the Newton screen and the wall test of [`crate::fit_screen`] on the box and the wall margin of [`super::fit`].
 //!
 //! # The derivatives (derived here)
 //!
@@ -78,6 +78,32 @@
 //! [`newton`] and [`on_a_wall`] are those of [`crate::fit_screen`] with the fit's box `(-12, 12)` and its wall
 //! margin `1e-4`, and [`screen_tolerance`] is the tolerance `1e-10 (1 + |cost|)` of the search's own stopping rule on
 //! its mean cost, minus the mean log likelihood.
+//!
+//! # The covariance (derived here)
+//!
+//! [`covariance`] inverts the Hessian of the total `-LL` without forming its determinant from the entries above. For
+//! large `alpha` and `beta` that difference of two products loses about `beta^2` units in the last place.
+//!
+//! Write `N_t = s_(t-1)` for the customers at risk, `W_t = N_t p_t q_t`, `e_t = s_t p_t - c_t q_t` and
+//! `h_t = 1 - r_t = j / b_t`. The logit of the churn probability of period `t` is `ln alpha - ln b_t`. Its gradient
+//! in `(u, v)` is `(1, -r_t)`, and its only second derivative is `-r_t h_t`, in `v` twice. So the Hessian of `-LL` is
+//!
+//! ```text
+//! sum of W_t [1, -r_t]' [1, -r_t]  +  [0, 0; 0, G],     G = - sum of e_t r_t h_t.
+//! ```
+//!
+//! With `A = sum of W_t`, `m = (sum of W_t r_t) / A` and `V = sum of W_t (h_t - H)^2`, where `H = 1 - m` is the
+//! weighted mean of `h_t`, eliminating `u` leaves the curvature `S = V + G` in `v`, and the inverse is
+//!
+//! ```text
+//! var(v) = 1 / S,   cov(u, v) = m / S,   var(u) = 1 / A + m^2 / S.
+//! ```
+//!
+//! `V` is a sum of squares, and its smallest terms keep their digits because `h_t` is formed as `j / b_t`, not as
+//! `1 - r_t`. At the maximum of a cohort with two periods at risk each `e_t` is zero, so `G = 0` and
+//! `S = W_1 W_2 h_2^2 / (W_1 + W_2)`: nothing cancels. With more periods `G` is small beside `V` when the model fits
+//! the cohort. The rounding of `e_t` is a few units in the last place of `W_t`, which in `S` counts as `1 / h_t`, at
+//! most about `beta`, times as much: about `1e-10` of `S` at the largest `beta` of the search box.
 
 use crate::fit_screen;
 pub(crate) use crate::fit_screen::Screen;
@@ -160,6 +186,47 @@ pub(crate) fn derivatives(z: [f64; 2], s: &[u64]) -> Derivatives {
     derivatives_at(p.alpha, p.beta, s)
 }
 
+/// The inverse of the Hessian of the negative total log likelihood in `(ln alpha, ln beta)` at the shapes `p`, for
+/// survivor counts `s` as in [`derivatives_at`]. The module documentation derives it. `None` when the curvature `S`
+/// that is left in `ln beta` is not positive or an entry is not finite.
+pub(crate) fn covariance(p: super::Parameters, s: &[u64]) -> Option<[[f64; 2]; 2]> {
+    // For each period with anyone at risk: W_t, r_t, h_t and e_t.
+    let periods = || {
+        s.windows(2)
+            .take_while(|c| c[0] > 0)
+            .enumerate()
+            .map(|(j, c)| {
+                let (j, b) = (j as f64, p.beta + j as f64);
+                let d = p.alpha + b;
+                let (churn, stay) = (p.alpha / d, b / d);
+                let residual = c[1] as f64 * churn - (c[0] - c[1]) as f64 * stay;
+                (c[0] as f64 * churn * stay, p.beta / b, j / b, residual)
+            })
+    };
+    let [mut a, mut wr, mut wh, mut g] = [Sum::default(); 4];
+    for (w, r, h, e) in periods() {
+        a.add(w);
+        wr.add(w * r);
+        wh.add(w * h);
+        g.add(-(e * r * h));
+    }
+    let a = a.value();
+    let (mean, center) = (wr.value() / a, wh.value() / a);
+    let (mut squares, mut rest) = (Sum::default(), Sum::default());
+    for (w, _, h, _) in periods() {
+        let x = h - center;
+        squares.add(w * x * x);
+        rest.add(w * x);
+    }
+    // `rest` is zero but for the rounding of the center, which this takes out of the sum of squares.
+    let v = squares.value() - rest.value() * (rest.value() / a);
+    let curvature = v + g.value();
+    let both = mean / curvature;
+    let covariance = [[1. / a + mean * both, both], [both, 1. / curvature]];
+    (curvature > 0. && covariance.as_flattened().iter().all(|c| c.is_finite()))
+        .then_some(covariance)
+}
+
 /// The tolerance `tau = 1e-10 (1 + |cost|)` of the Newton screen and the wall test, for the mean cost `cost` (minus
 /// the mean log likelihood) at the search's end point: the tolerance of the search's own stopping rule on that
 /// mean, so that the screen passes a point from which the quadratic model predicts no more gain than the search
@@ -171,6 +238,22 @@ pub(crate) fn screen_tolerance(cost: f64) -> f64 {
 /// The Newton screen of [`fit_screen::newton`] on the coordinates `free` of `z`, in [`SEARCH_BOX`].
 pub(crate) fn newton(z: [f64; 2], d: &Derivatives, free: &[usize], tau: f64) -> Screen {
     fit_screen::newton(z, d, free, SEARCH_BOX, tau)
+}
+
+/// Where two Newton steps from `z` lead, when both can be worked out and stay inside [`SEARCH_BOX`].
+pub(crate) fn after_two_steps(mut z: [f64; 2], s: &[u64]) -> Option<[f64; 2]> {
+    for _ in 0..2 {
+        let d = derivatives(z, s);
+        let information = d.hessian.as_flattened().iter().map(|h| -h);
+        let solver = crate::cholesky::solver(2, &information.collect::<Vec<_>>()).ok()?;
+        for (z, step) in z.iter_mut().zip(solver.solve(&d.score).ok()?) {
+            *z += step;
+            if !(SEARCH_BOX.0 < *z && *z < SEARCH_BOX.1) {
+                return None;
+            }
+        }
+    }
+    Some(z)
 }
 
 /// The wall test of [`fit_screen::on_a_wall`] with the walls of [`SEARCH_BOX`] and the margin [`WALL_MARGIN`].

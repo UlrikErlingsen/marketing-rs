@@ -66,6 +66,30 @@
 //!   have marginal return `1.0 + lambda` at an optimum, where `lambda` is the shadow price of
 //!   the budget (zero for a slack budget). Numerical solutions can leave residuals.
 //!
+//! # What the data must be like
+//!
+//! A curve needs as many different efforts as it has unknown numbers. More weeks at the same efforts do not help. An
+//! effort of zero counts only where the floor is unknown: a curve whose floor is given says nothing new there.
+//!
+//! | Calibration | Unknown | Different efforts needed |
+//! |---|---|---|
+//! | [`calibrate_exponential`] | rate | 1 above zero |
+//! | [`calibrate_adbudg`], [`calibrate_hill`] | shape, half saturation | 2 above zero |
+//! | [`calibrate_hill_least_squares`] | ceiling, shape, half saturation | 3 above zero |
+//! | [`calibrate_adbudg_least_squares`] | floor, ceiling, shape, half saturation | 4, one of them can be zero |
+//!
+//! The first three take the ceiling from you, and the curve is as good as that number. Enough efforts make a fit
+//! possible, not certain: a fitted ceiling far above every observed response is a guess, and so is the profit of an effort far
+//! beyond the observed ones. Try such an effort before you plan with it.
+//!
+//! At least two efforts must lie where the response rises. If it jumps from low to high with one effort or none in
+//! between, many steep curves fit equally well and differ in where they rise, which is where a plan would spend. The
+//! least-squares calibrations refuse that. Add two efforts in between. With an extreme response among few efforts, the
+//! best curve can be such a jump too.
+//!
+//! The efforts must not follow the season. If you spend more before the holidays, the curve credits the channel with the
+//! holidays: take the season out of the responses first, or move the spending on purpose.
+//!
 //! ```
 //! use marketing::allocation::{
 //!     ChannelSpec, ResponseCurve, calibrate_adbudg, optimize_fixed_budget, optimize_profit,
@@ -84,7 +108,11 @@
 //! # Ok::<(), marketing::Error>(())
 //! ```
 
-use crate::Error;
+use crate::bgbb::dd::{self, Dd};
+use crate::close_fit::{Own, same};
+use crate::exact_sum::ExactSum;
+use crate::products::{RowSum, row_sum};
+use crate::{Error, close_fit};
 
 const MAX_EXACT_S_SUBSETS: usize = 10;
 
@@ -95,7 +123,7 @@ pub enum ResponseCurve {
     /// Little (1970) ADBUDG response curve:
     /// `y(x) = min + (max - min) * x^shape / (half_saturation + x^shape)`.
     ///
-    /// Concave on `[0, +inf)` when `0 < shape <= 1` and S-shaped with a unique inflection point at
+    /// Concave on `[0, +inf)` when `0 < shape <= 1` and, with `max > min`, S-shaped with a unique inflection point at
     /// `x_inf = (half_saturation * (shape - 1) / (shape + 1))^(1 / shape)` when `shape > 1`.
     Adbudg {
         /// Minimum response at zero effort (`y(0)`).
@@ -117,7 +145,7 @@ pub enum ResponseCurve {
         /// Exponential rate parameter (`rate > 0`).
         rate: f64,
     },
-    /// Logistic (sigmoid) response curve:
+    /// Logistic response curve, S-shaped when `max > min`:
     /// `y(x) = min + (max - min) / (1 + exp(-steepness * (x - midpoint)))`.
     Logistic {
         /// Lower asymptote as `x -> -inf`.
@@ -126,7 +154,7 @@ pub enum ResponseCurve {
         max: f64,
         /// Steepness (slope) parameter (`steepness > 0`).
         steepness: f64,
-        /// Inflection midpoint (finite).
+        /// Midpoint (finite), the inflection point when `max > min`.
         midpoint: f64,
     },
     /// Hill-type media-saturation response curve, in this crate's form
@@ -134,7 +162,7 @@ pub enum ResponseCurve {
     /// not opened).
     ///
     /// Satisfies `y(0) = 0`, `y(half_saturation) = max / 2`, and `lim_{x -> +inf} y(x) = max`.
-    /// Concave on `[0, +inf)` when `0 < shape <= 1` and S-shaped with a unique inflection point at
+    /// Concave on `[0, +inf)` when `0 < shape <= 1` and, with `max > 0`, S-shaped with a unique inflection point at
     /// `x_inf = half_saturation * ((shape - 1) / (shape + 1))^(1 / shape)` when `shape > 1`.
     Hill {
         /// Asymptotic saturation response (`max >= 0`).
@@ -167,7 +195,7 @@ pub struct ChannelSpec {
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct AllocationResult {
-    /// Optimal effort allocated to each channel.
+    /// Effort that the search gives each channel. With S-shaped curves a better plan may exist.
     pub efforts: Vec<f64>,
     /// Expected response `curve.evaluate(effort)` for each channel.
     pub responses: Vec<f64>,
@@ -177,11 +205,13 @@ pub struct AllocationResult {
     pub costs: Vec<f64>,
     /// Net profit `gross_margin - cost` for each channel.
     pub net_profits: Vec<f64>,
-    /// Total cost across all channels.
+    /// The sum of the stored costs, rounded once. If the minimum efforts alone
+    /// cost the budget within rounding, this total stops at the budget. The
+    /// stored costs can then add to slightly more.
     pub total_cost: f64,
-    /// Total gross margin across all channels.
+    /// Sum of the stored gross margins, rounded once.
     pub total_gross_margin: f64,
-    /// Total net profit across all channels.
+    /// Sum of the stored net profits, rounded once.
     pub total_net_profit: f64,
     /// Marginal gross margin per unit of cost spent, `(unit_margin / unit_cost) * f'(effort)`,
     /// for each channel.
@@ -189,8 +219,10 @@ pub struct AllocationResult {
     /// The model gives `1.0` at an unconstrained interior optimum and `1.0 + lambda`
     /// for interior channels at a binding optimum, up to solver and rounding error.
     /// If a channel with
-    /// an ADBUDG curve having `0 < shape < 1` and `max > min` is forced to `effort == 0.0`, the
-    /// derivative diverges and the entry is `f64::INFINITY`.
+    /// an ADBUDG or Hill curve having `0 < shape < 1` and a ceiling above its floor is forced to `effort == 0.0`, the
+    /// derivative diverges and the entry is `f64::INFINITY`. It is saved as `f64::MAX`, because JSON
+    /// has no infinity, and read back as infinite.
+    #[cfg_attr(feature = "serde", serde(with = "crate::saved_infinity"))]
     pub marginal_returns: Vec<f64>,
     /// Effort elasticity `(effort / response) * f'(effort)` for each channel.
     ///
@@ -563,8 +595,8 @@ impl ResponseCurve {
     /// # Errors
     ///
     /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if the curve is invalid,
-    ///   `x` is nonfinite, `x < 0` for [`ResponseCurve::Adbudg`] or
-    ///   [`ResponseCurve::Exponential`], or `y(x) == 0.0` (division by zero).
+    ///   `x` is nonfinite, `x < 0` for [`ResponseCurve::Adbudg`],
+    ///   [`ResponseCurve::Exponential`] or [`ResponseCurve::Hill`], or `y(x) == 0.0` (division by zero).
     /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if the elasticity overflows
     ///   finite binary64.
     pub fn elasticity(&self, x: f64) -> Result<f64, Error> {
@@ -1011,6 +1043,11 @@ impl ChannelSpec {
         if lo >= hi {
             return Ok(lo);
         }
+        // A constant response floor can conceal the entire gain in a
+        // comparison of profits. On a concave interval the slope decides.
+        if self.curve.is_concave_on(lo, hi) {
+            return self.concave_argmax_on(u_lam, lo, hi);
+        }
         let ln_target = u_lam + self.unit_cost.ln() - self.unit_margin.ln();
         if !ln_target.is_finite() {
             return Err(Error::out_of_range(
@@ -1090,6 +1127,8 @@ impl ChannelSpec {
 /// - high effort: `(high_effort, high_sales)`,
 /// - saturation limit as effort approaches infinity: `saturation_sales`.
 ///
+/// Anchors that differ [only by rounding](crate::panel#predictor-precision) count as equal.
+///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if any input is nonfinite,
@@ -1120,14 +1159,14 @@ pub fn calibrate_adbudg(
             "adbudg calibration anchor points must be finite",
         ));
     }
-    if ref_effort <= 0.0 || high_effort <= ref_effort {
+    if ref_effort <= 0.0 || high_effort <= ref_effort || same(ref_effort, high_effort) {
         return Err(Error::invalid(
-            "adbudg calibration requires 0 < ref_effort < high_effort",
+            "adbudg calibration requires 0 < ref_effort < high_effort, apart by more than rounding",
         ));
     }
-    if !(zero_sales < ref_sales && ref_sales < high_sales && high_sales < saturation_sales) {
+    if !rising(&[zero_sales, ref_sales, high_sales, saturation_sales]) {
         return Err(Error::invalid(
-            "adbudg calibration requires zero_sales < ref_sales < high_sales < saturation_sales",
+            "adbudg calibration requires zero_sales < ref_sales < high_sales < saturation_sales, apart by more than rounding",
         ));
     }
     let ln_r1 = (ref_sales - zero_sales).ln() - (saturation_sales - ref_sales).ln();
@@ -1169,6 +1208,8 @@ pub fn calibrate_adbudg(
 /// The anchors are `(0, zero_sales)`, `(ref_effort, ref_sales)`, and the asymptotic limit
 /// `saturation_sales`.
 ///
+/// Anchors that differ [only by rounding](crate::panel#predictor-precision) count as equal.
+///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if any input is nonfinite,
@@ -1195,9 +1236,9 @@ pub fn calibrate_exponential(
             "exponential calibration requires ref_effort > 0",
         ));
     }
-    if !(zero_sales < ref_sales && ref_sales < saturation_sales) {
+    if !rising(&[zero_sales, ref_sales, saturation_sales]) {
         return Err(Error::invalid(
-            "exponential calibration requires zero_sales < ref_sales < saturation_sales",
+            "exponential calibration requires zero_sales < ref_sales < saturation_sales, apart by more than rounding",
         ));
     }
     let span = saturation_sales - zero_sales;
@@ -1276,44 +1317,43 @@ fn solve_4x4(mut a: [[f64; 4]; 4], mut b: [f64; 4]) -> Option<[f64; 4]> {
 fn varproj_adbudg(points: &[(f64, f64)], ln_xs: &[Option<f64>], u: f64, v: f64) -> (f64, f64, f64) {
     let c = u.exp();
     let n = points.len() as f64;
-    let mut sum_b = 0.0;
-    let mut sum_y = 0.0;
+    let mut shares = Vec::with_capacity(points.len());
+    let mut sum_b = RowSum::default();
+    let mut sum_y = RowSum::default();
     for (i, &(_, y)) in points.iter().enumerate() {
         let b = match ln_xs[i] {
             None => 0.0,
             Some(lx) => sigmoid(c * (lx - v)),
         };
-        sum_b += b;
-        sum_y += y;
+        shares.push(b);
+        sum_b.add(b);
+        sum_y.add(y);
     }
+    let sum_b = sum_b.total();
+    let sum_y = sum_y.total();
     let mean_b = sum_b / n;
     let mean_y = sum_y / n;
-    let mut s_bb = 0.0;
-    let mut s_by = 0.0;
-    for (i, &(_, y)) in points.iter().enumerate() {
-        let b = match ln_xs[i] {
-            None => 0.0,
-            Some(lx) => sigmoid(c * (lx - v)),
-        };
+    let mut s_bb = RowSum::default();
+    let mut s_by = RowSum::default();
+    for (&(_, y), &b) in points.iter().zip(&shares) {
         let db = b - mean_b;
-        s_bb += db * db;
-        s_by += db * (y - mean_y);
+        s_bb.add(db * db);
+        s_by.add(db * (y - mean_y));
     }
+    let s_bb = s_bb.total();
+    let s_by = s_by.total();
     let (min, span) = if s_bb > 1e-30 && s_by > 0.0 {
         let span = s_by / s_bb;
         (mean_y - span * mean_b, span)
     } else {
         (mean_y, 0.0)
     };
-    let mut rss = 0.0;
-    for (i, &(_, y)) in points.iter().enumerate() {
-        let b = match ln_xs[i] {
-            None => 0.0,
-            Some(lx) => sigmoid(c * (lx - v)),
-        };
+    let mut rss = RowSum::default();
+    for (&(_, y), &b) in points.iter().zip(&shares) {
         let r = (min + span * b) - y;
-        rss += r * r;
+        rss.add(r * r);
     }
+    let rss = rss.total();
     (min, span, rss)
 }
 
@@ -1326,29 +1366,30 @@ struct AdbudgFitState {
     rss: f64,
 }
 
-/// 2D Nelder-Mead on the variable-projection RSS over `(u = ln c, v = ln x_half)`.
+/// 2D Nelder-Mead on the sum of squares `rss` over `(u = ln c, v = ln x_half)`, from a simplex with sides `step`. It ends
+/// when the simplex is smaller than `width`.
 fn nelder_mead_2d(
-    points: &[(f64, f64)],
-    ln_xs: &[Option<f64>],
-    u0: f64,
-    v0: f64,
+    rss: impl Fn(f64, f64) -> f64,
+    (u0, v0): (f64, f64),
+    step: (f64, f64),
+    width: f64,
     u_bounds: (f64, f64),
     v_bounds: (f64, f64),
-) -> AdbudgFitState {
-    let eval = |u: f64, v: f64| -> (f64, f64, f64) {
+) -> (f64, f64, f64) {
+    let eval = |u: f64, v: f64| -> f64 {
         if u < u_bounds.0 || u > u_bounds.1 || v < v_bounds.0 || v > v_bounds.1 {
-            return (0.0, 0.0, f64::INFINITY);
+            return f64::INFINITY;
         }
-        varproj_adbudg(points, ln_xs, u, v)
+        rss(u, v)
     };
 
     let mut simp = [
-        (u0, v0, eval(u0, v0).2),
-        ((u0 + 0.25).min(u_bounds.1), v0, 0.0),
-        (u0, (v0 + 0.25).min(v_bounds.1), 0.0),
+        (u0, v0, eval(u0, v0)),
+        ((u0 + step.0).min(u_bounds.1), v0, 0.0),
+        (u0, (v0 + step.1).min(v_bounds.1), 0.0),
     ];
-    simp[1].2 = eval(simp[1].0, simp[1].1).2;
-    simp[2].2 = eval(simp[2].0, simp[2].1).2;
+    simp[1].2 = eval(simp[1].0, simp[1].1);
+    simp[2].2 = eval(simp[2].0, simp[2].1);
 
     for _ in 0..300 {
         simp.sort_by(|a, b| a.2.total_cmp(&b.2));
@@ -1357,18 +1398,18 @@ fn nelder_mead_2d(
             .max((simp[1].1 - simp[0].1).abs())
             .max((simp[2].0 - simp[0].0).abs())
             .max((simp[2].1 - simp[0].1).abs());
-        if spread < 1e-10 {
+        if spread < width {
             break;
         }
         let cu = 0.5 * (simp[0].0 + simp[1].0);
         let cv = 0.5 * (simp[0].1 + simp[1].1);
         let ru = cu + (cu - simp[2].0);
         let rv = cv + (cv - simp[2].1);
-        let rf = eval(ru, rv).2;
+        let rf = eval(ru, rv);
         if rf < simp[0].2 {
             let eu = cu + 2.0 * (ru - cu);
             let ev = cv + 2.0 * (rv - cv);
-            let ef = eval(eu, ev).2;
+            let ef = eval(eu, ev);
             simp[2] = if ef < rf { (eu, ev, ef) } else { (ru, rv, rf) };
         } else if rf < simp[1].2 {
             simp[2] = (ru, rv, rf);
@@ -1378,28 +1419,61 @@ fn nelder_mead_2d(
             } else {
                 (cu + 0.5 * (simp[2].0 - cu), cv + 0.5 * (simp[2].1 - cv))
             };
-            let kf = eval(ku, kv).2;
+            let kf = eval(ku, kv);
             if kf < simp[2].2 {
                 simp[2] = (ku, kv, kf);
             } else {
                 for j in 1..3 {
                     simp[j].0 = 0.5 * (simp[0].0 + simp[j].0);
                     simp[j].1 = 0.5 * (simp[0].1 + simp[j].1);
-                    simp[j].2 = eval(simp[j].0, simp[j].1).2;
+                    simp[j].2 = eval(simp[j].0, simp[j].1);
                 }
             }
         }
     }
     simp.sort_by(|a, b| a.2.total_cmp(&b.2));
-    let (u, v, _) = simp[0];
+    simp[0]
+}
+
+/// The curve at `(u, v)`, refined.
+fn refined_adbudg(
+    points: &[(f64, f64)],
+    ln_xs: &[Option<f64>],
+    (u, v): (f64, f64),
+    v_bounds: (f64, f64),
+) -> AdbudgFitState {
     let (min, span, rss) = varproj_adbudg(points, ln_xs, u, v);
-    AdbudgFitState {
+    let found = AdbudgFitState {
         min,
         span,
         u,
         v,
         rss,
+    };
+    if span > 0.0 {
+        let refined = refine_adbudg_lm(points, ln_xs, found, U_BOUNDS, v_bounds);
+        if refined.rss <= rss {
+            return refined;
+        }
     }
+    found
+}
+
+/// The points by rising effort, and by rising response at the same effort, with ln of the efforts. The second search
+/// works on these, so it does not depend on the order of the rows.
+fn in_order(points: &[(f64, f64)]) -> (Vec<(f64, f64)>, Vec<Option<f64>>) {
+    let mut sorted = points.to_vec();
+    sorted.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
+    let ln_xs = sorted
+        .iter()
+        .map(|&(x, _)| (x != 0.0).then(|| x.ln()))
+        .collect();
+    (sorted, ln_xs)
+}
+
+/// Whether the sum of squares `new` replaces `kept`.
+fn is_lower(new: f64, kept: Option<f64>, n: usize) -> bool {
+    kept.is_none_or(|kept| new < kept * (1.0 - KEEP_MARGIN) - rounding_squares(n))
 }
 
 /// Damped Levenberg-Marquardt refinement on `(min, span, u = ln c, v = ln x_half)`.
@@ -1416,16 +1490,16 @@ fn refine_adbudg_lm(
     let mut v = init.v;
     let rss_of = |min: f64, span: f64, u: f64, v: f64| -> f64 {
         let c = u.exp();
-        let mut s = 0.0;
+        let mut s = RowSum::default();
         for (i, &(_, y)) in points.iter().enumerate() {
             let b = match ln_xs[i] {
                 None => 0.0,
                 Some(lx) => sigmoid(c * (lx - v)),
             };
             let r = (min + span * b) - y;
-            s += r * r;
+            s.add(r * r);
         }
-        s
+        s.total()
     };
 
     let mut rss = rss_of(min, span, u, v);
@@ -1436,8 +1510,8 @@ fn refine_adbudg_lm(
             break;
         }
         let c = u.exp();
-        let mut jtj = [[0.0; 4]; 4];
-        let mut jtr = [0.0; 4];
+        let mut jtj = [[RowSum::default(); 4]; 4];
+        let mut jtr = [RowSum::default(); 4];
         for (i, &(_, y)) in points.iter().enumerate() {
             let (b, j2, j3) = match ln_xs[i] {
                 None => (0.0, 0.0, 0.0),
@@ -1451,10 +1525,17 @@ fn refine_adbudg_lm(
             let r = (min + span * b) - y;
             let row = [1.0, b, j2, j3];
             for a in 0..4 {
-                jtr[a] += row[a] * r;
-                for k in 0..4 {
-                    jtj[a][k] += row[a] * row[k];
+                jtr[a].add(row[a] * r);
+                for k in a..4 {
+                    jtj[a][k].add(row[a] * row[k]);
                 }
+            }
+        }
+        let jtr = jtr.map(RowSum::total);
+        let mut jtj = jtj.map(|row| row.map(RowSum::total));
+        for i in 0..4 {
+            for j in 0..i {
+                jtj[i][j] = jtj[j][i];
             }
         }
         let grad_inf = jtr.iter().fold(0.0_f64, |acc, &g| acc.max(g.abs()));
@@ -1521,17 +1602,303 @@ fn refine_adbudg_lm(
 // before both the grid and the local solver so neither its stopping test
 // nor the penalty used for invalid points depends on the units.
 fn normalized_responses(points: &[(f64, f64)]) -> (Vec<(f64, f64)>, f64) {
-    let peak = points.iter().map(|&(_, y)| y.abs()).fold(0.0, f64::max);
+    let responses: Vec<f64> = points.iter().map(|&(_, y)| y).collect();
+    // Responses that rounding alone moves show no trend: each is the one value they stand for.
+    let level = close_fit::level(&responses);
+    let response = |y: f64| level.unwrap_or(y);
+    let peak = responses
+        .iter()
+        .map(|&y| response(y).abs())
+        .fold(0.0, f64::max);
     let scale = if peak == 0.0 { 1.0 } else { peak };
-    (points.iter().map(|&(x, y)| (x, y / scale)).collect(), scale)
+    (
+        points
+            .iter()
+            .map(|&(x, y)| (x, response(y) / scale))
+            .collect(),
+        scale,
+    )
 }
 
-/// Calibrate an [`ResponseCurve::Adbudg`] curve by nonlinear least squares from four or more
-/// `(effort, response)` pairs.
+/// The number of levels in sorted efforts. Efforts that differ by rounding alone are one level.
+fn distinct_levels(sorted: &[f64]) -> usize {
+    let mut start = None;
+    sorted
+        .iter()
+        .filter(|&&x| {
+            let is_new = start.is_none_or(|s| !same(s, x));
+            if is_new {
+                start = Some(x);
+            }
+            is_new
+        })
+        .count()
+}
+
+/// Whether each value lies above the one before it by more than rounding.
+fn rising(values: &[f64]) -> bool {
+    values.windows(2).all(|w| w[0] < w[1] && !same(w[0], w[1]))
+}
+
+/// ln of the curve's share at each effort, for the shape `e^u` and ln of the half saturation `v`.
+fn ln_shares(ln_xs: &[Option<f64>], u: f64, v: f64) -> impl Iterator<Item = f64> {
+    let c = u.exp();
+    (ln_xs.iter()).map(move |lx| lx.map_or(f64::NEG_INFINITY, |lx| -softplus(-c * (lx - v))))
+}
+
+/// The sum of squares of the best ADBUDG curve with this shape and half saturation. `min` and `span` can run far
+/// beyond the responses there and cancel, so it is worked out from the differences between the points, which keep
+/// their digits. The largest difference is 1, so none is lost where the curve has hardly begun to rise.
+fn adbudg_rss(points: &[(f64, f64)], ln_xs: &[Option<f64>], u: f64, v: f64) -> f64 {
+    let c = u.exp();
+    let first = (ln_xs.iter().flatten().copied()).fold(f64::INFINITY, f64::min);
+    let ln_rest = -softplus(c * (first - v));
+    // ln of the distance between the curve at each effort and at the first positive one, below which only zero lies.
+    let ln_rise: Vec<f64> = (ln_xs.iter().zip(ln_shares(ln_xs, u, v)))
+        .map(|(lx, ln_share)| match lx {
+            None => -softplus(-c * (first - v)),
+            Some(lx) => ln_share + ln_rest + (-(-c * (lx - first)).exp_m1()).ln(),
+        })
+        .collect();
+    let most = ln_rise.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    let rise: Vec<f64> = (ln_xs.iter().zip(ln_rise))
+        .map(|(lx, ln_rise)| (ln_rise - most).exp() * if lx.is_none() { -1.0 } else { 1.0 })
+        .collect();
+    let n = points.len() as f64;
+    let mean_rise = row_sum(rise.iter().copied()) / n;
+    let mean_y = row_sum(points.iter().map(|&(_, y)| y - points[0].1)) / n;
+    let pairs = || {
+        let centered =
+            |(b, &(_, y)): (&f64, &(f64, f64))| (b - mean_rise, y - points[0].1 - mean_y);
+        rise.iter().zip(points).map(centered)
+    };
+    let span = row_sum(pairs().map(|(b, y)| b * y)) / row_sum(pairs().map(|(b, _)| b * b));
+    if span > 0.0 {
+        row_sum(pairs().map(|(b, y)| (y - span * b).powi(2)))
+    } else {
+        f64::INFINITY
+    }
+}
+
+/// The sum of squares of the best Hill curve with this shape and half saturation. It is worked out from the shares
+/// relative to the largest one, so none is lost where the curve has hardly begun to rise.
+fn hill_rss(points: &[(f64, f64)], ln_xs: &[Option<f64>], u: f64, v: f64) -> f64 {
+    let most = ln_shares(ln_xs, u, v).fold(f64::NEG_INFINITY, f64::max);
+    let pairs = || {
+        (ln_shares(ln_xs, u, v).zip(points)).map(|(ln_share, &(_, y))| ((ln_share - most).exp(), y))
+    };
+    let top = row_sum(pairs().map(|(f, y)| f * y)) / row_sum(pairs().map(|(f, _)| f * f));
+    if top > 0.0 {
+        row_sum(pairs().map(|(f, y)| (y - top * f).powi(2)))
+    } else {
+        f64::INFINITY
+    }
+}
+
+/// The least value of `f` that a golden section search between `low` and `high` meets, and where. Where two places are
+/// equal it goes on towards `high`, which can be the smaller number.
+fn golden(f: impl Fn(f64) -> f64, (mut low, mut high): (f64, f64)) -> (f64, f64) {
+    let mut best = (low, f64::INFINITY);
+    for _ in 0..75 {
+        let part = 0.618_033_988_749_895 * (high - low);
+        let (a, b) = (high - part, low + part);
+        let (at_a, at_b) = (f(a), f(b));
+        for (x, value) in [(a, at_a), (b, at_b)] {
+            if value < best.1 {
+                best = (x, value);
+            }
+        }
+        if at_a < at_b {
+            high = b;
+        } else {
+            low = a;
+        }
+    }
+    best
+}
+
+/// The box of the least-squares searches: ln of the shape, from `e^-4` (0.018) to `e^4` (54.6), and ln of the half
+/// saturation.
+const U_BOUNDS: (f64, f64) = (-4.0, 4.0);
+
+/// The shapes of [`steep_curve`].
+const STEEP: [f64; 8] = [
+    2.0,
+    3.5,
+    6.0,
+    10.0,
+    16.0,
+    25.0,
+    40.0,
+    54.598_150_033_144_236,
+];
+
+/// A lower sum of squares counts only when it is lower by more than this share, so an equal curve changes no answer.
+const KEEP_MARGIN: f64 = 1e-10;
+
+/// The sum of squares that rounding alone leaves of `n` responses between -1 and 1. A curve with a smaller sum passes
+/// through every point.
+fn rounding_squares(n: usize) -> f64 {
+    n as f64 * close_fit::SHARE.powi(2)
+}
+
+/// Half saturations (in ln) to try for a curve with the shape `c`: on both sides of every effort and in the middle of
+/// every gap. A curve rises within a few times `1 / c`, so places closer than that are left out. `levels` holds ln of
+/// the efforts above zero, rising.
+fn places(levels: &[f64], c: f64) -> Vec<f64> {
+    let near = [1.0 / c, 2.0 / c, 4.0 / c, 7.0 / c];
+    let (first, last) = (levels[0], levels[levels.len() - 1]);
+    let mut all: Vec<f64> = near.iter().rev().map(|d| first - d).collect();
+    for gap in levels.windows(2) {
+        let half = 0.5 * (gap[1] - gap[0]);
+        all.push(gap[0]);
+        all.extend(near.iter().filter(|d| **d < half).map(|d| gap[0] + d));
+        all.push(gap[0] + half);
+        all.extend(near.iter().rev().filter(|d| **d < half).map(|d| gap[1] - d));
+    }
+    all.push(last);
+    all.extend(near.iter().map(|d| last + d));
+    let mut kept = f64::NEG_INFINITY;
+    all.retain(|&v| {
+        let is_apart = v - kept >= 0.4 / c;
+        if is_apart {
+            kept = v;
+        }
+        is_apart
+    });
+    all
+}
+
+/// The `count` lowest valleys of `f` over the places `at`, lowest first: each place with its value and its two
+/// neighbours.
+fn valleys(at: &[f64], f: impl Fn(f64) -> f64, count: usize) -> Vec<(f64, f64, (f64, f64))> {
+    let value: Vec<f64> = at.iter().map(|&v| f(v)).collect();
+    let end = at.len() - 1;
+    let mut found: Vec<_> = (0..=end)
+        .filter(|&i| {
+            value[i].is_finite()
+                && (i == 0 || value[i] < value[i - 1])
+                && (i == end || value[i] <= value[i + 1])
+        })
+        .map(|i| {
+            (
+                at[i],
+                value[i],
+                (at[i.saturating_sub(1)], at[(i + 1).min(end)]),
+            )
+        })
+        .collect();
+    found.sort_by(|a, b| a.1.total_cmp(&b.1));
+    found.truncate(count);
+    found
+}
+
+/// The best curve of a second search as `(u, v, sum of squares)`. The first search starts at shapes up to 6 and at 15 half
+/// saturations. A steep curve has a valley of its own between every two efforts, so this search starts there, at
+/// shapes up to the largest.
+fn steep_curve(
+    rss: impl Fn(f64, f64) -> f64,
+    levels: &[f64],
+    v_bounds: (f64, f64),
+) -> Option<(f64, f64, f64)> {
+    STEEP
+        .iter()
+        .flat_map(|&c| {
+            let u = c.ln();
+            valleys(&places(levels, c), |v| rss(u, v), 2)
+                .into_iter()
+                .map(move |(v, ..)| (u, v, 0.5 / c))
+        })
+        .map(|(u, v, width)| nelder_mead_2d(&rss, (u, v), (-0.3, width), 1e-4, U_BOUNDS, v_bounds))
+        .min_by(|a, b| a.2.total_cmp(&b.2))
+        .map(|(u, v, _)| {
+            nelder_mead_2d(
+                &rss,
+                (u, v),
+                (-0.01, 0.01 / u.exp()),
+                1e-10,
+                U_BOUNDS,
+                v_bounds,
+            )
+        })
+        .filter(|best| best.2.is_finite())
+}
+
+/// Refuses an answer when a curve on an edge of the box fits as well. Towards the smallest shape and the two ends of the
+/// half saturation the sum of squares goes flat, so the search can stop far from the edge, and the best curve on the
+/// edge nearby is compared with the answer. At the largest shape every gap between two efforts is compared. With one
+/// effort on the rise, or none, a steep curve fits as well with any larger shape, and it takes two to show where and how
+/// fast the response rises. `n` is the number of points.
+fn refuse_edges(
+    rss: impl Fn(f64, f64) -> f64,
+    n: usize,
+    (u, v): (f64, f64),
+    levels: &[f64],
+    v_bounds: (f64, f64),
+) -> Result<(), Error> {
+    let least = rss(u, v) * (1.0 + close_fit::SHARE);
+    // The best curve on the edge within one unit of the answer.
+    let fits = |edge: &dyn Fn(f64) -> f64, at: f64, (low, high): (f64, f64)| {
+        edge(at) <= least || golden(edge, ((at - 1.0).max(low), (at + 1.0).min(high))).1 <= least
+    };
+    if u <= U_BOUNDS.0
+        || v <= v_bounds.0
+        || v >= v_bounds.1
+        || fits(&|v| rss(U_BOUNDS.0, v), v, v_bounds)
+        || fits(&|u| rss(u, v_bounds.0), u, U_BOUNDS)
+        || fits(&|u| rss(u, v_bounds.1), u, U_BOUNDS)
+    {
+        return Err(Error::not_identified(
+            "least-squares optimum reaches a search boundary",
+        ));
+    }
+    let steepest = |v: f64| rss(U_BOUNDS.1, v);
+    let c = U_BOUNDS.1.exp();
+    let edge = (valleys(&places(levels, c), steepest, 3).into_iter())
+        // Far from both efforts of a wide gap the sum is flat, and a lower one lies towards an effort.
+        .flat_map(|(v, value, (left, right))| {
+            [
+                (v, value),
+                golden(steepest, (v, left)),
+                golden(steepest, (v, right)),
+            ]
+        })
+        .chain([(v, steepest(v))])
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        .filter(|&(_, value)| value <= least.max(rounding_squares(n)));
+    let Some((v, _)) = edge else {
+        return Ok(());
+    };
+    let on_the_rise = (levels.iter())
+        .filter(|&x| (0.01..=0.99).contains(&sigmoid(c * (x - v))))
+        .count();
+    Err(Error::not_identified(if on_the_rise < 2 {
+        "The best curve jumps, and at most one effort lies where it rises, so the data do not show where and how fast it \
+         rises. Add at least two efforts there, or use a curve from anchor points."
+    } else {
+        "The best curve is as steep as the steepest one of the search, so the data do not show how fast the response rises. Use a curve \
+         from anchor points."
+    }))
+}
+
+/// Calibrate an [`ResponseCurve::Adbudg`] curve by nonlinear least squares from
+/// `(effort, response)` pairs with at least four different efforts, of which one can be zero.
+///
+/// Each trial keeps the rounding remainders when adding products and squared errors across the pairs.
+/// The search still compares rounded scores, so nearly equal curves can switch places.
+///
+/// A floor far below or a ceiling far above every observed response is a guess (see
+/// [what the data must be like](self#what-the-data-must-be-like)).
 ///
 /// Uses separable variable projection over `(ln(shape), ln(x_half))` with multi-start grid search
 /// and Nelder-Mead followed by damped Levenberg-Marquardt refinement on the full four-parameter
-/// residual sum of squares.
+/// residual sum of squares. The shape lies between 0.018 and 54.6. A second search starts from steep curves that rise
+/// between two neighbouring efforts, for every such pair, and the lower sum of squares wins.
+///
+/// Efforts that differ [only by rounding](crate::panel#predictor-precision) are one level, and responses that
+/// do are equal. When the responses vary by a millionth of their level or less, take the level off them first
+/// and add it to `min` and `max`: see [Large amounts with small
+/// differences](crate#large-amounts-with-small-differences).
 ///
 /// # Errors
 ///
@@ -1539,8 +1906,13 @@ fn normalized_responses(points: &[(f64, f64)]) -> (Vec<(f64, f64)>, f64) {
 ///   given, fewer than four distinct effort values appear, any value is nonfinite, or any effort
 ///   is negative.
 /// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if positive log efforts
-///   are indistinguishable, the search cannot resolve an interior fit, or the data show no positive
+///   are indistinguishable, the best curve found lies at the edge of the search (a floor or a ceiling far beyond
+///   the responses, where the fit no longer changes, counts as the edge), a curve with the largest shape fits as well
+///   (the response jumps, and fewer than two efforts lie where it rises), or the data show no positive
 ///   response trend (so `shape` and `half_saturation` are not identified).
+///   Without an observation at zero effort the floor often lies far below the data and cannot be known. An
+///   observation at or near zero effort usually settles it, and one at a much higher effort settles a ceiling far
+///   above the data. If there is no response without effort, [`calibrate_hill_least_squares`] has a floor of zero.
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if the fitted parameters overflow
 ///   or underflow finite positive binary64.
 pub fn calibrate_adbudg_least_squares(points: &[(f64, f64)]) -> Result<ResponseCurve, Error> {
@@ -1575,10 +1947,15 @@ pub fn calibrate_adbudg_least_squares(points: &[(f64, f64)]) -> Result<ResponseC
         .map(|&(x, _)| if x == 0.0 { None } else { Some(x.ln()) })
         .collect();
 
-    let u_bounds = (-4.0_f64, 4.0_f64); // shape in [e^-4 ~ 0.018, e^4 ~ 54.6]
     if ln_x_max - ln_x_min <= 16.0 * f64::EPSILON * ln_x_max.abs().max(ln_x_min.abs()).max(1.0) {
         return Err(Error::not_identified(
             "positive efforts are indistinguishable on the log scale",
+        ));
+    }
+    // Efforts that rounding alone moves apart are one level.
+    if distinct_levels(&sorted_x) < 4 {
+        return Err(Error::invalid(
+            "adbudg least-squares calibration requires at least 4 distinct effort levels",
         ));
     }
     let (normalized, response_scale) = normalized_responses(points);
@@ -1601,11 +1978,6 @@ pub fn calibrate_adbudg_least_squares(points: &[(f64, f64)]) -> Result<ResponseC
             }
         }
     }
-    if grid_candidates.is_empty() {
-        return Err(Error::not_identified(
-            "adbudg least-squares data show no positive response trend",
-        ));
-    }
     grid_candidates.sort_by(|a, b| a.2.total_cmp(&b.2));
 
     // Pick up to 5 well-spaced top grid starts.
@@ -1624,17 +1996,26 @@ pub fn calibrate_adbudg_least_squares(points: &[(f64, f64)]) -> Result<ResponseC
 
     let mut best: Option<AdbudgFitState> = None;
     for (u0, v0) in starts {
-        let s1 = nelder_mead_2d(points, &ln_xs, u0, v0, u_bounds, v_bounds);
-        let cand = if s1.span > 0.0 {
-            let s2 = refine_adbudg_lm(points, &ln_xs, s1, u_bounds, v_bounds);
-            if s2.rss <= s1.rss { s2 } else { s1 }
-        } else {
-            s1
-        };
+        let (u, v, _) = nelder_mead_2d(
+            |u, v| varproj_adbudg(points, &ln_xs, u, v).2,
+            (u0, v0),
+            (0.25, 0.25),
+            1e-10,
+            U_BOUNDS,
+            v_bounds,
+        );
+        let cand = refined_adbudg(points, &ln_xs, (u, v), v_bounds);
         if cand.span > 0.0 && cand.rss.is_finite() && best.is_none_or(|b| cand.rss < b.rss) {
             best = Some(cand);
         }
     }
+
+    let levels: Vec<f64> = pos_x.iter().map(|x| x.ln()).collect();
+    let (sorted, sorted_ln_xs) = in_order(points);
+    let sum = |u, v| adbudg_rss(&sorted, &sorted_ln_xs, u, v);
+    let steep = steep_curve(sum, &levels, v_bounds)
+        .filter(|s| is_lower(s.2, best.map(|b| sum(b.u, b.v)), points.len()))
+        .map(|(u, v, _)| refined_adbudg(&sorted, &sorted_ln_xs, (u, v), v_bounds));
 
     let Some(AdbudgFitState {
         min,
@@ -1642,17 +2023,13 @@ pub fn calibrate_adbudg_least_squares(points: &[(f64, f64)]) -> Result<ResponseC
         u,
         v,
         rss: _,
-    }) = best
+    }) = steep.or(best)
     else {
         return Err(Error::not_identified(
-            "adbudg least-squares data do not identify an increasing curve",
+            "adbudg least-squares data show no positive response trend",
         ));
     };
-    if u <= u_bounds.0 || u >= u_bounds.1 || v <= v_bounds.0 || v >= v_bounds.1 {
-        return Err(Error::not_identified(
-            "least-squares optimum reaches a search boundary",
-        ));
-    }
+    refuse_edges(sum, points.len(), (u, v), &levels, v_bounds)?;
     let shape = u.exp();
     let half_saturation = (shape * v).exp();
     let max = (min + span) * response_scale;
@@ -1685,6 +2062,8 @@ pub fn calibrate_adbudg_least_squares(points: &[(f64, f64)]) -> Result<ResponseC
 /// The anchors are `(ref_effort, ref_sales)`, `(high_effort, high_sales)`, and `saturation_sales`
 /// (with `y(0) = 0` fixed by the Hill functional form).
 ///
+/// Anchors that differ [only by rounding](crate::panel#predictor-precision) count as equal.
+///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if any input is nonfinite,
@@ -1713,14 +2092,14 @@ pub fn calibrate_hill(
             "hill calibration anchor points must be finite",
         ));
     }
-    if ref_effort <= 0.0 || high_effort <= ref_effort {
+    if ref_effort <= 0.0 || high_effort <= ref_effort || same(ref_effort, high_effort) {
         return Err(Error::invalid(
-            "hill calibration requires 0 < ref_effort < high_effort",
+            "hill calibration requires 0 < ref_effort < high_effort, apart by more than rounding",
         ));
     }
-    if !(0.0 < ref_sales && ref_sales < high_sales && high_sales < saturation_sales) {
+    if !rising(&[0.0, ref_sales, high_sales, saturation_sales]) {
         return Err(Error::invalid(
-            "hill calibration requires 0 < ref_sales < high_sales < saturation_sales",
+            "hill calibration requires 0 < ref_sales < high_sales < saturation_sales, apart by more than rounding",
         ));
     }
     let ln_r1 = ref_sales.ln() - (saturation_sales - ref_sales).ln();
@@ -1759,16 +2138,20 @@ pub fn calibrate_hill(
 /// `half_saturation = exp(v)`, and closed-form optimal `max = sum(f_i y_i) / sum(f_i^2)`.
 fn varproj_hill(points: &[(f64, f64)], ln_xs: &[Option<f64>], u: f64, v: f64) -> (f64, f64) {
     let shape = u.exp();
-    let mut sum_ff = 0.0;
-    let mut sum_fy = 0.0;
+    let mut shares = Vec::with_capacity(points.len());
+    let mut sum_ff = RowSum::default();
+    let mut sum_fy = RowSum::default();
     for (&(_, y), &ln_x) in points.iter().zip(ln_xs) {
         let f = match ln_x {
             None => 0.0,
             Some(lx) => sigmoid(shape * (lx - v)),
         };
-        sum_ff += f * f;
-        sum_fy += f * y;
+        shares.push(f);
+        sum_ff.add(f * f);
+        sum_fy.add(f * y);
     }
+    let sum_ff = sum_ff.total();
+    let sum_fy = sum_fy.total();
     if !sum_ff.is_finite() || sum_ff <= 0.0 || !sum_fy.is_finite() || sum_fy <= 0.0 {
         return (0.0, f64::INFINITY);
     }
@@ -1776,33 +2159,43 @@ fn varproj_hill(points: &[(f64, f64)], ln_xs: &[Option<f64>], u: f64, v: f64) ->
     if !max.is_finite() || max <= 0.0 {
         return (0.0, f64::INFINITY);
     }
-    let mut rss = 0.0;
-    for (&(_, y), &ln_x) in points.iter().zip(ln_xs) {
-        let f = match ln_x {
-            None => 0.0,
-            Some(lx) => sigmoid(shape * (lx - v)),
-        };
+    let mut rss = RowSum::default();
+    for (&(_, y), &f) in points.iter().zip(&shares) {
         let resid = y - max * f;
-        rss += resid * resid;
+        rss.add(resid * resid);
     }
+    let rss = rss.total();
     (max, if rss.is_finite() { rss } else { f64::INFINITY })
 }
 
-/// Calibrate a [`ResponseCurve::Hill`] curve by nonlinear least squares from three or more
-/// `(effort, response)` pairs.
+/// Calibrate a [`ResponseCurve::Hill`] curve by nonlinear least squares from
+/// `(effort, response)` pairs with at least three different efforts above zero.
+///
+/// Each trial keeps the rounding remainders when adding products and squared errors across the pairs.
+/// The search still compares rounded scores, so nearly equal curves can switch places.
+///
+/// A pair at effort zero does not count: every Hill curve passes through zero. A ceiling far above every observed
+/// response is a guess (see [what the data must be like](self#what-the-data-must-be-like)).
 ///
 /// Uses separable variable projection over `(ln(shape), ln(half_saturation))` with closed-form
 /// linear projection of `max`, initialized by a coarse 2D grid and refined with bounded
-/// Nelder-Mead.
+/// Nelder-Mead. The shape lies between 0.018 and 54.6. A second search starts from steep curves that rise between two
+/// neighbouring efforts, for every such pair, and the lower sum of squares wins.
+///
+/// Efforts that differ [only by rounding](crate::panel#predictor-precision) are one level, and responses that
+/// do are equal.
 ///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if fewer than three pairs are
 ///   given, fewer than three distinct effort values appear (with at least two positive), any value
 ///   is nonfinite, or any effort is negative.
-/// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if positive log efforts
-///   are indistinguishable, the search cannot resolve an interior fit, or the data show no positive
-///   Hill response fit.
+/// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if only two different efforts lie above zero,
+///   positive log efforts are indistinguishable, the best curve found lies at the edge of the search (a ceiling far above the
+///   responses, where the fit no longer changes, counts as the edge), a curve with the largest shape fits as well (the
+///   response jumps, and fewer than two efforts lie where it rises), or the data show no positive
+///   Hill response fit. An observation at a much higher effort usually settles the ceiling. If there is a response
+///   without any effort, the floor of zero does not fit, and [`calibrate_adbudg_least_squares`] finds a floor.
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if the fitted parameters lie outside
 ///   positive finite binary64.
 pub fn calibrate_hill_least_squares(points: &[(f64, f64)]) -> Result<ResponseCurve, Error> {
@@ -1837,10 +2230,21 @@ pub fn calibrate_hill_least_squares(points: &[(f64, f64)]) -> Result<ResponseCur
         .map(|&(x, _)| if x == 0.0 { None } else { Some(x.ln()) })
         .collect();
 
-    let u_bounds = (-4.0_f64, 4.0_f64);
     if ln_x_max - ln_x_min <= 16.0 * f64::EPSILON * ln_x_max.abs().max(ln_x_min.abs()).max(1.0) {
         return Err(Error::not_identified(
             "positive efforts are indistinguishable on the log scale",
+        ));
+    }
+    // Efforts that rounding alone moves apart are one level.
+    if distinct_levels(&sorted_x) < 3 || distinct_levels(&pos_x) < 2 {
+        return Err(Error::invalid(
+            "hill least-squares calibration requires at least 3 distinct effort levels (at least 2 positive)",
+        ));
+    }
+    // Every curve passes through zero, so an effort of zero tells none of them apart.
+    if distinct_levels(&pos_x) < 3 {
+        return Err(Error::not_identified(
+            "a hill curve has three unknown numbers and needs three different efforts above zero",
         ));
     }
     let (normalized, response_scale) = normalized_responses(points);
@@ -1862,11 +2266,6 @@ pub fn calibrate_hill_least_squares(points: &[(f64, f64)]) -> Result<ResponseCur
                 grid_candidates.push((u, v, rss));
             }
         }
-    }
-    if grid_candidates.is_empty() {
-        return Err(Error::not_identified(
-            "hill least-squares data show no positive response trend",
-        ));
     }
     grid_candidates.sort_by(|a, b| a.2.total_cmp(&b.2));
 
@@ -1890,12 +2289,12 @@ pub fn calibrate_hill_least_squares(points: &[(f64, f64)]) -> Result<ResponseCur
         // Normalize (u, v) into [0, 1] box so both axes use their exact bounds in minimize_counted.
         let to_uv = |t: [f64; 2]| -> (f64, f64) {
             (
-                u_bounds.0 + t[0] * (u_bounds.1 - u_bounds.0),
+                U_BOUNDS.0 + t[0] * (U_BOUNDS.1 - U_BOUNDS.0),
                 v_bounds.0 + t[1] * (v_bounds.1 - v_bounds.0),
             )
         };
         let t0 = [
-            (start[0] - u_bounds.0) / (u_bounds.1 - u_bounds.0),
+            (start[0] - U_BOUNDS.0) / (U_BOUNDS.1 - U_BOUNDS.0),
             (start[1] - v_bounds.0) / (v_bounds.1 - v_bounds.0),
         ];
         let (sol1, _) = crate::optimizer::minimize_counted(&[t0], (0.0, 1.0), |t| {
@@ -1917,16 +2316,19 @@ pub fn calibrate_hill_least_squares(points: &[(f64, f64)]) -> Result<ResponseCur
         }
     }
 
-    let Some((max, u, v, _)) = best else {
+    let levels: Vec<f64> = pos_x.iter().map(|x| x.ln()).collect();
+    let (sorted, sorted_ln_xs) = in_order(points);
+    let sum = |u, v| hill_rss(&sorted, &sorted_ln_xs, u, v);
+    let steep = steep_curve(sum, &levels, v_bounds)
+        .filter(|s| is_lower(s.2, best.map(|b| sum(b.1, b.2)), points.len()))
+        .map(|(u, v, rss)| (varproj_hill(&sorted, &sorted_ln_xs, u, v).0, u, v, rss));
+
+    let Some((max, u, v, _)) = steep.or(best) else {
         return Err(Error::not_identified(
-            "hill least-squares data do not identify an increasing curve",
+            "hill least-squares data show no positive response trend",
         ));
     };
-    if u <= u_bounds.0 || u >= u_bounds.1 || v <= v_bounds.0 || v >= v_bounds.1 {
-        return Err(Error::not_identified(
-            "least-squares optimum reaches a search boundary",
-        ));
-    }
+    refuse_edges(sum, points.len(), (u, v), &levels, v_bounds)?;
     let shape = u.exp();
     let half_saturation = v.exp();
     let max = max * response_scale;
@@ -1969,7 +2371,7 @@ fn marginal_return_of(ch: &ChannelSpec, deriv: f64) -> f64 {
     (ch.unit_margin.ln() - ch.unit_cost.ln() + deriv.ln()).exp()
 }
 
-/// Assemble [`AllocationResult`] from validated channels and optimal efforts.
+/// Assemble [`AllocationResult`] from validated channels and their efforts.
 fn build_result(channels: &[ChannelSpec], efforts: Vec<f64>) -> Result<AllocationResult, Error> {
     let n = channels.len();
     let mut responses = Vec::with_capacity(n);
@@ -1978,9 +2380,9 @@ fn build_result(channels: &[ChannelSpec], efforts: Vec<f64>) -> Result<Allocatio
     let mut net_profits = Vec::with_capacity(n);
     let mut marginal_returns = Vec::with_capacity(n);
     let mut elasticities = Vec::with_capacity(n);
-    let mut total_cost = 0.0;
-    let mut total_gross_margin = 0.0;
-    let mut total_net_profit = 0.0;
+    let mut total_cost = ExactSum::new();
+    let mut total_gross_margin = ExactSum::new();
+    let mut total_net_profit = ExactSum::new();
 
     for (ch, &x) in channels.iter().zip(&efforts) {
         let y = ch.curve.eval_unchecked(x);
@@ -2009,16 +2411,15 @@ fn build_result(channels: &[ChannelSpec], efforts: Vec<f64>) -> Result<Allocatio
         net_profits.push(profit);
         marginal_returns.push(mr);
         elasticities.push(elast);
-        total_cost += cost;
-        total_gross_margin += gm;
-        total_net_profit += profit;
+        total_cost.add(cost);
+        total_gross_margin.add(gm);
+        total_net_profit.add(profit);
     }
 
-    if !total_cost.is_finite() || !total_gross_margin.is_finite() || !total_net_profit.is_finite() {
-        return Err(Error::out_of_range(
-            "allocation totals exceed finite binary64 range",
-        ));
-    }
+    let overflow = "allocation totals exceed finite binary64 range";
+    let total_cost = total_cost.sum(overflow)?;
+    let total_gross_margin = total_gross_margin.sum(overflow)?;
+    let total_net_profit = total_net_profit.sum(overflow)?;
 
     Ok(AllocationResult {
         efforts,
@@ -2039,15 +2440,17 @@ fn build_result(channels: &[ChannelSpec], efforts: Vec<f64>) -> Result<Allocatio
 /// Solves
 /// `max sum_i (unit_margin_i * curve_i(x_i) - unit_cost_i * x_i)`
 /// subject to `min_effort_i <= x_i <= max_effort_i` for every channel `i`.
-/// Each channel is evaluated at its boundaries and any computed interior stationary
-/// candidate on the concave branch. Rounding can affect both the root and the comparison.
+/// On a concave interval the slope determines the effort, even when two efforts
+/// give the same rounded profit. For an S-shaped channel the solver also compares
+/// the endpoints with the candidate on the concave branch. That comparison can round.
 ///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `channels` is empty or any
 ///   [`ChannelSpec`] fails [`ChannelSpec::validate`].
-/// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if an optimal effort or result total
-///   exceeds finite binary64.
+/// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if an effort or result total
+///   exceeds finite binary64, or if a channel with positive effort has no response, so that its elasticity
+///   is undefined.
 pub fn optimize_profit(channels: &[ChannelSpec]) -> Result<AllocationResult, Error> {
     if channels.is_empty() {
         return Err(Error::invalid("allocation requires at least one channel"));
@@ -2062,59 +2465,75 @@ pub fn optimize_profit(channels: &[ChannelSpec]) -> Result<AllocationResult, Err
     build_result(channels, efforts)
 }
 
-/// Exact KKT solver when every channel `i` is concave on its restricted box `[los[i], his[i]]`.
+/// KKT solver when every channel `i` is concave on its restricted box `[los[i], his[i]]`.
 ///
 /// Searches in log-multiplier space `u_lam = ln(1 + lambda) >= 0` so extreme margin-to-cost or
-/// tight-budget scales never overflow the multiplier bracket.
+/// tight-budget scales can be handled without forming a large multiplier.
 ///
 /// Returns `Ok(Some(efforts))` when feasible (`sum c_i * los[i] <= total_budget`), or `Ok(None)`
-/// if the restricted lower bounds exceed `total_budget`.
+/// if the restricted lower bounds cost more than `total_budget`, beyond rounding.
 fn solve_concave_kkt(
     channels: &[ChannelSpec],
     los: &[f64],
     his: &[f64],
     total_budget: f64,
 ) -> Result<Option<Vec<f64>>, Error> {
-    let min_cost: f64 = channels
-        .iter()
-        .zip(los)
-        .map(|(ch, &lo)| ch.unit_cost * lo)
-        .sum();
-    if !min_cost.is_finite() {
+    let Some(left) = remaining(channels, los, total_budget) else {
         return Err(Error::out_of_range(
             "minimum channel cost exceeds finite binary64 range",
         ));
-    }
-    if min_cost > total_budget {
-        return Ok(None);
-    }
-    if min_cost == total_budget {
-        return Ok(Some(los.to_vec()));
+    };
+    if !left.is_positive() {
+        // The parent plan handles rounded decimal minima. A restricted box
+        // above the budget cannot improve on an exactly feasible plan.
+        return Ok(left.is_exact_zero().then(|| los.to_vec()));
     }
 
-    let eval_at_u = |u_lam: f64| -> Result<(Vec<f64>, f64), Error> {
-        let mut xs = Vec::with_capacity(channels.len());
-        let mut cost = 0.0;
-        for ((ch, &lo), &hi) in channels.iter().zip(los).zip(his) {
-            let x = ch.concave_argmax_on(u_lam, lo, hi)?;
-            cost += ch.unit_cost * x;
+    // Subtract the fixed channels once. Compare trial costs to the unrounded
+    // remainder, even when it is a tiny part of the original budget.
+    let mut free = Vec::new();
+    let mut available = left;
+    for (i, ch) in channels.iter().enumerate() {
+        if los[i] < his[i] {
+            available.add(ch.unit_cost * los[i]);
+            free.push(i);
+        }
+    }
+    let eval_at_u = |u_lam: f64, xs: &mut Vec<f64>| -> Result<bool, Error> {
+        xs.clear();
+        let mut balance = available.clone();
+        for &i in &free {
+            let ch = &channels[i];
+            let x = ch.concave_argmax_on(u_lam, los[i], his[i])?;
+            let cost = ch.unit_cost * x;
+            if !cost.is_finite() {
+                return Ok(false);
+            }
+            balance.add(-cost);
             xs.push(x);
         }
-        Ok((xs, cost))
+        Ok(balance.is_nonnegative())
+    };
+    let complete = |xs: Vec<f64>| {
+        let mut result = los.to_vec();
+        for (&i, x) in free.iter().zip(xs) {
+            result[i] = x;
+        }
+        result
     };
 
-    // Check unconstrained optimum (u_lam = 0, i.e., lambda = 0) first.
-    let (xs0, cost0) = eval_at_u(0.0)?;
-    if cost0 <= total_budget {
-        return Ok(Some(xs0));
+    let mut xs = Vec::with_capacity(free.len());
+    if eval_at_u(0.0, &mut xs)? {
+        return Ok(Some(complete(xs)));
     }
 
     // Bracket u_hi in log space (doubling u_hi covers exp(1e6) in ~20 steps).
     let mut u_lo = 0.0_f64;
     let mut u_hi = 1.0_f64;
-    let (mut best_xs, mut best_cost) = eval_at_u(u_hi)?;
+    let mut best_xs = Vec::with_capacity(free.len());
+    let mut fits = eval_at_u(u_hi, &mut best_xs)?;
     for _ in 0..30 {
-        if best_cost <= total_budget {
+        if fits {
             break;
         }
         u_lo = u_hi;
@@ -2122,11 +2541,9 @@ fn solve_concave_kkt(
         if !u_hi.is_finite() {
             return Ok(Some(los.to_vec()));
         }
-        let (xs, c) = eval_at_u(u_hi)?;
-        best_xs = xs;
-        best_cost = c;
+        fits = eval_at_u(u_hi, &mut best_xs)?;
     }
-    if best_cost > total_budget {
+    if !fits {
         return Ok(Some(los.to_vec()));
     }
 
@@ -2136,13 +2553,9 @@ fn solve_concave_kkt(
         if mid == u_lo || mid == u_hi {
             break;
         }
-        let (xs, c) = eval_at_u(mid)?;
-        if c <= total_budget {
+        if eval_at_u(mid, &mut xs)? {
             u_hi = mid;
-            best_xs = xs;
-            if (total_budget - c) <= 1e-14 * total_budget && (u_hi - u_lo) <= 1e-14 * (1.0 + u_hi) {
-                break;
-            }
+            std::mem::swap(&mut xs, &mut best_xs);
         } else {
             u_lo = mid;
         }
@@ -2151,33 +2564,116 @@ fn solve_concave_kkt(
         }
     }
 
-    Ok(Some(best_xs))
+    // Near a flat derivative, adjacent multipliers can give very different
+    // efforts. Recover the other side of the final bracket. An overflowing
+    // trial has no finite segment to interpolate on.
+    let mut inside = complete(best_xs);
+    if !eval_at_u(u_lo, &mut xs)? && xs.len() == free.len() {
+        spend_between(channels, &mut inside, &complete(xs), total_budget)?;
+    }
+    Ok(Some(inside))
 }
 
-fn total_profit_of(channels: &[ChannelSpec], xs: &[f64]) -> f64 {
-    channels
+/// On a concave box every marginal return along this segment lies between
+/// its endpoint values. Use the same fraction for all channels, including
+/// identical ones. Subtract the budget before rounding either balance.
+fn spend_between(
+    channels: &[ChannelSpec],
+    inside: &mut [f64],
+    outside: &[f64],
+    budget: f64,
+) -> Result<(), Error> {
+    let Some(left) = remaining(channels, inside, budget) else {
+        return Ok(());
+    };
+    if !left.is_positive() {
+        return Ok(());
+    }
+    let Some(over) = remaining(channels, outside, budget) else {
+        return Ok(());
+    };
+    let mut width = left.clone();
+    width.sub_assign(&over);
+    let fraction = left.over(
+        &width,
+        "The difference in cost between the two plans overflowed.",
+    )?;
+    let mut trial: Vec<_> = inside
         .iter()
-        .zip(xs)
-        .map(|(ch, &x)| ch.net_profit(x))
-        .sum()
+        .zip(outside)
+        .map(|(&a, &b)| (b - a).mul_add(fraction, a).clamp(a.min(b), a.max(b)))
+        .collect();
+    // Effort and its product with cost each round once. If necessary
+    // step all increased efforts toward the affordable plan together.
+    for _ in 0..5 {
+        if slack_of(channels, &trial, budget) >= 0. {
+            inside.copy_from_slice(&trial);
+            break;
+        }
+        for (x, &a) in trial.iter_mut().zip(inside.iter()) {
+            if *x > a {
+                *x = x.next_down().max(a);
+            }
+        }
+    }
+    Ok(())
 }
 
-fn total_cost_of(channels: &[ChannelSpec], xs: &[f64]) -> f64 {
-    channels
-        .iter()
-        .zip(xs)
-        .map(|(ch, &x)| ch.unit_cost * x)
-        .sum()
+/// Compare the same per-channel profits as in the final report, before rounding their sum.
+fn total_profit_of(channels: &[ChannelSpec], xs: &[f64]) -> Result<ExactSum, Error> {
+    let mut total = ExactSum::new();
+    for (ch, &x) in channels.iter().zip(xs) {
+        let profit = ch.net_profit(x);
+        if !profit.is_finite() {
+            return Err(Error::out_of_range(
+                "allocation profit exceeds finite binary64 range",
+            ));
+        }
+        total.add(profit);
+    }
+    Ok(total)
 }
 
-/// Trim floating-point rounding overshoot so sequential `total_cost_of` never exceeds `total_budget`.
+fn higher_profit(a: &ExactSum, b: &ExactSum) -> std::cmp::Ordering {
+    if a.is_above(b) {
+        std::cmp::Ordering::Less
+    } else if b.is_above(a) {
+        std::cmp::Ordering::Greater
+    } else {
+        std::cmp::Ordering::Equal
+    }
+}
+
+/// Budget less the exact sum of the stored costs. An overflowing individual
+/// cost is unaffordable, but a smaller trial can still be feasible.
+fn remaining(channels: &[ChannelSpec], xs: &[f64], budget: f64) -> Option<ExactSum> {
+    let mut left = ExactSum::from_finite([budget]);
+    for (ch, &x) in channels.iter().zip(xs) {
+        let cost = ch.unit_cost * x;
+        if !cost.is_finite() {
+            return None;
+        }
+        left.add(-cost);
+    }
+    Some(left)
+}
+
+fn slack_of(channels: &[ChannelSpec], xs: &[f64], budget: f64) -> f64 {
+    remaining(channels, xs, budget)
+        .and_then(|left| {
+            left.sum("allocation cost exceeds finite binary64 range")
+                .ok()
+        })
+        .unwrap_or(f64::NEG_INFINITY)
+}
+
+/// Lower an effort if the division by its unit cost rounded up.
 fn enforce_budget_cap(channels: &[ChannelSpec], xs: &mut [f64], total_budget: f64) {
     for _ in 0..8 {
-        let cost = total_cost_of(channels, xs);
-        if cost <= total_budget {
+        let excess = -slack_of(channels, xs, total_budget);
+        if excess <= 0.0 {
             return;
         }
-        let excess = cost - total_budget;
         // Trim the channel with the most spend above its lower bound.
         let best_idx = channels
             .iter()
@@ -2200,6 +2696,51 @@ fn enforce_budget_cap(channels: &[ChannelSpec], xs: &mut [f64], total_budget: f6
             xs[idx].next_down().max(lo)
         };
     }
+}
+
+/// Check the final choice against the same sum as
+/// the report and take any excess off the efforts before computing the responses.
+fn fit_final_cost(channels: &[ChannelSpec], xs: &mut [f64], budget: f64) -> Result<(), Error> {
+    let overflow = "allocation cost exceeds finite binary64 range";
+    let mut total = ExactSum::new();
+    for (ch, &x) in channels.iter().zip(xs.iter()) {
+        let cost = ch.unit_cost * x;
+        if !cost.is_finite() {
+            return Err(Error::out_of_range(overflow));
+        }
+        total.add(cost);
+    }
+    total.add(-budget);
+    if !total.is_positive() {
+        return Ok(());
+    }
+
+    // As in the search, prefer the channel with the most room. If that is
+    // insufficient, spend the remaining reduction in one pass over the rest.
+    let room = |i: usize| channels[i].unit_cost * (xs[i] - channels[i].lo());
+    let first = (0..xs.len())
+        .max_by(|&i, &j| room(i).total_cmp(&room(j)))
+        .unwrap();
+    for i in std::iter::once(first).chain(0..xs.len()) {
+        let ch = &channels[i];
+        if xs[i] <= ch.lo() {
+            continue;
+        }
+        let cost = ch.unit_cost * xs[i];
+        total.add(-cost);
+        let available = -total.sum(overflow)?;
+        // Round toward a feasible effort even if either the division or the
+        // subsequent multiplication rounds up.
+        xs[i] = (available.next_down() / ch.unit_cost)
+            .next_down()
+            .max(ch.lo())
+            .min(xs[i]);
+        total.add(ch.unit_cost * xs[i]);
+        if !total.is_positive() {
+            return Ok(());
+        }
+    }
+    Err(Error::out_of_range(overflow))
 }
 
 /// Golden-section maximization of a 1D function `f` on `[a, b]`.
@@ -2253,10 +2794,17 @@ fn optimize_pair(
     xs: &mut [f64],
     i: usize,
     j: usize,
-    other_cost: f64,
-    total_budget: f64,
+    available: &ExactSum,
 ) -> f64 {
-    let pair_budget = (total_budget - other_cost).max(0.0);
+    let room = available.double_or_zero().unwrap_or_else(|| {
+        Dd::from_f64(
+            available
+                .sum("Pair cost overflowed.")
+                .unwrap_or(f64::INFINITY),
+        )
+    });
+    let pair_budget = room.hi.max(0.0);
+    let after = |cost| dd::sub(room, Dd::from_f64(cost)).hi;
     let ci = channels[i].unit_cost;
     let cj = channels[j].unit_cost;
     let li = channels[i].lo();
@@ -2268,70 +2816,80 @@ fn optimize_pair(
     let cur_xj = xs[j];
     let mut best_xi = cur_xi;
     let mut best_xj = cur_xj;
-    let mut best_val = channels[i].net_profit(cur_xi) + channels[j].net_profit(cur_xj);
+    let profit = |xi, xj| dd::two_sum(channels[i].net_profit(xi), channels[j].net_profit(xj));
+    let current = profit(cur_xi, cur_xj);
+    let mut best_val = current;
+    let excess = |xi: f64, xj: f64| dd::sub(dd::two_sum(ci * xi, cj * xj), room).hi;
+    // The pair is the only part of the plan that moves. Compare the
+    // unrounded profit and check the exact budget before accepting a move.
+    let mut consider = |xi: f64, xj: f64, value: Dd| {
+        if value.hi > best_val.hi || value.hi == best_val.hi && value.lo > best_val.lo {
+            let mut used = ExactSum::new();
+            if !(ci * xi).is_finite() || !(cj * xj).is_finite() {
+                return;
+            }
+            used.add(ci * xi);
+            used.add(cj * xj);
+            if !used.is_above(available) {
+                (best_xi, best_xj, best_val) = (xi, xj, value);
+            }
+        }
+    };
+    // The effort that takes what is left, lowered while its rounded cost is above the budget.
+    let lowered = |mut x: f64, unit_cost: f64, lo: f64, excess: &dyn Fn(f64) -> f64| {
+        for _ in 0..8 {
+            let over = excess(x);
+            if over <= 0.0 || x <= lo {
+                break;
+            }
+            x = (x - over / unit_cost).min(x.next_down()).max(lo);
+        }
+        x
+    };
 
     // 1. Check unconstrained optimum on the pair if it fits in pair_budget.
     if let (Ok(uxi), Ok(uxj)) = (
         channels[i].maximize_lagrangian_on(0.0, li, ui),
         channels[j].maximize_lagrangian_on(0.0, lj, uj),
-    ) && ci * uxi + cj * uxj <= pair_budget
+    ) && excess(uxi, uxj) <= 0.0
     {
-        let val = channels[i].net_profit(uxi) + channels[j].net_profit(uxj);
-        if val > best_val {
-            best_val = val;
-            best_xi = uxi;
-            best_xj = uxj;
-        }
+        consider(uxi, uxj, profit(uxi, uxj));
     }
 
     // 2. Check boundary where one channel is fixed at lo or unconstrained and the other absorbs
     // remaining budget (handles unspent slack).
     for &fix_i in &[li, cur_xi] {
-        let rem_j = ((pair_budget - ci * fix_i) / cj).min(uj);
+        let rem_j = ((after(ci * fix_i)) / cj).min(uj);
         if rem_j >= lj
             && let Ok(opt_j) = channels[j].maximize_lagrangian_on(0.0, lj, rem_j)
-            && ci * fix_i + cj * opt_j <= pair_budget
+            && let opt_j = lowered(opt_j, cj, lj, &|x| excess(fix_i, x))
+            && excess(fix_i, opt_j) <= 0.0
         {
-            let val = channels[i].net_profit(fix_i) + channels[j].net_profit(opt_j);
-            if val > best_val {
-                best_val = val;
-                best_xi = fix_i;
-                best_xj = opt_j;
-            }
+            consider(fix_i, opt_j, profit(fix_i, opt_j));
         }
     }
     for &fix_j in &[lj, cur_xj] {
-        let rem_i = ((pair_budget - cj * fix_j) / ci).min(ui);
+        let rem_i = ((after(cj * fix_j)) / ci).min(ui);
         if rem_i >= li
             && let Ok(opt_i) = channels[i].maximize_lagrangian_on(0.0, li, rem_i)
-            && ci * opt_i + cj * fix_j <= pair_budget
+            && let opt_i = lowered(opt_i, ci, li, &|x| excess(x, fix_j))
+            && excess(opt_i, fix_j) <= 0.0
         {
-            let val = channels[i].net_profit(opt_i) + channels[j].net_profit(fix_j);
-            if val > best_val {
-                best_val = val;
-                best_xi = opt_i;
-                best_xj = fix_j;
-            }
+            consider(opt_i, fix_j, profit(opt_i, fix_j));
         }
     }
 
     // 3. Global 1D optimization along the budget-binding line ci * xi + cj * xj == pair_budget.
-    let s_lo = (ci * li).max(if uj.is_finite() {
-        pair_budget - cj * uj
-    } else {
-        0.0
-    });
-    let s_hi = (pair_budget - cj * lj).min(if ui.is_finite() { ci * ui } else { pair_budget });
+    let s_lo = (ci * li).max(if uj.is_finite() { after(cj * uj) } else { 0.0 });
+    let s_hi = (after(cj * lj)).min(if ui.is_finite() { ci * ui } else { pair_budget });
 
     if s_hi > s_lo {
-        let eval_s = |s: f64| -> (f64, f64, f64) {
-            let xi = (s / ci).clamp(li, ui);
-            let mut xj = ((pair_budget - ci * xi) / cj).clamp(lj, uj);
-            if other_cost + ci * xi + cj * xj > total_budget && xj > lj {
-                xj = ((total_budget - other_cost - ci * xi) / cj).clamp(lj, uj);
-            }
-            let val = channels[i].net_profit(xi) + channels[j].net_profit(xj);
-            (xi, xj, val)
+        let eval_s = |s: f64| -> (f64, f64, Dd) {
+            let mut xi = (s / ci).clamp(li, ui);
+            let mut xj = ((after(ci * xi)) / cj).clamp(lj, uj);
+            xj = lowered(xj, cj, lj, &|x| excess(xi, x));
+            xi = lowered(xi, ci, li, &|x| excess(x, xj));
+            (xi, xj, profit(xi, xj))
         };
 
         // Build critical grid points: endpoints, current, inflection points, and 32 uniform points.
@@ -2359,17 +2917,13 @@ fn optimize_pair(
         pts.sort_by(f64::total_cmp);
         pts.dedup();
 
-        let vals: Vec<f64> = pts.iter().map(|&s| eval_s(s).2).collect();
+        let vals: Vec<_> = pts.iter().copied().map(eval_s).collect();
         // Polish every local peak on the grid (and endpoints) via golden-section search.
         for idx in 0..pts.len() {
-            let (xi, xj, v) = eval_s(pts[idx]);
-            if v > best_val && other_cost + ci * xi + cj * xj <= total_budget {
-                best_val = v;
-                best_xi = xi;
-                best_xj = xj;
-            }
-            let is_peak = (idx == 0 || vals[idx] >= vals[idx - 1])
-                && (idx + 1 == pts.len() || vals[idx] >= vals[idx + 1]);
+            let (xi, xj, v) = vals[idx];
+            consider(xi, xj, v);
+            let is_peak = (idx == 0 || v.hi >= vals[idx - 1].2.hi)
+                && (idx + 1 == pts.len() || v.hi >= vals[idx + 1].2.hi);
             if is_peak {
                 let a = if idx == 0 { pts[0] } else { pts[idx - 1] };
                 let b = if idx + 1 == pts.len() {
@@ -2378,19 +2932,15 @@ fn optimize_pair(
                     pts[idx + 1]
                 };
                 if b > a {
-                    let (s_opt, _) = golden_max(|s| eval_s(s).2, a, b);
+                    let (s_opt, _) = golden_max(|s| eval_s(s).2.hi, a, b);
                     let (xi, xj, v) = eval_s(s_opt);
-                    if v > best_val && other_cost + ci * xi + cj * xj <= total_budget {
-                        best_val = v;
-                        best_xi = xi;
-                        best_xj = xj;
-                    }
+                    consider(xi, xj, v);
                 }
             }
         }
     }
 
-    let gain = best_val - (channels[i].net_profit(cur_xi) + channels[j].net_profit(cur_xj));
+    let gain = dd::sub(best_val, current).hi;
     if gain > 0.0 {
         xs[i] = best_xi;
         xs[j] = best_xj;
@@ -2399,52 +2949,73 @@ fn optimize_pair(
 }
 
 /// Polish a feasible allocation via single-channel slack absorption, pair-exchange sweeps, and
-/// exact KKT refinement on channels currently in their concave regions.
+/// KKT refinement on channels currently in their concave regions.
 fn polish_candidate(
     channels: &[ChannelSpec],
     xs: &mut [f64],
     total_budget: f64,
 ) -> Result<(), Error> {
     let n = channels.len();
-    let mut cur_cost = total_cost_of(channels, xs);
+    let Some(mut left) = remaining(channels, xs, total_budget) else {
+        return Ok(());
+    };
 
     // 1. Absorb any unspent budget on individual channels.
     for i in 0..n {
-        let other_cost = (cur_cost - channels[i].unit_cost * xs[i]).max(0.0);
-        let rem_hi = ((total_budget - other_cost) / channels[i].unit_cost)
+        let mut room = left.clone();
+        let cost = channels[i].unit_cost * xs[i];
+        room.add(cost);
+        let rem_hi = (room.sum("Channel cost overflowed.")? / channels[i].unit_cost)
             .min(channels[i].hi())
             .max(channels[i].lo());
         let cand = channels[i].maximize_lagrangian_on(0.0, channels[i].lo(), rem_hi)?;
-        if channels[i].net_profit(cand) > channels[i].net_profit(xs[i])
-            && other_cost + channels[i].unit_cost * cand <= total_budget
-        {
-            xs[i] = cand;
-            cur_cost = total_cost_of(channels, xs);
+        if channels[i].net_profit(cand) > channels[i].net_profit(xs[i]) {
+            let mut candidate = cand;
+            // Keep every other channel fixed. Correct the last rounding of
+            // the effort or its cost without taking money from a better plan.
+            for _ in 0..3 {
+                let mut next = room.clone();
+                let cost = channels[i].unit_cost * candidate;
+                if cost.is_finite() {
+                    next.add(-cost);
+                    if next.is_nonnegative() {
+                        if channels[i].net_profit(candidate) > channels[i].net_profit(xs[i]) {
+                            xs[i] = candidate;
+                            left = next;
+                        }
+                        break;
+                    }
+                }
+                candidate = candidate.next_down().max(channels[i].lo());
+            }
         }
     }
 
     // 2. Pair-exchange sweeps.
     for _ in 0..12 {
-        let mut sweep_gain = 0.0;
+        let mut sweep_gain = RowSum::default();
         for i in 0..n {
             for j in (i + 1)..n {
-                let other_cost =
-                    (cur_cost - channels[i].unit_cost * xs[i] - channels[j].unit_cost * xs[j])
-                        .max(0.0);
-                let g = optimize_pair(channels, xs, i, j, other_cost, total_budget);
-                if g > 0.0 {
-                    cur_cost = total_cost_of(channels, xs);
-                    sweep_gain += g;
+                let mut room = left.clone();
+                room.add(channels[i].unit_cost * xs[i]);
+                room.add(channels[j].unit_cost * xs[j]);
+                let g = optimize_pair(channels, xs, i, j, &room);
+                if g > 0. {
+                    room.add(-channels[i].unit_cost * xs[i]);
+                    room.add(-channels[j].unit_cost * xs[j]);
+                    left = room;
+                    sweep_gain.add(g);
                 }
             }
         }
-        let cur_p = total_profit_of(channels, xs);
-        if sweep_gain <= 1e-13 * (1.0 + cur_p.abs()) {
+        let cur_p = total_profit_of(channels, xs)?
+            .sum("allocation profit exceeds finite binary64 range")?;
+        if sweep_gain.total() <= 1e-13 * (1.0 + cur_p.abs()) {
             break;
         }
     }
 
-    // 3. Exact KKT polish on the concave subset (holding any channel strictly below its
+    // 3. KKT polish on the concave subset (holding any channel strictly below its
     // inflection point fixed at its current effort).
     let mut los = Vec::with_capacity(n);
     let mut his = Vec::with_capacity(n);
@@ -2469,8 +3040,8 @@ fn polish_candidate(
         }
     }
     if let Some(kkt_xs) = solve_concave_kkt(channels, &los, &his, total_budget)?
-        && total_cost_of(channels, &kkt_xs) <= total_budget
-        && total_profit_of(channels, &kkt_xs) > total_profit_of(channels, xs)
+        && slack_of(channels, &kkt_xs, total_budget) >= 0.0
+        && total_profit_of(channels, &kkt_xs)?.is_above(&total_profit_of(channels, xs)?)
     {
         xs.copy_from_slice(&kkt_xs);
     }
@@ -2485,18 +3056,30 @@ fn polish_candidate(
 /// - When the unconstrained profit-maximizing allocation from [`optimize_profit`] costs at most
 ///   `total_budget`, it is returned directly (non-binding budget).
 /// - When every channel is concave on its feasible interval, the solver searches for the
-///   KKT multiplier numerically. The computed solution can differ from the model optimum.
+///   KKT multiplier numerically. For a binding budget it starts from the
+///   last affordable plan and takes the same fraction of each change in effort
+///   toward the plan just over budget. Equal channels keep equal efforts. Rounding can leave a
+///   small balance. A channel at its most profitable effort needs no more money.
 /// - When one or more channels are S-shaped on their feasible intervals, the solver combines
 ///   active-set KKT enumeration (when at most 10 channels are non-concave), Lagrangian
 ///   relaxation starts, greedy return-on-spend starts, and pair-exchange refinement. This search can miss the global maximum.
+///
+/// The search subtracts stored costs from the budget before rounding the
+/// remainder. Finished plans are compared by exact sums of the stored channel
+/// profits. Individual responses, costs and profits still round. If rounding puts
+/// a plan over budget, the solver reduces effort and checks the cost again.
+/// When the minimum costs alone reach the budget within rounding, the plan
+/// uses those minimum efforts and reports at most the budget.
 ///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `channels` is empty, any
 ///   [`ChannelSpec`] fails [`ChannelSpec::validate`], `total_budget` is nonfinite or negative, or
-///   `total_budget` is smaller than the minimum required cost `sum_i unit_cost_i * min_effort_i`.
+///   `total_budget` is smaller than the minimum required cost `sum_i unit_cost_i * min_effort_i` by more
+///   than rounding.
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if an intermediate cost, effort, or
-///   result total exceeds finite binary64.
+///   result total exceeds finite binary64, or if a channel with positive effort has no response, so that its
+///   elasticity is undefined.
 pub fn optimize_fixed_budget(
     channels: &[ChannelSpec],
     total_budget: f64,
@@ -2516,32 +3099,39 @@ pub fn optimize_fixed_budget(
     let n = channels.len();
     let los: Vec<f64> = channels.iter().map(ChannelSpec::lo).collect();
     let his: Vec<f64> = channels.iter().map(ChannelSpec::hi).collect();
-    let min_cost: f64 = channels
-        .iter()
-        .zip(&los)
-        .map(|(ch, &lo)| ch.unit_cost * lo)
-        .sum();
-    if !min_cost.is_finite() {
-        return Err(Error::out_of_range(
-            "minimum required effort cost exceeds finite binary64 range",
-        ));
-    }
-    if min_cost > total_budget {
+    let minimum = Own::sum(
+        channels
+            .iter()
+            .zip(&los)
+            .map(|(ch, &lo)| Own::of(ch.unit_cost) * Own::of(lo)),
+        "minimum required effort cost exceeds finite binary64 range",
+    )?;
+    let at_budget = (minimum - Own::of(total_budget)).is_nothing();
+    let min_cost = minimum.value();
+    if min_cost > total_budget && !at_budget {
         return Err(Error::invalid(
             "total_budget is below the minimum required effort cost",
         ));
     }
-    if min_cost == total_budget {
-        return build_result(channels, los);
+    if at_budget {
+        // Decimal lower bounds can add to the budget on paper and round just above it.
+        // No effort can come down in this case.
+        let mut plan = build_result(channels, los)?;
+        plan.total_cost = plan.total_cost.min(total_budget);
+        return Ok(plan);
     }
+    let report = |mut efforts: Vec<f64>| {
+        fit_final_cost(channels, &mut efforts, total_budget)?;
+        build_result(channels, efforts)
+    };
 
     // 1. Check unconstrained profit optimum first (non-binding budget).
     let mut unconstrained = Vec::with_capacity(n);
     for ch in channels {
         unconstrained.push(ch.maximize_lagrangian_on(0.0, ch.lo(), ch.hi())?);
     }
-    if total_cost_of(channels, &unconstrained) <= total_budget {
-        return build_result(channels, unconstrained);
+    if slack_of(channels, &unconstrained, total_budget) >= 0.0 {
+        return report(unconstrained);
     }
 
     // 2. Identify channels that are non-concave on their feasible box [lo, hi].
@@ -2553,27 +3143,29 @@ pub fn optimize_fixed_budget(
         .collect();
 
     if non_concave.is_empty() {
-        // Strictly concave problem: exact KKT Lagrange multiplier search is globally optimal.
+        // Every channel is concave: a search for the KKT Lagrange multiplier is enough.
         let mut xs =
             solve_concave_kkt(channels, &los, &his, total_budget)?.unwrap_or_else(|| los.clone());
         enforce_budget_cap(channels, &mut xs, total_budget);
-        return build_result(channels, xs);
+        return report(xs);
     }
 
     // 3. S-shaped (non-convex) portfolio optimization.
     let mut best_xs = los.clone();
-    let mut best_profit = total_profit_of(channels, &best_xs);
+    let mut best_profit = total_profit_of(channels, &best_xs)?;
 
     let mut consider = |mut cand: Vec<f64>, do_polish: bool| -> Result<(), Error> {
-        if total_cost_of(channels, &cand) > total_budget {
+        enforce_budget_cap(channels, &mut cand, total_budget);
+        if slack_of(channels, &cand, total_budget) < 0.0 {
             return Ok(());
         }
         if do_polish {
             polish_candidate(channels, &mut cand, total_budget)?;
+            enforce_budget_cap(channels, &mut cand, total_budget);
         }
-        if total_cost_of(channels, &cand) <= total_budget {
-            let p = total_profit_of(channels, &cand);
-            if p > best_profit {
+        if slack_of(channels, &cand, total_budget) >= 0.0 {
+            let p = total_profit_of(channels, &cand)?;
+            if p.is_above(&best_profit) {
                 best_profit = p;
                 best_xs = cand;
             }
@@ -2586,7 +3178,7 @@ pub fn optimize_fixed_budget(
         let num_masks = 1usize << non_concave.len();
         let mut sub_los = los.clone();
         let mut sub_his = his.clone();
-        let mut top_subsets: Vec<(Vec<f64>, f64)> = Vec::new();
+        let mut top_subsets: Vec<(Vec<f64>, ExactSum)> = Vec::new();
 
         for mask in 0..num_masks {
             sub_los.copy_from_slice(&los);
@@ -2608,15 +3200,30 @@ pub fn optimize_fixed_budget(
                     sub_his[idx] = los[idx];
                 }
             }
-            if let Some(xs) = solve_concave_kkt(channels, &sub_los, &sub_his, total_budget)? {
-                let p = total_profit_of(channels, &xs);
+            if let Some(mut xs) = solve_concave_kkt(channels, &sub_los, &sub_his, total_budget)? {
+                // What this subset leaves of the budget can pay in one channel, also below its inflection point.
+                let left = slack_of(channels, &xs, total_budget);
+                let mut end = None;
+                for (i, ch) in channels.iter().enumerate() {
+                    let x = (xs[i] + left / ch.unit_cost).min(his[i]);
+                    let gain = ch.net_profit(x) - ch.net_profit(xs[i]);
+                    if left > 0.0 && gain > end.map_or(0.0, |(_, _, gain)| gain) {
+                        end = Some((i, x, gain));
+                    }
+                }
+                if let Some((i, x, _)) = end {
+                    consider(xs.clone(), false)?;
+                    xs[i] = x;
+                    enforce_budget_cap(channels, &mut xs, total_budget);
+                }
+                let p = total_profit_of(channels, &xs)?;
                 consider(xs.clone(), false)?;
                 if top_subsets.len() < 8 {
                     top_subsets.push((xs, p));
-                    top_subsets.sort_by(|a, b| b.1.total_cmp(&a.1));
-                } else if p > top_subsets[7].1 {
+                    top_subsets.sort_by(|a, b| higher_profit(&a.1, &b.1));
+                } else if p.is_above(&top_subsets[7].1) {
                     top_subsets[7] = (xs, p);
-                    top_subsets.sort_by(|a, b| b.1.total_cmp(&a.1));
+                    top_subsets.sort_by(|a, b| higher_profit(&a.1, &b.1));
                 }
             }
         }
@@ -2627,22 +3234,20 @@ pub fn optimize_fixed_budget(
     }
 
     // 3b. Lagrangian relaxation sweep in log-multiplier space u_lam = ln(1 + lambda) >= 0.
-    let lagrangian_at = |u_lam: f64| -> Result<(Vec<f64>, f64), Error> {
+    let lagrangian_at = |u_lam: f64| -> Result<(Vec<f64>, bool), Error> {
         let mut xs = Vec::with_capacity(n);
-        let mut cost = 0.0;
         for ch in channels {
-            let x = ch.maximize_lagrangian_on(u_lam, ch.lo(), ch.hi())?;
-            cost += ch.unit_cost * x;
-            xs.push(x);
+            xs.push(ch.maximize_lagrangian_on(u_lam, ch.lo(), ch.hi())?);
         }
-        Ok((xs, cost))
+        let fits = slack_of(channels, &xs, total_budget) >= 0.0;
+        Ok((xs, fits))
     };
 
     let mut u_lo = 0.0_f64;
     let mut u_hi = 1.0_f64;
-    let (mut xs_hi, mut cost_hi) = lagrangian_at(u_hi)?;
+    let (mut xs_hi, mut fits_hi) = lagrangian_at(u_hi)?;
     for _ in 0..30 {
-        if cost_hi <= total_budget {
+        if fits_hi {
             break;
         }
         u_lo = u_hi;
@@ -2652,9 +3257,9 @@ pub fn optimize_fixed_budget(
         }
         let (xs, c) = lagrangian_at(u_hi)?;
         xs_hi = xs;
-        cost_hi = c;
+        fits_hi = c;
     }
-    if cost_hi <= total_budget {
+    if fits_hi {
         let mut xs_lo = unconstrained.clone();
         for _ in 0..90 {
             let mid = u_lo + 0.5 * (u_hi - u_lo);
@@ -2662,7 +3267,7 @@ pub fn optimize_fixed_budget(
                 break;
             }
             let (xs, c) = lagrangian_at(mid)?;
-            if c <= total_budget {
+            if c {
                 u_hi = mid;
                 xs_hi = xs;
             } else {
@@ -2697,7 +3302,7 @@ pub fn optimize_fixed_budget(
         }
         // Try activating each channel that jumped OFF between u_lo and u_hi one at a time,
         // keeping the top starts to polish rather than polishing O(n) starts in full.
-        let mut top_jump_starts: Vec<(Vec<f64>, f64)> = Vec::new();
+        let mut top_jump_starts: Vec<(Vec<f64>, ExactSum)> = Vec::new();
         for j in 0..n {
             if xs_lo[j] > los[j] && xs_hi[j] <= los[j] {
                 let mut try_los = sub_los.clone();
@@ -2711,16 +3316,16 @@ pub fn optimize_fixed_budget(
                         try_his[j] = his[j];
                     }
                     if let Some(xs) = solve_concave_kkt(channels, &try_los, &try_his, total_budget)?
-                        && total_cost_of(channels, &xs) <= total_budget
+                        && slack_of(channels, &xs, total_budget) >= 0.0
                     {
-                        let p = total_profit_of(channels, &xs);
+                        let p = total_profit_of(channels, &xs)?;
                         consider(xs.clone(), false)?;
                         if top_jump_starts.len() < 4 {
                             top_jump_starts.push((xs, p));
-                            top_jump_starts.sort_by(|a, b| b.1.total_cmp(&a.1));
-                        } else if p > top_jump_starts[3].1 {
+                            top_jump_starts.sort_by(|a, b| higher_profit(&a.1, &b.1));
+                        } else if p.is_above(&top_jump_starts[3].1) {
                             top_jump_starts[3] = (xs, p);
-                            top_jump_starts.sort_by(|a, b| b.1.total_cmp(&a.1));
+                            top_jump_starts.sort_by(|a, b| higher_profit(&a.1, &b.1));
                         }
                     }
                 }
@@ -2732,21 +3337,22 @@ pub fn optimize_fixed_budget(
     }
 
     // 3c. Single-channel concentration starts (especially important when budget is tight).
-    let slack = total_budget - min_cost;
-    let mut top_single_starts: Vec<(Vec<f64>, f64)> = Vec::new();
+    let slack = slack_of(channels, &los, total_budget);
+    let mut top_single_starts: Vec<(Vec<f64>, ExactSum)> = Vec::new();
     for i in 0..n {
         let mut cand = los.clone();
         let hi_i = (los[i] + slack / channels[i].unit_cost).min(his[i]);
         cand[i] = channels[i].maximize_lagrangian_on(0.0, los[i], hi_i)?;
-        if total_cost_of(channels, &cand) <= total_budget {
-            let p = total_profit_of(channels, &cand);
+        enforce_budget_cap(channels, &mut cand, total_budget);
+        if slack_of(channels, &cand, total_budget) >= 0.0 {
+            let p = total_profit_of(channels, &cand)?;
             consider(cand.clone(), false)?;
             if top_single_starts.len() < 3 {
                 top_single_starts.push((cand, p));
-                top_single_starts.sort_by(|a, b| b.1.total_cmp(&a.1));
-            } else if p > top_single_starts[2].1 {
+                top_single_starts.sort_by(|a, b| higher_profit(&a.1, &b.1));
+            } else if p.is_above(&top_single_starts[2].1) {
                 top_single_starts[2] = (cand, p);
-                top_single_starts.sort_by(|a, b| b.1.total_cmp(&a.1));
+                top_single_starts.sort_by(|a, b| higher_profit(&a.1, &b.1));
             }
         }
     }
@@ -2772,7 +3378,8 @@ pub fn optimize_fixed_budget(
         for &idx in &non_concave {
             active_his[idx] = los[idx];
         }
-        let mut used = min_cost;
+        let mut left = remaining(channels, &los, total_budget)
+            .ok_or_else(|| Error::out_of_range("minimum cost exceeds finite binary64 range"))?;
         for &(idx, score) in &scores {
             if score <= 0.0 {
                 continue;
@@ -2781,11 +3388,17 @@ pub fn optimize_fixed_budget(
                 && los[idx] < x_inf
             {
                 let on_lo = x_inf.min(his[idx]);
-                let add_min = channels[idx].unit_cost * (on_lo - los[idx]);
-                if used + add_min <= total_budget {
+                let cost = channels[idx].unit_cost * on_lo;
+                if !cost.is_finite() {
+                    continue;
+                }
+                let mut trial = left.clone();
+                trial.add(channels[idx].unit_cost * los[idx]);
+                trial.add(-cost);
+                if trial.is_positive() || trial.is_exact_zero() {
                     active_los[idx] = on_lo;
                     active_his[idx] = his[idx];
-                    used += add_min;
+                    left = trial;
                     if let Some(xs) =
                         solve_concave_kkt(channels, &active_los, &active_his, total_budget)?
                     {
@@ -2810,5 +3423,5 @@ pub fn optimize_fixed_budget(
     // Final polish of the overall winner.
     polish_candidate(channels, &mut best_xs, total_budget)?;
     enforce_budget_cap(channels, &mut best_xs, total_budget);
-    build_result(channels, best_xs)
+    report(best_xs)
 }

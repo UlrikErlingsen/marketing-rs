@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "method": "aci",
+  "source": "Gibbs & Candes (2021), NeurIPS 34, eq. (2) p. 3 and Prop. 4.1 p. 6",
+  "cases": [
+    {
+      "name": "worked_two_step_miss_then_cover",
+      "initial_alpha": 0.1,
+      "target_alpha": 0.1,
+      "gamma": 0.05,
+      "missed_history": [
+        true,
+        false
+      ],
+      "expected": {
+        "levels": [
+          0.1,
+          0.055,
+          0.060000000000000005
+        ],
+        "final_alpha": 0.060000000000000005,
+        "realized_miscoverage": 0.5,
+        "long_run_bound": 9.5
+      }
+    },
+    {
+      "name": "consecutive_misses_excursion_below_zero",
+      "initial_alpha": 0.1,
+      "target_alpha": 0.1,
+      "gamma": 0.1,
+      "missed_history": [
+        true,
+        true,
+        false
+      ],
+      "expected": {
+        "levels": [
+          0.1,
+          0.010000000000000002,
+          -0.08,
+          -0.07
+        ],
+        "final_alpha": -0.07,
+        "realized_miscoverage": 0.6666666666666666,
+        "long_run_bound": 3.333333333333333
+      }
+    },
+    {
+      "name": "consecutive_hits_excursion_above_one_inconsistent_cover",
+      "initial_alpha": 0.85,
+      "target_alpha": 0.25,
+      "gamma": 0.8,
+      "missed_history": [
+        false,
+        false,
+        true
+      ],
+      "expected": {
+        "levels": [
+          0.85,
+          1.05,
+          1.25,
+          0.6499999999999999
+        ],
+        "final_alpha": 0.6499999999999999,
+        "realized_miscoverage": 0.3333333333333333,
+        "long_run_bound": null
+      }
+    },
+    {
+      "name": "consistent_excursion_above_one_returns_to_interior",
+      "initial_alpha": 0.85,
+      "target_alpha": 0.25,
+      "gamma": 0.8,
+      "missed_history": [
+        false,
+        true,
+        false
+      ],
+      "expected": {
+        "levels": [
+          0.85,
+          1.05,
+          0.44999999999999996,
+          0.6499999999999999
+        ],
+        "final_alpha": 0.6499999999999999,
+        "realized_miscoverage": 0.3333333333333333,
+        "long_run_bound": 0.6875
+      }
+    },
+    {
+      "name": "long_oscillating_shift_recovery_20_steps",
+      "initial_alpha": 0.125,
+      "target_alpha": 0.125,
+      "gamma": 0.0625,
+      "missed_history": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "expected": {
+        "levels": [
+          0.125,
+          0.1328125,
+          0.140625,
+          0.0859375,
+          0.09375,
+          0.1015625,
+          0.109375,
+          0.1171875,
+          0.0625,
+          0.0703125,
+          0.078125,
+          0.0859375,
+          0.09375,
+          0.1015625,
+          0.046875,
+          0.0546875,
+          0.0625,
+          0.0703125,
+          0.078125,
+          0.0859375,
+          0.03125
+        ],
+        "final_alpha": 0.03125,
+        "realized_miscoverage": 0.2,
+        "long_run_bound": 0.75
+      }
+    },
+    {
+      "name": "warm_start_outside_unit_interval",
+      "initial_alpha": -0.02,
+      "target_alpha": 0.1,
+      "gamma": 0.05,
+      "missed_history": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "expected": {
+        "levels": [
+          -0.02,
+          -0.015,
+          -0.009999999999999998,
+          -0.004999999999999998,
+          -0.05
+        ],
+        "final_alpha": -0.05,
+        "realized_miscoverage": 0.25,
+        "long_run_bound": null
+      }
+    }
+  ],
+  "payload_sha256": "f71546848dc171dd6b02d229442e727b3bea6f05c1e20ce3b3527e3e9672fe4c"
+}

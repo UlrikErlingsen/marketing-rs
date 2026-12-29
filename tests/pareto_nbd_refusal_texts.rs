@@ -20,15 +20,15 @@ const SHAPE_R: &str = "Pareto/NBD purchase-rate shape r is below 1e-8, the small
 const SHAPE_S: &str = "Pareto/NBD dropout-rate shape s is below 1e-8, the smallest value for which this crate \
      evaluates the model. Check that s is the intended value.";
 const TOTAL: &str = "Pareto/NBD shape r plus the customer's repeat purchase count x plus shape s is above 10,000, \
-     the largest total for which this crate evaluates the model. Check that x counts one customer's repeat \
+     the largest total that this crate's forecasts accept. Check that x counts one customer's repeat \
      purchases and that r and s are the intended values.";
 
 const FIT_FITTED_TOTAL: &str = "Pareto/NBD fitted shapes r and s plus this customer's repeat purchase count x \
-     exceed 10,000, the largest total for which this crate evaluates the model. Check that x counts one customer's \
+     exceed 10,000, the largest total that this crate's forecasts accept. Check that x counts one customer's \
      repeat purchases.";
 const FIT_NO_POINT: &str = "Pareto/NBD fit cannot evaluate the model on these data: a customer with a positive \
      weight has 10,000 or more repeat purchases, so shape r plus that count plus shape s is above 10,000, the \
-     largest total for which this crate evaluates the model, at every point the search can try. Check that x \
+     largest total that this crate's forecasts accept, at every point the search can try. Check that x \
      counts one customer's repeat purchases.";
 
 fn p() -> Parameters {

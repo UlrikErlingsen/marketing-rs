@@ -832,7 +832,8 @@ fn end_to_end_sbg_prep_feeds_fit_and_mean_polarization() {
     let mut subs = Vec::with_capacity(200);
     for (p_idx, &count) in churn_counts.iter().enumerate() {
         for j in 0..count {
-            let end_day = start_day + (p_idx as i64) * 30 + ((j % 29) as i64);
+            // The first day without service: days 1 to 30 of the period, the last of which is its renewal day.
+            let end_day = start_day + (p_idx as i64) * 30 + 1 + ((j % 30) as i64);
             subs.push(Subscription::new(start_day, Some(end_day)).unwrap());
         }
     }
@@ -1695,8 +1696,9 @@ fn sbg_cohort_counts_periods_by_the_rounded_quotient() {
     )
     .unwrap();
     assert_eq!(survived.survivors.len(), 25);
+    // Both are gone on the twelfth renewal day, one of them on paper only.
     assert_eq!(survived.survivors[11], 3);
-    assert_eq!(survived.survivors[12], 2);
+    assert_eq!(survived.survivors[12], 1);
     assert_eq!(survived.survivors[13], 1);
 }
 
@@ -1866,5 +1868,244 @@ fn timing_pooled_spread_at_extreme_scales() {
         assert_eq!(d.pooled_gap_mean, Some(1.5 / period));
         assert_eq!(d.pooled_gap_std, Some(sd / period));
         assert_eq!(d.pooled_gap_cv, Some(sd / 1.5));
+    }
+}
+
+/// Moran (1951): random timing excludes a pattern unless it gives the statistic of the waits rarely. The keys find the
+/// side of the cutoffs with exact fractions and the share of random divisions as far out with draws of their own.
+#[test]
+fn timing_pattern_needs_the_estimate_and_the_test() {
+    use marketing::clv_prep::TimingModelGuidance as Guidance;
+    let keys: Value =
+        serde_json::from_str(include_str!("fixtures/clv_prep_random_timing_keys.json")).unwrap();
+    // The estimate within the cutoffs, the estimate alone, a named pattern, and shares near the limit.
+    let mut counts = [0; 4];
+    for sample in keys["samples"].as_array().unwrap() {
+        let days: Vec<Vec<i64>> = serde_json::from_value(sample["days"].clone()).unwrap();
+        let txns: Vec<_> = (0..)
+            .zip(&days)
+            .flat_map(|(id, days)| days.iter().map(move |&day| Transaction::new(id, day, 1.0)))
+            .collect();
+        let config = CbsConfig::new(1_000_000, TimeUnit::Weeks)
+            .unwrap()
+            .with_aggregation_window_days(sample["window"].as_i64().unwrap());
+        let d = assess_cbs_regularity(&txns, &config).unwrap();
+        // The estimate itself is what it was, whether a pattern is named or not.
+        let cv = 1.0 / d.implied_erlang_k.unwrap().sqrt();
+        let (side, pattern) = match sample["estimate"].as_str().unwrap() {
+            "regular" => (cv < 0.85, Guidance::RegularTiming),
+            "clumped" => (cv > 1.25, Guidance::ClumpedTiming),
+            _ => ((0.85..=1.25).contains(&cv), Guidance::PoissonCompatible),
+        };
+        assert!(side, "{cv}");
+        // The function names a pattern at 174 of 9,999 draws. Four standard errors below that is a share of 1.2%.
+        let kind = match sample["share"].as_f64() {
+            None => 0,
+            Some(share) if share > 0.025 => 1,
+            Some(share) if share < 0.012 => 2,
+            Some(_) => 3,
+        };
+        match kind {
+            0 | 1 => assert_eq!(d.guidance, Guidance::PoissonCompatible, "{sample}"),
+            2 => assert_eq!(d.guidance, pattern, "{sample}"),
+            _ => assert!(
+                [pattern, Guidance::PoissonCompatible].contains(&d.guidance),
+                "{sample}"
+            ),
+        }
+        counts[kind] += 1;
+    }
+    assert!(counts[..3].iter().all(|&c| c >= 50), "{counts:?}");
+    assert!(counts[3] <= 15, "{counts:?}");
+}
+
+/// Purchases at random moments get each pattern in at most 2.5% of samples, whatever the number of customers, the mean
+/// gap and the aggregation window are. The estimate alone passes a cutoff far more often.
+#[test]
+fn random_timing_gets_each_pattern_in_at_most_one_of_forty_samples() {
+    use marketing::clv_prep::TimingModelGuidance as Guidance;
+    let mut state = 2026_u64;
+    let mut uniform = || {
+        state = state.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = state;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        (((z ^ (z >> 31)) >> 11) as f64 + 0.5) / (1_u64 << 53) as f64
+    };
+    for (customers, repeats, mean_gap, window) in [
+        (10, 2, 100.0, 1),
+        (20, 2, 30.0, 1),
+        (10, 2, 7.0, 1),
+        (30, 4, 7.0, 1),
+        (20, 4, 2.0, 1),
+        (20, 4, 30.0, 7),
+        (10, 3, 30.0, 0),
+    ] {
+        let samples = 1000;
+        let (mut regular, mut clumped, mut outside) = (0, 0, 0);
+        for _ in 0..samples {
+            let mut txns = Vec::new();
+            for id in 0..customers {
+                let mut at = uniform() * 28.0;
+                // Rates differ between customers, by a factor of up to four.
+                let gap = mean_gap * 4_f64.powf(uniform() - 0.5);
+                let mut windows = Vec::new();
+                while windows.len() <= repeats {
+                    let day = at.floor() as i64;
+                    txns.push(Transaction::new(id, day, 1.0));
+                    if windows.last() != Some(&(day / window.max(1))) {
+                        windows.push(day / window.max(1));
+                    }
+                    at -= uniform().ln() * gap;
+                }
+            }
+            let config = CbsConfig::new(1_000_000, TimeUnit::Days)
+                .unwrap()
+                .with_aggregation_window_days(window);
+            let d = assess_cbs_regularity(&txns, &config).unwrap();
+            let cv = 1.0 / d.implied_erlang_k.map_or(f64::INFINITY, f64::sqrt);
+            outside += usize::from(!(0.85..=1.25).contains(&cv));
+            regular += usize::from(d.guidance == Guidance::RegularTiming);
+            clumped += usize::from(d.guidance == Guidance::ClumpedTiming);
+        }
+        // Three standard errors of 2.5% in 1000 samples are 1.5 points.
+        assert!(
+            regular <= 40 && clumped <= 40,
+            "{customers} {repeats} {mean_gap} {window}: {regular} {clumped}"
+        );
+        assert!(outside > 71, "{outside}");
+    }
+}
+
+/// Gaps that are equal for every customer are regular on few customers too. A purchase on every day of the calendar
+/// is what a very frequent buyer at random moments leaves as well.
+#[test]
+fn equal_gaps_are_regular_and_daily_purchases_are_no_evidence() {
+    use marketing::clv_prep::TimingModelGuidance as Guidance;
+    let with = |multi: u64, days: &[i64]| {
+        let mut txns = ten_customers_buying_on(&[0, 9]);
+        txns.extend((11..=20).flat_map(|id| [0, 9].map(|day| Transaction::new(id, day, 1.0))));
+        for id in 1..=multi {
+            txns.retain(|t| t.customer_id != id);
+            txns.extend(days.iter().map(|&day| Transaction::new(id, day, 1.0)));
+        }
+        let config = CbsConfig::new(1000, TimeUnit::Days).unwrap();
+        assess_cbs_regularity(&txns, &config).unwrap().guidance
+    };
+    assert_eq!(with(5, &[0, 30, 60, 90]), Guidance::RegularTiming);
+    assert_eq!(with(10, &[0, 7, 14]), Guidance::RegularTiming);
+    assert_eq!(with(5, &[0, 30, 60]), Guidance::RegularTiming);
+    assert_eq!(with(10, &[0, 1, 2, 3, 4]), Guidance::PoissonCompatible);
+}
+
+/// Every period with one or two decimals up to 60 days, against whole hundredths. The days are those on which a renewal
+/// falls exactly, and the days before and after.
+#[test]
+fn sbg_cohort_counts_typed_periods_as_on_paper() {
+    let mut on_the_day = 0;
+    for hundredths in 1..=6000_i64 {
+        let period: f64 = format!("{}.{:02}", hundredths / 100, hundredths % 100)
+            .parse()
+            .unwrap();
+        // The first day that is a whole number of periods.
+        let mut step = 1;
+        while step * 100 % hundredths != 0 {
+            step += 1;
+        }
+        for exact in (1..=12).chain([30, 100]).map(|j| j * step) {
+            for days in [exact - 1, exact, exact + 1] {
+                if days < 1 || days * 100 / hundredths > 400 {
+                    continue;
+                }
+                let open = Subscription::new(0, None).unwrap();
+                let ended = Subscription::new(0, Some(days)).unwrap();
+                let one = prepare_sbg_cohort(&[open], days, period).unwrap();
+                let completed = one.survivors.len() as i64 - 1;
+                assert_eq!(completed, days * 100 / hundredths, "{days} of {period}");
+
+                let end = days + hundredths / 100 + 1;
+                let two = prepare_sbg_cohort(&[open, ended], end, period).unwrap();
+                let renewals = two.survivors.iter().filter(|&&n| n == 2).count() as i64 - 1;
+                assert_eq!(
+                    renewals,
+                    (days * 100 - 1) / hundredths,
+                    "{days} of {period}"
+                );
+                on_the_day += usize::from(days * 100 % hundredths == 0);
+            }
+        }
+    }
+    assert!(on_the_day > 20_000, "{on_the_day}");
+    // A period that was calculated.
+    let both = [
+        Subscription::new(0, None).unwrap(),
+        Subscription::new(0, Some(30)).unwrap(),
+    ];
+    let thirteen = prepare_sbg_cohort(&both, 30, 30.0 / 13.0).unwrap();
+    assert_eq!(thirteen.survivors.len(), 14);
+    assert_eq!(thirteen.survivors[12..], [2, 1]);
+}
+
+/// Contracts of whole periods: whoever buys `c` periods renews `c - 1` times. The first day without service gives that
+/// for every period, and the last day with service gives the same table when a period is longer than a day.
+#[test]
+fn sbg_cohort_counts_renewals() {
+    let bought = [1_i64, 1, 1, 2, 2, 4, 7];
+    for period in [1_i64, 7, 28, 30, 365] {
+        for start in [-400, 0, 19_000] {
+            let table = |last_day: i64| {
+                let mut rows: Vec<Subscription> = (bought.iter())
+                    .map(|c| Subscription::new(start, Some(start + c * period - last_day)).unwrap())
+                    .collect();
+                rows.push(Subscription::new(start, None).unwrap());
+                let end = start + 5 * period;
+                let one = prepare_sbg_cohort(&rows, end, period as f64).unwrap();
+                let many = CohortGrouping::FixedDays(1);
+                let many = prepare_sbg_cohort_matrix(&rows, end, period as f64, many).unwrap();
+                assert_eq!(many.cohorts[0].survivors, one.survivors);
+                one.survivors
+            };
+            let renewed = |k: i64| 1 + bought.iter().filter(|&&c| c > k).count() as u64;
+            let expected: Vec<u64> = (0..=5).map(renewed).collect();
+            assert_eq!(table(0), expected, "period {period}");
+            if period > 1 {
+                assert_eq!(table(1), expected, "period {period}, last day with service");
+            }
+        }
+    }
+}
+
+/// With a window of 0 the first row of a customer's first day is the acquisition. The scores by recency, frequency and
+/// money use no first purchase, so there the order of the rows has no part.
+#[test]
+fn rows_of_one_day_count_in_their_order_only_with_a_window_of_zero() {
+    let rows = [(0, 10.1), (0, 20.2), (0, -0.3), (10, 30.3), (10, 0.7)]
+        .map(|(day, amount)| Transaction::new(1, day, amount));
+    let exchanged = [1, 0, 4, 2, 3].map(|i| rows[i]);
+    for window in [0, 1, 7] {
+        let cbs = |rows: &[Transaction]| {
+            let config = CbsConfig::new(20, TimeUnit::Days)
+                .unwrap()
+                .with_aggregation_window_days(window)
+                .with_negative_amount_policy(NegativeAmountPolicy::NetWithinBucket);
+            prepare_cbs(rows, &config).unwrap().customers[0].initial_spend
+        };
+        let spend = [cbs(&rows), cbs(&exchanged)];
+        if window == 0 {
+            assert_eq!(spend, [10.1, 20.2]);
+        } else {
+            assert_eq!(spend, [30.0, 30.0], "window {window}");
+        }
+        for money in [RfmMonetaryAggregation::Sum, RfmMonetaryAggregation::Mean] {
+            let config = RfmConfig::new(20)
+                .with_aggregation_window_days(window)
+                .with_negative_amount_policy(NegativeAmountPolicy::NetWithinBucket)
+                .with_monetary_aggregation(money);
+            assert_eq!(
+                prepare_rfm_inputs(&rows, &config).unwrap(),
+                prepare_rfm_inputs(&exchanged, &config).unwrap(),
+                "window {window}"
+            );
+        }
     }
 }

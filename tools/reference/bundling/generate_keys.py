@@ -27,7 +27,7 @@ Uses Python's exact `fractions.Fraction` and a brute-force enumeration of candid
 price tuples formed from the reservation values and indifference conditions (written
 independently of the Rust searches) to give reference answers for small markets:
 Adams & Yellen (1976) Pure Components, Pure Bundling, and Mixed Bundling profits,
-welfare, exclusion/inclusion inefficiencies, and this crate's reference-price utility
+welfare, the weights of two groups of buyers served wastefully, and this crate's reference-price utility
 and bundle perceived savings decomposition (background references, none opened:
 Thaler 1985, 2008; Tversky & Kahneman 1991; Yadav & Monroe 1993).
 
@@ -349,15 +349,17 @@ def strip_exact(d: dict) -> dict:
 def main() -> None:
     bundling_scenarios = [
         {
-            "name": "negative_correlation_classic_4_types",
-            "costs": {"c1": 2.0, "c2": 2.0, "cb": None},
+            # With unequal group weights, the outside groups value just one
+            # good above cost. The middle two can take the bundle.
+            "name": "opposing_preferences_with_unequal_weights",
+            "costs": {"c1": 3.125, "c2": 2.875, "cb": None},
             "profiles": [
-                {"v1": 9.0, "v2": 1.0, "weight": 1.0},
-                {"v1": 6.0, "v2": 6.0, "weight": 1.0},
-                {"v1": 5.0, "v2": 5.0, "weight": 1.0},
-                {"v1": 1.0, "v2": 9.0, "weight": 1.0},
+                {"v1": 16.875, "v2": 1.625, "weight": 1.25},
+                {"v1": 11.375, "v2": 9.125, "weight": 1.125},
+                {"v1": 7.625, "v2": 11.125, "weight": 0.875},
+                {"v1": 1.375, "v2": 16.125, "weight": 1.375},
             ],
-            "eval_menu": {"p1": 9.0, "p2": 9.0, "p_bundle": 10.0},
+            "eval_menu": {"p1": 16.875, "p2": 16.125, "p_bundle": 18.75},
         },
         {
             "name": "zero_cost_pure_bundling_dominates_components",
@@ -507,9 +509,12 @@ def main() -> None:
     # Bundle perceived savings decomposition, this crate's formula
     savings_cases = []
     for name, comp_refs, comp_prices, b_price, b_res, aw, gw, lw in [
-        ("two_item_discount_plus_bundle", [60.0, 40.0], [50.0, 35.0], 70.0, 110.0, 1.0, 0.6, 1.5),
-        ("three_item_mixed_gain_loss", [50.0, 30.0, 20.0], [55.0, 25.0, 20.0], 85.0, 120.0, 1.0, 0.5, 1.25),
-        ("bundle_surcharge_loss", [40.0, 40.0], [35.0, 35.0], 75.0, 90.0, 1.0, 0.7, 1.4),
+        # Separate two item discounts from the further discount for buying both.
+        ("two_item_discount_plus_bundle", [73.875, 48.625], [63.125, 39.25], 89.375, 131.625, 0.875, 0.625, 1.375),
+        # A loss, a gain and a neutral price test the asymmetric weights.
+        ("three_item_mixed_gain_loss", [58.375, 32.625, 17.875], [65.125, 24.375, 17.875], 92.625, 129.375, 1.125, 0.375, 1.25),
+        # The surcharge absorbs only part of the savings on the individual items.
+        ("bundle_surcharge_loss", [43.125, 37.875], [38.625, 34.375], 78.125, 102.375, 0.875, 0.5625, 1.375),
     ]:
         refs = [fr(x) for x in comp_refs]
         prices = [fr(x) for x in comp_prices]

@@ -1,82 +1,129 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Ulrik Øhrn Erlingsen
 
-// The covariance of an sBG fit is the inverse of the Hessian of the negative
-// total log likelihood in (ln alpha, ln beta). This test forms that Hessian
-// again with a different step and Richardson extrapolation, inverts it in
-// closed form, and compares. The finite differences of the fit use step 1e-3,
-// so their truncation error is of order 1e-6 relative; the test allows 1e-4.
+// The covariance of an sBG fit is the inverse of the Hessian of the negative total log likelihood in
+// (ln alpha, ln beta). The fit is compared with the recorded key of tests/fixtures/sbg_exact_covariance and, at the
+// parameters it returns, with the inverse in exact fractions.
+use marketing::FitStatus;
 use marketing::sbg::{self, Parameters};
+use num_bigint::BigInt;
+use num_rational::BigRational;
+use num_traits::{ToPrimitive, Zero};
 
-fn negative_total(s: &[u64], z: [f64; 2]) -> f64 {
-    -sbg::log_likelihood(
-        Parameters {
-            alpha: z[0].exp(),
-            beta: z[1].exp(),
-        },
-        s,
-    )
-    .unwrap()
+/// The covariance `[var(ln alpha), cov, var(ln beta)]` at the shapes `p`, in exact fractions of their binary64
+/// values. The second derivatives are those of `-ln P` for each renewal, written out over the common denominator.
+fn exact_covariance(p: Parameters, s: &[u64]) -> [BigRational; 3] {
+    let number = |v: u64| BigRational::from(BigInt::from(v));
+    let [a, b] = [p.alpha, p.beta].map(|v| BigRational::from_float(v).unwrap());
+    let [mut uu, mut uv, mut vv] = [(); 3].map(|()| BigRational::zero());
+    for (j, c) in s.windows(2).enumerate() {
+        let (at_risk, stayed, left) = (number(c[0]), number(c[1]), number(c[0] - c[1]));
+        let j = number(j as u64);
+        let bj = &b + &j;
+        let d = &a + &bj;
+        let dd = &d * &d;
+        uu += &at_risk * &a * &bj / &dd;
+        uv -= &at_risk * &a * &b / &dd;
+        vv += &left * &b * (&a + &j) / &dd;
+        vv -= &stayed * &a * &b * (&j * (&a + &j) - &b * &b) / (&dd * &bj * &bj);
+    }
+    let det = &uu * &vv - &uv * &uv;
+    assert!(uu > BigRational::zero() && det > BigRational::zero());
+    [vv / &det, -uv / &det, uu / &det]
 }
 
-fn hessian(s: &[u64], center: [f64; 2], h: f64) -> [[f64; 2]; 2] {
-    let f = |dz: [f64; 2]| negative_total(s, [center[0] + dz[0], center[1] + dz[1]]);
-    let base = f([0., 0.]);
-    let d00 = (f([h, 0.]) - 2. * base + f([-h, 0.])) / (h * h);
-    let d11 = (f([0., h]) - 2. * base + f([0., -h])) / (h * h);
-    let d01 = (f([h, h]) - f([h, -h]) - f([-h, h]) + f([-h, -h])) / (4. * h * h);
-    [[d00, d01], [d01, d11]]
+/// The covariance of a fit has equal off-diagonal bits, is positive definite, and agrees with the exact one at the
+/// returned parameters to 1 part in 10 billion.
+fn check_at_the_returned_point(fit: &sbg::Fit, s: &[u64]) -> [f64; 3] {
+    let c = fit.log_covariance().unwrap();
+    assert_eq!(c[0][1].to_bits(), c[1][0].to_bits(), "{s:?}");
+    let got = [c[0][0], c[0][1], c[1][1]];
+    let [x, y, z] = got.map(|v| BigRational::from_float(v).unwrap());
+    assert!(x > BigRational::zero() && &x * &z > &y * &y, "{s:?}");
+    for (got, want) in got.iter().zip(exact_covariance(fit.parameters(), s)) {
+        let want = want.to_f64().unwrap();
+        assert!((got / want - 1.).abs() <= 1e-10, "{s:?}: {got} vs {want}");
+    }
+    got
 }
 
+fn numbers(v: &serde_json::Value) -> Vec<f64> {
+    let read = |x: &serde_json::Value| x.as_str().unwrap().parse().unwrap();
+    v.as_array().unwrap().iter().map(read).collect()
+}
+
+/// The recorded cohorts, from ordinary ones to cohorts whose customers hardly differ. Three counts give the exact
+/// maximum, and the covariance of the key. A longer cohort ends where the search stops, near the maximum.
 #[test]
-fn the_covariance_inverts_the_observed_information() {
-    // The first cohort is the seeded cohort of tests/fixtures/sbg_covariance (tools/reference/sbg_covariance/generate.py).
-    // The other two are `covariance_eleven` and `covariance_six` of tools/reference/sbg_edge_cohorts/generate.py,
-    // seeded simulations made for this test.
+fn the_covariance_matches_the_recorded_key() {
     let key: serde_json::Value =
-        serde_json::from_str(include_str!("fixtures/sbg_covariance/key.json")).unwrap();
-    let cohort: Vec<u64> = serde_json::from_value(key["survivors"].clone()).unwrap();
-    for s in [
-        cohort.as_slice(),
-        &[2000, 1496, 1185, 985, 835, 732, 642, 581, 518, 472, 430],
-        &[500, 350, 269, 229, 202, 181],
-    ] {
-        let fit = sbg::fit(s).unwrap();
-        assert!(fit.converged(), "{s:?}");
-        let c = fit
-            .log_covariance()
-            .expect("a converged fit carries a covariance");
-        // The inverse comes column by column from two triangular solves, so the
-        // two off-diagonal entries agree to rounding but need not have equal bits.
-        assert!((c[0][1] - c[1][0]).abs() <= 1e-12 * (c[0][0] * c[1][1]).sqrt());
-        assert!(c[0][0] > 0. && c[1][1] > 0. && c[0][0] * c[1][1] > c[0][1] * c[0][1]);
-        let center = [fit.parameters().alpha.ln(), fit.parameters().beta.ln()];
-        // Richardson extrapolation of the central differences at h and h / 2.
-        let (a, b) = (hessian(s, center, 2e-3), hessian(s, center, 1e-3));
-        let m: [[f64; 2]; 2] =
-            std::array::from_fn(|i| std::array::from_fn(|j| (4. * b[i][j] - a[i][j]) / 3.));
-        let det = m[0][0] * m[1][1] - m[0][1] * m[1][0];
-        let inverse = [
-            [m[1][1] / det, -m[0][1] / det],
-            [-m[1][0] / det, m[0][0] / det],
-        ];
-        for i in 0..2 {
-            for j in 0..2 {
-                let scale = (inverse[i][i] * inverse[j][j]).sqrt();
-                assert!(
-                    (c[i][j] - inverse[i][j]).abs() <= 1e-4 * scale,
-                    "{s:?} [{i}][{j}]: {} vs {}",
-                    c[i][j],
-                    inverse[i][j]
-                );
-            }
+        serde_json::from_str(include_str!("fixtures/sbg_exact_covariance/key.json")).unwrap();
+    let cases = key["cases"].as_array().unwrap();
+    assert_eq!(cases.len(), 25);
+    for case in cases {
+        let s: Vec<u64> = serde_json::from_value(case["survivors"].clone()).unwrap();
+        let fit = sbg::fit(&s).unwrap();
+        assert_eq!(fit.status(), FitStatus::InteriorMaximum, "{s:?}");
+        let got = check_at_the_returned_point(&fit, &s);
+        let bar = if s.len() == 3 { 1e-10 } else { 1e-3 };
+        for (got, want) in got.iter().zip(numbers(&case["covariance"])) {
+            assert!((got / want - 1.).abs() <= bar, "{s:?}: {got} vs {want}");
         }
     }
 }
 
+/// Generated cohorts of 10 to a million customers and 2 to 8 renewals, whose customers differ a lot or hardly at
+/// all. A covariance comes exactly with an interior maximum. Every count times `k` divides it by `k`: to the bit
+/// for a power of two, and to rounding for three counts, where the maximum is exact.
+#[test]
+fn generated_cohorts_keep_the_rules_of_a_covariance() {
+    let mut state = 20261226u64;
+    let mut draw = || {
+        state = state
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
+        (state >> 11) as f64 / (1u64 << 53) as f64
+    };
+    let (mut interior, mut large) = (0, 0);
+    for case in 0..240 {
+        let customers = 10f64.powf(1. + 5. * draw());
+        let total = 10f64.powf(5. * draw());
+        let churn = 0.05 + 0.6 * draw();
+        let beta = total * (1. - churn);
+        let mut s = vec![customers as u64];
+        let mut expected = customers;
+        for j in 0..2 + case % 7 {
+            expected *= (beta + j as f64) / (total + j as f64);
+            s.push((expected.round() as u64).min(s[j]));
+        }
+        let fit = sbg::fit(&s).unwrap();
+        let converged = fit.status() == FitStatus::InteriorMaximum;
+        assert!(fit.log_covariance().is_some() == converged, "{s:?}");
+        if !converged {
+            continue;
+        }
+        interior += 1;
+        let got = check_at_the_returned_point(&fit, &s);
+        large += usize::from(got[0] > 100.);
+        for k in [2u64, 1024, 3] {
+            if k == 3 && s.len() > 3 {
+                continue;
+            }
+            let copies: Vec<u64> = s.iter().map(|v| k * v).collect();
+            let c = sbg::fit(&copies).unwrap().log_covariance().unwrap();
+            for (many, one) in [c[0][0], c[0][1], c[1][1]].into_iter().zip(got) {
+                let bar = if k == 3 { 1e-10 } else { 0. };
+                assert!((many * k as f64 / one - 1.).abs() <= bar, "{s:?} times {k}");
+            }
+        }
+    }
+    println!("{interior} interior maxima, {large} with a variance above 100");
+    assert!(interior >= 80 && large >= 10, "{interior} {large}");
+}
+
 // The fit of the seeded cohort against an independent fit: Decimal Newton steps at 95 and 120 digits in the
 // generator, checked by an mpmath log-gamma fit at 60 digits (tools/reference/sbg_covariance/validate.py). The
-// covariance allowance covers the crate's central differences with step 1e-3.
+// allowances cover the distance between the point where the search stops and the exact maximum.
 #[test]
 fn seeded_cohort_matches_the_independent_decimal_fit() {
     let key: serde_json::Value =
@@ -110,8 +157,7 @@ fn a_fit_without_convergence_carries_no_covariance() {
     let fit = sbg::fit(&[100, 100, 100]).unwrap();
     assert!(!fit.converged());
     assert!(fit.log_covariance().is_none());
-    // beta reaches its bound e^12 here, and the Hessian at that point is positive
-    // definite by the pivot test, so only the convergence check withholds it.
+    // beta reaches its bound e^12 here, and only the status withholds the covariance.
     // `rising_seven` of tools/reference/sbg_edge_cohorts/generate.py: churn rises in period 4, which the sBG
     // model cannot fit.
     let fit = sbg::fit(&[72000, 64847, 58434, 52648, 36811, 25735, 17989]).unwrap();
@@ -120,16 +166,14 @@ fn a_fit_without_convergence_carries_no_covariance() {
     assert!(fit.log_covariance().is_none());
 }
 
-/// Every file of `tests/fixtures/sbg_covariance` matches its manifest, and the manifest matches its pinned hash.
-fn sealed_cohort() {
+/// Every file of `folder` matches its manifest, and the manifest matches its pinned hash.
+fn sealed(folder: &str, seal: &str) {
     use sha2::{Digest, Sha256};
-    let root =
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/sbg_covariance");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures")
+        .join(folder);
     let bytes = std::fs::read(root.join("manifest.json")).unwrap();
-    assert_eq!(
-        format!("{:x}", Sha256::digest(&bytes)),
-        "20bc8187af9fa93c06aa3c2ddae0b5cffdbf6e1b2b1646db013bb51d9a9c8819"
-    );
+    assert_eq!(format!("{:x}", Sha256::digest(&bytes)), seal);
     let manifest: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
     let files = manifest["files"].as_object().unwrap();
     assert_eq!(files.len(), 4);
@@ -145,5 +189,15 @@ fn sealed_cohort() {
 }
 #[test]
 fn sbg_covariance_bundle_is_sealed() {
-    sealed_cohort();
+    sealed(
+        "sbg_covariance",
+        "20bc8187af9fa93c06aa3c2ddae0b5cffdbf6e1b2b1646db013bb51d9a9c8819",
+    );
+}
+#[test]
+fn sbg_exact_covariance_bundle_is_sealed() {
+    sealed(
+        "sbg_exact_covariance",
+        "00ddbeb3127912a259aa72d2c6ee9909990527dbef07d418a24df08f9bb0c9ae",
+    );
 }

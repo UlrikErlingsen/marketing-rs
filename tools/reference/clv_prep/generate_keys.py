@@ -482,6 +482,19 @@ def completed_periods_dual(duration_days: int, period_days_str: str) -> int:
     return q_f
 
 
+def renewals_dual(start_day: int, end_day: int, period_days_str: str) -> int:
+    # Service is bought for one period at a time, and `end_day` is the first day without it. Count the renewal
+    # days, one after the other, on which the member still had service afterwards.
+    counts = []
+    for period in (frac(period_days_str), dec(period_days_str)):
+        renewals = 0
+        while start_day + (renewals + 1) * period < end_day:
+            renewals += 1
+        counts.append(renewals)
+    assert counts[0] == counts[1], f"Renewal count mismatch: {counts}"
+    return counts[0]
+
+
 def build_sbg_cohort_dual(
     subs: list[dict],
     observation_end: int,
@@ -502,7 +515,7 @@ def build_sbg_cohort_dual(
             if end_d is None or end_d > observation_end:
                 survived = t_common
             else:
-                survived = min(completed_periods_dual(end_d - s["start_day"], period_days_str), t_common)
+                survived = min(renewals_dual(s["start_day"], end_d, period_days_str), t_common)
             if survived >= k:
                 count += 1
         survivors.append(count)
@@ -991,14 +1004,14 @@ def main() -> None:
 
     # 5. sBG cohort survivor cases
     sbg_single_subs = [
-        {"start_day": 0, "end_day": 0},      # Churns in period 1 (survived 0)
-        {"start_day": 0, "end_day": 29},     # Churns in period 1 (survived 0)
-        {"start_day": 0, "end_day": 30},     # Renewed once, churns in period 2 (survived 1)
+        {"start_day": 0, "end_day": 0},      # Never served (survived 0)
+        {"start_day": 0, "end_day": 29},     # Leaves in period 1 (survived 0)
+        {"start_day": 0, "end_day": 30},     # Served for days 0 to 29, not renewed (survived 0)
         {"start_day": 0, "end_day": 59},     # Survived 1
-        {"start_day": 0, "end_day": 60},     # Survived 2
+        {"start_day": 0, "end_day": 60},     # Renewed once (survived 1)
         {"start_day": 0, "end_day": 89},     # Survived 2
-        {"start_day": 0, "end_day": 90},     # Survived 3
-        {"start_day": 0, "end_day": 120},    # Survived 4
+        {"start_day": 0, "end_day": 90},     # Survived 2
+        {"start_day": 0, "end_day": 120},    # Survived 3
         {"start_day": 0, "end_day": 160},    # Future churn > obs_end=150 -> right-censored active!
         {"start_day": 0, "end_day": None},   # Active -> right-censored active!
         {"start_day": 151, "end_day": None}, # Post-observation start -> excluded!
@@ -1009,7 +1022,7 @@ def main() -> None:
         {"start_day": 5, "end_day": 20},     # Churned at day 15 -> survived 0
         {"start_day": 10, "end_day": 45},    # Duration 35 -> survived 1
         {"start_day": 14, "end_day": None},  # Latest start: 90 - 14 = 76 -> T_common = 2!
-        {"start_day": 14, "end_day": 74},    # Duration 60 -> survived 2
+        {"start_day": 14, "end_day": 74},    # Duration 60 -> survived 1
     ]
 
     sbg_cohort_cases = [

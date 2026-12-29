@@ -31,7 +31,7 @@
 
 use super::{History, SEARCH_BOX, logadd};
 use crate::ModelLimit;
-use crate::optimizer;
+use crate::{optimizer, parallel};
 use statrs::function::gamma::ln_gamma;
 
 /// The law of the purchase rates of active customers.
@@ -271,6 +271,15 @@ impl<'a> Kernel<'a> {
             max_x,
             rising: vec![0.; max_x + 1],
             beta: vec![0.; max_x + 1],
+        }
+    }
+
+    /// Another kernel of the same histories, with caches of its own.
+    pub(crate) fn fork(&self) -> Self {
+        Self {
+            rising: self.rising.clone(),
+            beta: self.beta.clone(),
+            ..*self
         }
     }
 
@@ -551,13 +560,24 @@ impl<'a> Kernel<'a> {
     }
 
     #[inline]
-    fn sum_rows(&self, mut row_fn: impl FnMut(History) -> f64) -> f64 {
+    fn sum_rows(&self, row_fn: impl Fn(History) -> f64 + Sync) -> f64 {
         let mut sum = 0.;
-        for (&h, &w) in self.histories.iter().zip(self.relative) {
-            if w > 0. {
-                sum += w * row_fn(h);
-            }
-        }
+        parallel::fold(
+            self.histories.len().min(self.relative.len()),
+            super::ROW_COST,
+            |i| {
+                if self.relative[i] > 0. {
+                    row_fn(self.histories[i])
+                } else {
+                    0.
+                }
+            },
+            |i, v| {
+                if self.relative[i] > 0. {
+                    sum += self.relative[i] * v;
+                }
+            },
+        );
         sum / self.total
     }
 
@@ -631,16 +651,10 @@ pub(crate) struct LimitSearch {
     pub(crate) cost: f64,
 }
 
-/// The search of one model, with `N` free coordinates, from the given starts.
-fn search<const N: usize>(family: Family, kernel: &mut Kernel, starts: &[Vec<f64>]) -> LimitSearch {
-    let mut unique: Vec<[f64; N]> = Vec::with_capacity(starts.len());
-    for s in starts {
-        let clamped: [f64; N] = std::array::from_fn(|i| s[i].clamp(SEARCH_BOX.0, SEARCH_BOX.1));
-        if !unique.contains(&clamped) {
-            unique.push(clamped);
-        }
-    }
-    let (solution, _) = optimizer::minimize_counted(&unique, SEARCH_BOX, |y: [f64; N]| {
+/// The search of one model, with `N` free coordinates, from one start.
+fn search<const N: usize>(family: Family, kernel: &mut Kernel, start: &[f64]) -> LimitSearch {
+    let start: [f64; N] = std::array::from_fn(|i| start[i]);
+    let (solution, _) = optimizer::minimize_counted(&[start], SEARCH_BOX, |y| {
         -kernel.mean(Point::at(family, &y))
     });
     LimitSearch {
@@ -649,15 +663,58 @@ fn search<const N: usize>(family: Family, kernel: &mut Kernel, starts: &[Vec<f64
     }
 }
 
-/// Fits one model of the family by the crate's optimiser, from the projections ([`Point::project`]) of the given
+/// Fits each model of `families` by the crate's optimiser, from the projections ([`Point::project`]) of the given
 /// points of the full model, in the box of [`SEARCH_BOX`] in each coordinate of the search.
-pub(crate) fn fit_family(family: Family, kernel: &mut Kernel, from: &[[f64; 4]]) -> LimitSearch {
-    let starts: Vec<Vec<f64>> = from.iter().map(|&z| Point::project(family, z)).collect();
-    let mut fit = match family.dimension() {
-        1 => search::<1>(family, kernel, &starts),
-        2 => search::<2>(family, kernel, &starts),
-        _ => search::<3>(family, kernel, &starts),
-    };
+///
+/// The searches of all models are one list of tasks, so that no thread waits for the slowest model.
+pub(crate) fn fit_families(
+    families: &[Family],
+    kernel: &Kernel,
+    from: &[[f64; 4]],
+) -> Vec<LimitSearch> {
+    let mut starts: Vec<(usize, Vec<f64>)> = Vec::with_capacity(families.len() * from.len());
+    for (i, &family) in families.iter().enumerate() {
+        for &z in from {
+            let start = (i, Point::project(family, z));
+            if !starts.contains(&start) {
+                starts.push(start);
+            }
+        }
+    }
+    let ends = parallel::map(
+        starts.len(),
+        super::search_cost(kernel.histories),
+        || kernel.fork(),
+        |kernel, k| {
+            let (i, start) = &starts[k];
+            let family = families[*i];
+            match family.dimension() {
+                1 => search::<1>(family, kernel, start),
+                2 => search::<2>(family, kernel, start),
+                _ => search::<3>(family, kernel, start),
+            }
+        },
+    );
+    let mut kernel = kernel.fork();
+    families
+        .iter()
+        .enumerate()
+        .filter_map(|(i, &family)| {
+            // As in one search from several starts, a later start wins only at a strictly lower cost.
+            let fit = starts
+                .iter()
+                .zip(&ends)
+                .filter(|((of, _), _)| *of == i)
+                .map(|(_, end)| *end)
+                .reduce(|best, end| if end.cost < best.cost { end } else { best })?;
+            Some(polish(family, &mut kernel, fit))
+        })
+        .collect()
+}
+
+/// `fit`, or for gamma purchase rates without dropout the point one Newton step from it when its cost is no higher
+/// than rounding allows.
+fn polish(family: Family, kernel: &mut Kernel, fit: LimitSearch) -> LimitSearch {
     if family.purchase == Purchase::Gamma
         && family.loss == Loss::Never
         && let Some(rates) = kernel.no_dropout_step(fit.point.rates)
@@ -665,8 +722,14 @@ pub(crate) fn fit_family(family: Family, kernel: &mut Kernel, from: &[[f64; 4]])
         let point = Point { rates, ..fit.point };
         let cost = -kernel.mean(point);
         if cost.is_finite() && cost - fit.cost <= 32. * f64::EPSILON * (1. + fit.cost.abs()) {
-            fit = LimitSearch { point, cost };
+            return LimitSearch { point, cost };
         }
     }
     fit
+}
+
+/// [`fit_families`] for one model.
+#[cfg(all(test, repository_tests))]
+pub(crate) fn fit_family(family: Family, kernel: &mut Kernel, from: &[[f64; 4]]) -> LimitSearch {
+    fit_families(&[family], kernel, from)[0]
 }

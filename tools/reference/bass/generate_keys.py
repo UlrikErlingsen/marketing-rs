@@ -10,7 +10,7 @@ Computes:
      asymptotic Jacobian-based standard errors via SciPy on synthetic period-by-period
      adoption series (Srinivasan and Mason, 1986).
   3. Purchase-intention adjusted probabilities and trial market potentials in exact
-     decimal arithmetic. Citation only: Jamieson and Bass (1989, not opened).
+     decimal arithmetic. Weighted sum of Jamieson and Bass (1989), equation (1).
 
 Usage:
     python3 tools/reference/bass/generate_keys.py
@@ -72,10 +72,11 @@ def bass_peak_dec(p: Decimal, q: Decimal, m: Decimal) -> tuple[Decimal, Decimal,
 def build_forward_cases() -> list[dict]:
     specs = [
         {
-            "name": "classic_s_curve",
-            "p": 0.03,
-            "q": 0.38,
-            "m": 10000.0,
+            # The adoption rate peaks between the samples at times 3 and 6.
+            "name": "interior_peak_between_samples",
+            "p": 0.0467,
+            "q": 0.4931,
+            "m": 13879.0,
             "times": [0.0, 0.5, 1.0, 3.0, 6.0, 10.0, 20.0],
             "periods": [1, 2, 3, 5, 8, 12, 20],
         },
@@ -286,8 +287,10 @@ def make_synthetic_series(
 
 def build_fit_cases() -> list[dict]:
     specs = [
-        ("noiseless_classic_s_curve", 0.03, 0.38, 10000.0, 15, 0.0, 101),
-        ("noisy_classic_s_curve", 0.025, 0.42, 15000.0, 16, 0.025, 202),
+        # Observe both sides of the peak, first for exact parameter recovery
+        # and then with measurement noise for a fit with nonzero residuals.
+        ("noiseless_series_spanning_the_peak", 0.0467, 0.4931, 13879.0, 15, 0.0, 101),
+        ("noisy_series_spanning_the_peak", 0.0327, 0.3743, 18317.0, 16, 0.0183, 263),
         ("noisy_fast_imitation", 0.012, 0.55, 8500.0, 14, 0.02, 303),
         ("noiseless_pure_innovation", 0.14, 0.0, 4000.0, 12, 0.0, 404),
         ("noisy_innovation_dominated", 0.18, 0.08, 3200.0, 12, 0.015, 505),
@@ -362,7 +365,7 @@ def main() -> None:
         "sources": [
             "Bass (1969), Management Science 15(5), 215-227",
             "Srinivasan and Mason (1986), Marketing Science 5(2), 169-178",
-            "Jamieson and Bass (1989, not opened), Journal of Marketing Research 26(3), 336-345",
+            "Jamieson and Bass (1989), Journal of Marketing Research 26(3), 336-345",
         ],
         "data_origin": "Synthetic curves and deterministic pseudo-random perturbations; no real customer data.",
         "forward_cases": build_forward_cases(),

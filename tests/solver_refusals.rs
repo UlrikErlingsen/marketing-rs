@@ -18,9 +18,9 @@ const SEPARATED: &str = "The predictors separate the outcomes: a combination of 
      predictor, or collect rows with both outcomes there.";
 
 const BEYOND_CAP: &str = "A coefficient of the logistic fit grew past 1e4 on the standardised scale (per standard \
-     deviation of its predictor), so the outcomes overlap only in a narrow band and almost every row is predicted \
-     with a probability of 0 or 1. Check the predictor that drives it, collect more rows where the outcomes overlap, \
-     or combine levels.";
+     deviation of its predictor). Predictors that are nearly the same cause this, and so do outcomes that overlap \
+     only in a narrow band. Drop one of the predictors, collect more rows where the outcomes overlap, or combine \
+     levels.";
 
 /// SplitMix64, so that the designs need no dependency and are the same on every machine.
 struct Rng(u64);

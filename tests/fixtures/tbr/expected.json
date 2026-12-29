@@ -1,0 +1,237 @@
+{
+  "cases": [
+    {
+      "confidence": 0.95,
+      "expected": {
+        "ci_lower": 20.0,
+        "ci_upper": 20.0,
+        "counterfactual": [
+          45.0,
+          65.0
+        ],
+        "cumulative_counterfactual": 110.0,
+        "cumulative_effect": 20.0,
+        "cumulative_observed": 130.0,
+        "cumulative_scale": 0.0,
+        "degrees_of_freedom": 2,
+        "intercept": 5.0,
+        "iroas": 2.0,
+        "iroas_ci_lower": 2.0,
+        "iroas_ci_upper": 2.0,
+        "iroas_scale": 0.0,
+        "pointwise_effect": [
+          10.0,
+          10.0
+        ],
+        "post_periods": 2,
+        "pre_periods": 4,
+        "pre_r_squared": 1.0,
+        "prob_positive": 1.0,
+        "residual_std": 0.0,
+        "slope": 2.0
+      },
+      "incremental_cost": 10.0,
+      "name": "noiseless_pre_positive_lift_with_iroas",
+      "post_control": [
+        20.0,
+        30.0
+      ],
+      "post_treated": [
+        55.0,
+        75.0
+      ],
+      "pre_control": [
+        10.0,
+        20.0,
+        30.0,
+        40.0
+      ],
+      "pre_treated": [
+        25.0,
+        45.0,
+        65.0,
+        85.0
+      ]
+    },
+    {
+      "confidence": 0.95,
+      "expected": {
+        "ci_lower": 36.63989687286426,
+        "ci_upper": 55.501230281304345,
+        "counterfactual": [
+          239.4315323707499,
+          266.4941779226828,
+          254.003726129483
+        ],
+        "cumulative_counterfactual": 759.9294364229157,
+        "cumulative_effect": 46.0705635770843,
+        "cumulative_observed": 806.0,
+        "cumulative_scale": 3.8541097015028143,
+        "degrees_of_freedom": 6,
+        "intercept": 0.0312063344201211,
+        "iroas": 1.8428225430833722,
+        "iroas_ci_lower": 1.4655958749145706,
+        "iroas_ci_upper": 2.220049211252174,
+        "iroas_scale": 0.15416438806011257,
+        "pointwise_effect": [
+          15.568467629250117,
+          15.505822077317188,
+          14.996273870517001
+        ],
+        "post_periods": 3,
+        "pre_periods": 8,
+        "pre_r_squared": 0.9962092898579827,
+        "prob_positive": 0.9999896161032488,
+        "residual_std": 1.7176603527498642,
+        "slope": 2.0817419655333023
+      },
+      "incremental_cost": 25.0,
+      "name": "noisy_pre_even_df_with_iroas",
+      "post_control": [
+        115.0,
+        128.0,
+        122.0
+      ],
+      "post_treated": [
+        255.0,
+        282.0,
+        269.0
+      ],
+      "pre_control": [
+        100.0,
+        112.0,
+        95.0,
+        125.0,
+        108.0,
+        130.0,
+        118.0,
+        102.0
+      ],
+      "pre_treated": [
+        210.0,
+        232.0,
+        196.0,
+        261.0,
+        224.0,
+        269.0,
+        248.0,
+        213.0
+      ]
+    },
+    {
+      "confidence": 0.9,
+      "expected": {
+        "ci_lower": -30.56715103157894,
+        "ci_upper": -6.836357740350883,
+        "counterfactual": [
+          141.03508771929825,
+          169.66666666666666
+        ],
+        "cumulative_counterfactual": 310.70175438596493,
+        "cumulative_effect": -18.70175438596491,
+        "cumulative_observed": 292.0,
+        "cumulative_scale": 5.041888758084325,
+        "degrees_of_freedom": 3,
+        "intercept": 7.421052631578948,
+        "iroas": null,
+        "iroas_ci_lower": null,
+        "iroas_ci_upper": null,
+        "iroas_scale": null,
+        "pointwise_effect": [
+          -9.035087719298245,
+          -9.666666666666666
+        ],
+        "post_periods": 2,
+        "pre_periods": 5,
+        "pre_r_squared": 0.9902459754191888,
+        "prob_positive": 0.01702929086099076,
+        "residual_std": 2.611266637149948,
+        "slope": 1.9087719298245613
+      },
+      "incremental_cost": null,
+      "name": "odd_df_negative_effect_no_cost",
+      "post_control": [
+        70.0,
+        85.0
+      ],
+      "post_treated": [
+        132.0,
+        160.0
+      ],
+      "pre_control": [
+        50.0,
+        60.0,
+        75.0,
+        65.0,
+        80.0
+      ],
+      "pre_treated": [
+        105.0,
+        121.0,
+        152.0,
+        128.0,
+        161.0
+      ]
+    },
+    {
+      "confidence": 0.95,
+      "expected": {
+        "ci_lower": 18.166939238729018,
+        "ci_upper": 20.90998383819406,
+        "counterfactual": [
+          2000011.25,
+          2000015.2115384615
+        ],
+        "cumulative_counterfactual": 4000026.4615384615,
+        "cumulative_effect": 19.53846153846154,
+        "cumulative_observed": 4000046.0,
+        "cumulative_scale": 0.49398502321003473,
+        "degrees_of_freedom": 4,
+        "intercept": 19232.115384615383,
+        "iroas": 3.9076923076923076,
+        "iroas_ci_lower": 3.6333878477458037,
+        "iroas_ci_upper": 4.181996767638812,
+        "iroas_scale": 0.09879700464200694,
+        "pointwise_effect": [
+          9.75,
+          9.788461538461538
+        ],
+        "post_periods": 2,
+        "pre_periods": 6,
+        "pre_r_squared": 0.9982592331216185,
+        "prob_positive": 0.9999987794193722,
+        "residual_std": 0.29823196960136195,
+        "slope": 1.9807692307692308
+      },
+      "incremental_cost": 5.0,
+      "name": "large_offset_cancellation_test",
+      "post_control": [
+        1000005.0,
+        1000007.0
+      ],
+      "post_treated": [
+        2000021.0,
+        2000025.0
+      ],
+      "pre_control": [
+        1000001.0,
+        1000002.0,
+        1000004.0,
+        1000006.0,
+        1000008.0,
+        1000009.0
+      ],
+      "pre_treated": [
+        2000003.5,
+        2000005.0,
+        2000009.5,
+        2000013.0,
+        2000017.5,
+        2000019.0
+      ]
+    }
+  ],
+  "method": "geo_experiment::time_based_regression",
+  "schema_version": 1,
+  "source": "Kerman, Wang, and Vaver (2017), Google Research technical report 45950 (eqs. 1-9, 12)"
+}

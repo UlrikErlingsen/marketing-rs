@@ -95,7 +95,7 @@
 /// return [`pareto_nbd::FitForecast`](crate::pareto_nbd::FitForecast),
 /// answering at [`InteriorMaximum`](Self::InteriorMaximum) and, with a warning
 /// that names the limit, at [`AtModelLimit`](Self::AtModelLimit).
-/// Every fitted lifetime and spending model and the ETS fit report this status:
+/// These fits report this status:
 /// [`bgnbd::Fit::status`](crate::bgnbd::Fit::status),
 /// [`bgbb::Fit::status`](crate::bgbb::Fit::status),
 /// [`pareto_nbd::Fit::status`](crate::pareto_nbd::Fit::status),
@@ -134,7 +134,8 @@ pub enum FitStatus {
     /// otherwise; BG/NBD, BG/BB, Pareto/NBD, sBG, exponential-gamma and
     /// gamma-gamma fits answer from the limit model, not from the returned
     /// point, with a warning that names the limit. No covariance: the maximum
-    /// lies at the edge of the parameter range, where the score is not zero.
+    /// lies at the edge of the parameter range, where the usual formula does not
+    /// hold.
     AtModelLimit(ModelLimit),
     /// The search ended on a wall of its search box, at a point that the fit
     /// does not report as a model limit.

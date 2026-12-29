@@ -1,0 +1,290 @@
+{
+  "accuracy_cases": [
+    {
+      "actual": [
+        12.0,
+        15.0,
+        14.0,
+        18.0
+      ],
+      "expected": {
+        "mae": 1.25,
+        "mape": 8.71031746031746,
+        "mase": 0.7142857142857143,
+        "mdae": 1.0,
+        "mdase": 0.5714285714285714,
+        "me": 0.25,
+        "mse": 1.75,
+        "n": 4,
+        "naive_in_sample_mae": 1.75,
+        "naive_in_sample_rmse": 1.8027756377319946,
+        "rmse": 1.3228756555322954,
+        "rmsse": 0.7337993857053428
+      },
+      "forecast": [
+        11.0,
+        14.0,
+        16.0,
+        17.0
+      ],
+      "in_sample": [
+        10.0,
+        12.0,
+        11.0,
+        13.0,
+        15.0
+      ],
+      "name": "nonseasonal_mase_positive",
+      "seasonal_period": 1
+    },
+    {
+      "actual": [
+        0.0,
+        10.0,
+        20.0,
+        15.0
+      ],
+      "expected": {
+        "mae": 1.0,
+        "mape": null,
+        "mase": 0.4,
+        "mdae": 1.0,
+        "mdase": 0.4,
+        "me": 0.0,
+        "mse": 1.5,
+        "n": 4,
+        "naive_in_sample_mae": 2.5,
+        "naive_in_sample_rmse": 2.6457513110645907,
+        "rmse": 1.224744871391589,
+        "rmsse": 0.4629100498862757
+      },
+      "forecast": [
+        1.0,
+        11.0,
+        18.0,
+        15.0
+      ],
+      "in_sample": [
+        4.0,
+        8.0,
+        14.0,
+        10.0,
+        6.0,
+        10.0,
+        18.0,
+        12.0
+      ],
+      "name": "seasonal_period_4_with_zero_actual",
+      "seasonal_period": 4
+    },
+    {
+      "actual": [
+        -5.0,
+        2.0,
+        8.0
+      ],
+      "expected": {
+        "mae": 1.5,
+        "mape": 40.0,
+        "mase": null,
+        "mdae": 1.5,
+        "mdase": null,
+        "me": -0.16666666666666666,
+        "mse": 2.4166666666666665,
+        "n": 3,
+        "naive_in_sample_mae": null,
+        "naive_in_sample_rmse": null,
+        "rmse": 1.5545631755148026,
+        "rmsse": null
+      },
+      "forecast": [
+        -4.0,
+        3.5,
+        6.0
+      ],
+      "in_sample": null,
+      "name": "no_in_sample_negative_actuals",
+      "seasonal_period": 1
+    }
+  ],
+  "payload_sha256": "493ab4f78c20b5fb76113e5054263bf66f68d390c3eefa01e18a5ac5ea6fb64a",
+  "rolling_cases": [
+    {
+      "expected": {
+        "model_accuracy": {
+          "mae": 0.75,
+          "mape": 3.2123015873015874,
+          "mase": 0.3,
+          "mdae": 0.75,
+          "mdase": 0.3,
+          "me": 0.75,
+          "mse": 0.625,
+          "n": 4,
+          "naive_in_sample_mae": 2.5,
+          "naive_in_sample_rmse": 2.5495097567963922,
+          "rmse": 0.7905694150420949,
+          "rmsse": 0.31008683647302115
+        },
+        "percent_better": 100.0,
+        "rel_mae": 0.3,
+        "rel_rmse": 0.31008683647302115,
+        "seasonal_naive_accuracy": {
+          "mae": 2.5,
+          "mape": 11.154761904761905,
+          "mase": 1.0,
+          "mdae": 2.5,
+          "mdase": 1.0,
+          "me": 2.5,
+          "mse": 6.5,
+          "n": 4,
+          "naive_in_sample_mae": 2.5,
+          "naive_in_sample_rmse": 2.5495097567963922,
+          "rmse": 2.5495097567963922,
+          "rmsse": 1.0
+        }
+      },
+      "horizon": 1,
+      "initial_window": 8,
+      "model_forecasts": [
+        13.5,
+        24.0,
+        35.0,
+        19.5
+      ],
+      "name": "quarterly_h1_rolling",
+      "seasonal_period": 4,
+      "series": [
+        10.0,
+        20.0,
+        30.0,
+        15.0,
+        12.0,
+        22.0,
+        33.0,
+        18.0,
+        14.0,
+        25.0,
+        36.0,
+        20.0
+      ]
+    },
+    {
+      "expected": {
+        "model_accuracy": {
+          "mae": 0.7,
+          "mape": 3.3577801477922624,
+          "mase": 0.7,
+          "mdae": 0.5,
+          "mdase": 0.5,
+          "me": 0.7,
+          "mse": 0.55,
+          "n": 5,
+          "naive_in_sample_mae": 1.0,
+          "naive_in_sample_rmse": 1.0,
+          "rmse": 0.7416198487095663,
+          "rmsse": 0.7416198487095663
+        },
+        "percent_better": 100.0,
+        "rel_mae": 0.175,
+        "rel_rmse": 0.1831299685083074,
+        "seasonal_naive_accuracy": {
+          "mae": 4.0,
+          "mape": 18.351650323921156,
+          "mase": 4.0,
+          "mdae": 4.0,
+          "mdase": 4.0,
+          "me": 4.0,
+          "mse": 16.4,
+          "n": 5,
+          "naive_in_sample_mae": 1.0,
+          "naive_in_sample_rmse": 1.0,
+          "rmse": 4.049691346263318,
+          "rmsse": 4.049691346263318
+        }
+      },
+      "horizon": 5,
+      "initial_window": 5,
+      "model_forecasts": [
+        22.5,
+        33.5,
+        18.5,
+        14.0,
+        25.0
+      ],
+      "name": "quarterly_multi_cycle_h5_rolling",
+      "seasonal_period": 4,
+      "series": [
+        10.0,
+        20.0,
+        30.0,
+        15.0,
+        11.0,
+        21.0,
+        31.0,
+        16.0,
+        13.0,
+        23.0,
+        34.0,
+        19.0,
+        15.0,
+        26.0
+      ]
+    },
+    {
+      "expected": {
+        "model_accuracy": {
+          "mae": 0.75,
+          "mape": 5.976107226107226,
+          "mase": 0.5,
+          "mdae": 0.75,
+          "mdase": 0.5,
+          "me": 0.5,
+          "mse": 0.625,
+          "n": 4,
+          "naive_in_sample_mae": 1.5,
+          "naive_in_sample_rmse": 1.5811388300841898,
+          "rmse": 0.7905694150420949,
+          "rmsse": 0.5
+        },
+        "percent_better": 100.0,
+        "rel_mae": 0.23076923076923078,
+        "rel_rmse": 0.21320071635561044,
+        "seasonal_naive_accuracy": {
+          "mae": 3.25,
+          "mape": 26.043123543123542,
+          "mase": 2.1666666666666665,
+          "mdae": 3.5,
+          "mdase": 2.3333333333333335,
+          "me": 3.25,
+          "mse": 13.75,
+          "n": 4,
+          "naive_in_sample_mae": 1.5,
+          "naive_in_sample_rmse": 1.5811388300841898,
+          "rmse": 3.7080992435478315,
+          "rmsse": 2.345207879911715
+        }
+      },
+      "horizon": 2,
+      "initial_window": 3,
+      "model_forecasts": [
+        10.5,
+        10.5,
+        12.0,
+        14.0
+      ],
+      "name": "nonseasonal_h2_rolling",
+      "seasonal_period": 1,
+      "series": [
+        5.0,
+        7.0,
+        6.0,
+        9.0,
+        11.0,
+        10.0,
+        13.0,
+        15.0
+      ]
+    }
+  ],
+  "schema": "marketing.forecast_accuracy.v1"
+}

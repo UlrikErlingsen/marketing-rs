@@ -23,6 +23,7 @@
 
 use super::random::Mt;
 use super::{Error, Graph, fail};
+use crate::exact_sum::ExactSum;
 use std::{
     cmp::Ordering,
     collections::{BTreeMap, BinaryHeap},
@@ -158,17 +159,18 @@ impl Ord for Candidate {
 /// and 30,000 edges: node 0 joined to each of the other 19,999 nodes, plus a path
 /// through nodes 1 to 10,002. There greedy refuses and `louvain` with default
 /// settings answers with 85 communities. `louvain` can refuse as well: with the
-/// path through all nodes (39,997 edges), and on a random graph of 100,000 nodes
-/// and one million edges, both methods refuse.
+/// path through all nodes (39,997 edges) both methods refuse, and `louvain`
+/// reaches its limit on passes.
 ///
 /// A plain star, one hub joined to every other node with equal weights and no
-/// other edge, is a sparse graph that also exhausts the budget once it is large
-/// enough. Every merge into the hub pushes the hub's whole remaining
-/// neighbourhood onto the heap again, so a star of `n` nodes needs about
-/// `n^2 / 2` pushes (derived here from the merge loop). On such a graph use [`louvain`],
-/// which usually answers there but can refuse with
-/// [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision), as its
-/// documentation describes.
+/// other edge, is a sparse graph that at the default resolution also exhausts the budget once it is
+/// large enough. Every merge into the hub pushes the hub's whole remaining neighbourhood onto the
+/// heap again, so a star of `n` nodes needs about `n^2 / 2` pushes (derived here from the merge
+/// loop). On such a graph use [`louvain`]. It answered stars of 19,000, 20,000, 30,000 and 50,000
+/// nodes.
+///
+/// A network drawn at random gets communities too: see
+/// [A method that picks always picks something](crate#a-method-that-picks-always-picks-something).
 ///
 /// # Errors
 ///
@@ -322,7 +324,8 @@ pub struct Level {
     pub passes: usize,
     /// Number of accepted node moves in this level.
     pub moves: usize,
-    /// Includes internal self-loops once. Normalized to one at graph admission.
+    /// Total weight of the edges, with internal self-loops once. The weights are normalized to one at graph
+    /// admission, so that this is 1 but for the last digits.
     pub normalized_weight: f64,
     /// Q of singleton supernodes before local moves, including contracted loops.
     pub starting_modularity: f64,
@@ -357,17 +360,11 @@ impl Work {
         let scale = f64::from_bits(
             graph.total_weight().max(f64::MIN_POSITIVE).to_bits() & 0x7ff0_0000_0000_0000,
         );
-        let (mut total, mut low) = (0_f64, 0.);
-        for edge in graph.edges() {
-            let w = edge.weight / scale;
-            let next = total + w;
-            low += if total >= w {
-                (total - next) + w
-            } else {
-                (w - next) + total
-            };
-            total = next;
-        }
+        let weights = ExactSum::from_finite(graph.edges().iter().map(|edge| edge.weight / scale));
+        let total = weights.sum("scaled graph total overflowed")?;
+        let mut rest = weights;
+        rest.add(-total);
+        let low = rest.sum("scaled graph remainder overflowed")?;
         let edges = graph
             .edges()
             .iter()
@@ -400,26 +397,36 @@ impl Work {
         self.q_at(labels, self.gamma)
     }
     fn q_at(&self, labels: &[usize], gamma: f64) -> f64 {
-        let mut totals = vec![0.; self.n];
-        let mut internal = 0.;
+        // Exact sums: with hundreds of thousands of edges, plain ones drift by more than `louvain`
+        // accepts between two levels.
+        let mut totals = vec![ExactSum::new(); self.n];
+        let mut q = ExactSum::new();
         for &(u, v, w) in &self.edges {
-            totals[labels[u]] += w * 0.5;
-            totals[labels[v]] += w * 0.5;
+            totals[labels[u]].add(w * 0.5);
+            totals[labels[v]].add(w * 0.5);
             if labels[u] == labels[v] {
-                internal += w;
+                q.add(w);
             }
         }
-        internal - totals.iter().map(|&k| (gamma * k) * k).sum::<f64>()
+        // The weights are shares of one, so no sum can overflow. Gamma is at most a million.
+        let finite = |sum: &ExactSum| sum.sum("modularity overflowed").unwrap_or(f64::NAN);
+        for k in totals.iter().map(finite) {
+            q.add(-((gamma * k) * k));
+        }
+        finite(&q)
     }
     fn contract(&self, labels: &[usize], n: usize) -> Self {
-        let mut edges = BTreeMap::<(usize, usize), f64>::new();
+        let mut edges = BTreeMap::<(usize, usize), ExactSum>::new();
         for &(u, v, w) in &self.edges {
             let (a, b) = (labels[u], labels[v]);
-            *edges.entry((a.min(b), a.max(b))).or_default() += w;
+            edges.entry((a.min(b), a.max(b))).or_default().add(w);
         }
         Self {
             n,
-            edges: edges.into_iter().map(|((u, v), w)| (u, v, w)).collect(),
+            edges: edges
+                .into_iter()
+                .map(|((u, v), w)| (u, v, w.sum("edge weight overflowed").unwrap_or(f64::NAN)))
+                .collect(),
             gamma: self.gamma,
         }
     }
@@ -435,11 +442,14 @@ impl Work {
 /// on the input graph and refuses with
 /// [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) when it is
 /// more than `1e-12` below the level's starting modularity, or differs by more than `1e-10`
-/// from the same modularity computed on the contracted graph. Such a refusal does not mean there is anything wrong with the graph: it can
-/// trigger on one seed or size while passing nearby (for example refusing on a 20,000-node
-/// plain star while answering on stars of 19,000, 30,000, and 50,000 nodes; refusing on 2 of
-/// 4 seeds at 20,000 nodes and 3 of 4 seeds at 50,000 nodes on synthetic block graphs; and on
-/// some large graphs neither `louvain` nor [`greedy`] answers).
+/// from the same modularity computed on the contracted graph. Such a refusal does not mean that
+/// anything is wrong with the graph. The weights between communities and the modularity
+/// are added without rounding error, so that these two values stay close on large graphs. On some large graphs neither
+/// `louvain` nor [`greedy`] answers: `louvain` can reach its limit on passes
+/// ([`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit)).
+///
+/// A network drawn at random gets communities too: see
+/// [A method that picks always picks something](crate#a-method-that-picks-always-picks-something).
 ///
 /// # Errors
 ///
@@ -499,7 +509,9 @@ pub fn louvain(graph: &Graph, settings: LouvainSettings) -> Result<LouvainResult
             input_edges: work.edges.len(),
             passes: local.passes,
             moves: local.moves,
-            normalized_weight: work.edges.iter().map(|e| e.2).sum(),
+            normalized_weight: crate::whole::total(
+                &work.edges.iter().map(|e| e.2).collect::<Vec<_>>(),
+            ),
             starting_modularity,
         });
         if groups.len() == work.n || q - starting_modularity <= settings.threshold {

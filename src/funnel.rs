@@ -1,7 +1,7 @@
 //! Multi-step conversion funnels, Kaplan-Meier right-censored survival analysis, and the
 //! two-sample Mantel-Haenszel log-rank test.
 //!
-//! This module implements three nonparametric cohort and time-to-event analysis kernels:
+//! This module implements four nonparametric cohort and time-to-event analysis kernels:
 //!
 //! - [`conversion_funnel`] (and [`wilson_interval`]): Multi-step conversion funnel metrics from
 //!   monotonically non-increasing stage counts, returning overall conversion rate, per-step
@@ -18,6 +18,8 @@
 //!   right-censored survival groups across pooled distinct event times with hypergeometric
 //!   expectations and variances (pooling tied event times) and an upper-tail `chi^2(1)`
 //!   p-value.
+//! - [`competing_risks_cif`]: The share of customers who have left for each of several reasons, by time
+//!   (Aalen and Johansen), with right-censored times.
 //!
 //! All time inputs are nonnegative dimensionless scalars (such as days, hours, or sessions).
 //! Filtering, consent gating, and business segmentation belong in callers outside this crate.
@@ -59,6 +61,33 @@
 //! - **Restricted mean survival time (RMST):** [`KaplanMeierResult::rmst`] integrates the
 //!   right-continuous step function `S(t)` from `0` to `tau`, holding the final survival estimate
 //!   constant after the last event time.
+//!
+//! # Times that were calculated
+//!
+//! Times are compared [as stored](crate#numbers-as-stored). A time that was calculated as a difference can be off in its
+//! last digit, and that decides whether a subject who left at a time was still at risk at an event of the same time.
+//! Round times to the unit you mean first:
+//!
+//! ```
+//! use marketing::funnel::{SurvivalObs, kaplan_meier};
+//!
+//! // Both times are 1.50 on paper. The first is stored as 1.5, the second as 1.5000000000000142.
+//! let (left, bought) = (9.95 - 8.45, 128.02 - 126.52);
+//! let survival = |left, bought| {
+//!     let subjects = [
+//!         SurvivalObs::new(left, false),
+//!         SurvivalObs::new(bought, true),
+//!         SurvivalObs::new(3.0, false),
+//!     ];
+//!     kaplan_meier(&subjects, 0.95).map(|curve| curve.steps[0].survival)
+//! };
+//! // As stored, the first subject left before the event, and one of two had it.
+//! assert!((survival(left, bought)? - 1.0 / 2.0).abs() < 1e-12);
+//! // In cents, the first subject was still there, and one of three had it.
+//! let cents = |time: f64| (100.0 * time).round() / 100.0;
+//! assert!((survival(cents(left), cents(bought))? - 2.0 / 3.0).abs() < 1e-12);
+//! # Ok::<(), marketing::Error>(())
+//! ```
 //!
 //! # Numerical formulation
 //!
@@ -151,6 +180,8 @@
 // SOFTWARE.
 
 use crate::Error;
+use crate::bgbb::dd::{self, Dd};
+use crate::saved::{ROUNDING, probability};
 
 /// Largest admitted number of stages in [`conversion_funnel`].
 pub const MAX_STAGES: usize = 10_000;
@@ -244,7 +275,10 @@ pub struct KaplanMeierStep {
     pub survival: f64,
     /// Greenwood (1926, not opened) variance estimate `Var(S(t_j))`.
     pub variance: f64,
-    /// Greenwood (1926, not opened) standard error `sqrt(Var(S(t_j)))`.
+    /// Greenwood (1926, not opened) standard error `sqrt(Var(S(t_j)))`. It is 0 once everybody still at risk had
+    /// the event, which does not mean that survival is known to be 0. Use `ci` for an interval: with 10 customers,
+    /// a third of them lost from sight, `survival` give or take 1.96 `std_error` left out the true median survival of
+    /// one half in 12% of simulated samples, and `ci` in 3%.
     pub std_error: f64,
     /// Log-log transformed confidence interval `S(t_j)^{exp(+- z * SE_log_log)}`, matching R
     /// `survfit(..., conf.type = "log-log")`, or `None` when `survival == 0.0` at a terminal
@@ -283,6 +317,12 @@ impl KaplanMeierResult {
     /// Returns `1.0` before the first event time, and the survival estimate at the largest event
     /// time `t_j <= time` otherwise.
     ///
+    /// After the last observed time (`max_time`) nothing is known: the value there is the last one repeated, not an
+    /// estimate.
+    ///
+    /// The time is compared [as stored](crate#numbers-as-stored) with the times of the curve. Round it as those
+    /// were rounded.
+    ///
     /// # Errors
     ///
     /// - [`crate::ErrorKind::InvalidInput`] if `time` is not finite or is negative, or if
@@ -305,6 +345,9 @@ impl KaplanMeierResult {
     ///
     /// Returns `0.0` before the first event time, and the cumulative hazard at the largest event
     /// time `t_j <= time` otherwise.
+    ///
+    /// After the last observed time (`max_time`) nothing is known: the value there is the last one repeated, not an
+    /// estimate.
     ///
     /// # Errors
     ///
@@ -379,6 +422,12 @@ pub struct LogRankResult {
 ///
 /// Always satisfies `0.0 <= lower <= successes / trials <= upper <= 1.0`.
 ///
+/// Each trial must be one independent customer, account or visit. Several linked outcomes per account can make
+/// the interval too narrow: count one outcome per account.
+///
+/// Counts are whole numbers, so a 95% interval can miss the true share a little more or less often than 5%: see
+/// [How far to trust a small sample](crate#how-far-to-trust-a-small-sample).
+///
 /// # Errors
 ///
 /// - [`crate::ErrorKind::InvalidInput`] if `trials == 0`, `successes > trials`, or `confidence`
@@ -407,6 +456,11 @@ pub fn wilson_interval(
 /// drops to `0`, later steps report `entered == 0`, `converted == 0`, `dropped == 0`,
 /// `cumulative_conversion_rate == 0.0`, and `None` for `step_conversion_rate`, `drop_off_rate`,
 /// and `step_ci`.
+///
+/// The intervals need one independent subject per count, not several linked ones from the same account.
+///
+/// Counts are whole numbers, so a 95% interval can miss the true share a little more or less often than 5%: see
+/// [How far to trust a small sample](crate#how-far-to-trust-a-small-sample).
 ///
 /// # Errors
 ///
@@ -489,6 +543,12 @@ pub fn conversion_funnel(counts: &[u64], confidence: f64) -> Result<FunnelResult
 /// at `t` remain in the risk set at `t` and exit immediately after `t`. If all observations are
 /// right-censored (`total_events == 0`), `steps` is empty, `median_survival` is `None`,
 /// `survival_at(t)` is `1.0`, and `rmst(tau)` is `tau`.
+///
+/// People who are lost from sight must be like those who stay. If those about to leave stop answering first, the
+/// curve is wrong.
+///
+/// Times are compared [as stored](crate#numbers-as-stored), so a calculated time can come before or after one
+/// that is equal on paper. Round times to the unit you mean first; the [module](self#times-that-were-calculated) shows an example.
 ///
 /// # Errors
 ///
@@ -650,6 +710,14 @@ pub fn kaplan_meier(
 /// Swapping `group_a` and `group_b` preserves `statistic`, `variance`, and `p_value` bit for bit
 /// and negates `z_statistic`. A zero `z_statistic` is `+0.0` in both orders.
 ///
+/// In each group, people who are lost from sight must be like those who stay, or the test compares who was lost.
+///
+/// Times are compared [as stored](crate#numbers-as-stored), so a calculated time can come before or after one
+/// that is equal on paper. Round times to the unit you mean first; the [module](self#times-that-were-calculated) shows an example.
+///
+/// The p-value relies on many events. With 4 customers in each group, or 5 against 50, a third of them lost from sight,
+/// and no difference, 7% of simulated samples had a `p_value` below 0.05, and 6% with 10 in each.
+///
 /// # Errors
 ///
 /// - [`crate::ErrorKind::InvalidInput`] if either group is empty or any observation time is
@@ -743,7 +811,8 @@ pub fn log_rank_test(
             expected_b_sum.add((nb_f * d_f) / n_f);
 
             // Exact integer numerator for d_a - n_a * d / n = (d_a * n_b - d_b * n_a) / n:
-            // eliminates per-step cancellation and guarantees bit-for-bit group-swap antisymmetry.
+            // eliminates per-step cancellation, and swapping the groups changes only the sign of a
+            // term.
             let diff_num = i128::from(d_a) * i128::from(n_b) - i128::from(d_b) * i128::from(n_a);
             score_a_sum.add((diff_num as f64) / n_f);
 
@@ -790,6 +859,640 @@ pub fn log_rank_test(
         expected_b: normalize_zero(expected_b_sum.value()),
         variance,
         distinct_event_times,
+    })
+}
+
+/// Maximum number of distinct competing causes admitted by [`competing_risks_cif`].
+pub const MAX_COMPETING_CAUSES: usize = 256;
+
+/// Maximum number of `(distinct_event_time, cause)` output cells admitted by [`competing_risks_cif`].
+pub const MAX_COMPETING_RISK_CELLS: usize = 2_000_000;
+
+/// Right-censored time-to-event observation with mutually exclusive competing causes.
+///
+/// `cause: None` denotes right-censoring at `time` (the subject remains event-free
+/// through `time` and exits the risk set strictly after `time`). `cause: Some(k)`
+/// denotes an absorbing exit due to cause `k` (`0 <= k < n_causes`) at `time`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct CompetingRiskObs {
+    /// Nonnegative finite observation time.
+    pub time: f64,
+    /// Competing cause index `0..n_causes`, or `None` if right-censored.
+    pub cause: Option<usize>,
+}
+
+/// One event-time step of the Aalen-Johansen competing-risks cumulative incidence curve.
+#[derive(Debug, Clone, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct CompetingRiskStep {
+    /// Distinct event time `t_j` at which at least one cause occurred.
+    pub time: f64,
+    /// Number of subjects still at risk just before `t_j` (`n_j`).
+    pub at_risk: u64,
+    /// Number of subjects right-censored at `t_j` (still in `at_risk` at `t_j`, removed after).
+    pub censored: u64,
+    /// Count `d_{k,j}` of exits due to each cause `k` at `t_j` (length `n_causes`).
+    pub cause_events: Vec<u64>,
+    /// Total competing exits `d_j = sum_k d_{k,j}` at `t_j`.
+    pub total_events: u64,
+    /// Cause-specific discrete hazard jump `h_{k,j} = d_{k,j} / n_j` (length `n_causes`).
+    pub cause_hazards: Vec<f64>,
+    /// All-cause discrete hazard jump `h_j = d_j / n_j = sum_k h_{k,j}`.
+    pub total_hazard: f64,
+    /// Cumulative incidence increment `S_{j-1} * h_{k,j}` at `t_j` (length `n_causes`).
+    pub cif_increments: Vec<f64>,
+    /// Cumulative incidence `F_k(t_j)` for each cause `k` through `t_j` (length `n_causes`).
+    pub cumulative_incidence: Vec<f64>,
+    /// Total cumulative incidence across all causes `sum_k F_k(t_j) = 1 - S(t_j)`.
+    pub total_cif: f64,
+    /// Cause-specific Nelson-Aalen cumulative hazard `B_{0,k}(t_j)` (length `n_causes`).
+    pub cumulative_hazards: Vec<f64>,
+    /// Overall event-free survival `S(t_j) = prod_{i <= j} (1 - d_i / n_i)`.
+    pub overall_survival: f64,
+}
+
+/// Complete Aalen-Johansen competing-risks cumulative incidence estimate.
+///
+/// Both queries check the dimensions, event and censoring counts, order
+/// of times and the last observation time. There must be room for a
+/// censoring time wherever subjects leave between steps. Survival cannot
+/// rise and cumulative incidence cannot fall. Probability fields must be
+/// in `[0, 1]` and cumulative hazards nonnegative.
+///
+/// The checks reconstruct hazards, survival and incidences from the
+/// counts from the beginning. They allow `1e-9` absolute error per
+/// field, except that a zero from the counts must be zero. The times
+/// of individual observations cannot be recovered.
+#[derive(Debug, Clone, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct CompetingRisksResult {
+    /// Total number of input observations.
+    pub n_observations: u64,
+    /// Number of competing causes `K`.
+    pub n_causes: usize,
+    /// Total observed events per cause `0..n_causes`.
+    pub total_events: Vec<u64>,
+    /// Total right-censored observations.
+    pub total_censored: u64,
+    /// Maximum observed time across all observations (events and censoring).
+    pub max_time: f64,
+    /// Ordered event-time steps (empty if all observations are right-censored).
+    pub steps: Vec<CompetingRiskStep>,
+}
+
+impl CompetingRisksResult {
+    /// Check the counting history before using any part of the curve.
+    fn check(&self) -> Result<(), Error> {
+        if self.n_causes > MAX_COMPETING_CAUSES {
+            return Err(Error::work_limit(
+                "funnel: competing-risk cause count exceeds MAX_COMPETING_CAUSES",
+            ));
+        }
+        if self.n_observations > MAX_OBSERVATIONS as u64 {
+            return Err(Error::work_limit(
+                "funnel: observation count exceeds MAX_OBSERVATIONS",
+            ));
+        }
+        if self.steps.len().saturating_mul(self.n_causes) > MAX_COMPETING_RISK_CELLS {
+            return Err(Error::work_limit(
+                "funnel: competing-risks output cell count exceeds MAX_COMPETING_RISK_CELLS",
+            ));
+        }
+        let refuse = |message| Err(Error::invalid(message));
+        const TOTALS: &str = "funnel: competing-risk totals must add up to the observations";
+        if !self.max_time.is_finite() || self.max_time < 0.0 {
+            return refuse("funnel: competing-risk max_time must be finite and nonnegative");
+        }
+        if self.n_causes == 0
+            || self.n_observations == 0
+            || self.total_events.len() != self.n_causes
+            || self.steps.len() as u64 > self.n_observations
+        {
+            return refuse(TOTALS);
+        }
+        let everyone = self
+            .total_events
+            .iter()
+            .try_fold(self.total_censored, |sum, &d| sum.checked_add(d));
+        if everyone != Some(self.n_observations) {
+            return refuse(TOTALS);
+        }
+        // At most two million factors. A division and multiplication
+        // per factor give a relative error below 4.45e-10.
+        // The fit sums log factors instead. Their magnitudes sum to
+        // at most ln(2e6) before extinction. The allowance also covers
+        // last-place differences in logarithms and exponentials.
+        let agrees = |a: f64, b: f64| {
+            if b == 0. {
+                a == 0.
+            } else {
+                a >= 0. && (a - b).abs() <= ROUNDING
+            }
+        };
+        let mut previous: Option<&CompetingRiskStep> = None;
+        // The curves as the counts give them. A comparison with the stored values of the step before would let a small
+        // change at every step add up.
+        let mut survival = 1.0_f64;
+        let mut incidences = [dd::ZERO; MAX_COMPETING_CAUSES];
+        let mut hazards = [dd::ZERO; MAX_COMPETING_CAUSES];
+        // The subjects who have had no event and were not censored by the last step.
+        let mut left = self.n_observations;
+        let mut remaining = [0_u64; MAX_COMPETING_CAUSES];
+        remaining[..self.n_causes].copy_from_slice(&self.total_events);
+        for step in &self.steps {
+            if !step.time.is_finite()
+                || step.time < 0.0
+                || previous.is_some_and(|before| step.time <= before.time)
+            {
+                return refuse(
+                    "funnel: competing-risk step times must be finite, nonnegative and strictly increasing",
+                );
+            }
+            let lengths = [
+                step.cumulative_incidence.len(),
+                step.cause_events.len(),
+                step.cause_hazards.len(),
+                step.cif_increments.len(),
+                step.cumulative_hazards.len(),
+            ];
+            if lengths.iter().any(|&n| n != self.n_causes) {
+                return refuse(
+                    "funnel: a competing-risk step must hold one value of each kind per cause",
+                );
+            }
+            let events = step
+                .cause_events
+                .iter()
+                .try_fold(0_u64, |sum, &d| sum.checked_add(d));
+            let gone = step.total_events.checked_add(step.censored);
+            // Who left since the last step was censored at a time in between, so there must be one.
+            let earliest = previous.map_or(0.0, |before| before.time.next_up());
+            if step.at_risk > left
+                || (step.at_risk < left && earliest >= step.time)
+                || step.total_events == 0
+                || events != Some(step.total_events)
+                || gone.is_none_or(|gone| gone > step.at_risk)
+            {
+                return refuse(
+                    "funnel: a competing-risk step has counts that do not fit the subjects at risk",
+                );
+            }
+            left = step.at_risk - step.total_events - step.censored;
+            let share = |d: u64| d as f64 / step.at_risk as f64;
+            let hazard = share(step.total_events);
+            let survives = survival * share(step.at_risk - step.total_events);
+            let mut follows = probability(step.overall_survival)
+                && probability(step.total_cif)
+                && probability(step.total_hazard)
+                && previous.is_none_or(|before| step.overall_survival <= before.overall_survival)
+                && agrees(step.total_hazard, hazard)
+                && agrees(step.overall_survival, survives)
+                && agrees(step.total_cif, 1.0 - survives);
+            for (k, &d) in step.cause_events.iter().enumerate() {
+                if d > remaining[k] {
+                    return refuse(TOTALS);
+                }
+                remaining[k] -= d;
+                let increment = survival * share(d);
+                incidences[k] = dd::add(incidences[k], Dd::from_f64(increment));
+                hazards[k] = dd::add(hazards[k], Dd::from_f64(share(d)));
+                follows &= probability(step.cumulative_incidence[k])
+                    && probability(step.cause_hazards[k])
+                    && probability(step.cif_increments[k])
+                    && previous.is_none_or(|before| {
+                        step.cumulative_incidence[k] >= before.cumulative_incidence[k]
+                    })
+                    && agrees(step.cumulative_incidence[k], incidences[k].hi)
+                    && agrees(step.cause_hazards[k], share(d))
+                    && agrees(step.cif_increments[k], increment)
+                    && agrees(step.cumulative_hazards[k], hazards[k].hi);
+            }
+            survival = survives;
+            if !follows {
+                return refuse(
+                    "funnel: competing-risk hazards, survival and incidences must follow from the event counts",
+                );
+            }
+            previous = Some(step);
+        }
+        // Every other departure from the risk set is a censoring,
+        // including the subjects still present after the last event.
+        if remaining[..self.n_causes].iter().any(|&count| count != 0) {
+            return refuse(TOTALS);
+        }
+        // Whoever is left after the last event was censored later, and that is the longest time.
+        if let Some(last) = previous
+            && (self.max_time < last.time || (self.max_time == last.time) != (left == 0))
+        {
+            return refuse("funnel: competing-risk max_time does not fit the last event time");
+        }
+        Ok(())
+    }
+
+    /// Evaluates the right-continuous cumulative incidence step function `F_cause(time)`.
+    ///
+    /// Returns `0.0` for `time` strictly before the first event time, or the last
+    /// step's `cumulative_incidence[cause]` with `step.time <= time`.
+    ///
+    /// After the last observed time (`max_time`) nothing is known: the value there is the last one repeated, not an
+    /// estimate.
+    ///
+    /// # Units
+    ///
+    /// - `cause`: 0-based cause index in `0..self.n_causes`.
+    /// - `time`: non-negative elapsed time in the same units as input `observations`.
+    /// - Return value: dimensionless cumulative incidence probability in `[0, 1]`.
+    ///
+    /// # Limits
+    ///
+    /// Every call checks the result, in `O(steps.len() * n_causes)` time with no heap allocation.
+    ///
+    /// # Errors
+    ///
+    /// - [`crate::ErrorKind::InvalidInput`] if `cause >= self.n_causes`, if `time`
+    ///   is nonfinite or negative, or the [curve checks](CompetingRisksResult) fail.
+    /// - [`crate::ErrorKind::WorkLimit`] if the result, changed or read from a file, has more than
+    ///   [`MAX_COMPETING_CAUSES`] causes, [`MAX_OBSERVATIONS`] observations or
+    ///   [`MAX_COMPETING_RISK_CELLS`] values of a kind over all steps.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use marketing::funnel::{CompetingRiskObs, CompetingRisksInput, competing_risks_cif};
+    ///
+    /// let obs = [
+    ///     CompetingRiskObs { time: 1.0, cause: Some(0) },
+    ///     CompetingRiskObs { time: 2.0, cause: Some(1) },
+    /// ];
+    /// let res = competing_risks_cif(&CompetingRisksInput {
+    ///     observations: &obs,
+    ///     n_causes: 2,
+    /// })?;
+    /// assert!((res.cif_at(0, 1.5)? - 0.5).abs() < 1e-12);
+    /// assert!((res.cif_at(1, 1.5)? - 0.0).abs() < 1e-12);
+    /// # Ok::<(), marketing::Error>(())
+    /// ```
+    pub fn cif_at(&self, cause: usize, time: f64) -> Result<f64, Error> {
+        if cause >= self.n_causes {
+            return Err(Error::invalid(
+                "funnel: competing-risk cause index out of range",
+            ));
+        }
+        let t = validate_nonnegative_time(
+            time,
+            "funnel: evaluation time must be finite and nonnegative",
+        )?;
+        self.check()?;
+        let pos = self.steps.partition_point(|s| s.time <= t);
+        if pos == 0 {
+            Ok(0.0)
+        } else {
+            Ok(self.steps[pos - 1].cumulative_incidence[cause])
+        }
+    }
+
+    /// Evaluates the right-continuous overall event-free survival function `S(time)`.
+    ///
+    /// Returns `1.0` for `time` strictly before the first event time, or the last
+    /// step's `overall_survival` with `step.time <= time`.
+    ///
+    /// After the last observed time (`max_time`) nothing is known: the value there is the last one repeated, not an
+    /// estimate.
+    ///
+    /// # Units
+    ///
+    /// - `time`: non-negative elapsed time in the same units as input `observations`.
+    /// - Return value: dimensionless event-free survival probability in `[0, 1]`.
+    ///
+    /// # Limits
+    ///
+    /// Every call checks the result, in `O(steps.len() * n_causes)` time with no heap allocation.
+    ///
+    /// # Errors
+    ///
+    /// - [`crate::ErrorKind::InvalidInput`] if `time` is nonfinite or negative,
+    ///   or the [curve checks](CompetingRisksResult) fail.
+    /// - [`crate::ErrorKind::WorkLimit`] if the result, changed or read from a file, has more than
+    ///   [`MAX_COMPETING_CAUSES`] causes, [`MAX_OBSERVATIONS`] observations or
+    ///   [`MAX_COMPETING_RISK_CELLS`] values of a kind over all steps.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use marketing::funnel::{CompetingRiskObs, CompetingRisksInput, competing_risks_cif};
+    ///
+    /// let obs = [
+    ///     CompetingRiskObs { time: 1.0, cause: Some(0) },
+    ///     CompetingRiskObs { time: 3.0, cause: None },
+    /// ];
+    /// let res = competing_risks_cif(&CompetingRisksInput {
+    ///     observations: &obs,
+    ///     n_causes: 1,
+    /// })?;
+    /// assert!((res.overall_survival_at(0.5)? - 1.0).abs() < 1e-12);
+    /// assert!((res.overall_survival_at(2.0)? - 0.5).abs() < 1e-12);
+    /// # Ok::<(), marketing::Error>(())
+    /// ```
+    pub fn overall_survival_at(&self, time: f64) -> Result<f64, Error> {
+        let t = validate_nonnegative_time(
+            time,
+            "funnel: evaluation time must be finite and nonnegative",
+        )?;
+        self.check()?;
+        let pos = self.steps.partition_point(|s| s.time <= t);
+        if pos == 0 {
+            Ok(1.0)
+        } else {
+            Ok(self.steps[pos - 1].overall_survival)
+        }
+    }
+}
+
+/// Named inputs for [`competing_risks_cif`].
+///
+/// Naming `n_causes` prevents confusing the total number of competing causes with a single
+/// cause index of interest.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CompetingRisksInput<'a> {
+    /// Subject-level competing-risk observations (`time >= 0.0`, `cause: Some(0..n_causes)` or
+    /// `None` when right-censored).
+    pub observations: &'a [CompetingRiskObs],
+    /// Total number of distinct competing event causes (`1 <= n_causes <= MAX_COMPETING_CAUSES`).
+    pub n_causes: usize,
+}
+
+/// Computes the nonparametric Aalen-Johansen cumulative incidence function (CIF)
+/// for right-censored competing-risks time-to-event data.
+///
+/// Specializes the empirical transition-matrix product integral of Aalen and
+/// Johansen (1977) to one transient initial state (`0`, open / at risk) and
+/// `n_causes` mutually exclusive absorbing states (`1..=n_causes`). At each
+/// sorted event time `t_j` with `n_j` subjects at risk just before `t_j` and
+/// `d_{k,j}` exits to cause `k` (total exits `d_j = sum_k d_{k,j}`):
+///
+/// ```text
+/// h_{k,j} = d_{k,j} / n_j
+/// F_k(t_j) = F_k(t_{j-1}) + S(t_{j-1}) * h_{k,j}
+/// S(t_j) = S(t_{j-1}) * (1 - d_j / n_j)
+/// ```
+///
+/// starting from `S(0-) = 1` and `F_k(0-) = 0`. At every step, the probabilities
+/// satisfy `S(t_j) + sum_k F_k(t_j) = 1` up to binary64 rounding. Subjects
+/// right-censored at `t_j` remain in the risk set `n_j` at `t_j` and leave
+/// strictly after `t_j`. Treating competing causes as right-censoring in
+/// [`kaplan_meier`] estimates a different (hypothetical cause-deleted) quantity
+/// and can overstate cause-specific incidence.
+///
+/// People who are lost from sight must be like those who stay. If those about to leave stop answering first, the
+/// curve is wrong.
+///
+/// Times are compared [as stored](crate#numbers-as-stored), so a calculated time can come before or after one
+/// that is equal on paper. Round times to the unit you mean first; the [module](self#times-that-were-calculated) shows an example.
+///
+/// # Units
+///
+/// - `observations[i].time` and returned `max_time` / `steps[j].time`: non-negative elapsed time
+///   in arbitrary consistent units (e.g., days or hours).
+/// - Returned `cause_hazards`, `total_hazard`, `cumulative_incidence`, `total_cif`, and
+///   `overall_survival`: dimensionless discrete probabilities in `[0, 1]`.
+/// - `at_risk`, `cause_events`, `total_events`, and `total_censored`: integer subject counts.
+///
+/// # Limits
+///
+/// - At most [`MAX_OBSERVATIONS`] (`2,000,000`) observations.
+/// - At most [`MAX_COMPETING_CAUSES`] (`256`) competing causes.
+/// - At most [`MAX_COMPETING_RISK_CELLS`] (`2,000,000`) `(distinct_event_time, cause)` output
+///   cells.
+///
+/// # Errors
+///
+/// - [`crate::ErrorKind::InvalidInput`] if `observations` is empty, `n_causes == 0`,
+///   any observation has a nonfinite or negative `time`, or any observation has
+///   `cause == Some(k)` with `k >= n_causes`.
+/// - [`crate::ErrorKind::WorkLimit`] if `observations.len() > MAX_OBSERVATIONS`,
+///   `n_causes > MAX_COMPETING_CAUSES`, or the number of `(distinct_event_time, cause)`
+///   output cells exceeds [`MAX_COMPETING_RISK_CELLS`].
+///
+/// # Source
+///
+/// - O. O. Aalen and S. Johansen (1977), "An Empirical Transition Matrix for
+///   Non-Homogeneous Markov Chains Based on Censored Observations," Preprint
+///   No. 6, Institute of Mathematical Statistics, University of Copenhagen
+///   (<https://www.math.ku.dk/bibliotek/arkivet/preprints-fra-ims/1977/preprint_1977_-_no_6_aalen__odd__johansen__s_ren_-_an_empirical_transition_matrix_for_non-homogeneous---.pdf>:
+///   Section 1, eqs. (1.6)–(1.9), pp. 2–3; Section 3, eqs. (3.1)–(3.2), pp. 10–11).
+///
+/// # Examples
+///
+/// ```
+/// use marketing::funnel::{CompetingRiskObs, CompetingRisksInput, competing_risks_cif};
+///
+/// // 4 deals: 1 lost at day 1 (cause 1), 1 won at day 2 (cause 0), 2 open at day 3.
+/// let deals = [
+///     CompetingRiskObs { time: 1.0, cause: Some(1) },
+///     CompetingRiskObs { time: 2.0, cause: Some(0) },
+///     CompetingRiskObs { time: 3.0, cause: None },
+///     CompetingRiskObs { time: 3.0, cause: None },
+/// ];
+/// let res = competing_risks_cif(&CompetingRisksInput {
+///     observations: &deals,
+///     n_causes: 2,
+/// })?;
+/// assert!((res.cif_at(0, 2.0)? - 0.25).abs() < 1e-12);
+/// assert!((res.cif_at(1, 2.0)? - 0.25).abs() < 1e-12);
+/// assert!((res.overall_survival_at(2.0)? - 0.5).abs() < 1e-12);
+/// # Ok::<(), marketing::Error>(())
+/// ```
+///
+/// Positional arguments are rejected at compile time:
+///
+/// ```compile_fail
+/// use marketing::funnel::{CompetingRiskObs, competing_risks_cif};
+///
+/// let deals = [CompetingRiskObs { time: 1.0, cause: Some(0) }];
+/// let _ = competing_risks_cif(&deals, 2);
+/// ```
+pub fn competing_risks_cif(input: &CompetingRisksInput<'_>) -> Result<CompetingRisksResult, Error> {
+    let CompetingRisksInput {
+        observations,
+        n_causes,
+    } = *input;
+    if observations.is_empty() {
+        return Err(Error::invalid(
+            "funnel: competing-risks CIF requires at least one observation",
+        ));
+    }
+    if observations.len() > MAX_OBSERVATIONS {
+        return Err(Error::work_limit(
+            "funnel: observation count exceeds MAX_OBSERVATIONS",
+        ));
+    }
+    if n_causes == 0 {
+        return Err(Error::invalid(
+            "funnel: competing-risks CIF requires at least one cause",
+        ));
+    }
+    if n_causes > MAX_COMPETING_CAUSES {
+        return Err(Error::work_limit(
+            "funnel: competing-risk cause count exceeds MAX_COMPETING_CAUSES",
+        ));
+    }
+
+    let mut sorted = Vec::new();
+    sorted
+        .try_reserve_exact(observations.len())
+        .map_err(|_| Error::work_limit("funnel: unable to allocate sorted observations buffer"))?;
+    for obs in observations {
+        let t = validate_nonnegative_time(
+            obs.time,
+            "funnel: observation time must be finite and nonnegative",
+        )?;
+        if let Some(k) = obs.cause
+            && k >= n_causes
+        {
+            return Err(Error::invalid(
+                "funnel: competing-risk cause index must be 0-based in 0..n_causes (use None for right-censored observations, not 1-based cause codes)",
+            ));
+        }
+        sorted.push((t, obs.cause));
+    }
+    sorted.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
+
+    // Pre-count distinct event times before allocating per-step cause vectors.
+    let mut distinct_event_times = 0usize;
+    let mut scan = 0usize;
+    while scan < sorted.len() {
+        let t = sorted[scan].0;
+        let mut has_event = false;
+        while scan < sorted.len() && sorted[scan].0 == t {
+            if sorted[scan].1.is_some() {
+                has_event = true;
+            }
+            scan += 1;
+        }
+        if has_event {
+            distinct_event_times += 1;
+            let cells = distinct_event_times.saturating_mul(n_causes);
+            if cells > MAX_COMPETING_RISK_CELLS {
+                return Err(Error::work_limit(
+                    "funnel: competing-risks output cell count exceeds MAX_COMPETING_RISK_CELLS",
+                ));
+            }
+        }
+    }
+
+    let n_observations = sorted.len() as u64;
+    let max_time = sorted[sorted.len() - 1].0;
+    let mut n_at_risk = n_observations;
+    let mut total_events = vec![0_u64; n_causes];
+    let mut total_censored = 0_u64;
+
+    let mut log_s_sum = crate::exact_sum::ExactSum::new();
+    let mut prev_survival = 1.0_f64;
+    let mut cif_sums = vec![crate::exact_sum::ExactSum::new(); n_causes];
+    let mut haz_sums = vec![crate::exact_sum::ExactSum::new(); n_causes];
+    let mut steps = Vec::new();
+    steps
+        .try_reserve_exact(distinct_event_times)
+        .map_err(|_| Error::work_limit("funnel: unable to allocate competing-risks steps"))?;
+
+    let mut i = 0usize;
+    while i < sorted.len() {
+        let t = sorted[i].0;
+        let mut cause_events = vec![0_u64; n_causes];
+        let mut d_j = 0_u64;
+        let mut c_j = 0_u64;
+        while i < sorted.len() && sorted[i].0 == t {
+            match sorted[i].1 {
+                Some(k) => {
+                    cause_events[k] += 1;
+                    d_j += 1;
+                }
+                None => {
+                    c_j += 1;
+                }
+            }
+            i += 1;
+        }
+        for k in 0..n_causes {
+            total_events[k] += cause_events[k];
+        }
+        total_censored += c_j;
+
+        if d_j > 0 {
+            let n_j = n_at_risk;
+            let n_f = n_j as f64;
+            let mut cause_hazards = Vec::with_capacity(n_causes);
+            let mut cif_increments = Vec::with_capacity(n_causes);
+            let mut cumulative_incidence = Vec::with_capacity(n_causes);
+            let mut cumulative_hazards = Vec::with_capacity(n_causes);
+
+            let mut cif_total_acc = crate::exact_sum::ExactSum::new();
+            for k in 0..n_causes {
+                let h_k = normalize_zero((cause_events[k] as f64) / n_f);
+                let inc_k = normalize_zero(prev_survival * h_k);
+                haz_sums[k].add(h_k);
+                cif_sums[k].add(inc_k);
+                cause_hazards.push(h_k);
+                cif_increments.push(inc_k);
+                let haz_val = haz_sums[k]
+                    .sum("funnel: competing-risks cumulative hazard overflowed binary64")?;
+                let cif_val = cif_sums[k]
+                    .sum("funnel: competing-risks cumulative incidence overflowed binary64")?;
+                let cif_clamped = normalize_zero(cif_val.clamp(0.0, 1.0));
+                cif_total_acc.add(cif_clamped);
+                cumulative_hazards.push(normalize_zero(haz_val));
+                cumulative_incidence.push(cif_clamped);
+            }
+            let total_hazard = normalize_zero((d_j as f64) / n_f);
+            let total_cif = normalize_zero(
+                cif_total_acc
+                    .sum("funnel: competing-risks total CIF overflowed binary64")?
+                    .clamp(0.0, 1.0),
+            );
+
+            let overall_survival = if d_j == n_j {
+                0.0
+            } else {
+                let surv_n = n_j - d_j;
+                let log_step = if 2 * d_j <= n_j {
+                    (-((d_j as f64) / n_f)).ln_1p()
+                } else {
+                    (surv_n as f64 / n_f).ln()
+                };
+                log_s_sum.add(log_step);
+                let log_s =
+                    log_s_sum.sum("funnel: competing-risks log survival overflowed binary64")?;
+                normalize_zero(log_s.exp().min(prev_survival).clamp(0.0, 1.0))
+            };
+            prev_survival = overall_survival;
+
+            steps.push(CompetingRiskStep {
+                time: t,
+                at_risk: n_j,
+                censored: c_j,
+                cause_events,
+                total_events: d_j,
+                cause_hazards,
+                total_hazard,
+                cif_increments,
+                cumulative_incidence,
+                total_cif,
+                cumulative_hazards,
+                overall_survival,
+            });
+        }
+
+        n_at_risk -= d_j + c_j;
+    }
+
+    Ok(CompetingRisksResult {
+        n_observations,
+        n_causes,
+        total_events,
+        total_censored,
+        max_time,
+        steps,
     })
 }
 

@@ -26,8 +26,9 @@ use super::limit_forecast;
 use super::limits::{self, LimitModel};
 use super::screen::{self, SEARCH_BOX, Screen, WALL_MARGIN};
 use super::{Error, History, Parameters, Prediction, TOTAL_ABOVE_LIMIT, error, finite, predict};
-use crate::optimizer;
+use crate::parallel;
 use crate::{FitStatus, ModelLimit, StallReason};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
 
 const STARTS: [[f64; 4]; 4] = [
     [0.5, 0.2, 0.5, 0.2],
@@ -45,10 +46,10 @@ const ALL_REPEAT_AT_ZERO_RECENCY: &str = "Pareto/NBD fit needs at least one posi
      the continuous-time purchase-rate scale alpha has no positive maximum.";
 const NO_POINT_WITHIN_LIMIT: &str = "Pareto/NBD fit cannot evaluate the model on these data: a customer with a \
      positive weight has 10,000 or more repeat purchases, so shape r plus that count plus shape s is above 10,000, \
-     the largest total for which this crate evaluates the model, at every point the search can try. Check that x \
+     the largest total that this crate's forecasts accept, at every point the search can try. Check that x \
      counts one customer's repeat purchases.";
 const FITTED_TOTAL_ABOVE_LIMIT: &str = "Pareto/NBD fitted shapes r and s plus this customer's repeat purchase count \
-     x exceed 10,000, the largest total for which this crate evaluates the model. Check that x counts one \
+     x exceed 10,000, the largest total that this crate's forecasts accept. Check that x counts one \
      customer's repeat purchases.";
 
 /// Replace the caller-oriented text of the total limit by the fit's own `text`; every other error is kept.
@@ -351,8 +352,7 @@ fn admit(rows: &[History]) -> Result<(Vec<History>, f64, Vec<History>), Error> {
             ..*h
         })
         .collect();
-    // Even zero-weight rows must be valid. Scaling a positive time to zero is
-    // an unsupported numeric range, never an instruction to drop the row.
+    // Even zero-weight rows must be valid, also after the division by `scale`.
     for h in &scaled {
         h.validate()?;
     }
@@ -375,8 +375,8 @@ fn admit(rows: &[History]) -> Result<(Vec<History>, f64, Vec<History>), Error> {
         return Err(error(NO_REPEAT_PURCHASE));
     }
     // When every positive-weight repeat purchase occurs at last_repeat_age == 0,
-    // the ordered-history density grows without bound as alpha -> 0+, so no finite
-    // positive maximum exists.
+    // the likelihood grows without bound as alpha and beta fall to zero together, so
+    // no finite positive maximum exists.
     if !scaled
         .iter()
         .any(|h| h.weight > 0. && h.repeat_purchases > 0 && h.last_repeat_age > 0.)
@@ -387,6 +387,9 @@ fn admit(rows: &[History]) -> Result<(Vec<History>, f64, Vec<History>), Error> {
 }
 
 /// Check the histories in the order used before [`fit`] starts its search.
+///
+/// The last purchase is [compared as stored](crate#numbers-as-stored) with the end of the
+/// observation.
 ///
 /// # Errors
 ///
@@ -406,6 +409,9 @@ pub fn validate_histories(rows: &[History]) -> Result<(), Error> {
 /// weight, in the same history and weight order as [`fit`].
 ///
 /// This function skips the search checks of [`validate_histories`].
+///
+/// The last purchase is [compared as stored](crate#numbers-as-stored) with the end of the
+/// observation.
 ///
 /// # Errors
 ///
@@ -432,11 +438,12 @@ pub fn total_log_likelihood(p: Parameters, rows: &[History]) -> Result<f64, Erro
         .unwrap_or(0);
     let cache = super::LikelihoodCache::new(p, max_x);
     let mut ll = 0.;
-    for h in rows {
-        if h.weight > 0. {
-            ll += h.weight * super::row_ll_cached(&cache, h)?;
-        }
-    }
+    derivatives::fold_weighted(
+        &rows,
+        derivatives::LIKELIHOOD_COST,
+        |h| super::row_ll_cached(&cache, h),
+        |w, v| ll += w * v,
+    )?;
     finite(ll)
 }
 
@@ -458,6 +465,9 @@ pub fn total_log_likelihood(p: Parameters, rows: &[History]) -> Result<f64, Erro
 /// Checked forecasts ([`Fit::predict`] and [`Fit::discounted_expected_purchases`]) answer at both
 /// [`FitStatus::InteriorMaximum`] and [`FitStatus::AtModelLimit`] (with a warning naming the
 /// limit) and refuse all other statuses.
+///
+/// The last purchase is [compared as stored](crate#numbers-as-stored) with the end of the
+/// observation.
 ///
 /// # Errors
 ///
@@ -514,13 +524,14 @@ pub fn fit(rows: &[History]) -> Result<Fit, Error> {
     newton_seeds.extend(limits::near_limit_starts(&limit_fits, SEARCH_BOX));
 
     let eval_budget = MAX_EVALUATIONS.min(MAX_ROW_EVALUATIONS / pooled.len().max(1));
-    let evaluations = std::cell::Cell::new(0usize);
-    let exhausted = std::cell::Cell::new(false);
+    // The seeds share the count. Its total over all of them exceeds the budget exactly when it would with the seeds
+    // run one after the other, so the refusal does not depend on the threads.
+    let evaluations = AtomicUsize::new(0);
+    let exhausted = AtomicBool::new(false);
     let bump_eval = || -> bool {
-        let next = evaluations.get().saturating_add(1);
-        evaluations.set(next);
+        let next = evaluations.fetch_add(1, Relaxed) + 1;
         if next > eval_budget {
-            exhausted.set(true);
+            exhausted.store(true, Relaxed);
             false
         } else {
             true
@@ -547,27 +558,32 @@ pub fn fit(rows: &[History]) -> Result<Fit, Error> {
 
     let mut best_z = newton_seeds[0];
     let mut best_mean = f64::NEG_INFINITY;
-    for seed in newton_seeds {
-        if exhausted.get() {
-            break;
-        }
-        if let Some((z_pol, mean_pol)) =
-            limits::newton_maximize(seed, SEARCH_BOX, 35, &eval_val, &eval_jet)
-            && mean_pol.is_finite()
-            && mean_pol > best_mean
-        {
+    let evaluation = derivatives::LIKELIHOOD_COST.saturating_mul(pooled.len() as u64);
+    let ends = parallel::map(
+        newton_seeds.len(),
+        evaluation.saturating_mul(10),
+        || (),
+        |(), i| {
+            if exhausted.load(Relaxed) {
+                return None;
+            }
+            limits::newton_maximize(newton_seeds[i], SEARCH_BOX, 35, &eval_val, &eval_jet)
+        },
+    );
+    for (z_pol, mean_pol) in ends.into_iter().flatten() {
+        if mean_pol.is_finite() && mean_pol > best_mean {
             best_z = z_pol;
             best_mean = mean_pol;
         }
     }
-    if exhausted.get() {
+    if exhausted.load(Relaxed) {
         return Err(crate::Error::work_limit(
             "fit work resource limit exhausted",
         ));
     }
 
-    // 3. If Newton did not reach either a limit-model winner or a strictly interior stationary
-    //    point, run a bounded Nelder-Mead fallback from the best point and polish once more.
+    // 3. If Newton did not reach either a limit-model winner or a point that the screen and the wall
+    //    test accept, run a bounded Nelder-Mead fallback from the best point and polish once more.
     let needs_nm = if best_mean.is_finite() {
         let lim_wins = limits::choose_limit(&limit_fits, best_mean).is_some();
         if lim_wins {
@@ -585,16 +601,21 @@ pub fn fit(rows: &[History]) -> Result<Fit, Error> {
 
     if needs_nm {
         let nm_starts = [best_z, [0.8_f64.ln(), gap0.ln(), 0.8_f64.ln(), gap0.ln()]];
-        let (solution, _) = optimizer::minimize_counted(&nm_starts, SEARCH_BOX, |z| {
-            eval_val(z).map_or(f64::INFINITY, |ll| -ll)
-        });
-        if exhausted.get() {
+        let solution = parallel::minimize(
+            &nm_starts,
+            SEARCH_BOX,
+            evaluation.saturating_mul(100),
+            || (),
+            |(), z| eval_val(z).map_or(f64::INFINITY, |ll| -ll),
+        )
+        .solution;
+        if exhausted.load(Relaxed) {
             return Err(crate::Error::work_limit(
                 "fit work resource limit exhausted",
             ));
         }
         let polish = limits::newton_maximize(solution.x, SEARCH_BOX, 25, &eval_val, &eval_jet);
-        if exhausted.get() {
+        if exhausted.load(Relaxed) {
             return Err(crate::Error::work_limit(
                 "fit work resource limit exhausted",
             ));
@@ -611,7 +632,7 @@ pub fn fit(rows: &[History]) -> Result<Fit, Error> {
             best_z = solution.x;
         }
     }
-    let evaluations = evaluations.get();
+    let evaluations = evaluations.into_inner();
 
     // 4. Evaluate exact derivatives at the winning full-model point.
     let (best_mean, derivs) = derivatives::eval_full_mean_jet(&pooled, &shares, best_z)

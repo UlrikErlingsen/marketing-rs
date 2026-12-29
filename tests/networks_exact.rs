@@ -505,3 +505,23 @@ fn canonical_input_order_pins_algorithm_replay() {
         greedy(&reordered, Default::default()).unwrap()
     );
 }
+
+/// Hundreds of thousands of equal weights, where the rounding of plain sums goes one way and drifts
+/// by more than a level may lose.
+#[test]
+fn louvain_keeps_modularity_on_a_large_network() {
+    let n = 800_u32;
+    let edges: Vec<Edge> = (0..n)
+        .flat_map(|a| (a + 1..n).map(move |b| (a, b)))
+        .map(|(a, b)| Edge::new(a, b, if a % 2 == b % 2 { 1. } else { 0.001 }))
+        .collect();
+    let g = Graph::new(&(0..n).collect::<Vec<_>>(), &edges).unwrap();
+    let found = louvain(&g, LouvainSettings::default()).unwrap();
+    let planted: Vec<Vec<u32>> = (0..2)
+        .map(|k| (0..n).filter(|i| i % 2 == k).collect())
+        .collect();
+    assert_eq!(found.partition, planted);
+    // Two groups of 400: inside weight 2 * 400 * 399 / 2, across weight 0.001 * 400^2.
+    let (inside, across) = (159_600., 160.);
+    assert!((found.modularity - (inside / (inside + across) - 0.5)).abs() < 1e-15);
+}

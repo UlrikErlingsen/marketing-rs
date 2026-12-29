@@ -419,14 +419,19 @@ fn golden_cases_match_reference_keys() {
         // 4. Hausman Specification Test
         match &case.hausman {
             Some(exp_h) => {
-                let h = hausman_test(&fe, &re)
-                    .unwrap_or_else(|e| panic!("{name}: hausman_test failed: {e}"));
-                let h_panel = hausman_test_panel(&panel)
+                let h = hausman_test_panel(&panel)
                     .unwrap_or_else(|e| panic!("{name}: hausman_test_panel failed: {e}"));
-                assert_eq!(
-                    h, h_panel,
-                    "{name}: hausman_test_panel must match hausman_test"
-                );
+                if exp_h.df == panel.n_predictors() {
+                    // The two fits hold rounded numbers, `hausman_test_panel` has more digits.
+                    let of_fits = hausman_test(&fe, &re).unwrap();
+                    let message = format!("{name}: both routes");
+                    assert_close(of_fits.statistic, h.statistic, 1e-12, &message);
+                    assert_close(of_fits.p_value, h.p_value, 1e-12, &message);
+                } else {
+                    // The two fits alone do not show which predictor has the same mean in every entity.
+                    let refusal = hausman_test(&fe, &re).unwrap_err();
+                    assert_eq!(refusal.kind(), ErrorKind::NotIdentified, "{name}");
+                }
                 assert_eq!(h.df, exp_h.df, "{name}: h.df");
                 assert_close(
                     h.statistic,
@@ -455,15 +460,7 @@ fn golden_cases_match_reference_keys() {
                     &format!("{name}.hausman.diff_covariance"),
                 );
             }
-            None => {
-                let err = hausman_test(&fe, &re)
-                    .expect_err(&format!("{name}: expected non-PD Hausman refusal"));
-                assert_eq!(
-                    err.kind(),
-                    ErrorKind::NotIdentified,
-                    "{name}: expected ErrorKind::NotIdentified for non-PD V_fe - V_re, got {err:?}"
-                );
-            }
+            None => panic!("{name}: the key has no Hausman test"),
         }
     }
 }
@@ -1349,13 +1346,12 @@ mod numerical_boundaries {
     }
 
     #[test]
-
-    fn panel_k01_hausman_refuses_realistic_store_week_panel() {
+    fn panel_k01_hausman_answers_where_two_scales_give_no_covariance() {
         let rows = store_week_rows();
         let panel = PanelData::from_tuples(&rows).expect("valid panel");
         let fe = marketing::panel::fixed_effects(&panel).unwrap();
         let re = random_effects(&panel).unwrap();
-        // The separate residual variances give eigenvalues -8.42591e-6 and 11.36352.
+        // With a residual variance of its own in each fit the difference has the eigenvalues -8.42591e-6 and 11.36352.
         let v: Vec<_> = fe
             .covariance
             .iter()
@@ -1363,10 +1359,11 @@ mod numerical_boundaries {
             .map(|(x, y)| x - y)
             .collect();
         assert!(v[0] * v[3] < v[1] * v[2]);
-        assert_eq!(
-            hausman_test_panel(&panel).unwrap_err().kind(),
-            marketing::ErrorKind::NotIdentified
-        );
+        // From `compute_hausman` in tools/reference/panel/generate_keys.py.
+        let test = hausman_test_panel(&panel).unwrap();
+        assert_eq!(test.df, 2);
+        assert!((test.statistic - 6.533_992_808_528_182).abs() < 1e-9);
+        assert!((test.p_value - 0.038_120_754_628_398_805).abs() < 1e-10);
     }
 
     #[test]

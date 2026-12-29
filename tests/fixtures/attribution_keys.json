@@ -722,50 +722,58 @@
   ],
   "markov_cases": [
     {
-      "name": "classic_three_channel_order1",
+      "name": "direct_and_assisted_conversions_order1",
       "n_channels": 3,
       "order": 1,
       "journeys": [
         {
           "channels": [
+            2,
             0,
             1
           ],
           "converted": true,
-          "value": 100.0,
+          "value": 137.25,
           "timestamps": null
         },
         {
           "channels": [
             0,
-            2
-          ],
-          "converted": true,
-          "value": 150.0,
-          "timestamps": null
-        },
-        {
-          "channels": [
-            0,
-            1,
-            2
-          ],
-          "converted": true,
-          "value": 200.0,
-          "timestamps": null
-        },
-        {
-          "channels": [
             1
           ],
           "converted": true,
-          "value": 50.0,
+          "value": 89.375,
           "timestamps": null
         },
         {
           "channels": [
-            1,
             2
+          ],
+          "converted": true,
+          "value": 211.625,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            2,
+            1
+          ],
+          "converted": true,
+          "value": 64.875,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            0
+          ],
+          "converted": true,
+          "value": 153.125,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            0,
+            1
           ],
           "converted": false,
           "value": 0.0,
@@ -773,7 +781,7 @@
         },
         {
           "channels": [
-            2
+            1
           ],
           "converted": false,
           "value": 0.0,
@@ -781,8 +789,17 @@
         },
         {
           "channels": [
-            0,
-            2
+            2,
+            0
+          ],
+          "converted": false,
+          "value": 0.0,
+          "timestamps": null
+        },
+        {
+          "channels": [
+            2,
+            1
           ],
           "converted": false,
           "value": 0.0,
@@ -790,23 +807,23 @@
         }
       ],
       "expected": {
-        "baseline_conversion_rate": 0.5714285714285714,
+        "baseline_conversion_rate": 0.5555555555555556,
         "removal_effects": [
-          0.55,
-          0.7,
-          0.5
+          0.5,
+          0.6,
+          0.6
         ],
         "channel_shares": [
-          0.3142857142857143,
-          0.4,
-          0.2857142857142857
+          0.29411764705882354,
+          0.35294117647058826,
+          0.35294117647058826
         ],
         "channel_credits": [
-          157.14285714285714,
-          200.0,
-          142.85714285714286
+          193.01470588235293,
+          231.61764705882354,
+          231.61764705882354
         ],
-        "total_value": 500.0
+        "total_value": 656.25
       }
     },
     {

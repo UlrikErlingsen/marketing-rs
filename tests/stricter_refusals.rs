@@ -17,10 +17,11 @@ use num_traits::{Signed, Zero};
 const NO_REPEAT: &str = "Pareto/NBD fit needs at least one customer with a repeat purchase: \
      with no repeat purchase the data cannot separate the purchase rate from dropout. \
      Wait until some customers have bought again.";
-const TOO_SMALL: &str = "The discount rate is too small for the infinite-horizon CLV: rounding one plus \
-     the discount would move the value by more than 1e-9 relative. Use \
-     clv::finite_multiple over a stated horizon, or longer periods.";
-const DIVERGES: &str = "The infinite-horizon CLV does not converge for these inputs.";
+const TOO_SMALL: &str = "The discount rate is too close to the retention less one for the infinite-horizon \
+     CLV: rounding one plus the discount would move the value by more than 1e-9 \
+     relative. Use clv::finite_multiple over a stated horizon, or try longer periods.";
+const DIVERGES: &str =
+    "The infinite-horizon retention multiple does not converge for these inputs.";
 /// One binary64 step below one.
 const BELOW_ONE: f64 = 1. - f64::EPSILON / 2.;
 

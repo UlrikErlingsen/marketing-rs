@@ -37,6 +37,8 @@
 
 use super::{Error, History, Parameters};
 use crate::fit_screen::Derivatives;
+use crate::parallel;
+use std::sync::OnceLock;
 
 /// Value, gradient, and symmetric Hessian of a scalar function of `N` variables.
 #[derive(Clone, Copy, Debug)]
@@ -571,11 +573,70 @@ pub(crate) fn full_row_jet(p: Parameters, row: History) -> Option<Jet<4>> {
     full_row_jet_inner(p, row, common, s.ln())
 }
 
+/// Rough times of one row in nanoseconds: a closed form, an integral of the likelihood, and an integral with all its
+/// derivatives. They only decide how many threads a sum starts.
+pub(crate) const CLOSED_FORM_COST: u64 = 50;
+pub(crate) const LIKELIHOOD_COST: u64 = 2_500;
+pub(crate) const JET_COST: u64 = 15_000;
+
+/// Calls `add(share, value(row)?)` for every row with a positive share, in the order of the rows.
+#[inline]
+pub(crate) fn fold_shares<T: Send>(
+    rows: &[History],
+    shares: &[f64],
+    cost: u64,
+    value: impl Fn(History) -> Option<T> + Sync,
+    mut add: impl FnMut(f64, T),
+) -> Option<()> {
+    parallel::try_fold(
+        rows.len().min(shares.len()),
+        cost,
+        |i| {
+            if shares[i] <= 0.0 {
+                Ok(None)
+            } else {
+                value(rows[i]).map(Some).ok_or(())
+            }
+        },
+        |i, v| {
+            if let Some(v) = v {
+                add(shares[i], v);
+            }
+        },
+    )
+    .ok()
+}
+
+/// Calls `add(weight, value(row)?)` for every row with a positive weight, in the order of the rows.
+#[inline]
+pub(crate) fn fold_weighted<T: Send, E: Send>(
+    rows: &[History],
+    cost: u64,
+    value: impl Fn(History) -> Result<T, E> + Sync,
+    mut add: impl FnMut(f64, T),
+) -> Result<(), E> {
+    parallel::try_fold(
+        rows.len(),
+        cost,
+        |i| {
+            if rows[i].weight <= 0.0 {
+                Ok(None)
+            } else {
+                value(rows[i]).map(Some)
+            }
+        },
+        |i, v| {
+            if let Some(v) = v {
+                add(rows[i].weight, v);
+            }
+        },
+    )
+}
+
 /// Weighted mean log-likelihood over `rows` at `z = (ln r, ln alpha, ln s, ln beta)`.
 ///
-/// Uses the closed-form hypergeometric evaluator [`super::row_ll_cached`] first and falls back to
-/// the positive integral form [`full_row_ll_inner`] only when `r + x + s > 10_000` or
-/// hypergeometric evaluation refuses.
+/// Uses [`super::row_ll_cached`] first and falls back to the positive integral form
+/// [`full_row_ll_inner`] only when `r + x + s > 10_000` or the first refuses.
 pub(crate) fn eval_full_mean_ll(rows: &[History], shares: &[f64], z: [f64; 4]) -> Option<f64> {
     let p = Parameters::from_log(z);
     if !(p.r > 0.0 && p.alpha > 0.0 && p.s > 0.0 && p.beta > 0.0)
@@ -591,29 +652,33 @@ pub(crate) fn eval_full_mean_ll(rows: &[History], shares: &[f64], z: [f64; 4]) -
         .max()
         .unwrap_or(0);
     let cache = super::LikelihoodCache::new(p, max_x);
-    let mut rising_tbl: Option<RisingValueTable> = None;
+    let rising_tbl: OnceLock<RisingValueTable> = OnceLock::new();
     let ln_s = p.s.ln();
     let mut sum = 0.0;
     let mut comp = 0.0;
-    for (&row, &w) in rows.iter().zip(shares) {
-        if w <= 0.0 {
-            continue;
-        }
-        let rll = if (p.r + f64::from(row.repeat_purchases)) + p.s > 1e4 {
-            let tbl = rising_tbl.get_or_insert_with(|| RisingValueTable::new(p.r, max_x));
-            full_row_ll_inner(p, row, tbl.get(row.repeat_purchases), ln_s)?
-        } else {
-            super::row_ll_cached(&cache, row).ok()?
-        };
-        let term = w * rll;
-        let next = sum + term;
-        comp += if sum.abs() >= term.abs() {
-            (sum - next) + term
-        } else {
-            (term - next) + sum
-        };
-        sum = next;
-    }
+    fold_shares(
+        rows,
+        shares,
+        LIKELIHOOD_COST,
+        |row| {
+            if (p.r + f64::from(row.repeat_purchases)) + p.s > 1e4 {
+                let tbl = rising_tbl.get_or_init(|| RisingValueTable::new(p.r, max_x));
+                full_row_ll_inner(p, row, tbl.get(row.repeat_purchases), ln_s)
+            } else {
+                super::row_ll_cached(&cache, row).ok()
+            }
+        },
+        |w, rll| {
+            let term = w * rll;
+            let next = sum + term;
+            comp += if sum.abs() >= term.abs() {
+                (sum - next) + term
+            } else {
+                (term - next) + sum
+            };
+            sum = next;
+        },
+    )?;
     let total = sum + comp;
     total.is_finite().then_some(total)
 }
@@ -640,13 +705,13 @@ pub(crate) fn eval_full_mean_jet(
     let rising_tbl = RisingJetTable::new(p.r, max_x);
     let ln_s = p.s.ln();
     let mut acc = Jet::<4>::zero();
-    for (&row, &w) in rows.iter().zip(shares) {
-        if w <= 0.0 {
-            continue;
-        }
-        let j = full_row_jet_inner(p, row, rising_tbl.jet::<4>(row.repeat_purchases), ln_s)?;
-        acc = acc.add(j.scale(w));
-    }
+    fold_shares(
+        rows,
+        shares,
+        JET_COST,
+        |row| full_row_jet_inner(p, row, rising_tbl.jet::<4>(row.repeat_purchases), ln_s),
+        |w, j| acc = acc.add(j.scale(w)),
+    )?;
     if !acc.is_finite() {
         return None;
     }
@@ -660,8 +725,8 @@ pub(crate) fn eval_full_mean_jet(
 }
 
 /// Total weighted log-likelihood in caller units using the exact same summation order as
-/// [`super::total_log_likelihood`], falling back to the positive-integral evaluator only if a row
-/// hits the hypergeometric `r + x + s <= 10_000` limit.
+/// [`super::total_log_likelihood`], falling back to the positive-integral evaluator only for a row
+/// that it refuses.
 pub(crate) fn caller_total_ll(p: Parameters, rows: &[History]) -> Result<f64, Error> {
     let max_x = rows
         .iter()
@@ -670,25 +735,24 @@ pub(crate) fn caller_total_ll(p: Parameters, rows: &[History]) -> Result<f64, Er
         .max()
         .unwrap_or(0);
     let cache = super::LikelihoodCache::new(p, max_x);
-    let mut rising_tbl: Option<RisingValueTable> = None;
+    let rising_tbl: OnceLock<RisingValueTable> = OnceLock::new();
     let ln_s = p.s.ln();
     let mut ll = 0.0;
-    for &h in rows {
-        if h.weight <= 0.0 {
-            continue;
-        }
-        let row_ll = match super::row_ll_cached(&cache, h) {
-            Ok(v) => v,
+    fold_weighted(
+        rows,
+        LIKELIHOOD_COST,
+        |h| match super::row_ll_cached(&cache, h) {
+            Ok(v) => Ok(v),
             Err(_) => {
-                let tbl = rising_tbl.get_or_insert_with(|| RisingValueTable::new(p.r, max_x));
+                let tbl = rising_tbl.get_or_init(|| RisingValueTable::new(p.r, max_x));
                 full_row_ll_inner(p, h, tbl.get(h.repeat_purchases), ln_s).ok_or_else(|| {
                     crate::Error::precision(
                         "Pareto/NBD likelihood could not be evaluated at fitted parameters",
                     )
-                })?
+                })
             }
-        };
-        ll += h.weight * row_ll;
-    }
+        },
+        |w, row_ll| ll += w * row_ll,
+    )?;
     super::finite(ll)
 }

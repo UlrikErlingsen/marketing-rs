@@ -40,12 +40,23 @@
 //!
 //! # Numerical formulation
 //!
+//! - **Rows that miss 1:** The rows of a [`TransitionMatrix`] can miss 1 by up to
+//!   [`ROW_SUM_TOLERANCE`]. The functions here that take steps with a matrix or solve with it use the
+//!   chain with each row divided by its exact total, rounded once. A row whose exact total rounds to 1
+//!   keeps its bits. A sum worked out by hand from a row that misses 1 therefore differs in the last
+//!   digits that the row misses.
 //! - **Small-discount factoring in [`clv_infinite`]:** For `0 < d <= 1`, the system
 //!   `(I - (1 + d)^{-1} P) V = R` is solved in the algebraically equivalent form
-//!   `(d I + (I - P)) V = (1 + d) R` with diagonal entries `(1 - p_{ii}) + d`, avoiding
-//!   cancellation in `1 - (1 + d)^{-1} p_{ii}` when `d` is small. For `d > 1`,
-//!   `beta = (1 + d)^{-1}` is below `0.5`, so `I - beta P` is formed directly without risking
-//!   overflow in `(1 + d) R`.
+//!   `(d I + (I - P)) V = (1 + d) R`. A row of `P` adds up to 1, so that `1 - p_{ii}` is the sum of the
+//!   other entries of the row, and the diagonal is that sum plus `d`. For `d > 1` the system is
+//!   `(I - (1 + d)^{-1} P) V = R`, whose diagonal is the sum of the other entries plus `d / (1 + d)`,
+//!   without risking overflow in `(1 + d) R`.
+//! - **No subtraction in [`clv_infinite`]:** Its systems are eliminated in the way of W. K. Grassmann,
+//!   M. I. Taksar, and D. P. Heyman (1985, not opened), "Regenerative Analysis and Steady State
+//!   Distributions for Markov Chains", *Operations Research* 33(5), 1107-1116.
+//!   <https://doi.org/10.1287/opre.33.5.1107>. Each diagonal entry is added up again from the rest of
+//!   its row, so that rewards of one sign are only added, multiplied and divided. The values keep
+//!   their digits when `d` is small and when customers rarely leave a state.
 //! - **Zero discount on chains with zero-reward closed classes:** When `d = 0`, [`clv_infinite`]
 //!   admits chains in which every state belonging to a closed communicating (recurrent) class —
 //!   whether an absorbing state (`p_{ii} = 1`) or a closed recurrent cycle — has zero reward
@@ -53,9 +64,9 @@
 //!   satisfies `rho(Q) < 1`, and `(I - Q) V_T = R_T` is solved directly with `V_recurrent = 0`.
 //!   Chains with any nonzero reward in a closed communicating class refuse with
 //!   [`crate::ErrorKind::NotConvergent`].
-//! - **Conditioning and singularity checks (this crate's choice):** Linear systems are solved by
-//!   row-equilibrated Gaussian elimination with partial pivoting and a deterministic 1-norm
-//!   reciprocal condition estimator (`rcond`). Exact zero pivots refuse with
+//! - **Conditioning and singularity checks (this crate's choice):** Stationary systems are solved by
+//!   row-equilibrated Gaussian elimination with partial pivoting. Every system has a deterministic
+//!   1-norm reciprocal condition estimate (`rcond`) after row equilibration. Exact zero pivots refuse with
 //!   [`crate::ErrorKind::NotConvergent`] (or [`crate::ErrorKind::InsufficientPrecision`] in
 //!   stationary solves), and systems with `rcond < 1e-9` refuse with
 //!   [`crate::ErrorKind::InsufficientPrecision`].
@@ -70,15 +81,15 @@
 //! ```
 //! use marketing::markov::{Timing, TransitionMatrix, clv_horizon, clv_infinite};
 //!
-//! // Two-state retention/churn model: 80% retention, $100 active margin, 10% discount rate.
-//! let p = TransitionMatrix::from_rows(&[[0.8, 0.2], [0.0, 1.0]])?;
-//! let rewards = [100.0, 0.0];
-//! let v_inf = clv_infinite(&p, &rewards, 0.10, Timing::EndOfPeriod)?;
-//! // Exact end-of-period CLV = 100 * 0.8 / (1 + 0.10 - 0.8) = 800 / 3.
-//! assert!((v_inf[0] - 800.0 / 3.0).abs() < 1e-12);
+//! // An active customer earns a margin only after renewing. Churn is permanent.
+//! let p = TransitionMatrix::from_rows(&[[0.763, 0.237], [0.0, 1.0]])?;
+//! let rewards = [47.36, 0.0];
+//! let v_inf = clv_infinite(&p, &rewards, 0.083, Timing::EndOfPeriod)?;
+//! // The discounted margins sum to 47.36 * 0.763 / (1.083 - 0.763) = 112.924.
+//! assert!((v_inf[0] - 112.924).abs() < 1e-12);
 //! assert_eq!(v_inf[1], 0.0);
 //!
-//! let v_10 = clv_horizon(&p, &rewards, 0.10, 10, Timing::EndOfPeriod)?;
+//! let v_10 = clv_horizon(&p, &rewards, 0.083, 10, Timing::EndOfPeriod)?;
 //! assert!(v_10[0] < v_inf[0]);
 //! # Ok::<(), marketing::Error>(())
 //! ```
@@ -107,6 +118,11 @@
 // SOFTWARE.
 
 use crate::Error;
+use crate::close_fit::{SHARE, add_up_to_one};
+use crate::exact_sum::ExactSum;
+use crate::recommend::square_row;
+use crate::whole::{self, shares_out};
+use std::borrow::Cow;
 
 /// Largest admitted number of states in a [`TransitionMatrix`].
 pub const MAX_STATES: usize = 512;
@@ -147,7 +163,7 @@ const INVALID_DISTRIBUTION_PROB: Error =
 const INVALID_DISTRIBUTION_SUM: Error =
     Error::invalid("markov: state distribution must sum to 1 within ROW_SUM_TOLERANCE");
 const NON_CONVERGENT_ZERO_DISCOUNT: Error = Error::not_convergent(
-    "markov: infinite-horizon CLV with zero discount requires zero reward in every closed communicating class",
+    "markov: infinite-horizon CLV with zero discount is computed only for zero rewards in every closed communicating class",
 );
 const SINGULAR_CLV_SYSTEM: Error =
     Error::not_convergent("markov: (I - beta P) is singular for these inputs");
@@ -205,7 +221,8 @@ pub enum Timing {
 /// A validated `S x S` row-stochastic Markov transition matrix stored in row-major order.
 ///
 /// Every entry lies in `[0, 1]` and every row sums to `1.0` within [`ROW_SUM_TOLERANCE`].
-/// Functions in this module also revalidate deserialized matrices before use.
+/// The functions of this module and [`validate`](Self::validate) check a deserialized matrix again. The other
+/// methods read what is stored, without that check.
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct TransitionMatrix {
@@ -293,14 +310,10 @@ impl TransitionMatrix {
         }
         for i in 0..s {
             let row = &self.entries[i * s..(i + 1) * s];
-            let mut sum = 0.0;
-            for &p in row {
-                if !p.is_finite() || !(0.0..=1.0).contains(&p) {
-                    return Err(INVALID_PROBABILITY);
-                }
-                sum += p;
+            if row.iter().any(|p| !(0.0..=1.0).contains(p)) {
+                return Err(INVALID_PROBABILITY);
             }
-            if !sum.is_finite() || (sum - 1.0).abs() > ROW_SUM_TOLERANCE {
+            if !add_up_to_one(row, ROW_SUM_TOLERANCE) {
                 return Err(INVALID_ROW_SUM);
             }
         }
@@ -317,25 +330,16 @@ impl TransitionMatrix {
         &self.entries
     }
 
-    /// Transition probability `P[from, to]`, or `None` if an index is out of bounds.
+    /// Transition probability `P[from, to]`, or `None` if an index is out of bounds or the stored
+    /// entries do not make a square of [`Self::states`] rows.
     pub fn get(&self, from: usize, to: usize) -> Option<f64> {
-        if from < self.states && to < self.states {
-            let idx = from.checked_mul(self.states)?.checked_add(to)?;
-            self.entries.get(idx).copied()
-        } else {
-            None
-        }
+        self.row(from)?.get(to).copied()
     }
 
-    /// Row `from` of the transition matrix, or `None` if `from >= self.states()`.
+    /// Row `from` of the transition matrix, or `None` if `from >= self.states()` or the stored
+    /// entries do not make a square of [`Self::states`] rows.
     pub fn row(&self, from: usize) -> Option<&[f64]> {
-        if from < self.states {
-            let start = from.checked_mul(self.states)?;
-            let end = start.checked_add(self.states)?;
-            self.entries.get(start..end)
-        } else {
-            None
-        }
+        square_row(&self.entries, self.states, from)
     }
 
     /// Returns the sorted indices of absorbing states (states `i` with `P[i, j] == 0.0` for all
@@ -361,7 +365,8 @@ impl TransitionMatrix {
 pub struct StationaryDistribution {
     /// Unique stationary probability vector `pi` satisfying `pi P = pi` and `sum(pi) = 1`.
     pub distribution: Vec<f64>,
-    /// Maximum absolute balance residual `max_j |(pi P)_j - pi_j|`.
+    /// Maximum absolute balance residual `max_j |(pi P)_j - pi_j|` with the matrix as it is stored. A row that misses
+    /// 1 shows here.
     pub residual: f64,
     /// Estimated reciprocal 1-norm condition number of the row-equilibrated stationary linear
     /// system.
@@ -383,7 +388,8 @@ pub enum CohortValue {
     /// Index of the starting state in a Markov CLV vector.
     State(usize),
     /// Probability distribution across starting states in a Markov CLV vector (entries in `[0, 1]`
-    /// summing to `1.0` within [`ROW_SUM_TOLERANCE`]).
+    /// summing to `1.0` within [`ROW_SUM_TOLERANCE`]). A list that misses 1 is divided by its exact total first, like
+    /// the rows of a matrix. A list whose exact total rounds to 1 keeps its bits.
     StateDistribution(Vec<f64>),
 }
 
@@ -479,9 +485,8 @@ pub struct CustomerEquity {
 /// `rewards[i] == 0.0`. Every remaining state is strictly transient (`rho(Q) < 1`), and
 /// `(I - Q) V_T = R_T` is solved directly with `V_recurrent = 0`.
 ///
-/// When `p` has small floating-point row-sum drift within [`ROW_SUM_TOLERANCE`], `discount_rate`
-/// should exceed any row-sum excess above `1.0` so that `(1 + d)^{-1} P` has spectral radius
-/// strictly below `1.0`.
+/// A row that misses 1 within [`ROW_SUM_TOLERANCE`] is divided by its total first, as in [`clv_horizon`] and
+/// [`state_distribution`].
 ///
 /// # Errors
 ///
@@ -502,17 +507,26 @@ pub fn clv_infinite(
     p.validate()?;
     validate_rewards_and_discount(p.states, rewards, discount_rate)?;
 
-    let s = p.states;
+    clv_infinite_of(&Chain::of(p), rewards, discount_rate, timing)
+}
+
+fn clv_infinite_of(
+    chain: &Chain,
+    rewards: &[f64],
+    discount_rate: f64,
+    timing: Timing,
+) -> Result<Vec<f64>, Error> {
+    let s = chain.states;
     let v_beg = if discount_rate == 0.0 {
-        solve_clv_infinite_zero_discount(p, rewards)?
+        solve_clv_infinite_zero_discount(chain, rewards)?
     } else {
-        solve_clv_infinite_positive_discount(p, rewards, discount_rate)?
+        solve_clv_infinite_positive_discount(chain, rewards, discount_rate)?
     };
 
     match timing {
         Timing::BeginningOfPeriod => Ok(v_beg),
         Timing::EndOfPeriod => {
-            let mut v_end = mat_vec(&p.entries, s, &v_beg)?;
+            let mut v_end = mat_vec(&chain.entries, s, &v_beg)?;
             if discount_rate > 0.0 {
                 let denom = 1.0 + discount_rate;
                 for val in &mut v_end {
@@ -538,7 +552,13 @@ pub fn clv_infinite(
 /// - Under [`Timing::EndOfPeriod`] (a crate convention), returns
 ///   `sum_{t=1}^{periods} beta^t P^t R = beta * P * V_beg`.
 ///
-/// When `periods == 0`, returns a zero vector of length `p.states()`.
+/// When `periods == 0`, returns a zero vector of length `p.states()`. A row that misses 1 within
+/// [`ROW_SUM_TOLERANCE`] is divided by its total first.
+///
+/// The values are rounded at each period. When no reward is below zero, a value is off by at most about
+/// `1.2e-16 * periods * (p.states() + 5)` of itself, with either timing. With rewards of both signs the bound is that
+/// part of the value that the rewards without their signs would give. What is left of a value after a cost of almost
+/// the same size therefore has fewer right digits.
 ///
 /// # Errors
 ///
@@ -564,6 +584,7 @@ pub fn clv_horizon(
         return Ok(vec![0.0; s]);
     }
 
+    let chain = Chain::of(p);
     let denom = 1.0 + discount_rate;
     let mut v = rewards.to_vec();
     for x in &mut v {
@@ -571,9 +592,11 @@ pub fn clv_horizon(
     }
     let mut next = vec![0.0; s];
 
+    // Roundings per period, at most: two in each share of a row, one in its product, one less than the states in the
+    // additions, two in the discount and one with the reward. That is the bound in the documentation.
     for _ in 1..periods {
         for (i, dst) in next.iter_mut().enumerate() {
-            let row = &p.entries[i * s..(i + 1) * s];
+            let row = &chain.entries[i * s..(i + 1) * s];
             let pv = dot(row, &v);
             let discounted = if discount_rate == 0.0 { pv } else { pv / denom };
             let val = rewards[i] + discounted;
@@ -588,7 +611,7 @@ pub fn clv_horizon(
     match timing {
         Timing::BeginningOfPeriod => Ok(v),
         Timing::EndOfPeriod => {
-            let mut v_end = mat_vec(&p.entries, s, &v)?;
+            let mut v_end = mat_vec(&chain.entries, s, &v)?;
             if discount_rate > 0.0 {
                 for val in &mut v_end {
                     *val = normalize_zero(*val / denom);
@@ -606,7 +629,12 @@ pub fn clv_horizon(
 /// `steps` periods (background reference: Rust, Lemon, and Zeithaml, 2004, not opened).
 ///
 /// `initial` must be a length-`S` probability vector with finite entries in `[0, 1]` summing to
-/// `1.0` within [`ROW_SUM_TOLERANCE`]. When `steps == 0`, copies `initial` with zeros normalized to `+0.0`.
+/// `1.0` within [`ROW_SUM_TOLERANCE`].
+///
+/// A row of `p` that misses 1 within the tolerance is divided by its total first, and the last distribution, also
+/// after zero steps, by its own. It adds up to 1 but for the last digits, and it is accepted as the next `initial`,
+/// as a [`CohortValue::StateDistribution`] and as the priors of a
+/// [`DecisionProblem`](crate::decision::DecisionProblem).
 ///
 /// # Errors
 ///
@@ -625,25 +653,24 @@ pub fn state_distribution(
     }
 
     let s = p.states;
-    let mut dist: Vec<f64> = initial.iter().map(|&x| normalize_zero(x)).collect();
-    if steps == 0 {
-        return Ok(dist);
-    }
+    let chain = Chain::of(p);
+    let mut dist = initial.to_vec();
 
     // Use direct row-vector-matrix stepping when fewer flops than binary matrix exponentiation.
     if steps <= s.saturating_mul(64) {
         let mut next = vec![0.0; s];
         for _ in 0..steps {
-            vec_mat(&dist, &p.entries, s, &mut next)?;
+            vec_mat(&dist, &chain.entries, s, &mut next)?;
             std::mem::swap(&mut dist, &mut next);
         }
-        return Ok(dist);
+    } else {
+        let p_pow = mat_pow(&chain.entries, s, steps)?;
+        let mut out = vec![0.0; s];
+        vec_mat(&dist, &p_pow, s, &mut out)?;
+        dist = out;
     }
-
-    let p_pow = mat_pow(&p.entries, s, steps)?;
-    let mut out = vec![0.0; s];
-    vec_mat(&dist, &p_pow, s, &mut out)?;
-    Ok(out)
+    shares_out(&mut dist);
+    Ok(dist)
 }
 
 /// Estimates the stationary distribution by solving for `pi P = pi` and `sum(pi) = 1`.
@@ -651,7 +678,12 @@ pub fn state_distribution(
 /// A finite stochastic chain has a unique stationary distribution when it has
 /// one closed communicating class. The solver checks this condition and can
 /// also refuse a poorly conditioned system. A matrix admitted within the row-sum
-/// tolerance may only approximately satisfy the stochastic model.
+/// tolerance may only approximately satisfy the stochastic model. The distribution is that of the chain
+/// with each row divided by its total.
+///
+/// A probability is [compared as stored](crate#numbers-as-stored) with 0. A state is left when a
+/// transition to another state has a probability above 0. A row that misses 1 without such a
+/// transition does not leave its state, and shows in [`StationaryDistribution::residual`].
 ///
 /// # Errors
 ///
@@ -671,35 +703,17 @@ pub fn stationary_distribution(p: &TransitionMatrix) -> Result<StationaryDistrib
         return Err(MULTIPLE_CLOSED_CLASSES);
     }
 
-    if s == 1 {
-        return Ok(StationaryDistribution {
-            distribution: vec![1.0],
-            residual: 0.0,
-            rcond: 1.0,
-            converged: true,
-            absorbing_states,
-            transient_count: 0,
-        });
-    }
-
     // Solve (P^T - I) pi = 0 with the last row replaced by sum(pi) = 1.
     // Because 1^T (P^T - I) = 0, dropping one row never reduces rank, and the resulting S x S
     // system is nonsingular iff the chain has a unique closed communicating class.
+    let chain = Chain::of(p);
     let mut a = vec![0.0; s * s];
     for row in 0..(s - 1) {
         for col in 0..s {
-            let p_col_row = p.entries[col * s + row];
             a[row * s + col] = if row == col {
-                // Balance incoming and outgoing flows. Subtracting a
-                // rounded self-loop from one loses rare departures.
-                -p.entries[col * s..(col + 1) * s]
-                    .iter()
-                    .enumerate()
-                    .filter(|&(j, _)| j != col)
-                    .map(|(_, v)| *v)
-                    .sum::<f64>()
+                -chain.leaving[col]
             } else {
-                p_col_row
+                chain.entries[col * s + row]
             };
         }
     }
@@ -716,7 +730,6 @@ pub fn stationary_distribution(p: &TransitionMatrix) -> Result<StationaryDistrib
         _ => e,
     })?;
 
-    let mut sum = 0.0;
     for val in &mut pi {
         if !val.is_finite() {
             return Err(STATIONARY_PRECISION);
@@ -727,13 +740,10 @@ pub fn stationary_distribution(p: &TransitionMatrix) -> Result<StationaryDistrib
         if *val < 0.0 {
             *val = 0.0;
         }
-        sum += *val;
     }
+    let sum = shares_out(&mut pi);
     if !sum.is_finite() || sum <= 0.0 {
         return Err(STATIONARY_PRECISION);
-    }
-    for val in &mut pi {
-        *val = normalize_zero(*val / sum);
     }
 
     let mut pi_p = vec![0.0; s];
@@ -761,6 +771,9 @@ pub fn stationary_distribution(p: &TransitionMatrix) -> Result<StationaryDistrib
 ///
 /// Each row `i` is normalized by its total count `N_i = sum_j counts[i][j]`, yielding
 /// `p_hat[i, j] = counts[i][j] / N_i`.
+///
+/// Customers must be alike. Loyal and fleeting ones in one matrix leave too few after several periods: estimate a
+/// matrix for each group.
 ///
 /// # Errors
 ///
@@ -809,6 +822,9 @@ pub fn estimate_transition_matrix<R: AsRef<[u64]>>(
 /// Tallies the pairs into an `states x states` count matrix and delegates to
 /// [`estimate_transition_matrix`]. Refuses with [`crate::ErrorKind::NotIdentified`] if any state
 /// has zero outgoing transitions.
+///
+/// Customers must be alike. Loyal and fleeting ones in one matrix leave too few after several periods: estimate a
+/// matrix for each group.
 ///
 /// # Errors
 ///
@@ -862,6 +878,12 @@ pub fn estimate_transition_matrix_from_pairs(
 /// [`CohortValue::DirectClv`]. To also compute analytical Markov retention elasticity, call
 /// [`customer_equity_markov`].
 ///
+/// The totals add the cohorts exactly and are rounded once, and so is the value of a
+/// [`CohortValue::StateDistribution`].
+///
+/// An equity of at most `1e-12` of the values and costs in it counts as zero, and there are no elasticities.
+/// `total_equity` stays as it was worked out.
+///
 /// # Errors
 ///
 /// - [`crate::ErrorKind::InvalidInput`] if `cohorts` is empty, `discount_rate` is negative or
@@ -875,20 +897,38 @@ pub fn customer_equity(
     discount_rate: f64,
     clv_by_state: Option<&[f64]>,
 ) -> Result<CustomerEquity, Error> {
-    validate_cohorts_and_clv(cohorts, discount_rate, clv_by_state)?;
+    let values = admit_cohorts(cohorts, discount_rate, clv_by_state)?;
+    let (equity, _) =
+        equity_and_divisor(cohorts, &values, discount_rate, clv_by_state, clv_by_state)?;
+    Ok(equity)
+}
 
+/// The customer equity, and what its elasticities divide by. That is the equity, or zero when the equity is at
+/// most [`SHARE`] of the values and costs in it and so consists of rounding.
+///
+/// `values` are those of the cohorts from [`admit_cohorts`]. `state_sizes` is as large as what was added and subtracted
+/// to get each state value.
+fn equity_and_divisor(
+    cohorts: &[CohortAcquisition],
+    values: &[Cow<'_, CohortValue>],
+    discount_rate: f64,
+    clv_by_state: Option<&[f64]>,
+    state_sizes: Option<&[f64]>,
+) -> Result<(CustomerEquity, f64), Error> {
     let mut breakdowns = Vec::new();
     breakdowns
         .try_reserve_exact(cohorts.len())
         .map_err(|_| ALLOCATION_FAILED)?;
 
-    let mut total_gross = 0.0;
-    let mut total_acq = 0.0;
-    let mut total_equity = 0.0;
-    let mut future_equity = 0.0;
+    // Exact, so that the totals fit each other however many cohorts there are and however little equity is left.
+    let mut total_gross = ExactSum::new();
+    let mut total_acq = ExactSum::new();
+    let mut total_equity = ExactSum::new();
+    let mut future_equity = ExactSum::new();
+    let mut rounding = 0.0;
 
-    for cohort in cohorts {
-        let per_customer_clv = resolve_cohort_clv(&cohort.value, clv_by_state)?;
+    for (cohort, value) in cohorts.iter().zip(values) {
+        let per_customer_clv = resolve_cohort_clv(value, clv_by_state)?;
         let discount_factor = discount_factor_pow(discount_rate, cohort.period);
 
         let (discounted_gross, discounted_acq, discounted_net) = if cohort.count == 0.0 {
@@ -910,19 +950,13 @@ pub fn customer_equity(
             return Err(VALUE_OVERFLOW);
         }
 
-        total_gross += discounted_gross;
-        total_acq += discounted_acq;
-        total_equity += discounted_net;
+        total_gross.add(discounted_gross);
+        total_acq.add(discounted_acq);
+        total_equity.add(discounted_net);
+        let size = value_size(value, state_sizes) + SHARE * cohort.acquisition_cost;
+        rounding += cohort.count * size * discount_factor;
         if cohort.period > 0 {
-            future_equity += discounted_net;
-        }
-
-        if !total_gross.is_finite()
-            || !total_acq.is_finite()
-            || !total_equity.is_finite()
-            || !future_equity.is_finite()
-        {
-            return Err(VALUE_OVERFLOW);
+            future_equity.add(discounted_net);
         }
 
         breakdowns.push(CohortEquityBreakdown {
@@ -937,20 +971,33 @@ pub fn customer_equity(
         });
     }
 
+    // Only a total that is too large itself is refused, not one that was too large on the way.
+    let nearest = |sum: ExactSum| sum.sum("").map_err(|_| VALUE_OVERFLOW);
+    let total_gross = nearest(total_gross)?;
+    let total_acq = nearest(total_acq)?;
+    let total_equity = nearest(total_equity)?;
+    let future_equity = nearest(future_equity)?;
+
+    let divisor = if total_equity.abs() <= rounding {
+        0.0
+    } else {
+        total_equity
+    };
     let elasticities = EquityElasticities {
-        clv_elasticity: safe_ratio(total_gross, total_equity),
-        acquisition_cost_elasticity: safe_ratio(-total_acq, total_equity),
-        future_acquisition_elasticity: safe_ratio(future_equity, total_equity),
+        clv_elasticity: safe_ratio(total_gross, divisor),
+        acquisition_cost_elasticity: safe_ratio(-total_acq, divisor),
+        future_acquisition_elasticity: safe_ratio(future_equity, divisor),
         retention_elasticity: None,
     };
 
-    Ok(CustomerEquity {
+    let equity = CustomerEquity {
         total_equity: normalize_zero(total_equity),
         total_discounted_gross_value: normalize_zero(total_gross),
         total_discounted_acquisition_cost: normalize_zero(total_acq),
         cohorts: breakdowns,
         elasticities,
-    })
+    };
+    Ok((equity, divisor))
 }
 
 /// Computes multi-cohort Customer Equity directly from a Markov-chain CLV model, including the
@@ -963,9 +1010,15 @@ pub fn customer_equity(
 /// - When `horizon` is `Some(t)`, state CLVs are computed with [`clv_horizon`].
 ///
 /// The retention elasticity divides the derivative with respect to a proportional
-/// change in retention by total equity. It is `None` if there is no absorbing state,
+/// change in retention by total equity. The derivative adds the cohorts exactly and is
+/// rounded once. The elasticity is `None` if there is no absorbing state,
 /// no applicable non-absorbing state with retention strictly between zero and one,
-/// zero equity or a nonfinite quotient.
+/// zero equity as in [`customer_equity`] or a nonfinite quotient. The values and costs of an equity include
+/// each reward without its sign, so rewards may already hold the costs.
+///
+/// The state values and their derivatives are rounded before the cohorts are added, with a horizon at each period. An
+/// equity that is a tiny part of the gross value therefore has fewer right digits, and so have its elasticities.
+/// [`clv_horizon`] gives the bound for the state values.
 ///
 /// # Errors
 ///
@@ -980,35 +1033,49 @@ pub fn customer_equity_markov(
     timing: Timing,
     cohorts: &[CohortAcquisition],
 ) -> Result<CustomerEquity, Error> {
-    let clv_vec = match horizon {
-        None => clv_infinite(p, rewards, discount_rate, timing)?,
-        Some(periods) => clv_horizon(p, rewards, discount_rate, periods, timing)?,
+    let values = |rewards: &[f64]| match horizon {
+        None => clv_infinite(p, rewards, discount_rate, timing),
+        Some(periods) => clv_horizon(p, rewards, discount_rate, periods, timing),
     };
+    let clv_vec = values(rewards)?;
+    // Rewards below zero make a state value a difference. Its size is the value of the rewards without their signs.
+    let sizes = if rewards.iter().any(|&r| r < 0.0) {
+        let unsigned: Vec<f64> = rewards.iter().map(|r| r.abs()).collect();
+        values(&unsigned).ok()
+    } else {
+        None
+    };
+    let sizes = sizes.as_ref().unwrap_or(&clv_vec);
+    let admitted = admit_cohorts(cohorts, discount_rate, Some(&clv_vec))?;
+    let (mut equity, divisor) = equity_and_divisor(
+        cohorts,
+        &admitted,
+        discount_rate,
+        Some(&clv_vec),
+        Some(sizes),
+    )?;
 
-    let mut equity = customer_equity(cohorts, discount_rate, Some(&clv_vec))?;
-
-    if equity.total_equity != 0.0
+    if divisor != 0.0
         && let Some(dv_vec) =
             markov_retention_derivative(p, rewards, discount_rate, horizon, timing)?
     {
-        let mut d_ce = 0.0;
-        for cohort in cohorts {
-            let d_clv = match &cohort.value {
+        // Exact, as the totals are, so that the elasticity does not depend on the order of the cohorts.
+        let mut d_ce = ExactSum::new();
+        for (cohort, value) in cohorts.iter().zip(&admitted) {
+            let d_clv = match value.as_ref() {
                 CohortValue::DirectClv(_) => 0.0,
                 CohortValue::State(idx) => dv_vec[*idx],
-                CohortValue::StateDistribution(dist) => dot(dist, &dv_vec),
+                CohortValue::StateDistribution(dist) => expected(dist, &dv_vec)?,
             };
             let df = discount_factor_pow(discount_rate, cohort.period);
             let term = cohort.count * d_clv * df;
             if !term.is_finite() {
                 return Err(VALUE_OVERFLOW);
             }
-            d_ce += term;
-            if !d_ce.is_finite() {
-                return Err(VALUE_OVERFLOW);
-            }
+            d_ce.add(term);
         }
-        equity.elasticities.retention_elasticity = safe_ratio(d_ce, equity.total_equity);
+        let d_ce = d_ce.sum("").map_err(|_| VALUE_OVERFLOW)?;
+        equity.elasticities.retention_elasticity = safe_ratio(d_ce, divisor);
     }
 
     Ok(equity)
@@ -1017,6 +1084,35 @@ pub fn customer_equity_markov(
 // ---------------------------------------------------------------------------
 // Internal helpers
 // ---------------------------------------------------------------------------
+
+/// The chain that a validated matrix stands for. Every function that takes steps or solves uses this one, so that a
+/// long horizon and an endless one mean the same chain, whose rows never let it grow.
+struct Chain {
+    states: usize,
+    /// The rows, each divided by its exact total.
+    entries: Vec<f64>,
+    /// `1 - p_ii` of each row, added up from the other entries. The subtraction would assume a total of exactly 1
+    /// and lose the digits of rare departures.
+    leaving: Vec<f64>,
+}
+
+impl Chain {
+    fn of(p: &TransitionMatrix) -> Self {
+        let mut entries = p.entries.clone();
+        let mut leaving = Vec::with_capacity(p.states);
+        for (i, row) in entries.chunks_exact_mut(p.states).enumerate() {
+            shares_out(row);
+            let stay = std::mem::replace(&mut row[i], 0.0);
+            leaving.push(whole::total(row));
+            row[i] = stay;
+        }
+        Self {
+            states: p.states,
+            entries,
+            leaving,
+        }
+    }
+}
 
 fn normalize_zero(x: f64) -> f64 {
     if x == 0.0 { 0.0 } else { x }
@@ -1059,7 +1155,7 @@ fn is_absorbing_row(entries: &[f64], s: usize, i: usize) -> bool {
             return false;
         }
     }
-    (row[i] - 1.0).abs() <= ROW_SUM_TOLERANCE
+    add_up_to_one(&row[i..=i], ROW_SUM_TOLERANCE)
 }
 
 fn validate_rewards_and_discount(
@@ -1085,24 +1181,22 @@ fn validate_distribution(dist: &[f64], states: usize) -> Result<(), Error> {
     if dist.len() != states {
         return Err(INVALID_DISTRIBUTION_LEN);
     }
-    let mut sum = 0.0;
-    for &p in dist {
-        if !p.is_finite() || !(0.0..=1.0).contains(&p) {
-            return Err(INVALID_DISTRIBUTION_PROB);
-        }
-        sum += p;
+    if dist.iter().any(|p| !(0.0..=1.0).contains(p)) {
+        return Err(INVALID_DISTRIBUTION_PROB);
     }
-    if !sum.is_finite() || (sum - 1.0).abs() > ROW_SUM_TOLERANCE {
+    if !add_up_to_one(dist, ROW_SUM_TOLERANCE) {
         return Err(INVALID_DISTRIBUTION_SUM);
     }
     Ok(())
 }
 
-fn validate_cohorts_and_clv(
-    cohorts: &[CohortAcquisition],
+/// Checks the cohorts and returns the value of each. A distribution becomes shares of its exact total here, once, so
+/// that the value, its size and its derivative use the same shares.
+fn admit_cohorts<'a>(
+    cohorts: &'a [CohortAcquisition],
     discount_rate: f64,
     clv_by_state: Option<&[f64]>,
-) -> Result<(), Error> {
+) -> Result<Vec<Cow<'a, CohortValue>>, Error> {
     if cohorts.is_empty() {
         return Err(EMPTY_COHORTS);
     }
@@ -1122,6 +1216,10 @@ fn validate_cohorts_and_clv(
             }
         }
     }
+    let mut values = Vec::new();
+    values
+        .try_reserve_exact(cohorts.len())
+        .map_err(|_| ALLOCATION_FAILED)?;
     for cohort in cohorts {
         if !cohort.count.is_finite() || cohort.count < 0.0 {
             return Err(INVALID_COHORT_COUNT);
@@ -1129,6 +1227,7 @@ fn validate_cohorts_and_clv(
         if !cohort.acquisition_cost.is_finite() || cohort.acquisition_cost < 0.0 {
             return Err(INVALID_ACQUISITION_COST);
         }
+        let mut value = Cow::Borrowed(&cohort.value);
         match &cohort.value {
             CohortValue::DirectClv(v) => {
                 if !v.is_finite() {
@@ -1144,10 +1243,14 @@ fn validate_cohorts_and_clv(
             CohortValue::StateDistribution(dist) => {
                 let clvs = clv_by_state.ok_or(MISSING_STATE_CLV)?;
                 validate_distribution(dist, clvs.len())?;
+                let mut shares = dist.clone();
+                shares_out(&mut shares);
+                value = Cow::Owned(CohortValue::StateDistribution(shares));
             }
         }
+        values.push(value);
     }
-    Ok(())
+    Ok(values)
 }
 
 fn resolve_cohort_clv(value: &CohortValue, clv_by_state: Option<&[f64]>) -> Result<f64, Error> {
@@ -1159,12 +1262,31 @@ fn resolve_cohort_clv(value: &CohortValue, clv_by_state: Option<&[f64]>) -> Resu
         }
         CohortValue::StateDistribution(dist) => {
             let clvs = clv_by_state.ok_or(MISSING_STATE_CLV)?;
-            let val = dot(dist, clvs);
-            if !val.is_finite() {
-                return Err(VALUE_OVERFLOW);
-            }
-            Ok(val)
+            expected(dist, clvs)
         }
+    }
+}
+
+/// The mean of the values of the states, weighted by a distribution: an exact sum, rounded once.
+fn expected(dist: &[f64], values: &[f64]) -> Result<f64, Error> {
+    let mut sum = ExactSum::new();
+    for (&p, &v) in dist.iter().zip(values) {
+        if !sum.add_product(p, v) {
+            return Err(VALUE_OVERFLOW);
+        }
+    }
+    sum.sum("").map_err(|_| VALUE_OVERFLOW)
+}
+
+/// [`SHARE`] of what was added and subtracted to get the value of a customer.
+fn value_size(value: &CohortValue, state_sizes: Option<&[f64]>) -> f64 {
+    match (value, state_sizes) {
+        (CohortValue::DirectClv(v), _) => SHARE * v.abs(),
+        (CohortValue::State(idx), Some(sizes)) => SHARE * sizes[*idx].abs(),
+        (CohortValue::StateDistribution(dist), Some(sizes)) => (dist.iter().zip(sizes))
+            .map(|(p, size)| SHARE * p * size.abs())
+            .sum(),
+        _ => 0.0,
     }
 }
 
@@ -1248,62 +1370,45 @@ fn mat_pow(a: &[f64], s: usize, mut exp: usize) -> Result<Vec<f64>, Error> {
 }
 
 fn solve_clv_infinite_positive_discount(
-    p: &TransitionMatrix,
+    chain: &Chain,
     rewards: &[f64],
     discount_rate: f64,
 ) -> Result<Vec<f64>, Error> {
-    let s = p.states;
-    let mut a = vec![0.0; s * s];
-    let mut b = vec![0.0; s];
-
-    if discount_rate <= 1.0 {
-        // Solve (d I + (I - P)) V = (1 + d) R to prevent cancellation in 1 - (1 + d)^{-1} p_{ii}.
-        let factor = 1.0 + discount_rate;
-        for i in 0..s {
-            let bi = factor * rewards[i];
+    let s = chain.states;
+    // d <= 1: (d I + (I - P)) V = (1 + d) R. d > 1: (I - P / (1 + d)) V = R, where (1 + d) R could overflow.
+    // Each row of I - P adds up to 0, so that the excess of a diagonal entry is the discount alone.
+    let factor = 1.0 + discount_rate;
+    let small = discount_rate <= 1.0;
+    let mut beside = chain.entries.clone();
+    for i in 0..s {
+        beside[i * s + i] = 0.0;
+    }
+    let mut b = rewards.to_vec();
+    let excess = if small {
+        for bi in &mut b {
+            *bi *= factor;
             if !bi.is_finite() {
                 return Err(VALUE_OVERFLOW);
             }
-            b[i] = bi;
-            for j in 0..s {
-                let pij = p.entries[i * s + j];
-                a[i * s + j] = if i == j {
-                    (1.0 - pij) + discount_rate
-                } else {
-                    -pij
-                };
-            }
         }
+        discount_rate
     } else {
-        // For d > 1, beta = (1 + d)^{-1} < 0.5, so 1 - beta p_{ii} >= 0.5 has no cancellation
-        // and avoiding (1 + d) R prevents overflow for large d.
-        let beta = 1.0 / (1.0 + discount_rate);
-        for i in 0..s {
-            b[i] = rewards[i];
-            for j in 0..s {
-                let pij = p.entries[i * s + j];
-                a[i * s + j] = if i == j {
-                    1.0 - beta * pij
-                } else {
-                    -beta * pij
-                };
-            }
+        for v in &mut beside {
+            *v /= factor;
         }
-    }
+        discount_rate / factor
+    };
 
-    let (mut sol, _rcond) = solve_linear_system(&a, &b, s)?;
+    let mut sol = solve_dominant(&beside, &vec![excess; s], &b, s)?;
     for x in &mut sol {
         *x = normalize_zero(*x);
     }
     Ok(sol)
 }
 
-fn solve_clv_infinite_zero_discount(
-    p: &TransitionMatrix,
-    rewards: &[f64],
-) -> Result<Vec<f64>, Error> {
-    let s = p.states;
-    let (_sink_count, is_recurrent) = classify_recurrent_states(&p.entries, s);
+fn solve_clv_infinite_zero_discount(chain: &Chain, rewards: &[f64]) -> Result<Vec<f64>, Error> {
+    let s = chain.states;
+    let (_sink_count, is_recurrent) = classify_recurrent_states(&chain.entries, s);
     for (i, &rec) in is_recurrent.iter().enumerate() {
         if rec && rewards[i] != 0.0 {
             return Err(NON_CONVERGENT_ZERO_DISCOUNT);
@@ -1318,18 +1423,23 @@ fn solve_clv_infinite_zero_discount(
         return Ok(vec![0.0; s]);
     }
 
+    // The excess of a diagonal entry is what leaves the transient states for good.
     let t = transient.len();
-    let mut a = vec![0.0; t * t];
+    let mut beside = vec![0.0; t * t];
+    let mut excess = vec![0.0; t];
     let mut b = vec![0.0; t];
     for (ti, &src) in transient.iter().enumerate() {
+        let row = &chain.entries[src * s..(src + 1) * s];
         b[ti] = rewards[src];
+        excess[ti] = (0..s).filter(|&j| is_recurrent[j]).map(|j| row[j]).sum();
         for (tj, &dst) in transient.iter().enumerate() {
-            let pij = p.entries[src * s + dst];
-            a[ti * t + tj] = if ti == tj { 1.0 - pij } else { -pij };
+            if ti != tj {
+                beside[ti * t + tj] = row[dst];
+            }
         }
     }
 
-    let (sol_t, _rcond) = solve_linear_system(&a, &b, t)?;
+    let sol_t = solve_dominant(&beside, &excess, &b, t)?;
     let mut out = vec![0.0; s];
     for (ti, &src) in transient.iter().enumerate() {
         out[src] = normalize_zero(sol_t[ti]);
@@ -1362,6 +1472,7 @@ fn markov_retention_derivative(
         return Ok(None);
     }
 
+    let chain = Chain::of(p);
     // Build directional derivative matrix Delta P for proportional retention scaling.
     let mut dp = vec![0.0; s * s];
     let mut has_elastic_state = false;
@@ -1369,7 +1480,7 @@ fn markov_retention_derivative(
         if is_absorbing[i] {
             continue;
         }
-        let row = &p.entries[i * s..(i + 1) * s];
+        let row = &chain.entries[i * s..(i + 1) * s];
         let mut r_i = 0.0;
         let mut c_i = 0.0;
         for (j, &pij) in row.iter().enumerate() {
@@ -1397,7 +1508,7 @@ fn markov_retention_derivative(
     match horizon {
         None => {
             // Since V_beg = R + V_end and R does not depend on P, dV_end / d(delta) == dV_beg / d(delta).
-            let v_beg = clv_infinite(p, rewards, discount_rate, Timing::BeginningOfPeriod)?;
+            let v_beg = clv_infinite_of(&chain, rewards, discount_rate, Timing::BeginningOfPeriod)?;
             let mut rhs = mat_vec(&dp, s, &v_beg)?;
             if discount_rate > 0.0 {
                 let denom = 1.0 + discount_rate;
@@ -1408,7 +1519,7 @@ fn markov_retention_derivative(
                     }
                 }
             }
-            let dv = clv_infinite(p, &rhs, discount_rate, Timing::BeginningOfPeriod)?;
+            let dv = clv_infinite_of(&chain, &rhs, discount_rate, Timing::BeginningOfPeriod)?;
             Ok(Some(dv))
         }
         Some(0) => Ok(Some(vec![0.0; s])),
@@ -1421,7 +1532,7 @@ fn markov_retention_derivative(
 
             for _ in 1..periods {
                 for i in 0..s {
-                    let p_row = &p.entries[i * s..(i + 1) * s];
+                    let p_row = &chain.entries[i * s..(i + 1) * s];
                     let dp_row = &dp[i * s..(i + 1) * s];
 
                     let pv = dot(p_row, &v);
@@ -1449,7 +1560,7 @@ fn markov_retention_derivative(
                 Timing::EndOfPeriod => {
                     let mut dv_end = vec![0.0; s];
                     for (i, dst) in dv_end.iter_mut().enumerate() {
-                        let p_row = &p.entries[i * s..(i + 1) * s];
+                        let p_row = &chain.entries[i * s..(i + 1) * s];
                         let dp_row = &dp[i * s..(i + 1) * s];
                         let term = dot(dp_row, &v) + dot(p_row, &dv);
                         let val = if discount_rate == 0.0 {
@@ -1663,8 +1774,78 @@ fn solve_linear_system(a: &[f64], b: &[f64], n: usize) -> Result<(Vec<f64>, f64)
         }
     }
 
+    let rcond = reciprocal_condition(&lu, &perm, norm_a1, n)?;
+    let x = lu_solve(&lu, &perm, &b_eq, n)?;
+    Ok((x, rcond))
+}
+
+/// Solves `A x = b` for a matrix with entries of at most 0 beside the diagonal, given as `beside` (the size of those
+/// entries, with zeros on the diagonal) and `excess` (what each diagonal entry is above the sum of its row's
+/// `beside`). Neither the elimination of Grassmann, Taksar and Heyman (1985) nor the substitution subtracts when
+/// `b` has one sign, so that every part of `x` keeps its digits, however far apart the parts are. The rows keep
+/// their order: with a swap, the value of one state can be the difference of two far larger ones.
+fn solve_dominant(beside: &[f64], excess: &[f64], b: &[f64], n: usize) -> Result<Vec<f64>, Error> {
+    let mut lu = beside.to_vec();
+    let mut excess = excess.to_vec();
+    let mut b_eq = b.to_vec();
+    let mut columns = vec![0.0; n];
+    // Divide each row by its diagonal, the largest entry of the row.
+    for i in 0..n {
+        let row = &mut lu[i * n..(i + 1) * n];
+        let diagonal = excess[i] + row.iter().sum::<f64>();
+        if !diagonal.is_finite() {
+            return Err(VALUE_OVERFLOW);
+        }
+        if diagonal == 0.0 {
+            return Err(SINGULAR_CLV_SYSTEM);
+        }
+        for (j, v) in row.iter_mut().enumerate() {
+            *v /= diagonal;
+            columns[j] += if i == j { 1.0 } else { *v };
+        }
+        excess[i] /= diagonal;
+        b_eq[i] /= diagonal;
+        if !b_eq[i].is_finite() {
+            return Err(VALUE_OVERFLOW);
+        }
+    }
+
+    for k in 0..n {
+        let (above, below) = lu.split_at_mut((k + 1) * n);
+        let row_k = &mut above[k * n..];
+        let pivot = excess[k] + row_k[k + 1..].iter().sum::<f64>();
+        if pivot == 0.0 {
+            return Err(SINGULAR_CLV_SYSTEM);
+        }
+        for (row_i, i) in below.chunks_exact_mut(n).zip(k + 1..) {
+            let mult = row_i[k] / pivot;
+            if !mult.is_finite() {
+                return Err(VALUE_OVERFLOW);
+            }
+            row_i[k] = -mult;
+            for j in k + 1..n {
+                if j != i {
+                    row_i[j] += mult * row_k[j];
+                }
+            }
+            excess[i] += mult * excess[k];
+        }
+        row_k[k] = pivot;
+        for v in &mut row_k[k + 1..] {
+            *v = -*v;
+        }
+    }
+
+    let order: Vec<usize> = (0..n).collect();
+    reciprocal_condition(&lu, &order, columns.into_iter().fold(0.0, f64::max), n)?;
+    lu_solve(&lu, &order, &b_eq, n)
+}
+
+/// The estimated reciprocal 1-norm condition number of a factored matrix with the 1-norm `norm_a1`, refused below
+/// `RCOND_MIN`.
+fn reciprocal_condition(lu: &[f64], perm: &[usize], norm_a1: f64, n: usize) -> Result<f64, Error> {
     // Estimate ||A_eq^{-1}||_1 via Higham's 1-norm estimator.
-    let norm_inv1 = estimate_inv_norm1(&lu, &perm, n)?;
+    let norm_inv1 = estimate_inv_norm1(lu, perm, n)?;
     let denom = norm_a1 * norm_inv1;
     let rcond = if !denom.is_finite() || denom <= 0.0 {
         0.0
@@ -1674,9 +1855,7 @@ fn solve_linear_system(a: &[f64], b: &[f64], n: usize) -> Result<(Vec<f64>, f64)
     if !rcond.is_finite() || rcond < RCOND_MIN {
         return Err(ILL_CONDITIONED_SYSTEM);
     }
-
-    let x = lu_solve(&lu, &perm, &b_eq, n)?;
-    Ok((x, rcond))
+    Ok(rcond)
 }
 
 /// Solves `A_eq x = rhs` given `P A_eq = L U`.
@@ -1843,6 +2022,26 @@ fn estimate_inv_norm1(lu: &[f64], perm: &[usize], n: usize) -> Result<f64, Error
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_state_nobody_leaves_does_not_change_the_value_of_others() {
+        // Both 3e-17 are far below the last digit of 1. The first two states never reach the third.
+        let p = TransitionMatrix::from_rows(&[
+            [0.1, 0.5, 0.0, 0.0, 0.4],
+            [0.25, 0.75, 0.0, 0.0, 0.0],
+            [0.0, 3e-17, 1.0, 0.0, 3e-17],
+            [0.0, 0.01, 0.01, 0.95, 0.03],
+            [0.0, 0.0, 0.0, 0.0, 1.0],
+        ])
+        .unwrap();
+        let rewards = [700.0, 700.0, 700.0, 400.0, 0.0];
+        let v = clv_infinite(&p, &rewards, 0.0, Timing::BeginningOfPeriod).unwrap();
+        // By hand: v1 = 2800 + v0 and 0.9 v0 = 700 + v1 / 2. The third state lasts 1 / 6e-17 periods.
+        let third = 700.0 / 6e-17;
+        for (v, right) in v.iter().zip([5250.0, 8050.0, third, 0.2 * third, 0.0]) {
+            assert!((v - right).abs() <= 1e-14 * right, "{v:e} {right:e}");
+        }
+    }
 
     #[test]
     fn transpose_lu_solve_matches_direct_product_with_three_cycle_permutation() {

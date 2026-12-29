@@ -1,0 +1,48 @@
+{
+ "schema": 1,
+ "data_origin": "Invented parameters and histories; no customer data and no published numerical observations.",
+ "model": "van Oest and Knox (2011), doi:10.1016/j.ijresmar.2010.11.001.",
+ "generator": {
+  "path": "tools/reference/bgnbd_complaints_forecasts/generate.py",
+  "sha256": "687b25d4d7eff82bbfaf5b2faf75e529e9e2f204a8c7d89adb08dd59f6a3d886"
+ },
+ "python": "3.14.4",
+ "python_implementation": "CPython",
+ "packages": {
+  "python-flint": "0.9.0"
+ },
+ "files": {
+  "LICENSE-APACHE": {
+   "bytes": 9723,
+   "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+  },
+  "LICENSE-MIT": {
+   "bytes": 1078,
+   "sha256": "7f9e5650080f7623185c1ab84201558ec11d970162491add45e4f69b36b13312"
+  },
+  "README.md": {
+   "bytes": 3137,
+   "sha256": "15285b9b399277347c36cc03da0965c8a2be2cee0600825c3ac6d9ace52a854d"
+  },
+  "expected.json": {
+   "bytes": 21572,
+   "sha256": "0950302ad9aeb0b81ac97b793dd1064f05fecac54e08c87a4b54aec088aafcbd"
+  },
+  "expected_mbgnbd.json": {
+   "bytes": 248,
+   "sha256": "dea675921bba1db634b74d57b16a30f7a862042f59e675d5a5421e12bcd39ac5"
+  },
+  "inputs.json": {
+   "bytes": 37117,
+   "sha256": "4589041e2e2c5c703082ffb056c4bc65ac0be44e7ef629b8c7dae8a15dd91a7c"
+  },
+  "inputs_mbgnbd.json": {
+   "bytes": 964,
+   "sha256": "dd56367a35b28163a12f68171d107d482fa946f3473963a24bf6990f3022ff03"
+  },
+  "requirements.txt": {
+   "bytes": 20,
+   "sha256": "4cef508304e84c21f73cf412712165dc26e40978cb784bc08a876948b559d90d"
+  }
+ }
+}

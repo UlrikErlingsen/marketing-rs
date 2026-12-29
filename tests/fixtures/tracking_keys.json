@@ -1,8 +1,8 @@
 {
-  "payload_sha256": "658c53d45f3e68836b8181fad205c344df54f7620d02da9406818b6d1b710ec4",
+  "payload_sha256": "bfcd0e597939a90e01909c1a03478ca6b6a30e3c64f40278e57c87d7d08bcf1d",
   "schema_version": 1,
   "generator": "tools/reference/tracking/generate_keys.py",
-  "method": "Exact Fraction algebraic identities + high-precision Normal/Chi2/Student-t special functions",
+  "method": "Exact fractions for sums, means, variances and chi-square statistics. Binary64 for square roots, standard errors, limits, p-values and critical values, which have one calculation.",
   "kish_cases": [
     {
       "name": "equal_weights",

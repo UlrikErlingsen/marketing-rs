@@ -57,6 +57,8 @@
 // SOFTWARE.
 
 use crate::Error;
+use crate::close_fit::{SHARE, is_whole};
+use crate::experiment::typed::whole_steps;
 
 mod fit;
 mod stability;
@@ -147,12 +149,10 @@ impl Parameters {
         model.validate()?;
         if !in_range(self.alpha, 0., 1.)
             || !optional_range(self.beta, model.has_trend(), 0., self.alpha)
-            || !optional_range(
-                self.gamma,
-                model.seasonal_period.is_some(),
-                0.,
-                1. - self.alpha,
-            )
+            || !optional_range(self.gamma, model.seasonal_period.is_some(), 0., 1.)
+            // Two typed shares that add up to 1 never round above it: together they are stored within three
+            // eighths of an epsilon, and the next number above 1 is a whole epsilon away.
+            || self.gamma.is_some_and(|gamma| self.alpha + gamma > 1.)
             || !optional_range(self.phi, model.trend == Trend::DampedAdditive, 0., 1.)
             || self.phi.is_some_and(|phi| phi <= 0.)
         {
@@ -338,13 +338,26 @@ fn validate_data(y: &[f64]) -> Result<(), Error> {
     Ok(())
 }
 // Predict and update from old states. No per-observation allocations.
-fn advance(y: f64, p: Parameters, state: &mut State) -> Result<(f64, f64, Update), Error> {
+// An innovation of at most `share` of the numbers it is made of is rounding, and none when they are whole.
+fn advance(
+    y: f64,
+    p: Parameters,
+    state: &mut State,
+    share: f64,
+) -> Result<(f64, f64, Update), Error> {
     let b = finite(p.damping() * state.trend.unwrap_or(0.))?;
     let base = finite(state.level + b)?;
     let phase = state.phase;
     let seasonal = state.seasons.get(phase).copied().unwrap_or(0.);
     let fitted = finite(base + seasonal)?;
-    let error = finite(y - fitted)?;
+    let mut error = finite(y - fitted)?;
+    if share > 0. && error != 0. {
+        let parts = [y, state.level, b, seasonal];
+        let calculated = parts.iter().filter(|&&v| !is_whole(v));
+        if error.abs() <= share * calculated.map(|v| v.abs()).sum::<f64>() {
+            error = 0.;
+        }
+    }
     state.level = finite(base + p.alpha * error)?;
     if let Some(beta) = p.beta {
         state.trend = Some(finite(b + beta * error)?);
@@ -407,6 +420,13 @@ fn likelihood(sse: f64, n: usize) -> Result<(f64, Option<f64>), Error> {
 }
 /// Fixed-parameter filtering. Equally spaced complete observations are a caller
 /// obligation. Zero and negative observations/forecasts are valid additive data.
+/// When [rounding](crate::panel#predictor-precision) explains how far every observation lies from its forecast, the
+/// innovations are zero, the SSE too, and there is no likelihood.
+///
+/// The recursion runs on the series as given. When its changes are far smaller than its level, an update can be lost in
+/// the last digit of the level, and the errors come out too large or too small. Take the level off the observations and
+/// the initial level first. [`fit_smoothing`] tries that by itself: see [Series far from
+/// zero](crate::ets#series-far-from-zero).
 ///
 /// # Errors
 ///
@@ -421,13 +441,41 @@ pub fn filter(y: &[f64], model: Model, p: Parameters, initial: &State) -> Result
     validate_data(y)?;
     p.validate(model)?;
     initial.validate(model)?;
+    let start = [initial.level, initial.trend.unwrap_or(0.)];
+    // Typed numbers leave no more than the last digits of the sums.
+    let share = if whole_steps([y, &start, &initial.seasons]).is_some() {
+        2. * f64::EPSILON
+    } else {
+        0.5 * SHARE
+    };
+    let mut state = copy_state(initial)?;
+    let mut on_forecast = |&value: &f64| {
+        advance(value, p, &mut state, share).is_ok_and(|(_, innovation, _)| innovation == 0.)
+    };
+    let share = if y.iter().all(&mut on_forecast) {
+        share
+    } else {
+        0.
+    };
+    filter_within(y, model, p, initial, share)
+}
+fn filter_within(
+    y: &[f64],
+    model: Model,
+    p: Parameters,
+    initial: &State,
+    share: f64,
+) -> Result<Filter, Error> {
+    validate_data(y)?;
+    p.validate(model)?;
+    initial.validate(model)?;
     let mut state = copy_state(initial)?;
     let mut fitted = buffer(y.len())?;
     let mut residuals = buffer(y.len())?;
     let mut updates = buffer(y.len())?;
     let mut squares = Squares::default();
     for &value in y {
-        let (f, e, u) = advance(value, p, &mut state)?;
+        let (f, e, u) = advance(value, p, &mut state, share)?;
         squares.add(e)?;
         fitted.push(f);
         residuals.push(e);

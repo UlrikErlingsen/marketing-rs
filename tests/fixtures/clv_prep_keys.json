@@ -1847,27 +1847,27 @@
         "latest_start_day": 0,
         "survivors": [
           10,
-          8,
-          6,
-          4,
+          7,
+          5,
           3,
+          2,
           2
         ],
         "post_observation_excluded": 1,
         "survival_rates": [
           1.0,
-          0.8,
-          0.6,
-          0.4,
+          0.7,
+          0.5,
           0.3,
+          0.2,
           0.2
         ],
         "retention_rates": [
-          0.8,
-          0.75,
+          0.7,
+          0.7142857142857143,
+          0.6,
           0.6666666666666666,
-          0.75,
-          0.6666666666666666
+          1.0
         ]
       }
     },
@@ -1904,17 +1904,17 @@
         "survivors": [
           5,
           4,
-          3
+          2
         ],
         "post_observation_excluded": 0,
         "survival_rates": [
           1.0,
           0.8,
-          0.6
+          0.4
         ],
         "retention_rates": [
           0.8,
-          0.75
+          0.5
         ]
       }
     },

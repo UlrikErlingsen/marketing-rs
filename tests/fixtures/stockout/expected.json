@@ -1,0 +1,400 @@
+{
+  "availability_mnl_cases": [
+    {
+      "expected": {
+        "diversion_matrix": [
+          0.0,
+          0.3647541162344036,
+          0.19965864483794768,
+          0.4578569267732596,
+          0.0,
+          0.17039630491910865,
+          0.40131248905684297,
+          0.2728507436810259,
+          0.0
+        ],
+        "full_assortment_shares": [
+          0.3491639175032307,
+          0.23739514008457047,
+          0.12994505024294367
+        ],
+        "full_outside_share": 0.28349589216925514,
+        "log_likelihood": -539.5320933832505,
+        "std_errors": [
+          0.11846552163636322,
+          0.1276047465603998,
+          0.15225689229736955
+        ],
+        "utilities": [
+          0.2083438562380602,
+          -0.17747162281535536,
+          -0.7800859627021238
+        ]
+      },
+      "name": "three_products_four_availability_regimes",
+      "regimes": [
+        {
+          "available": [
+            true,
+            true,
+            true
+          ],
+          "outside_sales": 35.0,
+          "sales": [
+            42.0,
+            28.0,
+            15.0
+          ]
+        },
+        {
+          "available": [
+            false,
+            true,
+            true
+          ],
+          "outside_sales": 52.0,
+          "sales": [
+            0.0,
+            44.0,
+            24.0
+          ]
+        },
+        {
+          "available": [
+            true,
+            false,
+            true
+          ],
+          "outside_sales": 44.0,
+          "sales": [
+            55.0,
+            0.0,
+            21.0
+          ]
+        },
+        {
+          "available": [
+            true,
+            true,
+            false
+          ],
+          "outside_sales": 39.0,
+          "sales": [
+            48.0,
+            33.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  ],
+  "diversion_cases": [
+    {
+      "expected": {
+        "diversion_ratio": 0.5,
+        "full_focal_share": 0.5,
+        "full_substitute_share": 0.25,
+        "outage_substitute_share": 0.5,
+        "substitute_share_change": 0.25
+      },
+      "full_focal_sales": 6.0,
+      "full_substitute_sales": 3.0,
+      "full_visits": 12.0,
+      "name": "stable_traffic_exact_half",
+      "outage_substitute_sales": 6.0,
+      "outage_visits": 12.0
+    },
+    {
+      "expected": {
+        "diversion_ratio": 0.4,
+        "full_focal_share": 0.4,
+        "full_substitute_share": 0.2,
+        "outage_substitute_share": 0.36,
+        "substitute_share_change": 0.16
+      },
+      "full_focal_sales": 16.0,
+      "full_substitute_sales": 8.0,
+      "full_visits": 40.0,
+      "name": "unequal_traffic_partial_diversion",
+      "outage_substitute_sales": 9.0,
+      "outage_visits": 25.0
+    }
+  ],
+  "latent_stockout_cases": [
+    {
+      "expected": {
+        "diversion_ratio": 0.5761249978036296,
+        "expected_post_outside_sales": 15.857382828521166,
+        "expected_post_substitute_sales": 17.37293933133862,
+        "expected_pre_focal_sales": 15.0,
+        "expected_pre_outside_sales": 12.142617171478834,
+        "expected_pre_substitute_sales": 11.62706066866138,
+        "focal_full_share": 0.3869003003287724,
+        "log_likelihood": -36.87054131244694,
+        "outside_full_share": 0.31319881536149796,
+        "outside_outage_share": 0.4771961810131327,
+        "substitute_full_share": 0.29990088430972967,
+        "substitute_outage_share": 0.5228038189868672
+      },
+      "name": "small_arrivals_mixed_regimes",
+      "periods": [
+        {
+          "arrivals": 3,
+          "focal_sales": 1,
+          "focal_stock": 3,
+          "substitute_sales": 0
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 0,
+          "focal_stock": 0,
+          "substitute_sales": 3
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 1,
+          "focal_stock": 1,
+          "substitute_sales": 2
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 2,
+          "focal_stock": 3,
+          "substitute_sales": 0
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 0,
+          "focal_stock": 0,
+          "substitute_sales": 1
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 1,
+          "focal_stock": 1,
+          "substitute_sales": 1
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 0,
+          "focal_stock": 3,
+          "substitute_sales": 3
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 0,
+          "focal_stock": 0,
+          "substitute_sales": 1
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 1,
+          "focal_stock": 1,
+          "substitute_sales": 1
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 1,
+          "focal_stock": 3,
+          "substitute_sales": 0
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 0,
+          "focal_stock": 0,
+          "substitute_sales": 1
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 0,
+          "focal_stock": 1,
+          "substitute_sales": 1
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 1,
+          "focal_stock": 3,
+          "substitute_sales": 1
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 0,
+          "focal_stock": 0,
+          "substitute_sales": 2
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 1,
+          "focal_stock": 1,
+          "substitute_sales": 1
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 1,
+          "focal_stock": 3,
+          "substitute_sales": 2
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 0,
+          "focal_stock": 0,
+          "substitute_sales": 1
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 1,
+          "focal_stock": 1,
+          "substitute_sales": 1
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 1,
+          "focal_stock": 3,
+          "substitute_sales": 1
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 0,
+          "focal_stock": 0,
+          "substitute_sales": 2
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 1,
+          "focal_stock": 1,
+          "substitute_sales": 0
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 1,
+          "focal_stock": 3,
+          "substitute_sales": 1
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 0,
+          "focal_stock": 0,
+          "substitute_sales": 1
+        },
+        {
+          "arrivals": 3,
+          "focal_sales": 1,
+          "focal_stock": 1,
+          "substitute_sales": 2
+        }
+      ]
+    },
+    {
+      "expected": {
+        "diversion_ratio": 0.8623183751654775,
+        "expected_post_outside_sales": 24.080681379926908,
+        "expected_post_substitute_sales": 39.35133750349672,
+        "expected_pre_focal_sales": 46.0,
+        "expected_pre_outside_sales": 37.91931862007309,
+        "expected_pre_substitute_sales": 32.64866249650328,
+        "focal_full_share": 0.3946195135180105,
+        "log_likelihood": -34.25878433897157,
+        "outside_full_share": 0.3252978927562539,
+        "outside_outage_share": 0.3796297485688224,
+        "substitute_full_share": 0.28008259372573563,
+        "substitute_outage_share": 0.6203702514311776
+      },
+      "name": "larger_arrivals_partial_stockouts",
+      "periods": [
+        {
+          "arrivals": 12,
+          "focal_sales": 5,
+          "focal_stock": 12,
+          "substitute_sales": 3
+        },
+        {
+          "arrivals": 12,
+          "focal_sales": 4,
+          "focal_stock": 12,
+          "substitute_sales": 4
+        },
+        {
+          "arrivals": 12,
+          "focal_sales": 6,
+          "focal_stock": 12,
+          "substitute_sales": 2
+        },
+        {
+          "arrivals": 12,
+          "focal_sales": 0,
+          "focal_stock": 0,
+          "substitute_sales": 7
+        },
+        {
+          "arrivals": 12,
+          "focal_sales": 0,
+          "focal_stock": 0,
+          "substitute_sales": 6
+        },
+        {
+          "arrivals": 12,
+          "focal_sales": 0,
+          "focal_stock": 0,
+          "substitute_sales": 8
+        },
+        {
+          "arrivals": 12,
+          "focal_sales": 3,
+          "focal_stock": 3,
+          "substitute_sales": 5
+        },
+        {
+          "arrivals": 12,
+          "focal_sales": 3,
+          "focal_stock": 3,
+          "substitute_sales": 6
+        },
+        {
+          "arrivals": 12,
+          "focal_sales": 2,
+          "focal_stock": 3,
+          "substitute_sales": 4
+        },
+        {
+          "arrivals": 12,
+          "focal_sales": 5,
+          "focal_stock": 5,
+          "substitute_sales": 4
+        },
+        {
+          "arrivals": 12,
+          "focal_sales": 5,
+          "focal_stock": 5,
+          "substitute_sales": 5
+        },
+        {
+          "arrivals": 12,
+          "focal_sales": 4,
+          "focal_stock": 5,
+          "substitute_sales": 3
+        },
+        {
+          "arrivals": 12,
+          "focal_sales": 4,
+          "focal_stock": 4,
+          "substitute_sales": 5
+        },
+        {
+          "arrivals": 12,
+          "focal_sales": 3,
+          "focal_stock": 4,
+          "substitute_sales": 4
+        },
+        {
+          "arrivals": 12,
+          "focal_sales": 2,
+          "focal_stock": 2,
+          "substitute_sales": 6
+        }
+      ]
+    }
+  ],
+  "method": "stockout",
+  "precision": "70-digit Decimal. The fits are searched by two methods that share one likelihood function: joint and coordinate-wise Newton for the availability model, EM and Newton in logits for the latent model. Diversion, standard errors and expected sales have one calculation.",
+  "source": "Conlon & Mortimer (2013), AEJ: Microeconomics 5(4), 1-30 (BC WP 799 eqs. 1-11)"
+}

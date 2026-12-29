@@ -980,7 +980,7 @@ fn common_dropout_keeps_activity_when_alpha_plus_age_overflows_with_tx_less_than
     let scale_985 = 2f64.powi(985);
     let fitted_985 = fit_in_time_units("common_dropout", scale_985);
     let Some(LimitModel::CommonDropout {
-        r: _,
+        r,
         alpha: alpha_985,
         dropout_rate: mu_985,
     }) = fitted_985.limit_model()
@@ -1027,34 +1027,77 @@ fn common_dropout_keeps_activity_when_alpha_plus_age_overflows_with_tx_less_than
         1e-12,
     );
     assert_close("x=1 discounted vs base", disc1, disc1_base, 1e-12, 1e-12);
-    // Independent 200-digit Decimal check (computed from fitted parameters).
+    // The four numbers from the parameters of this fit, in units of 2^985. An active customer with
+    // `x = 1` buys at the mean rate `(r + 1) / (alpha + t)`, which does not change over the horizon
+    // to rounding, and drops out at the constant rate `mu`. The odds that the customer has dropped
+    // out are an integral over the time since the last purchase, here by Simpson's rule.
+    let (a, mu) = (alpha_985 / scale_985, mu_985 * scale_985);
+    let (last, now) = (tx / scale_985, t / scale_985);
+    let survival = |u: f64| (-(r + 1.0) * (u / (a + last)).ln_1p() - mu * u).exp();
+    let (steps, silence) = (2_000, (t - tx) / scale_985);
+    let sum: f64 = (0..=steps)
+        .map(|k| {
+            let weight = match k {
+                0 => 1.0,
+                k if k == steps => 1.0,
+                k if k % 2 == 1 => 4.0,
+                _ => 2.0,
+            };
+            weight * survival(silence * f64::from(k) / f64::from(steps))
+        })
+        .sum();
+    let dropout = mu * sum * silence / f64::from(3 * steps) / survival(silence);
+    let active = 1.0 / (1.0 + dropout);
+    let rate = (r + 1.0) / (a + now);
+    let if_active = rate * -(-mu).exp_m1() / mu;
+    for (label, actual, expected) in [
+        ("p_active", pred1.probability_active, active),
+        ("expected_if_active", pred1.expected_if_active, if_active),
+        (
+            "expected_purchases",
+            pred1.expected_purchases,
+            active * if_active,
+        ),
+        ("discounted", disc1, active * rate / (2.0 * mu)),
+    ] {
+        assert_close(
+            &format!("x=1 {label} vs its fit"),
+            actual,
+            expected,
+            0.0,
+            1e-12,
+        );
+    }
+    // Independent 200-digit Decimal check, for the parameters of the fit on one machine. The
+    // optimum is flat, so another platform's maths library can move the fitted parameters by a few
+    // parts in 1e9, and these numbers with them.
     assert_close(
         "x=1 p_active vs decimal",
         pred1.probability_active,
         0.864_023_326_367_451_3,
-        1e-6,
-        1e-6,
+        1e-8,
+        1e-8,
     );
     assert_close(
         "x=1 expected_if_active vs decimal",
         pred1.expected_if_active,
         2.390_077_928_520_068e-12,
-        1e-18,
-        1e-6,
+        1e-20,
+        1e-8,
     );
     assert_close(
         "x=1 expected_purchases vs decimal",
         pred1.expected_purchases,
         2.065_083_082_077_337e-12,
-        1e-18,
-        1e-6,
+        1e-20,
+        1e-8,
     );
     assert_close(
         "x=1 discounted vs decimal",
         disc1,
         9.030_286_890_703_008e-12,
-        1e-18,
-        1e-6,
+        1e-20,
+        1e-8,
     );
 
     // Case 2: scale = 2^985, x = 0, tx = 0, t = f64::MAX. The activity probability and both
@@ -1102,12 +1145,11 @@ fn common_dropout_keeps_activity_when_alpha_plus_age_overflows_with_tx_less_than
         .unwrap()
         .value;
     assert!(pred_both.probability_active > 0.9);
-    // When both sums overflow, the forecast writes its logarithm terms as
-    // `-(r + x) * ln(1 + u / alpha)` instead of `-r * ln(1 + u / alpha) - x * ln(alpha + u)`. The
-    // two forms differ by a constant that cancels, and they round differently from each other.
-    // Over 200,000 parameter sets within one part in 10,000 of this fit, the two activity
-    // probabilities were equal for about half and differed by at most 1.7e-11 relative for the
-    // rest.
+    // In 0.4.1 the forecast wrote its logarithm terms in a second form when both sums
+    // overflow, and the two forms rounded differently from each other. Over 200,000 parameter
+    // sets within one part in 10,000 of this fit, the two activity probabilities were equal
+    // for about half and differed by at most 1.7e-11 relative for the rest. The forecast now
+    // measures both paths from the last purchase. The tolerance is the one of 0.4.1.
     assert_close(
         "both overflow p_active vs base",
         pred_both.probability_active,
@@ -1228,4 +1270,52 @@ fn common_dropout_keeps_full_precision_when_exposure_is_below_normal() {
         (value.expected_purchases / expected - 1.0).abs() <= 4.0 * f64::EPSILON,
         "expected {expected:e}, got {value:?}"
     );
+}
+
+#[test]
+fn common_dropout_keeps_one_step_at_a_large_age() {
+    let scale = 2f64.powi(970);
+    let fitted = fit_in_time_units("common_dropout", scale);
+    let Some(LimitModel::CommonDropout {
+        r, dropout_rate, ..
+    }) = fitted.limit_model()
+    else {
+        panic!("expected common dropout");
+    };
+    let last = 2f64.powi(1023);
+    let age = last.next_up();
+    let h = History::new(1, last, age);
+    // In this interval the integrated purchase hazard is at most
+    // (r+1) * (age-last) / last. Even conditioning on no purchase
+    // changes the pure dropout survival by at most exp(bound) - 1.
+    let bound = (r + 1.) * ((age - last) / last);
+    assert!(bound.exp_m1() < 1e-13);
+    let survival = (-dropout_rate * (age - last)).exp();
+    let active = fitted.predict(h, scale).unwrap().value.probability_active;
+    assert!((active - survival).abs() < 1e-12, "{active} vs {survival}");
+}
+
+#[test]
+fn common_purchase_resolves_short_silence_at_a_large_age() {
+    let scale = 2f64.powi(968);
+    let fitted = fit_in_time_units("common_purchase_rate", scale);
+    let Some(LimitModel::CommonPurchaseRate {
+        purchase_rate,
+        beta,
+        s,
+    }) = fitted.limit_model()
+    else {
+        panic!("expected common purchase rate");
+    };
+    let last = 2f64.powi(1023);
+    let age = last + 40. * scale;
+    let h = History::new(1, last, age);
+    // Replacing beta+u by beta+last in the survival and density
+    // factors changes the log odds by at most this bound.
+    let bound = (s + 1.) * ((age - last) / (beta + last));
+    assert!(bound < 1e-13);
+    let odds = s / ((beta + last) * purchase_rate) * (purchase_rate * (age - last)).exp_m1();
+    let expected = 1. / (1. + odds);
+    let active = fitted.predict(h, scale).unwrap().value.probability_active;
+    assert!((active - expected).abs() < 1e-12, "{active} vs {expected}");
 }

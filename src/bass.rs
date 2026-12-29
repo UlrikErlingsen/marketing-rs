@@ -33,12 +33,14 @@
 //!   (p. 173), gives its Table 1 values for the three unconstrained fits to the rounding of the
 //!   printed estimates. The bound `m <= M` that the paper allows (p. 171, note 5) is not offered
 //!   here.
-//! - L. F. Jamieson and F. M. Bass (1989, not opened), "Adjusting Stated Intention Measures to Predict Trial
+//! - L. F. Jamieson and F. M. Bass (1989), "Adjusting Stated Intention Measures to Predict Trial
 //!   Purchase of New Products: A Comparison of Models and Methods", *Journal of Marketing
 //!   Research* 26(3), 336-345. <https://doi.org/10.1177/002224378902600307>.
-//!   The citation is bibliographic only. This crate's two-box adjustment in [`IntentAdjustment`] is
-//!   `p_adjusted = a * p_definitely + b * p_probably`. Multiplying `p_adjusted` by a target
-//!   `market_size` to estimate trial potential `m` is a convention of this crate.
+//!   Their equation (1) (pp. 337-338) estimates the share of buyers as the sum over the answers of a
+//!   five-point scale of a weight times the share that gave the answer. [`IntentAdjustment`] is this
+//!   sum with weights on the two most positive answers only, as in two of the schemes that they
+//!   compare (p. 340): `p_adjusted = a * p_definitely + b * p_probably`. Multiplying `p_adjusted` by a
+//!   target `market_size` to estimate trial potential `m` is a convention of this crate.
 //!
 //! # Numerical formulation
 //!
@@ -62,13 +64,14 @@
 //! ```
 //! use marketing::bass::{BassParams, fit, forecast};
 //!
-//! let true_params = BassParams::new(0.03, 0.38, 10_000.0)?;
+//! // Fit a noiseless series that spans the rise and fall of new adoptions.
+//! let true_params = BassParams::new(0.0467, 0.4931, 13_879.0)?;
 //! let series = forecast(&true_params, 1, 12)?;
 //! let fitted = fit(&series)?;
 //! assert!(fitted.converged);
-//! assert!((fitted.params.p - 0.03).abs() < 1e-8);
-//! assert!((fitted.params.q - 0.38).abs() < 1e-8);
-//! assert!((fitted.params.m - 10_000.0).abs() < 1e-4);
+//! assert!((fitted.params.p - true_params.p).abs() < 1e-8);
+//! assert!((fitted.params.q - true_params.q).abs() < 1e-8);
+//! assert!((fitted.params.m - true_params.m).abs() < 1e-4);
 //! # Ok::<(), marketing::Error>(())
 //! ```
 
@@ -96,6 +99,8 @@
 // SOFTWARE.
 
 use crate::Error;
+use crate::exact_sum::{ExactSum, centered_squares};
+use crate::products::RowSum;
 
 /// Largest admitted number of observed periods in [`fit`].
 pub const MAX_OBSERVATIONS: usize = 1_000_000;
@@ -331,7 +336,8 @@ pub struct BassStdErrors {
 pub struct BassFit {
     /// Fitted Bass parameters `(p, q, m)`.
     pub params: BassParams,
-    /// Coefficient of determination, `1 - sse / sst`.
+    /// Coefficient of determination, `1 - sse / sst`. When every period has the same adoptions, 1 if `sse` is
+    /// zero and 0 otherwise.
     pub r_squared: f64,
     /// Root mean squared error across the observed periods, `sqrt(sse / n)`.
     pub rmse: f64,
@@ -361,6 +367,8 @@ impl BassFit {
     /// Forecast the next `horizon` discrete periods immediately following the fitted series,
     /// starting at period `self.fitted.len() + 1`.
     ///
+    /// A campaign in the last fitted periods can distort the forecast.
+    ///
     /// # Errors
     ///
     /// Returns the same errors as [`forecast`], or
@@ -374,8 +382,9 @@ impl BassFit {
 
 /// Linear purchase-intention adjustment weights.
 ///
-/// Background reference: Jamieson and Bass (1989, not opened). The weighted sum below is this
-/// crate's formula.
+/// The weighted sum of Jamieson and Bass (1989), equation (1), with a weight of zero on every answer
+/// but the two most positive. Over their ten products no set of weights was the best for all
+/// (p. 340). Prefer weights that fit your own earlier launches.
 ///
 /// The two weights combine
 /// mutually exclusive top-box (`p_definitely`, "definitely will buy") and second-box
@@ -574,9 +583,8 @@ pub fn cumulative_at_peak(params: &BassParams) -> Result<f64, Error> {
 
 /// Adjust stated top-box (`p_definitely`) and second-box (`p_probably`) purchase-intention
 /// proportions with the weighted sum
-/// `weight_definitely * p_definitely + weight_probably * p_probably`, this crate's formula.
-///
-/// Background reference: Jamieson and Bass (1989, not opened).
+/// `weight_definitely * p_definitely + weight_probably * p_probably` (Jamieson and Bass 1989,
+/// equation (1), with weights on two answers).
 ///
 /// # Errors
 ///
@@ -595,9 +603,8 @@ pub fn adjust_purchase_intent(
 /// Estimate trial market potential `m = market_size * p_adjusted` from a target market size and
 /// stated purchase-intention proportions.
 ///
-/// Computes `p_adjusted` with [`adjust_purchase_intent`] and multiplies by `market_size`.
-///
-/// Background reference: Jamieson and Bass (1989, not opened).
+/// Computes `p_adjusted` with [`adjust_purchase_intent`] and multiplies by `market_size`, which is
+/// a convention of this crate.
 ///
 /// # Errors
 ///
@@ -787,12 +794,16 @@ const M_SCALED_MAX: f64 = 1e8;
 /// Fit the Bass (1969) diffusion model to period-by-period incremental adoption counts using
 /// nonlinear least squares (Srinivasan and Mason, 1986, equation (1), p. 170).
 ///
+/// The sums for fitted sales, squared errors and the equations for the search
+/// keep rounding remainders over the periods.
+///
 /// The input `adoptions` holds discrete incremental adoptions `S(1), S(2), ..., S(T)` for
 /// consecutive equal-length periods. Internally the series is normalized by its total before
 /// initialization, optimization and covariance estimation. Rescaling sales can change
 /// the rounded normalized series and hence the parameter estimates and convergence.
 ///
-/// A constant series cannot establish convergence. When residual error
+/// A constant series cannot establish convergence, also when
+/// [only rounding](crate::panel#predictor-precision) makes its values differ. When residual error
 /// covers all the variation in the normalized observations, the solver
 /// also checks a feasible, nearly constant Bass curve. If that curve fits
 /// better, `converged` is false. The returned parameters and diagnostics
@@ -803,6 +814,16 @@ const M_SCALED_MAX: f64 = 1e8;
 /// around the current imitation rate. Each trial uses the bounded least-squares market
 /// size for that pair of rates. Only a smaller residual sum of squares replaces the
 /// estimate. The projected gradient decides convergence after this local search.
+///
+/// A campaign in the last periods can distort the market size and the forecast. Leave out its extra sales, or wait
+/// until it is over.
+///
+/// The standard errors treat the periods as independent and rely on many of them. With 5% noise, an interval for the
+/// market potential from Student's t with `T - 3` degrees of freedom left out the true value in 11% of simulated
+/// markets with 6 periods and in 9% with 8, at a level of 95%. These markets had `p = 0.02` and `q = 0.4`; the shares
+/// change with the curve. Adoptions that lie on a Bass curve, such as calculated
+/// ones, have standard errors of zero or close to it. These come from the formula and do not show how sure the curve
+/// is.
 ///
 /// # Errors
 ///
@@ -834,15 +855,21 @@ pub fn fit(adoptions: &[f64]) -> Result<BassFit, Error> {
         return Err(FIT_NONPOSITIVE_TOTAL);
     }
 
-    // Scale strictly by the total so that `k * adoptions` maps to the same normalized series.
+    // Sales that rounding alone moves are fitted as the one value they stand for.
+    let level = crate::close_fit::level(adoptions);
+    let is_constant = level.is_some();
+    max_val = level.unwrap_or(max_val);
+
+    // Scale by the total, which removes a common factor up to rounding.
     let mut y_scaled = Vec::new();
     y_scaled.try_reserve_exact(n).map_err(|_| ALLOCATION)?;
-    let mut norm_sum = 0.0_f64;
+    let mut ratios = ExactSum::new();
     for &y in adoptions {
-        let ratio = y / max_val;
-        norm_sum += ratio;
+        let ratio = level.unwrap_or(y) / max_val;
+        ratios.add(ratio);
         y_scaled.push(ratio);
     }
+    let norm_sum = ratios.sum("Bass adoption total exceeds finite range")?;
     let total = norm_sum * max_val;
     if !total.is_finite() || total <= 0.0 {
         return Err(FIT_OVERFLOW);
@@ -851,8 +878,6 @@ pub fn fit(adoptions: &[f64]) -> Result<BassFit, Error> {
         *v /= norm_sum;
     }
 
-    let first_adoption = adoptions[0];
-    let is_constant = adoptions.iter().all(|&v| v == first_adoption);
     let (best_p, best_q, best_m_scaled, _, mut converged) =
         solve_scaled_nls(&y_scaled, is_constant)?;
 
@@ -864,22 +889,31 @@ pub fn fit(adoptions: &[f64]) -> Result<BassFit, Error> {
 
     let mut fitted = Vec::new();
     fitted.try_reserve_exact(n).map_err(|_| ALLOCATION)?;
-    let mut sse_scaled = 0.0_f64;
+    let mut sse_scaled = RowSum::default();
     let mean_scaled = 1.0 / (n as f64);
-    let mut sst_scaled = 0.0_f64;
+    // Subtract the level before scaling. A small error in the normalization,
+    // repeated in every row, can dwarf the variation of a nearly flat series.
+    let sst_scaled = if is_constant {
+        0.0
+    } else {
+        let mean = total / n as f64;
+        centered_squares(
+            adoptions.iter().map(|&y| (y - mean) / total),
+            "Bass variation exceeds finite range",
+        )?
+    };
     for (idx, &ys) in y_scaled.iter().enumerate() {
         let df = bass_delta_f(best_p, best_q, idx + 1);
         let y_hat_scaled = best_m_scaled * df;
         let diff = ys - y_hat_scaled;
-        sse_scaled += diff * diff;
-        let centered = ys - mean_scaled;
-        sst_scaled += centered * centered;
+        sse_scaled.add(diff * diff);
         let y_hat = y_hat_scaled * total;
         if !y_hat.is_finite() {
             return Err(FIT_OVERFLOW);
         }
         fitted.push(y_hat);
     }
+    let sse_scaled = sse_scaled.total();
     // A small absolute gradient can hide a residual larger than the
     // entire signal. For p = q, F(t) = tanh(pt), so the first increments
     // approach m*p. Start at the rate giving the mean 1/n at the market
@@ -934,7 +968,7 @@ fn compute_std_errors(
         return None;
     }
 
-    let mut jtj = [0.0_f64; 9];
+    let mut jtj = [RowSum::default(); 9];
     let mut prev_fp = 0.0_f64;
     let mut prev_fq = 0.0_f64;
     for t in 1..=n {
@@ -949,10 +983,11 @@ fn compute_std_errors(
         let row = [jp, jq, jm];
         for i in 0..3 {
             for j in 0..=i {
-                jtj[i * 3 + j] += row[i] * row[j];
+                jtj[i * 3 + j].add(row[i] * row[j]);
             }
         }
     }
+    let mut jtj = jtj.map(RowSum::total);
     jtj[1] = jtj[3];
     jtj[2] = jtj[6];
     jtj[5] = jtj[7];
@@ -981,22 +1016,27 @@ fn compute_std_errors(
 
 /// Optimal linear market potential `m*(p, q)` minimizing `sum (y_t - m * Delta F_t)^2`.
 fn optimal_m_scaled(y_scaled: &[f64], p: f64, q: f64) -> Option<(f64, f64)> {
-    let mut num = 0.0_f64;
-    let mut den = 0.0_f64;
+    let mut changes = Vec::with_capacity(y_scaled.len());
+    let mut num = RowSum::default();
+    let mut den = RowSum::default();
     for (idx, &y) in y_scaled.iter().enumerate() {
         let df = bass_delta_f(p, q, idx + 1);
-        num += y * df;
-        den += df * df;
+        changes.push(df);
+        num.add(y * df);
+        den.add(df * df);
     }
+    let num = num.total();
+    let den = den.total();
     if den <= 0.0 || !num.is_finite() || !den.is_finite() {
         return None;
     }
     let m = (num / den).clamp(M_SCALED_MIN, M_SCALED_MAX);
-    let mut sse = 0.0_f64;
-    for (idx, &y) in y_scaled.iter().enumerate() {
-        let r = m * bass_delta_f(p, q, idx + 1) - y;
-        sse += r * r;
+    let mut sse = RowSum::default();
+    for (&df, &y) in changes.iter().zip(y_scaled) {
+        let r = m * df - y;
+        sse.add(r * r);
     }
+    let sse = sse.total();
     if sse.is_finite() {
         Some((m, sse))
     } else {
@@ -1006,31 +1046,35 @@ fn optimal_m_scaled(y_scaled: &[f64], p: f64, q: f64) -> Option<(f64, f64)> {
 
 /// Evaluate scaled SSE at `(p, q, m)`.
 fn eval_sse(y_scaled: &[f64], p: f64, q: f64, m: f64) -> f64 {
-    let mut sse = 0.0_f64;
+    let mut sse = RowSum::default();
     for (idx, &y) in y_scaled.iter().enumerate() {
         let r = m * bass_delta_f(p, q, idx + 1) - y;
-        sse += r * r;
+        sse.add(r * r);
     }
-    sse
+    sse.total()
 }
 
 /// Bass (1969) discrete OLS initial estimate from `S(t) = a + b Y(t-1) + c Y(t-1)^2`, the same
 /// regression as Srinivasan and Mason (1986, equation (2), p. 171), who suggest it for starting values.
 fn ols_initial_estimate(y_scaled: &[f64]) -> Option<[f64; 3]> {
-    let mut xtx = [[0.0_f64; 3]; 3];
-    let mut xty = [0.0_f64; 3];
-    let mut cum = 0.0_f64;
+    let mut xtx = [[RowSum::default(); 3]; 3];
+    let mut xty = [RowSum::default(); 3];
+    let mut cumulative = RowSum::default();
     for &s in y_scaled {
+        let cum = cumulative.total();
         let row = [1.0, cum, cum * cum];
         for i in 0..3 {
-            xty[i] += row[i] * s;
+            xty[i].add(row[i] * s);
             for j in 0..3 {
-                xtx[i][j] += row[i] * row[j];
+                xtx[i][j].add(row[i] * row[j]);
             }
         }
-        cum += s;
+        cumulative.add(s);
     }
-    let beta = solve_3x3(xtx, xty)?;
+    let beta = solve_3x3(
+        xtx.map(|row| row.map(RowSum::total)),
+        xty.map(RowSum::total),
+    )?;
     let (a, b, c) = (beta[0], beta[1], beta[2]);
     if !a.is_finite() || !b.is_finite() || !c.is_finite() || a <= 0.0 {
         return None;
@@ -1204,7 +1248,7 @@ fn solve_scaled_nls(
 
 /// Projected scaled gradient infinity-norm at `(p, q, m)`.
 fn projected_grad_norm(y_scaled: &[f64], p: f64, q: f64, m: f64) -> f64 {
-    let mut g = [0.0_f64; 3];
+    let mut g = [RowSum::default(); 3];
     let mut prev_fp = 0.0_f64;
     let mut prev_fq = 0.0_f64;
     for (idx, &y) in y_scaled.iter().enumerate() {
@@ -1212,12 +1256,13 @@ fn projected_grad_norm(y_scaled: &[f64], p: f64, q: f64, m: f64) -> f64 {
         let (curr_fp, curr_fq) = bass_f_partials(p, q, t as f64);
         let df = bass_delta_f(p, q, t);
         let res = m * df - y;
-        g[0] += m * (curr_fp - prev_fp) * res;
-        g[1] += m * (curr_fq - prev_fq) * res;
-        g[2] += df * res;
+        g[0].add(m * (curr_fp - prev_fp) * res);
+        g[1].add(m * (curr_fq - prev_fq) * res);
+        g[2].add(df * res);
         prev_fp = curr_fp;
         prev_fq = curr_fq;
     }
+    let g = g.map(RowSum::total);
     let q_active = q == 0.0 && g[1] >= 0.0;
     let g0 = if p == P_MIN && g[0] >= 0.0 {
         0.0
@@ -1252,8 +1297,8 @@ fn levenberg_marquardt(y_scaled: &[f64], start: [f64; 3]) -> ([f64; 3], f64, boo
         }
 
         // Accumulate J^T J and g = J^T r.
-        let mut a = [[0.0_f64; 3]; 3];
-        let mut g = [0.0_f64; 3];
+        let mut a = [[RowSum::default(); 3]; 3];
+        let mut g = [RowSum::default(); 3];
         let mut prev_fp = 0.0_f64;
         let mut prev_fq = 0.0_f64;
         for (idx, &y) in y_scaled.iter().enumerate() {
@@ -1266,13 +1311,18 @@ fn levenberg_marquardt(y_scaled: &[f64], start: [f64; 3]) -> ([f64; 3], f64, boo
             prev_fq = curr_fq;
 
             for i in 0..3 {
-                g[i] += jrow[i] * res;
-                for j in 0..3 {
-                    a[i][j] += jrow[i] * jrow[j];
+                g[i].add(jrow[i] * res);
+                for j in i..3 {
+                    a[i][j].add(jrow[i] * jrow[j]);
                 }
             }
         }
 
+        let g = g.map(RowSum::total);
+        let mut a = a.map(|row| row.map(RowSum::total));
+        a[1][0] = a[0][1];
+        a[2][0] = a[0][2];
+        a[2][1] = a[1][2];
         // Projected gradient norm check (active bound at q == 0 when g[1] >= 0).
         let q_active = x[1] == 0.0 && g[1] >= 0.0;
         let g_proj = [
@@ -1560,7 +1610,7 @@ mod tests {
     #[test]
     fn analytical_partials_match_central_differences() {
         let cases = [
-            (0.03, 0.38),
+            (0.0467, 0.4931),
             (0.05, 0.0),
             (0.2, 0.2),
             (0.001, 0.8),
@@ -1594,7 +1644,7 @@ mod tests {
 
     #[test]
     fn delta_f_sums_to_cumulative_fraction() {
-        for &(p, q) in &[(0.03, 0.38), (0.1, 0.0), (0.5, 0.2), (0.002, 0.9)] {
+        for &(p, q) in &[(0.0467, 0.4931), (0.1, 0.0), (0.5, 0.2), (0.002, 0.9)] {
             let mut sum = 0.0;
             for period in 1..=30 {
                 sum += bass_delta_f(p, q, period);

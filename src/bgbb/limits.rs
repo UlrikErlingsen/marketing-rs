@@ -32,8 +32,9 @@
 //! probability zero and are possible only when no counted history has a purchase, which the fit reports as
 //! [`crate::FitStatus::NotIdentified`].
 
-use super::{KEEP_MARGIN, Parameters, SEARCH_BOX, WorkBudget, ln_beta};
+use super::{KEEP_MARGIN, Parameters, SEARCH_BOX, STEP_COST, WorkBudget, ln_beta};
 use crate::ModelLimit;
+use crate::parallel;
 
 /// Log-odds box for common and polarized probabilities: covers probabilities from `~6.9e-13` to `1 - 6.9e-13`
 /// without cancellation in `ln p` or `ln(1 - p)`.
@@ -1002,6 +1003,8 @@ pub(crate) struct Kernel<'a> {
     all_cached: bool,
     buy_tables: BetaTables,
     drop_tables: BetaTables,
+    /// The steps of one evaluation that visits every history.
+    recurrence: u64,
     budget: WorkBudget,
 }
 
@@ -1028,6 +1031,9 @@ impl<'a> Kernel<'a> {
             all_cached: raw_max_n <= CACHED,
             buy_tables: BetaTables::default(),
             drop_tables: BetaTables::default(),
+            recurrence: counted.iter().fold(0, |sum, &(n, tx, _, _)| {
+                sum.saturating_add(u64::from(n - tx))
+            }),
             budget,
         }
     }
@@ -1038,6 +1044,49 @@ impl<'a> Kernel<'a> {
 
     pub(crate) fn into_budget(self) -> WorkBudget {
         self.budget
+    }
+
+    /// The results of `task(kernel, i)` for `i` in `0..count`, in that order, with the tasks side by side, each on a
+    /// kernel that no other task uses at the same time. The tasks draw on one count of steps: they are refused exactly
+    /// when the steps of all of them exceed the budget that is left, and they never take more than that.
+    fn side_by_side<T: Send>(
+        &mut self,
+        count: usize,
+        task: impl Fn(&mut Kernel<'a>, usize) -> Result<T, crate::Error> + Sync,
+    ) -> Result<Vec<T>, crate::Error> {
+        let cost = self.recurrence.saturating_add(self.counted.len() as u64);
+        let (counted, total, budget) = (self.counted, self.total, &self.budget);
+        let ends = parallel::try_map(
+            count,
+            STEP_COST.saturating_mul(cost).saturating_mul(20),
+            || Kernel::with_budget(counted, total, budget.part()),
+            |kernel, i| {
+                kernel.budget = budget.part();
+                let result = task(kernel, i)?;
+                Ok((result, kernel.budget.evaluations()))
+            },
+        )?;
+        let mut results = Vec::with_capacity(count);
+        for (result, evaluations) in ends {
+            self.budget.absorb(evaluations);
+            results.push(result);
+        }
+        Ok(results)
+    }
+
+    /// Runs one evaluation with its steps set aside in the budget.
+    fn metered<T>(
+        &mut self,
+        evaluate: impl FnOnce(&mut Self) -> Result<T, crate::Error>,
+    ) -> Result<T, crate::Error> {
+        let first = self
+            .counted
+            .first()
+            .map_or(0, |&(n, tx, _, _)| u64::from(n - tx));
+        self.budget.start_evaluation(first, self.recurrence)?;
+        let result = evaluate(self);
+        self.budget.finish_evaluation();
+        result
     }
 
     /// Specialized bit-identical evaluator for `Family::FULL` when every history has `n <= CACHED`.
@@ -1302,10 +1351,14 @@ impl<'a> Kernel<'a> {
         family: Family,
         coords: [f64; 4],
     ) -> Result<Option<EvalOutcome>, crate::Error> {
-        if let Some(&(n, tx, _, _)) = self.counted.first() {
-            self.budget.check_steps(u64::from(n - tx))?;
-        }
-        self.budget.record_evaluation();
+        self.metered(|kernel| kernel.evaluate(family, coords))
+    }
+
+    fn evaluate(
+        &mut self,
+        family: Family,
+        coords: [f64; 4],
+    ) -> Result<Option<EvalOutcome>, crate::Error> {
         if family == Family::FULL
             && self.all_cached
             && coords
@@ -1345,88 +1398,89 @@ impl<'a> Kernel<'a> {
                 .iter()
                 .all(|&c| c.is_finite() && (SEARCH_BOX.0..=SEARCH_BOX.1).contains(&c))
         {
-            if let Some(&(n, tx, _, _)) = self.counted.first() {
-                self.budget.check_steps(u64::from(n - tx))?;
-            }
-            self.budget.record_evaluation();
-            self.buy_tables
-                .fill_val_only(coords[0].exp(), coords[1].exp(), self.max_n);
-            self.drop_tables
-                .fill_val_only(coords[2].exp(), coords[3].exp(), self.max_n + 1);
-            let buy_rows = &self.buy_tables.rows;
-            let drop_rows = &self.drop_tables.rows;
-            let d1_0 = drop_rows[1][0];
-            let mut mean_ll = 0.;
-            for &(n, tx, x, weight) in self.counted {
-                self.budget.charge_steps(u64::from(n - tx))?;
-                let ri0 = buy_rows[x as usize][0];
-                let mut max_l = f64::NEG_INFINITY;
-                let mut sum_w = 0.;
-                for j in tx..n {
-                    let lp = ri0 + buy_rows[(j - x) as usize][1] - buy_rows[j as usize][2];
-                    let lq = d1_0 + drop_rows[j as usize][1] - drop_rows[(j + 1) as usize][2];
-                    let log_t = lp + lq;
-                    if !log_t.is_finite() {
-                        return Ok(f64::NEG_INFINITY);
-                    }
-                    if log_t > max_l {
-                        if max_l.is_finite() {
-                            sum_w *= (max_l - log_t).exp();
-                        }
-                        max_l = log_t;
-                        sum_w += 1.;
-                    } else {
-                        let diff = log_t - max_l;
-                        if diff >= -746. {
-                            let w = diff.exp();
-                            if w != 0. {
-                                sum_w += w;
-                            }
-                        }
-                    }
-                }
-                {
-                    let lp = ri0 + buy_rows[(n - x) as usize][1] - buy_rows[n as usize][2];
-                    let lq = drop_rows[n as usize][1] - drop_rows[n as usize][2];
-                    let log_t = lp + lq;
-                    if !log_t.is_finite() {
-                        return Ok(f64::NEG_INFINITY);
-                    }
-                    if log_t > max_l {
-                        if max_l.is_finite() {
-                            sum_w *= (max_l - log_t).exp();
-                        }
-                        max_l = log_t;
-                        sum_w += 1.;
-                    } else {
-                        let diff = log_t - max_l;
-                        if diff >= -746. {
-                            let w = diff.exp();
-                            if w != 0. {
-                                sum_w += w;
-                            }
-                        }
-                    }
-                }
-                if !sum_w.is_finite() || sum_w <= 0. || !max_l.is_finite() {
-                    return Ok(f64::NEG_INFINITY);
-                }
-                let row_ll = max_l + sum_w.ln();
-                if !row_ll.is_finite() {
-                    return Ok(f64::NEG_INFINITY);
-                }
-                mean_ll += weight * row_ll;
-            }
-            mean_ll /= self.total;
-            return Ok(if mean_ll.is_finite() {
-                mean_ll
-            } else {
-                f64::NEG_INFINITY
-            });
+            return self.metered(|kernel| kernel.mean_full_cached(coords));
         }
         Ok(self
             .eval(family, coords)?
             .map_or(f64::NEG_INFINITY, |r| r.0))
+    }
+
+    /// The value of [`Self::eval_full_cached`] alone.
+    fn mean_full_cached(&mut self, coords: [f64; 4]) -> Result<f64, crate::Error> {
+        self.buy_tables
+            .fill_val_only(coords[0].exp(), coords[1].exp(), self.max_n);
+        self.drop_tables
+            .fill_val_only(coords[2].exp(), coords[3].exp(), self.max_n + 1);
+        let buy_rows = &self.buy_tables.rows;
+        let drop_rows = &self.drop_tables.rows;
+        let d1_0 = drop_rows[1][0];
+        let mut mean_ll = 0.;
+        for &(n, tx, x, weight) in self.counted {
+            self.budget.charge_steps(u64::from(n - tx))?;
+            let ri0 = buy_rows[x as usize][0];
+            let mut max_l = f64::NEG_INFINITY;
+            let mut sum_w = 0.;
+            for j in tx..n {
+                let lp = ri0 + buy_rows[(j - x) as usize][1] - buy_rows[j as usize][2];
+                let lq = d1_0 + drop_rows[j as usize][1] - drop_rows[(j + 1) as usize][2];
+                let log_t = lp + lq;
+                if !log_t.is_finite() {
+                    return Ok(f64::NEG_INFINITY);
+                }
+                if log_t > max_l {
+                    if max_l.is_finite() {
+                        sum_w *= (max_l - log_t).exp();
+                    }
+                    max_l = log_t;
+                    sum_w += 1.;
+                } else {
+                    let diff = log_t - max_l;
+                    if diff >= -746. {
+                        let w = diff.exp();
+                        if w != 0. {
+                            sum_w += w;
+                        }
+                    }
+                }
+            }
+            {
+                let lp = ri0 + buy_rows[(n - x) as usize][1] - buy_rows[n as usize][2];
+                let lq = drop_rows[n as usize][1] - drop_rows[n as usize][2];
+                let log_t = lp + lq;
+                if !log_t.is_finite() {
+                    return Ok(f64::NEG_INFINITY);
+                }
+                if log_t > max_l {
+                    if max_l.is_finite() {
+                        sum_w *= (max_l - log_t).exp();
+                    }
+                    max_l = log_t;
+                    sum_w += 1.;
+                } else {
+                    let diff = log_t - max_l;
+                    if diff >= -746. {
+                        let w = diff.exp();
+                        if w != 0. {
+                            sum_w += w;
+                        }
+                    }
+                }
+            }
+            if !sum_w.is_finite() || sum_w <= 0. || !max_l.is_finite() {
+                return Ok(f64::NEG_INFINITY);
+            }
+            let row_ll = max_l + sum_w.ln();
+            if !row_ll.is_finite() {
+                return Ok(f64::NEG_INFINITY);
+            }
+            mean_ll += weight * row_ll;
+        }
+        mean_ll /= self.total;
+        Ok(if mean_ll.is_finite() {
+            mean_ll
+        } else {
+            f64::NEG_INFINITY
+        })
     }
 }
 
@@ -1670,12 +1724,13 @@ fn fit_family(
             mean_ll: value,
         }));
     }
+    let ends = kernel.side_by_side(from.len(), |kernel, i| {
+        let start = project_z(family, from[i]);
+        trust_maximize(|c| kernel.eval(family, c), start, lo, hi, &options)
+    })?;
     let mut best: Option<LimitSearch> = None;
-    for &z in from {
-        let start = project_z(family, z);
-        if let Some(found) = trust_maximize(|c| kernel.eval(family, c), start, lo, hi, &options)?
-            && best.is_none_or(|b| found.value > b.mean_ll)
-        {
+    for found in ends.into_iter().flatten() {
+        if best.is_none_or(|b| found.value > b.mean_ll) {
             best = Some(LimitSearch {
                 family,
                 coords: found.x,
@@ -1708,16 +1763,14 @@ pub(crate) fn fit_limits(
     z0: [f64; 4],
 ) -> Result<Vec<LimitSearch>, crate::Error> {
     let from = limit_starts(z0);
-    let mut fitted = Vec::with_capacity(FAMILIES.len());
-    for family in FAMILIES {
-        if !family.possible(counted) {
-            continue;
-        }
-        if let Some(found) = fit_family(family, kernel, &from)? {
-            fitted.push(found);
-        }
-    }
-    Ok(fitted)
+    let families: Vec<Family> = FAMILIES
+        .into_iter()
+        .filter(|family| family.possible(counted))
+        .collect();
+    let fitted = kernel.side_by_side(families.len(), |kernel, i| {
+        fit_family(families[i], kernel, &from)
+    })?;
+    Ok(fitted.into_iter().flatten().collect())
 }
 
 /// Refine already-fitted limit models with one additional start projected from a newly discovered full-model point.
@@ -1731,14 +1784,17 @@ pub(crate) fn refine_limits(
         largest_radius: 8.,
         steps: 60,
     };
-    for entry in fitted.iter_mut() {
-        if entry.family.dimension() == 0 {
-            continue;
+    let ends = kernel.side_by_side(fitted.len(), |kernel, i| {
+        let family = fitted[i].family;
+        if family.dimension() == 0 {
+            return Ok(None);
         }
-        let (lo, hi) = entry.family.bounds();
-        let start = project_z(entry.family, z);
-        if let Some(found) =
-            trust_maximize(|c| kernel.eval(entry.family, c), start, lo, hi, &options)?
+        let (lo, hi) = family.bounds();
+        let start = project_z(family, z);
+        trust_maximize(|c| kernel.eval(family, c), start, lo, hi, &options)
+    })?;
+    for (entry, found) in fitted.iter_mut().zip(ends) {
+        if let Some(found) = found
             && found.value > entry.mean_ll
         {
             entry.coords = found.x;
@@ -1806,40 +1862,20 @@ pub(crate) fn primary_search(
         largest_radius: 8.,
         steps: 80,
     };
-    let mut best: Option<TrustFound> = None;
-    let mut seen: Vec<[f64; 4]> = Vec::with_capacity(44);
-    let mut consider = |start: [f64; 4]| -> Result<(), crate::Error> {
-        if seen
+    let mut starts: Vec<[f64; 4]> = Vec::with_capacity(44);
+    let mut consider = |start: [f64; 4]| {
+        if !starts
             .iter()
             .any(|s| (0..4).map(|i| (s[i] - start[i]).abs()).fold(0., f64::max) < 1e-3)
         {
-            return Ok(());
+            starts.push(start);
         }
-        seen.push(start);
-        if let Some(found) =
-            trust_maximize(|z| kernel.eval(Family::FULL, z), start, lo, hi, &options)?
-        {
-            // Re-evaluate at the physical parameters that `Fit::parameters` will hold, so selection sees the exact
-            // returned point.
-            let p = Parameters::from_log(found.x);
-            let back = [p.alpha, p.beta, p.gamma, p.delta]
-                .map(|v| v.ln().clamp(SEARCH_BOX.0, SEARCH_BOX.1));
-            let v = kernel.mean(Family::FULL, back)?;
-            if v.is_finite() && best.is_none_or(|b| v > b.value) {
-                best = Some(TrustFound {
-                    x: back,
-                    value: v,
-                    settled: found.settled,
-                });
-            }
-        }
-        Ok(())
     };
-    consider(z0)?;
+    consider(z0);
     let mut ordered: Vec<LimitSearch> = fitted.to_vec();
     ordered.sort_by(|a, b| b.mean_ll.total_cmp(&a.mean_ll));
     for limit in &ordered {
-        consider(limit_to_full_start(limit))?;
+        consider(limit_to_full_start(limit));
     }
     // Eight fixed starts: the first lies near the BG/BB estimates in Fader, Hardie and Shang (2010), Table 4,
     // p. 1093 (alpha = 1.204, beta = 0.750, gamma = 0.657, delta = 2.783); the last four span corner regimes
@@ -1855,17 +1891,46 @@ pub(crate) fn primary_search(
         [30., 30., 30., 30.],
     ];
     for p in FIXED {
-        consider(p.map(f64::ln))?;
+        consider(p.map(f64::ln));
     }
     let (hlo, hhi) = (0.02f64.ln(), 50f64.ln());
     for i in 1..=12u32 {
         let z = [2, 3, 5, 7].map(|radix| hlo + (hhi - hlo) * halton(i, radix));
-        consider(z)?;
+        consider(z);
     }
     let (wlo, whi) = (0.001f64.ln(), 1000f64.ln());
     for i in 13..=20u32 {
         let z = [2, 3, 5, 7].map(|radix| wlo + (whi - wlo) * halton(i, radix));
-        consider(z)?;
+        consider(z);
+    }
+    let ends = kernel.side_by_side(starts.len(), |kernel, i| {
+        let Some(found) = trust_maximize(
+            |z| kernel.eval(Family::FULL, z),
+            starts[i],
+            lo,
+            hi,
+            &options,
+        )?
+        else {
+            return Ok(None);
+        };
+        // Re-evaluate at the physical parameters that `Fit::parameters` will hold, so selection sees the exact
+        // returned point.
+        let p = Parameters::from_log(found.x);
+        let x =
+            [p.alpha, p.beta, p.gamma, p.delta].map(|v| v.ln().clamp(SEARCH_BOX.0, SEARCH_BOX.1));
+        let value = kernel.mean(Family::FULL, x)?;
+        Ok(Some(TrustFound {
+            x,
+            value,
+            settled: found.settled,
+        }))
+    })?;
+    let mut best: Option<TrustFound> = None;
+    for found in ends.into_iter().flatten() {
+        if found.value.is_finite() && best.is_none_or(|b| found.value > b.value) {
+            best = Some(found);
+        }
     }
     Ok(best)
 }

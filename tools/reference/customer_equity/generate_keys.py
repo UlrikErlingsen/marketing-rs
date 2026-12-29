@@ -425,7 +425,9 @@ def main() -> None:
         a_myop, a_myop_prob, _, _ = opt_acquisition(d(a_fl), d(a_cl), d(a_k), d(m0))
         ce_myop = a_myop_prob * v_tot - a_myop
         aac = a_star / a_prob if a_prob > D0 else None
-        arc = r_star / r_prob if r_prob > D0 else None
+        # What one active customer is expected to cost in a period, per customer retained in it.
+        paid = r_star if timing == "IncurredBeforeRenewal" else r_star * r_prob
+        arc = paid / r_prob if r_prob > D0 else None
         mac = D1 / curve_deriv(d(a_fl), d(a_cl), d(a_k), a_star)
         acr = (aac / arc) if (aac is not None and arc is not None and aac > D0 and arc > D0) else None
         joint_cases.append({

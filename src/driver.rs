@@ -13,7 +13,7 @@
 //!   predictor correlation matrix `R_{XX}`. Raw relative weights `epsilon_j` are nonnegative
 //!   and sum to the full-model `R^2` in real arithmetic.
 //! - [`shapley_r_squared`] and [`shapley_r_squared_from_correlations`]: All-subsets LMG / Shapley
-//!   `R^2` decomposition (Lindeman, Merenda, and Gold 1980, not opened; Grömping 2006) averaging each
+//!   `R^2` decomposition (Lindeman, Merenda, and Gold 1980, pp. 119-120; Grömping 2006) averaging each
 //!   predictor's sequential `R^2` increment across all `p!` predictor orderings. Raw weights
 //!   are nonnegative and sum to the full-model `R^2` in real arithmetic.
 //! - [`importance_performance`]: Martilla and James (1977, not opened) Importance-Performance Analysis
@@ -27,8 +27,10 @@
 //!     Predictor Variables in Multiple Regression", *Multivariate Behavioral Research* 35(1),
 //!     1-19. <https://doi.org/10.1207/S15327906MBR3501_1>.
 //! - LMG / Shapley `R^2` decomposition:
-//!   - R. H. Lindeman, P. F. Merenda, and R. Z. Gold (1980, not opened), *Introduction to Bivariate and
-//!     Multivariate Analysis*, Scott, Foresman, Glenview, IL.
+//!   - R. H. Lindeman, P. F. Merenda, and R. Z. Gold (1980), *Introduction to Bivariate and
+//!     Multivariate Analysis*, Scott, Foresman, Glenview, IL. The average over all orderings of the
+//!     predictors is on pp. 119-120, with a worked example of three predictors on pp. 125-127. The
+//!     book advises at most five or six predictors (p. 120).
 //!   - U. Grömping (2006), "Relative Importance for Linear Regression in R: The Package
 //!     relaimpo", *Journal of Statistical Software* 17(1), 1-27.
 //!     <https://doi.org/10.18637/jss.v017.i01>.
@@ -52,6 +54,14 @@
 //!   VIF remain accurate when `R^2` is near 1. All per-driver result vectors have length `p`
 //!   aligned with the columns of `X`; intercept inference is reported in dedicated scalar
 //!   fields.
+//! - The rules for [predictor precision](crate::panel#predictor-precision)
+//!   determine whether an entire predictor is constant. The entry points that take
+//!   correlations do not see the predictors and cannot apply them.
+//! - Near the condition limit of `1e10`, rounding can cost about two parts
+//!   per million in a fitted slope, even with well measured inputs.
+//! - On a nearly perfect fit, check the affine equation on the stored observations.
+//!   The checks use two prime moduli. A false zero requires a nonzero numerator
+//!   divisible by both primes (product above `2^123`). See [perfect fits](driver_regression#a-perfect-fit).
 //! - Exact Shapley / LMG decomposition evaluates all `2^p` predictor subsets and enforces
 //!   `p <= MAX_SHAPLEY_PREDICTORS` (17).
 //! - When `R^2 == 0.0`, normalized relative weights and normalized Shapley weights are all
@@ -122,7 +132,13 @@
 // SOFTWARE.
 
 use crate::Error;
+use crate::bgbb::dd::{self, Dd};
 use crate::cholesky;
+use crate::close_fit::{
+    Columns, NEARLY_PERFECT, Numbers, centered, close_fit, differ_by_at_most, on_paper,
+};
+use crate::products::Products;
+use crate::whole::shares_out;
 use statrs::distribution::{ContinuousCDF, StudentsT};
 
 /// Maximum number of predictors admitted by [`driver_regression`] and
@@ -156,7 +172,10 @@ pub struct DriverRegression {
     pub intercept: f64,
     /// Classical OLS standard error of the intercept.
     pub intercept_std_error: f64,
-    /// Two-sided Student-t statistic `intercept / intercept_std_error`.
+    /// Two-sided Student-t statistic `intercept / intercept_std_error`. Next to a standard error of
+    /// zero, the t-statistic of an estimate that is not zero is infinite, and that of zero is zero.
+    /// An infinite one is saved as `f64::MAX`, because JSON has no infinity, and read back as infinite.
+    #[cfg_attr(feature = "serde", serde(with = "crate::saved_infinity"))]
     pub intercept_t_stat: f64,
     /// Two-sided Student-t p-value for the intercept with `df` degrees of freedom.
     pub intercept_p_value: f64,
@@ -165,6 +184,7 @@ pub struct DriverRegression {
     /// Classical OLS standard errors for each slope `beta_j`.
     pub std_errors: Vec<f64>,
     /// Student-t statistics `coefficients[j] / std_errors[j]`.
+    #[cfg_attr(feature = "serde", serde(with = "crate::saved_infinity"))]
     pub t_stats: Vec<f64>,
     /// Two-sided Student-t p-values with `df` degrees of freedom for each slope.
     pub p_values: Vec<f64>,
@@ -178,7 +198,8 @@ pub struct DriverRegression {
     pub residual_std_error: f64,
     /// Pearson zero-order correlations `r_{x_j, y}` between each predictor and `y`.
     pub zero_order_correlations: Vec<f64>,
-    /// Partial correlations `r_{y, x_j | X_{-j}}` controlling for all other predictors.
+    /// Partial correlations `r_{y, x_j | X_{-j}}` controlling for all other predictors, or 0 when
+    /// those fit `y` exactly.
     pub partial_correlations: Vec<f64>,
     /// Semipartial (part) correlations `r_{y, (x_j | X_{-j})}`; `sr_j^2 = R^2 - R^2_{-j}`.
     pub semipartial_correlations: Vec<f64>,
@@ -210,7 +231,7 @@ pub struct RelativeWeights {
 }
 
 /// Output of all-subsets LMG / Shapley `R^2` decomposition ([`shapley_r_squared`] and
-/// [`shapley_r_squared_from_correlations`], Lindeman, Merenda, and Gold 1980, not opened; Grömping 2006).
+/// [`shapley_r_squared_from_correlations`], Lindeman, Merenda, and Gold 1980; Grömping 2006).
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct ShapleyDecomposition {
@@ -426,6 +447,38 @@ fn center_column(values: &[f64]) -> Result<(f64, Vec<f64>), Error> {
     }
 }
 
+/// The threshold of scores that are held against their mean. It is the mean, or the smallest score that reaches the
+/// exact mean where the rounded one would part the scores elsewhere.
+fn mean_threshold(scores: &[f64]) -> Result<f64, Error> {
+    const OVERFLOW: &str = "Distance from the mean overflowed binary64.";
+    let mean = safe_mean(scores)?;
+    // Typed scores and their sum are whole numbers of steps, which leaves no rounding.
+    let steps = on_paper(scores);
+    // The rounded mean decides for the scores that are not next to it.
+    let near = 1e-12 * scores.iter().fold(0.0, |largest, v| v.abs().max(largest));
+    // The lowest score so far that reaches the mean, and the highest that does not.
+    let (mut lowest, mut highest) = (f64::INFINITY, f64::NEG_INFINITY);
+    for (&score, &step) in scores.iter().zip(steps.iter()) {
+        let reaches = if score >= lowest || score <= highest {
+            continue;
+        } else if (score - mean).abs() > near {
+            score > mean
+        } else {
+            crate::exact_sum::exact_mean_diff(&[step], &steps, OVERFLOW)? >= 0.0
+        };
+        if reaches {
+            lowest = score;
+        } else {
+            highest = score;
+        }
+    }
+    Ok(if highest < mean {
+        lowest.min(mean)
+    } else {
+        lowest
+    })
+}
+
 /// Computes an overflow-safe arithmetic mean for a non-empty slice of finite values.
 fn safe_mean(values: &[f64]) -> Result<f64, Error> {
     let n_f = values.len() as f64;
@@ -506,6 +559,77 @@ struct StandardizedSystem {
     r_xy: Vec<f64>,
 }
 
+fn refuse_constant_predictors<R: AsRef<[f64]>>(x: &[R], p: usize) -> Result<(), Error> {
+    if (0..p).any(|j| crate::close_fit::constant(x.iter().map(|row| row.as_ref()[j]))) {
+        return Err(Error::not_identified(
+            "A predictor is constant within rounding.",
+        ));
+    }
+    Ok(())
+}
+
+/// Whether the outcome is unrelated to every predictor but for rounding, so that there is no `R^2` to share out.
+fn is_unrelated<R: AsRef<[f64]>>(x: &[R], y: &[f64], p: usize) -> bool {
+    let columns = (0..p).map(|j| x.iter().map(move |row| row.as_ref()[j]));
+    crate::close_fit::no_effect(columns, y, crate::close_fit::rounding)
+}
+
+/// The correlations of the predictors with each other and with the outcome, for columns that vary. The numbers count as
+/// on paper when a column is typed, and their products are added up with about 32 digits: a small effect of two
+/// predictors that move together is a small difference between such sums.
+fn correlations<R: AsRef<[f64]>>(x: &[R], y: &[f64], p: usize) -> (Vec<f64>, Vec<f64>) {
+    let column = |j: usize| -> Vec<f64> { x.iter().map(|row| row.as_ref()[j]).collect() };
+    let columns: Vec<_> = (0..p)
+        .map(column)
+        .chain([y.to_vec()])
+        .map(|column| {
+            let paper = on_paper(&column);
+            let typed = matches!(paper, std::borrow::Cow::Owned(_));
+            let numbers = paper.into_owned();
+            let (_, mean, unit) = centered(numbers.iter().copied());
+            (numbers, mean, unit, typed)
+        })
+        .collect();
+    let mut products = Products::new(p + 1);
+    let mut row = vec![dd::ZERO; p + 1];
+    for i in 0..y.len() {
+        for (v, (numbers, mean, unit, _)) in row.iter_mut().zip(&columns) {
+            *v = dd::sub(Dd::from_f64(numbers[i] / unit), *mean);
+        }
+        products.add_double(1.0, &row);
+    }
+    let mut sums = products.matrix();
+    // A small cross product can be the only effect. Recover its exact
+    // numerator in the same whole steps as the test for no effect.
+    // In these units each column spans at most four, so its centered
+    // sum of squares is at most 4n. The absolute product sum has the
+    // same bound. At 1e-20 n the O(u² n) product error leaves about
+    // twelve significant digits before forming the shares.
+    let (outcome, _, y_unit, y_typed) = &columns[p];
+    if *y_typed {
+        for (j, (numbers, _, unit, typed)) in columns[..p].iter().enumerate() {
+            let cross = &mut sums[j * (p + 1) + p];
+            if *typed && cross.hi.abs() <= 1e-20 * y.len() as f64 {
+                *cross = dd::div(
+                    crate::close_fit::typed_cross(numbers, outcome),
+                    Dd::from_f64(unit * y_unit),
+                );
+            }
+        }
+    }
+    let size: Vec<Dd> = (0..=p).map(|j| dd::sqrt(sums[j * (p + 2)])).collect();
+    let r = |i: usize, j: usize| {
+        let share = dd::div(dd::div(sums[i * (p + 1) + j], size[i]), size[j]);
+        if i == j {
+            1.0
+        } else {
+            share.hi.clamp(-1.0, 1.0)
+        }
+    };
+    let r_xx = (0..p * p).map(|at| r(at / p, at % p)).collect();
+    (r_xx, (0..p).map(|j| r(j, p)).collect())
+}
+
 fn prepare_data<R: AsRef<[f64]>>(
     x: &[R],
     y: &[f64],
@@ -544,14 +668,15 @@ fn prepare_data<R: AsRef<[f64]>>(
         ));
     }
 
-    let (y_mean, u_y) = center_column(y)?;
+    // An outcome that varies by rounding alone has no variance to explain.
+    let (y_mean, u_y) = center_column(&crate::close_fit::leveled(y))?;
     let y_norm = vec_norm(&u_y);
     if !y_norm.is_finite() {
         return Err(Error::out_of_range("outcome norm exceeds finite range"));
     }
     if y_norm == 0.0 {
         return Err(Error::invalid(
-            "outcome y has zero variance across observations",
+            "outcome y is the same in every observation up to rounding",
         ));
     }
     let q_y: Vec<f64> = u_y.iter().map(|&v| v / y_norm).collect();
@@ -581,18 +706,7 @@ fn prepare_data<R: AsRef<[f64]>>(
         q_cols.push(q_j);
     }
 
-    let mut r_xx = vec![0.0_f64; p * p];
-    let mut r_xy = vec![0.0_f64; p];
-    for j in 0..p {
-        r_xx[j * p + j] = 1.0;
-        let ry = compensated_dot(&q_cols[j], &q_y).clamp(-1.0, 1.0);
-        r_xy[j] = ry;
-        for k in (j + 1)..p {
-            let rjk = compensated_dot(&q_cols[j], &q_cols[k]).clamp(-1.0, 1.0);
-            r_xx[j * p + k] = rjk;
-            r_xx[k * p + j] = rjk;
-        }
-    }
+    let (r_xx, r_xy) = correlations(x, y, p);
 
     Ok(StandardizedSystem {
         n_obs: n,
@@ -678,7 +792,7 @@ fn validate_correlations<R: AsRef<[f64]>>(
         r_xy_clean.push(ry.clamp(-1.0, 1.0));
 
         let diag = r_xx[j].as_ref()[j];
-        if (diag - 1.0).abs() > CORR_DIAG_TOL {
+        if !differ_by_at_most(diag, 1.0, CORR_DIAG_TOL) {
             return Err(Error::invalid(
                 "diagonal entries of correlation matrix r_xx must equal 1",
             ));
@@ -688,7 +802,7 @@ fn validate_correlations<R: AsRef<[f64]>>(
         for k in (j + 1)..p {
             let a_jk = r_xx[j].as_ref()[k];
             let a_kj = r_xx[k].as_ref()[j];
-            if (a_jk - a_kj).abs() > CORR_SYM_TOL {
+            if !differ_by_at_most(a_jk, a_kj, CORR_SYM_TOL) {
                 return Err(Error::invalid("correlation matrix r_xx must be symmetric"));
             }
             if a_jk.abs() > 1.0 + CORR_BOUND_TOL || a_kj.abs() > 1.0 + CORR_BOUND_TOL {
@@ -984,12 +1098,35 @@ fn projected_r_squared(
 /// Models `y = intercept + sum_{j=0}^{p-1} coefficients[j] * x_j + eps` on centered and
 /// unit-norm standardized columns to avoid cancellation on shifted or badly scaled predictors.
 ///
-/// For a numerically exact fit, this implementation sets an unresolved intercept and its
-/// t statistic to zero and reports p = 1. With `p` predictors the cutoff is
-/// `8 * (p + 1) * f64::EPSILON`. The relative residual norm must be at most that cutoff.
-/// The intercept magnitude must be at most the cutoff times the larger magnitude of the
-/// two terms in its subtraction, the outcome mean and the fitted slope contribution at
-/// the predictor means.
+/// The errors must have the same spread everywhere. When they grow with a driver, its standard error can be too
+/// small.
+///
+/// The p-values speak for one driver each. With five drivers that have no effect, at least one was
+/// below 0.05 in 21 of 100 simulated samples of 30 rows: see [Many tests at once](crate#many-tests-at-once).
+///
+/// With 10 rows of spending, where a few amounts are very large, and one driver of the same kind without any effect,
+/// its p-value was below 0.05 in 7 of 100 simulated samples: see
+/// [How far to trust a small sample](crate#how-far-to-trust-a-small-sample). Every row counts as independent: see
+/// [Rows that belong together](crate#rows-that-belong-together).
+///
+/// # A perfect fit
+///
+/// A residual norm within about `1e-6` of the size of the fitted terms triggers
+/// a second calculation with about 32 digits. A perfect fit has zero standard
+/// errors. The slope and intercept tests then give t = 0 and p = 1 for a zero
+/// coefficient, signed infinite t and p = 0 otherwise. The numbers count as
+/// they are stored, so decimals that lie on a line on paper leave tiny errors of rounding in place of zeros.
+/// Both, and the p-values that go with them, come from the formula. They are no evidence of a relation, because a
+/// few rows can lie on a line [by chance](crate#how-far-to-trust-a-small-sample), and an intercept with a p-value of
+/// 1 is not proven to be zero.
+///
+/// The resolution in centered units is `1e-26` times the sum of the norms of the
+/// fitted terms and residual. For a slope multiply this by the square root of
+/// the corresponding inverse Gram diagonal. The intercept includes the effect of
+/// those slope uncertainties at the column minima. If the check finds a nonzero
+/// below resolution, the fit returns `InsufficientPrecision`.
+///
+/// A share of explained variation (R²) below about `1e-16` can appear as zero.
 ///
 /// # Errors
 ///
@@ -1001,19 +1138,21 @@ fn projected_r_squared(
 ///   `n <= p + 1`, `y` is constant, or any predictor column is constant.
 /// - [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit) if `p > MAX_PREDICTORS` (64).
 /// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if the predictor
-///   correlation matrix `R_{XX}` is singular or collinear.
+///   correlation matrix `R_{XX}` is singular or collinear, or a predictor varies only by rounding.
 /// - [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) if `R_{XX}`
-///   exceeds the Cholesky accuracy condition limit (`1e10`).
+///   exceeds the Cholesky accuracy condition limit (`1e10`) or a nearly perfect fit
+///   cannot resolve a nonzero residual or coefficient.
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if intermediate statistics or
 ///   estimates overflow finite binary64 range.
 pub fn driver_regression<R: AsRef<[f64]>>(x: &[R], y: &[f64]) -> Result<DriverRegression, Error> {
     let sys = prepare_data(x, y, MAX_PREDICTORS)?;
     let n = sys.n_obs;
     let p = sys.n_predictors;
+    refuse_constant_predictors(x, p)?;
     let df = n - p - 1;
 
     // Enforce the crate's SPD and scaled-condition accuracy check on R_{XX}.
-    let _chol = check_spd_correlation(p, &sys.r_xx)?;
+    let chol = check_spd_correlation(p, &sys.r_xx)?;
 
     let (r_mat, qt_y) = project_design(&sys)?;
 
@@ -1077,7 +1216,42 @@ pub fn driver_regression<R: AsRef<[f64]>>(x: &[R], y: &[f64]) -> Result<DriverRe
     }
 
     // Orthogonal residual ratio RSS / SST = ||(Q^T q_y)_{p..n}||_2^2.
-    let resid_norm_ratio = vec_norm(&qt_y[p..n]);
+    let mut resid_norm_ratio = vec_norm(&qt_y[p..n]);
+    let parts = 1.0 + standardized_betas.iter().map(|b| b.abs()).sum::<f64>();
+    let mut close = None;
+    let mut anchors = Vec::new();
+    if resid_norm_ratio <= NEARLY_PERFECT * parts {
+        // The size of an intercept correction must not depend on row order.
+        anchors.resize(p + 1, f64::INFINITY);
+        for (row, &outcome) in x.iter().zip(y) {
+            for (a, &v) in anchors.iter_mut().zip(row.as_ref()) {
+                *a = a.min(v);
+            }
+            anchors[p] = anchors[p].min(outcome);
+        }
+        let value = |t: usize, j: usize| if j < p { x[t].as_ref()[j] } else { y[t] };
+        let columns = Columns {
+            removed: 0.,
+            n_obs: n,
+            n_predictors: p,
+            step: |j: usize, t: usize| {
+                let norm = sys.x_norms.get(j).copied().unwrap_or(sys.y_norm);
+                dd::div(dd::two_diff(value(t, j), anchors[j]), Dd::from_f64(norm))
+            },
+            centered: |j: usize, t: usize| sys.q_cols[j][t],
+            gram: &sys.r_xx,
+            solver: &chol,
+        };
+        close = Some(close_fit(
+            &columns,
+            &standardized_betas,
+            Some((&value, Numbers::AsStored)),
+        )?);
+    }
+    if let Some(fit) = &close {
+        standardized_betas.clone_from(&fit.slopes);
+        resid_norm_ratio = fit.rss.sqrt();
+    }
     let rss_ratio = (resid_norm_ratio * resid_norm_ratio).clamp(0.0, 1.0);
     let r_squared = (1.0 - rss_ratio).clamp(0.0, 1.0);
     let adjusted_r_squared = 1.0 - rss_ratio * ((n - 1) as f64) / (df as f64);
@@ -1101,6 +1275,11 @@ pub fn driver_regression<R: AsRef<[f64]>>(x: &[R], y: &[f64]) -> Result<DriverRe
 
     for j in 0..p {
         let beta_j = scaled_ratio(standardized_betas[j], sys.y_norm, sys.x_norms[j]);
+        if resid_norm_ratio == 0. && standardized_betas[j] != 0. && beta_j == 0. {
+            return Err(Error::out_of_range(
+                "A perfect-fit slope is too small for binary64.",
+            ));
+        }
         if !beta_j.is_finite() {
             return Err(Error::out_of_range(
                 "OLS slope coefficient exceeds finite range",
@@ -1155,14 +1334,16 @@ pub fn driver_regression<R: AsRef<[f64]>>(x: &[R], y: &[f64]) -> Result<DriverRe
     }
     let beta_dot_w = compensated_dot(&standardized_betas, &w);
     let mut intercept = sys.y_mean - sys.y_norm * beta_dot_w;
-    // On a perfect fit both the residual and the centered intercept
-    // can consist entirely of QR rounding noise. Apply the zero/zero
-    // convention only when both are unresolved.
-    let roundoff = 8.0 * (p + 1) as f64 * f64::EPSILON;
-    let zero_intercept = resid_norm_ratio <= roundoff
-        && intercept.abs() <= roundoff * sys.y_mean.abs().max((sys.y_norm * beta_dot_w).abs());
-    if zero_intercept {
-        intercept = 0.0;
+    let mut scaled_intercept = sys.y_mean / sys.y_norm - beta_dot_w;
+    if let Some(fit) = &close {
+        let precise = fit.intercept(|j| {
+            let norm = sys.x_norms.get(j).copied().unwrap_or(sys.y_norm);
+            dd::div(Dd::from_f64(anchors[j]), Dd::from_f64(norm))
+        })?;
+        if precise.is_finite() {
+            scaled_intercept = precise;
+            intercept = precise * sys.y_norm;
+        }
     }
     if !intercept.is_finite() {
         return Err(Error::out_of_range("OLS intercept exceeds finite range"));
@@ -1191,12 +1372,10 @@ pub fn driver_regression<R: AsRef<[f64]>>(x: &[R], y: &[f64]) -> Result<DriverRe
             "intercept standard error exceeds finite range",
         ));
     }
-    let y_mean_scaled = sys.y_mean / sys.y_norm;
-    let scaled_num = (y_mean_scaled - beta_dot_w) * df_sqrt;
+    let scaled_num = scaled_intercept * df_sqrt;
     let scaled_den = resid_norm_ratio * intercept_scale;
-    let (intercept_t_stat, intercept_p_value) = if zero_intercept {
-        (0.0, 1.0)
-    } else if y_mean_scaled.is_finite() && scaled_num.is_finite() && scaled_den.is_finite() {
+    let (intercept_t_stat, intercept_p_value) = if scaled_num.is_finite() && scaled_den.is_finite()
+    {
         t_stat_and_p_value(scaled_num, scaled_den, df)?
     } else {
         t_stat_and_p_value(intercept, intercept_std_error, df)?
@@ -1309,11 +1488,8 @@ fn johnson_from_validated(
         sum_raw = 1.0;
     }
     let r_squared = sum_raw.clamp(0.0, 1.0);
-    let normalized_weights = if sum_raw > 0.0 {
-        raw_weights.iter().map(|&w| w / sum_raw).collect()
-    } else {
-        vec![0.0; p]
-    };
+    let mut normalized_weights = raw_weights.clone();
+    shares_out(&mut normalized_weights);
 
     Ok(RelativeWeights {
         raw_weights,
@@ -1335,6 +1511,9 @@ fn johnson_from_validated(
 /// QR total. Their shares still come from the correlation matrix. This correction gives
 /// no extra accuracy guarantee for individual shares.
 ///
+/// An outcome that is unrelated to every predictor [but for rounding](crate::panel#effects-of-zero) has
+/// zero weights and zero R².
+///
 /// # Errors
 ///
 /// - [`ErrorKind::BelowNormal`](crate::ErrorKind::BelowNormal) if a nonconstant column
@@ -1344,7 +1523,8 @@ fn johnson_from_validated(
 ///   mismatched, ragged, non-finite, has `n <= p + 1`, or has any constant column or constant `y`.
 /// - [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit) if `p > MAX_PREDICTORS` (64).
 /// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if `R_{XX}` is singular or
-///   not positive definite.
+///   not positive definite, or a predictor varies only by rounding (see
+///   [predictor precision](crate::panel#predictor-precision)).
 /// - [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) if `R_{XX}`
 ///   is too ill-conditioned for the accuracy limit (`1e10`).
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if intermediate statistics,
@@ -1355,8 +1535,12 @@ pub fn johnson_relative_weights<R: AsRef<[f64]>>(
     x: &[R],
     y: &[f64],
 ) -> Result<RelativeWeights, Error> {
-    let sys = prepare_data(x, y, MAX_PREDICTORS)?;
+    let mut sys = prepare_data(x, y, MAX_PREDICTORS)?;
+    refuse_constant_predictors(x, sys.n_predictors)?;
     let chol = check_spd_correlation(sys.n_predictors, &sys.r_xx)?;
+    if is_unrelated(x, y, sys.n_predictors) {
+        sys.r_xy.fill(0.0);
+    }
     let mut result = johnson_from_validated(sys.n_predictors, &sys.r_xx, &sys.r_xy, false)?;
     if let Some(total) = projected_r_squared(&sys, &chol)? {
         // Preserve the relative contributions and the identity sum(w) = R².
@@ -1384,8 +1568,9 @@ pub fn johnson_relative_weights<R: AsRef<[f64]>>(
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `r_xy` is empty, `r_xx` is
-///   not square `p × p`, any entry is non-finite or outside `[-1, 1]`, the diagonal of `r_xx`
-///   is not `1.0`, `r_xx` is asymmetric, or `(r_xx, r_xy)` implies `R^2 > 1`.
+///   not square `p × p`, any entry is non-finite or outside `[-1, 1]`, the diagonal of `r_xx` is
+///   not `1.0`, `r_xx` is asymmetric, or `(r_xx, r_xy)` implies `R^2 > 1`, each by more than a
+///   tolerance of at most `1e-9`.
 /// - [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit) if `p > MAX_PREDICTORS` (64).
 /// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if `r_xx` is singular or
 ///   not positive definite.
@@ -1404,7 +1589,7 @@ pub fn johnson_relative_weights_from_correlations<R: AsRef<[f64]>>(
 }
 
 // ---------------------------------------------------------------------------
-// 3. All-subsets LMG / Shapley R^2 Decomposition (Lindeman, Merenda & Gold 1980, not opened; Grömping 2006)
+// 3. All-subsets LMG / Shapley R^2 Decomposition (Lindeman, Merenda & Gold 1980; Grömping 2006)
 // ---------------------------------------------------------------------------
 
 /// Computes exact subset `R^2(S) = r_S^T R_{SS}^{-1} r_S = ||L_S^{-1} r_S||_2^2` via
@@ -1559,19 +1744,15 @@ fn shapley_from_validated(
         total.add(lmg_j);
     }
 
-    let mut sum_lmg = total.finish();
+    let sum_lmg = total.finish();
     if sum_lmg > full_r2 && sum_lmg > 0.0 {
         let scale = full_r2 / sum_lmg;
         for w in &mut raw_weights {
             *w *= scale;
         }
-        sum_lmg = full_r2;
     }
-    let normalized_weights = if sum_lmg > 0.0 {
-        raw_weights.iter().map(|&w| w / sum_lmg).collect()
-    } else {
-        vec![0.0; p]
-    };
+    let mut normalized_weights = raw_weights.clone();
+    shares_out(&mut normalized_weights);
 
     Ok(ShapleyDecomposition {
         raw_weights,
@@ -1580,7 +1761,7 @@ fn shapley_from_validated(
     })
 }
 
-/// Compute the all-subsets LMG / Shapley `R^2` decomposition (Lindeman, Merenda, and Gold 1980, not opened;
+/// Compute the all-subsets LMG / Shapley `R^2` decomposition (Lindeman, Merenda, and Gold 1980;
 /// Grömping 2006) directly from predictor matrix `x` and outcome `y`.
 ///
 /// Evaluates all `2^p` subsets (`p <= MAX_SHAPLEY_PREDICTORS = 17`) and computes each
@@ -1591,6 +1772,9 @@ fn shapley_from_validated(
 /// for the full model's R². Proper subsets still use the correlations. The entry point
 /// that takes only correlations cannot make this correction.
 ///
+/// An outcome that is unrelated to every predictor [but for rounding](crate::panel#effects-of-zero) has
+/// zero weights and zero R².
+///
 /// # Errors
 ///
 /// - [`ErrorKind::BelowNormal`](crate::ErrorKind::BelowNormal) if a nonconstant column
@@ -1600,7 +1784,8 @@ fn shapley_from_validated(
 ///   mismatched, ragged, non-finite, has `n <= p + 1`, or has any constant column or constant `y`.
 /// - [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit) if `p > MAX_SHAPLEY_PREDICTORS` (17).
 /// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if `R_{XX}` is singular or
-///   not positive definite.
+///   not positive definite, or a predictor varies only by rounding (see
+///   [predictor precision](crate::panel#predictor-precision)).
 /// - [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) if `R_{XX}`
 ///   is too ill-conditioned for the accuracy limit (`1e10`).
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if intermediate statistics or
@@ -1609,27 +1794,35 @@ pub fn shapley_r_squared<R: AsRef<[f64]>>(
     x: &[R],
     y: &[f64],
 ) -> Result<ShapleyDecomposition, Error> {
-    let sys = prepare_data(x, y, MAX_SHAPLEY_PREDICTORS)?;
+    let mut sys = prepare_data(x, y, MAX_SHAPLEY_PREDICTORS)?;
+    refuse_constant_predictors(x, sys.n_predictors)?;
     let chol = check_spd_correlation(sys.n_predictors, &sys.r_xx)?;
+    let projected = if is_unrelated(x, y, sys.n_predictors) {
+        sys.r_xy.fill(0.0);
+        None
+    } else {
+        projected_r_squared(&sys, &chol)?
+    };
     shapley_from_validated(
         sys.n_predictors,
         &sys.r_xx,
         &sys.r_xy,
         &chol,
         false,
-        projected_r_squared(&sys, &chol)?,
+        projected,
     )
 }
 
-/// Compute the all-subsets LMG / Shapley `R^2` decomposition (Lindeman, Merenda, and Gold 1980, not opened;
+/// Compute the all-subsets LMG / Shapley `R^2` decomposition (Lindeman, Merenda, and Gold 1980;
 /// Grömping 2006) from predictor correlation matrix `r_xx` (`p × p`) and predictor-outcome
 /// correlation vector `r_xy` (length `p`).
 ///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `r_xy` is empty, `r_xx` is
-///   not square `p × p`, any entry is non-finite or outside `[-1, 1]`, the diagonal of `r_xx`
-///   is not `1.0`, `r_xx` is asymmetric, or `(r_xx, r_xy)` implies `R^2 > 1`.
+///   not square `p × p`, any entry is non-finite or outside `[-1, 1]`, the diagonal of `r_xx` is
+///   not `1.0`, `r_xx` is asymmetric, or `(r_xx, r_xy)` implies `R^2 > 1`, each by more than a
+///   tolerance of at most `1e-9`.
 /// - [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit) if `p > MAX_SHAPLEY_PREDICTORS` (17).
 /// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if `r_xx` is singular or
 ///   not positive definite.
@@ -1655,8 +1848,9 @@ pub fn shapley_r_squared_from_correlations<R: AsRef<[f64]>>(
 /// For each driver `j`, compares `importances[j]` against `importance_threshold` (using
 /// `thresholds.importance` or the computed arithmetic mean of `importances` when `None`) and
 /// `performances[j]` against `performance_threshold` (using `thresholds.performance` or the
-/// computed arithmetic mean of `performances` when `None`). A computed mean is rounded in
-/// binary64, so a score within rounding of the mean can fall on either side of it:
+/// computed arithmetic mean of `performances` when `None`). A score that equals the exact mean
+/// reaches it, also when the rounded mean lies a last digit above. The threshold is then that score.
+/// Scores typed with one number of decimals have the mean they have on paper.
 ///
 /// - `importance >= importance_threshold` and `performance < performance_threshold` ->
 ///   [`IpaQuadrant::ConcentrateHere`]
@@ -1666,6 +1860,13 @@ pub fn shapley_r_squared_from_correlations<R: AsRef<[f64]>>(
 ///   [`IpaQuadrant::LowPriority`]
 /// - `importance < importance_threshold` and `performance >= performance_threshold` ->
 ///   [`IpaQuadrant::PossibleOverkill`]
+///
+/// Scores are compared [as stored](crate#numbers-as-stored) with the thresholds. Round calculated scores to a
+/// number of decimals first.
+///
+/// A quadrant is a place on the map, not a finding. The scores come without errors, and another list of drivers can
+/// move the mean cutoffs. Six drivers that were alike in truth, with independent errors of the same size in both
+/// scores, landed in each quadrant equally often. Smaller errors did not change that.
 ///
 /// # Errors
 ///
@@ -1700,7 +1901,7 @@ pub fn importance_performance(
             }
             t
         }
-        None => safe_mean(importances)?,
+        None => mean_threshold(importances)?,
     };
 
     let performance_threshold = match thresholds.performance {
@@ -1710,16 +1911,17 @@ pub fn importance_performance(
             }
             t
         }
-        None => safe_mean(performances)?,
+        None => mean_threshold(performances)?,
     };
 
     let mut drivers = Vec::with_capacity(importances.len());
     for (index, (&importance, &performance)) in
         importances.iter().zip(performances.iter()).enumerate()
     {
-        let high_imp = importance >= importance_threshold;
-        let high_perf = performance >= performance_threshold;
-        let quadrant = match (high_imp, high_perf) {
+        let quadrant = match (
+            importance >= importance_threshold,
+            performance >= performance_threshold,
+        ) {
             (true, false) => IpaQuadrant::ConcentrateHere,
             (true, true) => IpaQuadrant::KeepUpGoodWork,
             (false, false) => IpaQuadrant::LowPriority,

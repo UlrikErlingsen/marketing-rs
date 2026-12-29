@@ -6,7 +6,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::{fs, path::PathBuf};
 
-const MANIFEST_SHA256: &str = "20db23a3b07db8a8a263e13461cb4fe3fa9f4de22547c63e404c6a868029fae5";
+const MANIFEST_SHA256: &str = "3026676d94f6bbe6666357ba64218da9985362d6bbf7b3c31348675b325ba911";
 const FILES: usize = 7;
 
 fn dir(name: &str) -> PathBuf {

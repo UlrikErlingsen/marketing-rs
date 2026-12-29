@@ -45,29 +45,32 @@ fn assert_close(actual: f64, expected: f64, tol: f64, label: &str) {
     );
 }
 
+// The outer buyers each value one good below cost. Only the middle buyer
+// values the pair at 17.875, which also gives an exact participation boundary.
+fn three_buyers() -> [ReservationProfile; 3] {
+    [
+        ReservationProfile::additive(14.375, 1.125),
+        ReservationProfile::additive(8.625, 9.25),
+        ReservationProfile::additive(1.875, 13.375),
+    ]
+}
+
+fn component_costs() -> UnitCosts {
+    UnitCosts::additive(2.875, 3.125)
+}
+
 #[test]
 fn golden_negatively_correlated_valuations_mixed_strictly_dominates() {
-    // Classic 3-segment synthetic market with negatively correlated valuations and positive costs:
-    // Segment A: (10, 1) -> values Good 2 below c2 = 2!
-    // Segment B: (6, 6)  -> balanced buyer (bundle value 12)
-    // Segment C: (1, 10) -> values Good 1 below c1 = 2!
-    let profiles = [
-        ReservationProfile::additive(10.0, 1.0),
-        ReservationProfile::additive(6.0, 6.0),
-        ReservationProfile::additive(1.0, 10.0),
-    ];
-    let costs = UnitCosts::additive(2.0, 2.0);
-    let cmp = compare_bundling_strategies(&profiles, costs).unwrap();
+    let cmp = compare_bundling_strategies(&three_buyers(), component_costs()).unwrap();
 
-    // Pure components: p1 = 10 (only A buys, profit 8) or p1 = 6 (A & B buy, profit 2*4 = 8);
-    // symmetrically for Good 2 -> total pure-components profit = 16.
-    assert_close(cmp.pure_components.profit, 16.0, 1e-12, "pc profit");
+    // Selling each good twice earns 2 × (5.75 + 6.125). Selling only the
+    // first good at its highest valuation ties its two-sale profit.
+    assert_close(cmp.pure_components.profit, 23.75, 1e-12, "pc profit");
 
-    // Pure bundling: bundle values are 11, 12, 11 with c_B = 4.
-    // p_B = 11 -> all 3 buy -> profit = 3 * (11 - 4) = 21 (vs p_B = 12 -> 1 * 8 = 8).
-    assert_close(cmp.pure_bundling.profit, 21.0, 1e-12, "pb profit");
-    assert_eq!(cmp.pure_bundling.menu.p_bundle, Some(11.0));
-    // Under pure bundling at p_B = 11, A and C both buy a good they value at 1 < cost 2!
+    // Pair values are 15.5, 17.875 and 15.25. At the lowest price all
+    // three buy, including both buyers with a below-cost valuation.
+    assert_close(cmp.pure_bundling.profit, 27.75, 1e-12, "pb profit");
+    assert_eq!(cmp.pure_bundling.menu.p_bundle, Some(15.25));
     assert_close(
         cmp.pure_bundling.inefficient_inclusion_weight,
         2.0,
@@ -75,12 +78,17 @@ fn golden_negatively_correlated_valuations_mixed_strictly_dominates() {
         "pb inclusion inefficiency",
     );
 
-    // Mixed bundling: p1 = 10, p2 = 10, p_B = 12 -> A buys Good 1 (+8), C buys Good 2 (+8),
-    // B buys Bundle (+8) -> total profit = 24, ZERO deadweight loss, ZERO inclusion inefficiency!
-    assert_close(cmp.mixed_bundling.profit, 24.0, 1e-12, "mixed profit");
+    // At 14.375, 13.375 and 17.875, each buyer takes the efficient option.
+    // The three margins are 11.5, 11.875 and 10.25 in buyer order.
+    assert_close(cmp.mixed_bundling.profit, 33.625, 1e-12, "mixed profit");
     assert_eq!(cmp.optimal_strategy, BundlingStrategy::MixedBundling);
-    assert_close(cmp.mixed_over_components_gain, 8.0, 1e-12, "gain over pc");
-    assert_close(cmp.mixed_over_pure_bundle_gain, 3.0, 1e-12, "gain over pb");
+    assert_close(cmp.mixed_over_components_gain, 9.875, 1e-12, "gain over pc");
+    assert_close(
+        cmp.mixed_over_pure_bundle_gain,
+        5.875,
+        1e-12,
+        "gain over pb",
+    );
     assert_close(cmp.mixed_bundling.deadweight_loss, 0.0, 1e-12, "mixed dwl");
     assert_close(
         cmp.mixed_bundling.inefficient_inclusion_weight,
@@ -289,24 +297,29 @@ fn golden_thaler_tversky_kahneman_and_yadav_monroe_reference_pricing() {
     assert_close(l.transaction_utility, -10.0, 1e-15, "loss trans");
     assert_close(l.total_utility, -10.0, 1e-15, "loss total");
 
-    // Bundle savings decomposition, this crate's formula:
-    // Item 1: ref 60, standalone 50 (+10 gain)
-    // Item 2: ref 40, standalone 45 (-5 loss)
-    // Bundle price: 80 -> additional bundle savings = (50 + 45) - 80 = +15.
-    // Total nominal savings = (60 + 40) - 80 = 20 = (10 - 5) + 15.
-    // Individual transaction utility = 0.4 * 10 + 1.0 * (-5) = 4 - 5 = -1.0!
-    // Bundle transaction utility = 0.4 * 15 = +6.0.
-    // Acquisition utility (bundle_v = 95) = 95 - 80 = 15.0.
-    // Total perceived value = 1.0 * 15.0 + (-1.0) + 6.0 = 20.0.
-    let bd = bundle_perceived_savings(95.0, &[60.0, 40.0], &[50.0, 45.0], 80.0, params).unwrap();
-    assert_close(bd.component_reference_sum, 100.0, 1e-15, "ref_sum");
-    assert_close(bd.component_price_sum, 95.0, 1e-15, "price_sum");
+    // A gain of 11.25 and a loss of 6.25 save 5 on the items but contribute
+    // 0.4 × 11.25 - 6.25 = -1.75 to utility. The bundle saves a further 18.125.
+    let bd = bundle_perceived_savings(
+        111.625,
+        &[78.875, 41.375],
+        &[67.625, 47.625],
+        97.125,
+        params,
+    )
+    .unwrap();
+    assert_close(bd.component_reference_sum, 120.25, 1e-15, "ref_sum");
+    assert_close(bd.component_price_sum, 115.25, 1e-15, "price_sum");
     assert_close(bd.individual_item_savings, 5.0, 1e-15, "indiv_savings");
-    assert_close(bd.additional_bundle_savings, 15.0, 1e-15, "bundle_savings");
-    assert_close(bd.total_savings, 20.0, 1e-15, "total_savings");
-    assert_close(bd.acquisition_utility, 15.0, 1e-15, "acq_u");
-    assert_close(bd.individual_transaction_utility, -1.0, 1e-15, "indiv_tu");
-    assert_close(bd.bundle_transaction_utility, 6.0, 1e-15, "bundle_tu");
+    assert_close(
+        bd.additional_bundle_savings,
+        18.125,
+        1e-15,
+        "bundle_savings",
+    );
+    assert_close(bd.total_savings, 23.125, 1e-15, "total_savings");
+    assert_close(bd.acquisition_utility, 14.5, 1e-15, "acq_u");
+    assert_close(bd.individual_transaction_utility, -1.75, 1e-15, "indiv_tu");
+    assert_close(bd.bundle_transaction_utility, 7.25, 1e-15, "bundle_tu");
     assert_close(bd.total_perceived_value, 20.0, 1e-15, "total_pv");
 }
 
@@ -391,16 +404,12 @@ fn regression_compare_strategies_overflow_and_complements() {
     assert_close(ev_both.profit, 10.0, 1e-12, "pc_both_goods");
 
     let ev_mkt = evaluate_bundling(
-        &[
-            ReservationProfile::additive(10.0, 1.0),
-            ReservationProfile::additive(6.0, 6.0),
-            ReservationProfile::additive(1.0, 10.0),
-        ],
-        UnitCosts::additive(2.0, 2.0),
-        PriceMenu::pure_components(6.0, 6.0),
+        &three_buyers(),
+        component_costs(),
+        PriceMenu::pure_components(8.625, 9.25),
     )
     .unwrap();
-    assert_close(ev_mkt.profit, 16.0, 1e-12, "pc_market_example");
+    assert_close(ev_mkt.profit, 23.75, 1e-12, "pc_market_example");
 
     // Mixed bundling never claims unachievable gain above pure components.
     let tie_mkt = [
@@ -454,6 +463,7 @@ fn regression_compare_strategies_overflow_and_complements() {
 }
 
 mod numerical_boundaries {
+    use super::{component_costs, three_buyers};
     use marketing::bundling::{
         BundlingStrategy, PriceMenu, ReservationProfile, UnitCosts, compare_bundling_strategies,
         evaluate_bundling, optimize_mixed_bundling, optimize_pure_bundling,
@@ -477,26 +487,18 @@ mod numerical_boundaries {
         assert!(r.is_ok(), "refused: {:?}", r.err().map(|e| e.kind()));
     }
 
-    fn example_market() -> [ReservationProfile; 3] {
-        [
-            ReservationProfile::additive(10.0, 1.0),
-            ReservationProfile::additive(6.0, 6.0),
-            ReservationProfile::additive(1.0, 10.0),
-        ]
-    }
-
     #[test]
 
     fn h01_prohibitive_component_price_does_not_create_buyers() {
         let ev = evaluate_bundling(
-            &example_market(),
-            UnitCosts::additive(2.0, 2.0),
-            PriceMenu::mixed(1e12, 1e12, 12.0),
+            &three_buyers(),
+            component_costs(),
+            PriceMenu::mixed(1e12, 1e12, 17.875),
         )
         .unwrap();
         assert!(
-            close(ev.profit, 8.0) && ev.consumer_surplus >= 0.0,
-            "profit {:.16e} (expected 8), consumer surplus {:.16e} (expected 0)",
+            close(ev.profit, 11.875) && ev.consumer_surplus >= 0.0,
+            "profit {:.16e} (expected 11.875), consumer surplus {:.16e} (expected 0)",
             ev.profit,
             ev.consumer_surplus
         );
@@ -506,7 +508,7 @@ mod numerical_boundaries {
 
     fn h01_buyer_never_pays_more_than_the_bundle_is_worth() {
         let ev = evaluate_bundling(
-            &[ReservationProfile::additive(10.0, 1.0)],
+            &three_buyers()[..1],
             UnitCosts::additive(0.0, 0.0),
             PriceMenu::mixed(1e13, 1e13, 20.0),
         )
@@ -579,14 +581,14 @@ mod numerical_boundaries {
 
     #[test]
     fn participation_and_profit_are_independent_of_unused_prices_and_weight_units() {
-        for price in [12.0_f64.next_down(), 12.0, 12.0_f64.next_up()] {
+        for price in [17.875_f64.next_down(), 17.875, 17.875_f64.next_up()] {
             let ev = evaluate_bundling(
-                &example_market(),
-                UnitCosts::additive(2.0, 2.0),
+                &three_buyers(),
+                component_costs(),
                 PriceMenu::mixed(1e100, 1e100, price),
             )
             .unwrap();
-            assert_eq!(ev.profit, if price > 12.0 { 0.0 } else { price - 4.0 });
+            assert_eq!(ev.profit, if price > 17.875 { 0.0 } else { price - 6.0 });
             assert!(ev.consumer_surplus >= 0.0);
         }
         for k in [1e-100, 1.0, 1e100] {
@@ -1224,8 +1226,8 @@ fn additional_savings_keep_a_small_gap_to_the_bundle_price() {
 
 #[test]
 fn diagnostics_compare_decimal_amounts_as_binary64() {
-    // 0.1 + 0.2 is one unit in the last place above 0.3, so the buyer's first-best surplus is
-    // positive in binary64 although it is zero in decimal arithmetic.
+    // The count compares 0.1 + 0.2 with 0.3 in binary64. Welfare counts
+    // the same inputs in tenths, where three less three is zero.
     let e = evaluate_bundling(
         &[ReservationProfile::additive(0.1, 0.2)],
         UnitCosts::with_bundle_cost(0.5, 0.5, 0.3),
@@ -1234,7 +1236,8 @@ fn diagnostics_compare_decimal_amounts_as_binary64() {
     .unwrap();
     assert_eq!(e.choices, [ConsumerChoice::None]);
     assert_eq!(e.excluded_positive_surplus_weight, 1.);
-    assert!(e.first_best_welfare > 0. && e.first_best_welfare < 1e-16);
+    assert_eq!(e.first_best_welfare, 0.);
+    assert_eq!(e.deadweight_loss, 0.);
 
     // An explicit bundle value of 0.3 is not the rounded sum 0.1 + 0.2, so this buyer of the
     // bundle is not counted, while the same buyer with the default bundle value is.
@@ -1259,4 +1262,19 @@ fn both_goods_bought_separately_count_as_a_bundle_purchase() {
     .unwrap();
     assert_eq!(e.choices, [ConsumerChoice::Bundle]);
     assert_eq!((e.weight_bundle, e.revenue, e.total_cost), (2., 20., 4.));
+}
+
+/// A buyer of one good who values the other above its cost is lost welfare, but no counter holds them.
+#[test]
+fn buyers_of_one_good_show_only_in_the_deadweight_loss() {
+    let e = evaluate_bundling(
+        &[ReservationProfile::additive(10., 6.)],
+        UnitCosts::additive(4., 4.),
+        PriceMenu::pure_components(8., 9.),
+    )
+    .unwrap();
+    assert_eq!(e.weight_good1, 1.);
+    assert_eq!(e.excluded_positive_surplus_weight, 0.);
+    assert_eq!(e.inefficient_inclusion_weight, 0.);
+    assert_eq!(e.deadweight_loss, 2.);
 }

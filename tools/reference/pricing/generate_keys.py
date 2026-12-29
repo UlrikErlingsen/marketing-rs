@@ -29,13 +29,17 @@ tests/fixtures/pricing_keys.json. The answers with one calculation are listed at
   profit-maximizing prices, the Van Westendorp curves, and the Gabor-Granger maximizing
   indices (exact rationals).
 
-Sources (bibliographic references only; none of the three was opened):
+Sources (a work marked "not opened" is a bibliographic reference only):
   - A. P. Lerner (1934, not opened), "The Concept of Monopoly and the Measurement of Monopoly Power",
     Review of Economic Studies 1(3), 157-175.
-  - A. Gabor and C. W. J. Granger (1966, not opened), "Price as an Indicator of Quality: Report on
+  - A. Gabor and C. W. J. Granger (1966), "Price as an Indicator of Quality: Report on
     an Enquiry", Economica 33(129), 43-70.
   - P. H. van Westendorp (1976, not opened), "NSS-Price Sensitivity Meter (PSM): A New Approach to
     Study Consumer Perception of Price", ESOMAR Congress.
+  - D. Kloss and M. Kunter (2016), "The Van Westendorp Price-Sensitivity Meter as a direct
+    measure of willingness-to-pay", European Journal of Management 16(2), 45-54 (manuscript
+    pp. 2-3: which curves cross at PMC, PME, OPP and IDP). Ties, interpolation, flat crossings
+    and the step-curve fallback are conventions of src/pricing.rs.
 
 Usage:
     python3 tools/reference/pricing/generate_keys.py
@@ -929,7 +933,7 @@ def build_van_westendorp_cases() -> list[dict]:
         ex_col_d = [r[2] for r in rows_d]
         te_col_d = [r[3] for r in rows_d]
 
-        # This crate's Van Westendorp intersections on each pair's own 2-curve knot grid:
+        # Pairs of curves from Kloss and Kunter (2016), on each pair's own 2-curve knot grid:
         #   PMC = too_cheap ∩ not_cheap       (P(tc >= p) vs P(ch <= p))
         #   PME = not_expensive ∩ too_expensive (P(ex >= p) vs P(te <= p))
         #   OPP = too_cheap ∩ too_expensive   (P(tc >= p) vs P(te <= p))

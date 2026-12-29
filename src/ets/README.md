@@ -160,58 +160,163 @@ Simplex Method for Function Minimization," *The Computer Journal* 7(4),
 solver is stated in full in this document and `fit.rs` and checked against
 `tests/fixtures/ets`. It has four deterministic starts, the rows
 `[.2,.1,.1,.5]`, `[.5,.3,.3,.7]`, `[.8,.7,.5,.2]`, `[.35,.8,.8,.8]`, truncated
-to the active dimension. For AAA and AAdA, a start that the stability test
+to the active dimension.
+
+The likelihood can have more than one peak, often one inside and one where the
+trend hardly changes. So a second search starts from eight further points, where
+each gain is close to 0 or to its largest value: `[.05,.01,.01,.5]`,
+`[.3,.01,.01,.9]`, `[.65,.01,.01,.1]`, `[.95,.01,.01,.5]`, `[.1,.9,.1,.5]`,
+`[.3,.1,.9,.5]`, `[.05,.2,.9,.9]`, `[.6,.9,.01,.9]`. Its end replaces that of the
+first search only when its cost is lower by more than `1e-10 * (1 + |cost|)`.
+
+A simplex that lies flat on a limit cannot leave it. So an end at a limit is
+looked at once more (see "At a limit"). The answer is a local maximum all the
+same. The likelihood can have separate peaks: with a trend often one where the
+trend hardly changes and one with the largest trend share. The fit reports the
+peak that its search reaches. "How the fits end" counts how often another point
+is higher.
+
+For AAA and AAdA, a start that the stability test
 below does not prove inside is moved toward smaller gains, mainly a smaller
 beta (see "How the fit uses it"). Each simplex starts with an axis increment
 of .08.
 Reflection, expansion, contraction and shrink use factors 1, 2, .5 and .5.
 Coordinates project to `[0,1]`. Convergence requires simplex coordinate spread
-below 1e-9 and objective spread below 1e-12. The total budget is 4000 objective
-evaluations by default, configurable between 4 and 20000 across all starts.
-Qualification adds at most 1+4*k evaluations. `fit_smoothing` makes two fits
-(see "Series far from zero" below), each with the full budget and its own
-qualification, and admission limits twice n times `(budget + 1 + 4 * k)` observation
+below 1e-9 and objective spread below 1e-12. The budget of the first search is 4000 objective
+evaluations by default, configurable between 4 and 20000 across its four starts.
+The second search has twice that budget.
+Qualification adds the final filter and one pass for the slopes, less than the
+`1 + 4 * k` evaluations that admission counts for it. `fit_smoothing` makes two fits
+(see "Series far from zero" below), each with the full budgets and its own
+qualification. Admission counts the first search of both and limits twice n times `(budget + 1 + 4 * k)` observation
 visits to 400 million (`floor(2e8 / (budget + 1 + 4 * k))` observations per
 series): at the default budget of 4000, up to 49,788
 observations are admitted when all four coefficients are fitted and 49,937 when
 one is (49,938 is refused). For a longer series, pass a smaller
 [`FitOptions::max_evaluations`]: 1000 admits up to 196,656 observations with
 four coefficients. A smaller budget can end in [`Termination::WorkLimit`]
-before the simplex converges, so check the result. For AAA and AAdA the
+before the simplex converges, so check the result. The second search adds at most
+twice the evaluations of the first, and going on from a limit at most as many as
+the first; admission counts neither. For AAA and AAdA the
 stability test below also runs at every evaluation, at every start and in the
 qualification of both fits; admission does not count it.
 
-Qualification independently computes the unconstrained gradient of mean negative
-log likelihood with respect to z, in the units of the series being fitted: the
-caller's units for the fit as given, the centred units for the centred fit.
-Central differences use h=1e-5 and repeat at h/2. Each score component must agree
-within 1e-7 across steps and the infinity norm must be at most 1e-6. With small
-level coefficients (`0.01` to `0.05`) in realistic tests, 6 of 126 fits refused
-as `Stalled` (`UnstableScore`) despite being true interior maxima and 2 of 126
-ended `BoxLimited` despite a better interior point; refusal with either reason
-does not show the series has no maximum. This stationarity check concerns the
+Qualification works out the gradient of the mean negative log likelihood with
+respect to z, the score, from the errors of the final filter and their
+derivatives (see "At a limit"). It takes no differences. The errors are those of
+the series being fitted: the caller's for the fit as given, the centred ones for
+the centred fit. No component may be larger than 1e-6. A fit that misses this at
+a point inside the limits, and whose search ended within its budget, goes on with
+the steps of "At a limit" before it is judged. A long series bends so sharply
+that a difference with a fixed step can say little about its slope.
+This stationarity check concerns the
 optimization objective; it does not assert that the observed series is stationary.
 Coordinates at distance <=1e-5 of either bound
 are bound-limited; the fit does not claim an interior score there.
 
-A fit also fails qualification, with `FitReason::Unidentified`, when every
-prediction error before the last period is at most the tolerance
-`8 * n * f64::EPSILON * scale` at the fitted point and the last error is
-larger. `n` is the number of observations and `scale` the largest magnitude
-among the caller's observations and initial states. The errors are those of the
+### At a limit
+
+Where a bound alone refuses a fit, the likelihood must be level there or fall
+when the coefficient at that bound moves inwards. An inward slope of the mean log
+likelihood of at most 1e-6, with every coefficient on a scale from 0 to 1, counts
+as level. So when the fit that would be returned ends bound-limited, or for AAA
+and AAdA against the stability boundary, both fits are looked at again there.
+
+The errors `e` are smooth functions of at most four coordinates, and the cost is
+`ln(e'e) / 2` plus a constant. Differentiating each line of the recursion above
+gives the rows of `J`, the derivatives of the errors by the coordinates. The
+slope of the cost by coordinate i is then `J_i'e / e'e`, with no step and no
+difference. A step of a fixed length can jump over the best point of a long
+series, where the likelihood bends sharply; a slope cannot.
+
+A coordinate can move when it lies on no bound or when its slope points into the
+allowed area. If a coordinate that can move has a slope above 1e-6, the search
+goes on with damped Gauss-Newton steps in these coordinates (Levenberg 1944,
+Marquardt 1963): the least `|e + J d|^2 + c |D d|^2`, with D the lengths of the
+columns of J, so that a coefficient with a sharp bend gets a short step. A
+coordinate that would leave its range stops at the bound and the others are
+solved again. A step counts when it lowers the cost, or leaves it the same up to
+rounding with smaller slopes. Otherwise c grows tenfold and the step gets
+shorter. For AAA and AAdA a point that the stability test does not prove inside
+never counts. The steps use at most the budget of the first search.
+
+What the result says:
+
+- `FitReason::BoundLimited` with neither `StabilityLimited` nor `WorkLimit` among
+  the reasons: at a bound the slope points out, or it points inwards and is at
+  most 1e-6, which counts as level. The likelihood can still be a little higher
+  close by. Along a coordinate inside its range the slope is at most 1e-6, or it
+  is larger and the further steps gained no more than `1e-10 * (1 + |cost|)` in
+  the mean.
+- `FitReason::WorkLimit`: the evaluations ran out, or a slope above 1e-6 is left
+  and no further step counts. The search did not finish. The point can be almost
+  level all the same. Inside the limits, a slope above 1e-6 also gives
+  `Nonstationary`. A larger `max_evaluations` can finish the search. `J'J` leaves
+  out a part of the bend of the cost. Where that part is large, each step goes too
+  far and the slope falls slowly.
+- `FitReason::StabilityLimited`: the search stopped at the stability boundary,
+  because no step that it tried stays inside and lowers the cost, however short.
+  It does not walk along that boundary, and the slope along it is not tested. A
+  better point can lie close by. `BoundLimited` can be among the reasons too. It
+  then says only that a coordinate lies on its bound: the slope there can point
+  inwards.
+
+At a bound, a slope pointing inwards counts as zero when it can be rounding: when
+`|J_i'e|` is at most `8 * n * f64::EPSILON * |J_i| * (|e| + 1)`, with the series
+divided by its largest magnitude and n its length. When the steps gain no more
+than `1e-10 * (1 + |cost|)` and no bound was left, the fit keeps the point where
+the search first ended. When the first end already gives an answer, no step is
+taken.
+
+References: K. Levenberg (1944), "A Method for the Solution of Certain Non-Linear
+Problems in Least Squares," *Quarterly of Applied Mathematics* 2(2), 164-168,
+[DOI 10.1090/qam/10666](https://doi.org/10.1090/qam/10666). D. W. Marquardt
+(1963), "An Algorithm for Least-Squares Estimation of Nonlinear Parameters,"
+*Journal of the Society for Industrial and Applied Mathematics* 11(2), 431-441,
+[DOI 10.1137/0111030](https://doi.org/10.1137/0111030). Neither was opened for
+this implementation, which is stated in full above.
+
+### Open coefficients
+
+A fit also fails qualification, with `FitReason::Unidentified`, when the data
+leave the smoothing coefficients open and the forecast depends on the choice:
+some change of the coefficients, within their bounds, moves no fitted
+prediction error and does move the forecast. The errors are those of the
 returned fit in the caller's units: the final filter's for the fit as given, the
 converted errors for the centred fit.
 
-The reason is derived here from the recursion above. When every error before
-the last period is zero, each update before it adds zero, so those predictions
-and errors are the same for every alpha, beta and gamma at the fitted phi. The
-sum of squares equals the last squared error for all of them, so the data
-cannot determine the level coefficient, while the last level is the old level
-plus alpha times the last error and the forecast moves with alpha. Eleven zero
-periods followed by one sale of 5, with zero initial states, is such a history:
-every forecast from 0.0005 to 4.9995 fits equally well for the level-only form.
-A constant series equal to its initial level that changes only in its last
-period is another.
+The rule is derived here from the recursion above. Let `J` hold the derivatives
+of the prediction errors by the normalized coordinates at the fitted point, one
+row for each period, and `F` those of the forecasts. The recursion gives both:
+differentiate each of its lines. The fit is refused when a direction `v` has
+`J v = 0` and `F v` not zero, and `v` or `-v` leaves no bound. Zero means at most
+`16 * f64::EPSILON` times the largest derivative. When the open direction does
+not move the forecast either, the fit keeps its answer.
+
+An error changes the forecast at once, but it says something about a
+coefficient only through later errors. So a series that follows its initial
+states until close to its end leaves coefficients open:
+
+- Eleven zero periods and one sale of 5, with zero initial states. Every update
+  before the last period adds zero, so no error depends on a coefficient. The last
+  level is alpha times 5, and every forecast from 0.0005 to 4.9995 fits equally
+  well for the level-only form.
+- Eight periods of 10, then 12 and 11, with initial level 10 and trend 0. For AAN
+  the last two errors are 2 and `1 - 2 (alpha + beta)`. Every pair with the sum 0.5
+  fits best. The fourth forecast is 11.5 for (0.4375, 0.0625) and 12.5 for
+  (0.3125, 0.1875).
+- The same series for ANA with four seasons. It settles alpha at 0.5, but the
+  season of the first error has not come back. The third forecast is `11 + 2 gamma`.
+
+In general `d` coefficients need at least `d` errors after the first one that is
+not zero, and gamma needs an error one season after the first. At a bound fewer
+coefficients can move, and the best fit can be the only one.
+
+An error counts as zero when it is at most `8 * n * f64::EPSILON * scale`. `n` is
+the number of observations and `scale` the largest magnitude among the caller's
+observations and initial states. A larger error is real, however small: two
+errors of a billionth of the last ones, early in the series, settle the
+coefficients, although only just.
 
 Data written in decimals rarely give exact zeros. Eleven values of 0.1 and a
 last value of 0.5, with the initial level set to the binary64 mean of the eleven
@@ -253,8 +358,8 @@ period.
 
 Invalid input/options or no finite candidate returns an error. A valid finite
 candidate with exhausted work, bound-limited coordinates, an inconsistent
-objective, unstable score, failed stationarity, an unidentified level
-coefficient or an AAA or AAdA fit against the stability boundary remains inspectable as `Fit` with explicit unsuccessful diagnostics.
+objective, failed stationarity, open smoothing
+coefficients or an AAA or AAdA fit against the stability boundary remains inspectable as `Fit` with explicit unsuccessful diagnostics.
 `Fit::forecast` refuses it, even for zero horizon. A converged solver flag alone
 cannot qualify it. Reaching a bound is different from merely optimizing under
 finite bounds.
@@ -264,6 +369,58 @@ policy. It does not prove that every constrained boundary optimum is invalid.
 `Filter::forecast` and the standalone fixed `forecast` remain mathematical
 operations for explicitly supplied states and smoothing parameters. A caller
 that uses an unsuccessful fit's filter is choosing that separate operation.
+
+### How the fits end
+
+Three sets of histories were drawn, and every history was fitted with the default
+options. The likelihood, its slopes and the forecast at a higher point elsewhere
+were worked out apart from the crate. Wherever a higher point was looked for, the
+search started from at least 12 places. The forecasts of the two versions are the
+ones they return. Every history counts once, so the six ends add up to all
+histories. "At most" is rounded up.
+
+| Drawn histories | 40,000 of 2 to 25 years, periods 4 and 12, AAA and AAdA | 12,600 of 2 to 25 years, periods 4 and 12, all six forms | 12,000 of 90 to 3,650 whole numbers, periods 7 to 52, all six forms |
+|---|---|---|---|
+| **How the fit ends** | | | |
+| With an answer | 4,984 | 3,082 | 4,099 |
+| Refused at the bound of a coefficient | 33,266 | 9,279 | 7,881 |
+| Refused at the edge of the stability region | 869 | 81 | 7 |
+| Refused with `WorkLimit`: the search did not finish | 717 | 38 | 12 |
+| Refused with `NotIdentified`: the data leave the coefficients open | 19 | 58 | 1 |
+| No fit, an error | 145 | 62 | 0 |
+| All histories | 40,000 | 12,600 | 12,000 |
+| **A point elsewhere is more than 0.01 higher** | | | |
+| With an answer | 8, at most 0.45 | none | 17, at most 1.63 |
+| Distance of the two forecasts then | at most 0.72 | none | at most 0.14 |
+| Refused at the bound of a coefficient | 34, at most 0.87 | 10, at most 0.29 | not searched |
+| Refused at the edge of the stability region | 9, at most 0.61 | none | not searched |
+| **The likelihood rises from the end itself** | | | |
+| Refused at the bound of a coefficient, slope inwards above 1e-6 | none | none | none |
+| Refused at the edge of the stability region | 53, at most 0.07 | not searched | not searched |
+| **Version 0.4.1 on the same histories** | | | |
+| With an answer in 0.4.1 | 4,438 | 2,803 | 1,855 |
+| With an answer in both versions | 4,381 | 2,748 | 1,849 |
+| Of these, with another forecast now | 4, at most 0.89 | 4, at most 0.60 | 1, at most 0.29 |
+
+- Refused at the edge of the stability region: `StabilityLimited` is among the
+  reasons. `BoundLimited` can be there too. The row for the bound of a coefficient
+  leaves out fits with `StabilityLimited`.
+- A point elsewhere: how many of these fits have a point that is higher by more
+  than 0.01 in log likelihood, and by how much at most. The distance of the two
+  forecasts is the largest over one season and at least 12 periods. It is
+  measured in half widths of the 95% interval at the higher point.
+- The likelihood rises from the end itself: at a bound, by the slope of the mean
+  log likelihood, with every coefficient on a scale from 0 to 1. At the edge, by
+  the gain in log likelihood along the steepest way that stays inside. A history
+  counts there when that slope is above 2e-6 and the gain is above 1e-6.
+- Another forecast now: at least one bit differs in the forecasts of these two
+  versions. The distance is the largest over the same periods, in standard
+  deviations of the errors.
+
+An answer of 0.4.1 became a refusal where other coefficients fit as well and give
+another forecast, or where a point at a limit has a higher likelihood. The ignored
+test `few_fits_miss_a_separate_peak` in `tests/ets_limits.rs` of the crate's
+repository repeats the searches for the second set.
 
 ## Series far from zero
 
@@ -294,7 +451,7 @@ and mean negative log likelihood follow from the recomputed sum. The forecast co
 coefficients, bound flags, score, termination, evaluation count and the
 objective check are those of the centred fit, which made them; the evaluation
 count is the returned fit's own, and the fit not returned used its own budget
-besides. The flat-history test above is made in the caller's units, with the
+besides. The test for open coefficients is made in the caller's units, with the
 caller-unit errors and the caller-unit `scale`, so the same tolerance applies whichever fit is
 returned.
 
@@ -305,8 +462,11 @@ and `n` the number of observations, the centred fit is returned when
 `l_C - l_A > 4 * n * f64::EPSILON * max(|l_A|, n)`,
 
 computed in binary64 as written. A tie or a smaller gain keeps the fit as given,
-and so does a centred fit that fails. The margin keeps a gain of the size of
-rounding from moving the answer. The centred fit computes its errors from
+and so does a centred fit that fails. There are two exceptions. The centred fit
+is returned when the fit as given ends in an error, or alone lacks a likelihood.
+It is also returned when the fit as given fails its objective check, the centred
+fit qualifies, and the fit as given is not ahead by more than the margin.
+The margin keeps a gain of the size of rounding from moving the answer. The centred fit computes its errors from
 numbers the size of the data's spread, so its reported log likelihood is
 accurate to a small part of the margin, and a gain above the margin is a true
 gain unless the fit as given itself lost accuracy to the offset. The floor `n`
@@ -322,25 +482,25 @@ intermittent counts, zero or 1 to 12 in about a third of periods; and prices
 from 19.99 that change by up to 20 cents in about one period of eight. Their
 initial states are computed in binary64 from the first two cycles. Each
 reported log likelihood was compared with the one given by the sum of squares
-of the exact recursion at the same coefficients, in units of `n * f64::EPSILON * max(|l_A|, n)`:
+of the exact recursion at the same coefficients, in units of `n * f64::EPSILON * max(|l_A|, n)`.
+The sample takes both fits as their searches end, before one goes on from a limit:
 
 - The centred fit was within 0.13 units, as given and shifted.
 - The fit as given was within 12.1 units as given and within 1.4e5 units shifted.
-- As given, the centred fit was returned 15 times, each truly higher; 2
+- As given, the centred fit was returned 16 times, each truly higher; 3
   qualified forecasts changed and none was lost.
-- Shifted, it was returned 2,019 times. 138 of these had the same coefficients
+- Shifted, it was returned 2,015 times. 135 of these had the same coefficients
   as the fit as given and more accurate reported values. 2 were truly lower by
-  at most 0.013 units, between two refused fits. 542 refused forecasts became
-  qualified, 13 qualified forecasts changed and none was lost.
-- Shifted, the fit as given was refused and the centred fit qualified in 945
-  fits. 542 of them (57.4%) returned the qualified centred fit; the other 403
-  kept the refused fit as given. As given, this happened in 3 fits, and all 3
-  kept the refused fit as given.
+  at most 0.013 units, between two refused fits. 443 refused forecasts became
+  qualified, 122 qualified forecasts changed and none was lost.
+- Shifted, the fit as given was refused and the centred fit qualified in 781
+  fits. 443 of them (56.7%) returned the qualified centred fit; the other 338
+  kept the refused fit as given. As given, this happened in no fit.
 
 The rule compares reported values. When rounding raised the reported log
-likelihood of the fit as given above that of the centred fit, the fit as given
-is kept even when it is refused and the centred fit qualifies; a series far
-from zero can therefore still be refused for rounding. Weekly sales of 119 to
+likelihood of the fit as given above that of the centred fit by more than the
+margin, the fit as given is kept even when it is refused and the centred fit
+qualifies; a series far from zero can therefore still be refused for rounding. Weekly sales of 119 to
 177 on top of one billion over 26 weeks, with an additive trend, are such a
 case: the fit as given fails its objective check and reports the higher log
 likelihood, although the centred coefficients give exactly the smaller sum of
@@ -471,8 +631,8 @@ double outside the boundary, is called outside.
 
 ### How the fit uses it
 
-A point that is not proven inside has an infinite cost, so the simplex never
-accepts it, and no observation is filtered there. A start that is not proven
+A point that is not proven inside has an infinite cost, so it cannot be the
+answer, and no observation is filtered there. A start that is not proven
 inside moves along the segment between it and an anchor that is proven
 inside: the start with its trend coordinate at 0 (the smallest beta, the
 start's alpha, gamma and phi kept); if that is not proven inside, the smallest
@@ -502,10 +662,11 @@ at a point inside the region can then be refused, for example when the new
 path reaches a higher likelihood at a computational bound, and a fit that was
 refused can qualify.
 
-Qualification checks the fitted point and every point at which the score is
-computed: each normalized coordinate moved by 1e-5 and by 5e-6, up and down.
+Qualification checks the fitted point and the points next to it: each normalized
+coordinate moved by 1e-5 (called the score step) and by 5e-6, up and down.
 If any of them is not proven inside, the fit has stopped against the boundary
-of the region and is not an interior stationary point. It is then refused with
+of the region and is not an interior stationary point. When no step from there
+stays inside and lowers the cost (see "At a limit"), it is refused with
 `FitReason::StabilityLimited`, no score is computed, and `Fit::forecast`
 refuses with the message "ets: the fitted AAA or AAdA coefficients are within
 the score step of the boundary of the region where the effect of a past
@@ -516,12 +677,12 @@ constrained optimum is a poor forecast; the module does not certify it.
 How often this refuses was observed on Linux x86-64 with the ignored test
 `two_samples_of_seasonal_trend_fits` in `tests/ets_stability_samples.rs` of the
 crate's repository. Of 2,600 AAA and AAdA fits of ordinary synthetic histories
-(periods 4, 7, 12 and 52), 702 qualify and 52 are refused with this reason;
-without the test, 55 of those fits, all at period 52, stopped outside the
-region and 15 of them qualified. Of 1,536 fits of histories simulated from AAA
+(periods 4, 7, 12 and 52), 933 qualify and 51 are refused with this reason; an
+earlier version of the fit, without the test, stopped outside the region in 55 of
+them, all at period 52, and 15 of those qualified. Of 1,536 fits of histories simulated from AAA
 and AAdA with gains that are often outside the region (periods 7, 12 and 52),
-430 qualify and 903 are refused with this reason; without the test, 922
-stopped outside and 545 of those qualified. Every set of gains of that sample lies outside the region at
+428 qualify and 909 are refused with this reason; the earlier version stopped
+outside in 922 and 545 of those qualified. Every set of gains of that sample lies outside the region at
 period 52, where most such fits refuse with this reason.
 
 The test adds m - 1 interval steps to each evaluation, start and
@@ -529,8 +690,7 @@ qualification point of an AAA or AAdA fit, in the fit as given and in the
 centred fit alike. A fit needs at least two cycles, so these steps number less
 than half the observation visits of the same evaluation, plus, for each of the
 two fits, at most 4 * 35 + 1 + 4 * k further tests for the starts and the
-qualification, and one for each call of `Fit::forecast`. The work
-admission does not count them: counting them would refuse inputs admitted by
+qualification, and one for each call of `Fit::forecast`. The work admission does not count them: counting them would refuse inputs admitted by
 the observation-visit limit, and the extra work stays within a fixed multiple of
 the counted work.
 The ignored test `seasonal_trend_fit_times` in `tests/ets_timing.rs` of the
@@ -559,9 +719,9 @@ multiplied by a common scale:
   a subnormal number and keeps fewer significant digits.
 - `fit_smoothing` divides the data by its largest magnitude for the solver, but
   its final filter recomputes the sum of squares in the original units. It
-  returns an error at 1e200 and at 1e-200, and at every scale where `filter`
-  overflows. Its centred fit (see "Series far from zero") recomputes the sum
-  of squares in the original units too, so these limits are the same.
+  returns an error at 1e200 and at 1e-200. Its centred fit (see "Series far from
+  zero") recomputes the sum of squares in the original units too. Its limits lie
+  near those of `filter` and depend on the fitted errors.
 
 Rescale such data to a moderate unit before filtering or fitting, and convert
 the forecasts back.

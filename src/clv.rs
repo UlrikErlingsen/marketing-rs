@@ -60,6 +60,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+use crate::close_fit::typed_factor_reaches_one;
+
 fn invalid(message: &'static str) -> crate::Error {
     crate::Error::invalid(message)
 }
@@ -111,10 +113,16 @@ const ROUNDING_LIMIT: f64 = 1e-9;
 /// from `1e-9` to `1e-8`, and all of them below `1e-9`. These counts are the
 /// test `infinite_clv_refusal_line_with_full_retention` in the crate's
 /// repository. The way out is
-/// [`finite_multiple`] over a stated horizon, which keeps the discount, or
-/// longer periods, whose larger discount per period answers. Where the exact
-/// denominator is zero or negative after the rounding error is added back, the
-/// sum diverges and the call returns the divergence error as before.
+/// [`finite_multiple`] over a stated horizon, which keeps the discount, or longer periods, whose
+/// larger discount per period can answer. Where the exact denominator is zero or negative after the
+/// rounding error is added back, the sum diverges and the call returns the divergence error as
+/// before.
+///
+/// Numbers typed with few decimals are decided as they are typed. A retention of exactly one plus the rate, such as
+/// 0.7 with a discount of -0.3, is always refused: with the divergence error or, where rounding one plus the rate
+/// hides the divergence, with the refusal of a lost discount. Numbers that were worked out are decided
+/// [as stored](crate#numbers-as-stored), and where retention nearly reaches one plus the rate, the answer can then
+/// be very large.
 ///
 /// ```
 /// let multiple = marketing::clv::infinite_multiple(0.81, 0.08)?;
@@ -125,9 +133,9 @@ const ROUNDING_LIMIT: f64 = 1e-9;
 ///
 /// Error kinds: [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) for a rate outside its
 /// range; [`ErrorKind::NotConvergent`](crate::ErrorKind::NotConvergent) when retention is at least
-/// one plus the rate, so the sum diverges;
+/// one plus the rate, so the sum diverges, unless the next refusal comes first;
 /// [`ErrorKind::InsufficientPrecision`](crate::ErrorKind::InsufficientPrecision) when rounding one
-/// plus the rate would move the value by more than 1e-9 relative;
+/// plus the rate would move the value by more than 1e-9 relative, or hides that nothing is left;
 /// [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) when the multiple is not finite.
 pub fn infinite_multiple(retention: f64, rate_per_period: f64) -> Result<f64, crate::Error> {
     rates(retention, rate_per_period)?;
@@ -141,19 +149,19 @@ pub fn infinite_multiple(retention: f64, rate_per_period: f64) -> Result<f64, cr
         // was exact (Sterbenz) and the sign of the sum is that of the exact denominator.
         return Err(if denominator + lost > 0. {
             crate::Error::precision(
-                "The discount rate is too small for the infinite-horizon CLV: rounding one plus \
-                 the discount would move the value by more than 1e-9 relative. Use \
-                 clv::finite_multiple over a stated horizon, or longer periods.",
+                "The discount rate is too close to the retention less one for the infinite-horizon \
+                 CLV: rounding one plus the discount would move the value by more than 1e-9 \
+                 relative. Use clv::finite_multiple over a stated horizon, or try longer periods.",
             )
         } else {
             crate::Error::not_convergent(
-                "The infinite-horizon CLV does not converge for these inputs.",
+                "The infinite-horizon retention multiple does not converge for these inputs.",
             )
         });
     }
-    if denominator <= 0. {
+    if denominator <= 0. || typed_factor_reaches_one(retention, 0., rate_per_period) {
         return Err(crate::Error::not_convergent(
-            "The infinite-horizon CLV does not converge for these inputs.",
+            "The infinite-horizon retention multiple does not converge for these inputs.",
         ));
     }
     let value = retention / denominator;

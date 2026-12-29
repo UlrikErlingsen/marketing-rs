@@ -74,8 +74,8 @@
 //!
 //! [`Fit::predict`] and [`Fit::discounted_expected_purchases`] return [`FitForecast<T>`],
 //! carrying the forecast `value` and an `Option<ModelLimit>` `warning`. Under
-//! [`FitStatus::InteriorMaximum`] they return the free function's result bit for bit with
-//! `warning: None`. Under [`FitStatus::AtModelLimit`] they evaluate the kept [`Fit::limit_model`]
+//! [`FitStatus::InteriorMaximum`] they use the free function and set
+//! `warning` to `None`. Under [`FitStatus::AtModelLimit`] they evaluate the kept [`Fit::limit_model`]
 //! directly with `warning: Some(limit)`:
 //!
 //! - `probability_active_next_opportunity = M_P(x, n - x) M_Q(0, n + 1) / L(x, tx, n)` (computed
@@ -108,16 +108,14 @@
 //! 4,000,000,000 steps (`FitOptions::default()`), and [`fit_with_options`] lets
 //! the caller set [`FitOptions::max_work_steps`]. When an evaluation or history
 //! step would exceed that budget, the fit stops immediately and returns
-//! [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit).
+//! [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit). The threads of the
+//! feature `parallel` draw on the same count of steps, so together they never
+//! take more than the budget.
 //!
-//! On Linux x86-64, the keyed daily bases in `tests/fixtures/bgbb_fit_budget`
-//! used the following numbers of steps. The search can take a different number
-//! of evaluations on another platform.
-//!
-//! | Base | 0.3.0 steps | 0.4.0 steps | 0.4.0 evaluations |
-//! |---|---:|---:|---:|
-//! | `sim_100000_365` | 2,780,515,485 | 3,022,055,214 | 1,614 |
-//! | `sim_10000_1095` | 2,651,189,502 | 2,810,008,206 | 1,557 |
+//! On Linux x86-64, `sim_100000_365` in `tests/fixtures/bgbb_fit_budget` of the
+//! crate's repository (100,000 customers over 365 periods) takes 3,022,055,214
+//! steps, and `sim_10000_1095` (10,000 over 1,095 periods) 2,810,008,206. The
+//! search can take a different number of evaluations on another platform.
 //!
 //! The sum of `n - tx` across distinct histories bounds the work of one full
 //! evaluation. It cannot tell you whether the entire fit will finish. To raise
@@ -228,7 +226,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-use crate::optimizer;
+use crate::parallel;
 use crate::{FitStatus, ModelLimit, StallReason};
 use statrs::function::beta::checked_ln_beta;
 use std::collections::BTreeMap;
@@ -319,7 +317,7 @@ pub struct History {
     pub last_repeat_opportunity: u32,
     /// `x`: the number of opportunities after acquisition that contain a purchase.
     pub repeat_purchases: u32,
-    /// Finite nonnegative frequency weight; used only when fitting pooled histories.
+    /// Finite nonnegative frequency weight, for total log likelihoods and fits of pooled histories.
     #[cfg_attr(feature = "serde", serde(default = "crate::unit_weight"))]
     pub weight: f64,
 }
@@ -391,7 +389,7 @@ pub struct Fit {
 #[cfg_attr(feature = "serde", derive(serde::Serialize))]
 pub struct FitForecast<T> {
     /// The forecast. Under [`FitStatus::InteriorMaximum`] it is that of the free function of the same name at
-    /// [`Fit::parameters`], bit for bit; under [`FitStatus::AtModelLimit`] it is that of [`Fit::limit_model`], from
+    /// [`Fit::parameters`]. Under [`FitStatus::AtModelLimit`] it is that of [`Fit::limit_model`], from
     /// that model's own parameters ("Forecasts at a model limit" in the module documentation).
     pub value: T,
     /// `None` for a forecast at an interior maximum. Under [`FitStatus::AtModelLimit`], the limit that the status
@@ -530,6 +528,8 @@ pub(crate) mod dd {
         hi: std::f64::consts::LN_2,
         lo: 2.319_046_813_846_299_6e-17,
     };
+    /// The share of its parts below which a difference is what 32-digit arithmetic leaves of zero.
+    pub(crate) const NOTHING_LEFT: f64 = 1e-26;
     pub(crate) const TAU: Dd = Dd {
         hi: std::f64::consts::TAU,
         lo: 2.449_293_598_294_706_4e-16,
@@ -880,6 +880,12 @@ pub(crate) mod dd {
         Dd { hi: s, lo: err }
     }
 
+    /// `a - b`, exact unless it overflows.
+    #[inline(always)]
+    pub(crate) fn two_diff(a: f64, b: f64) -> Dd {
+        two_sum(a, -b)
+    }
+
     #[inline(always)]
     pub(crate) fn quick_two_sum(a: f64, b: f64) -> Dd {
         let s = a + b;
@@ -914,7 +920,7 @@ pub(crate) mod dd {
     }
 
     #[inline(always)]
-    fn two_prod(a: f64, b: f64) -> Dd {
+    pub(crate) fn two_prod(a: f64, b: f64) -> Dd {
         let p = a * b;
         if p == 0.0 {
             return ZERO;
@@ -1035,6 +1041,16 @@ pub(crate) mod dd {
             let e = ((ubits >> 52) as i32) - 1023;
             (mul_pow2_dd(up, -e), e - 64)
         }
+    }
+
+    /// The square root of `x >= 0`: one Newton step from the rounded root.
+    pub(crate) fn sqrt(x: Dd) -> Dd {
+        if x.hi <= 0.0 {
+            return ZERO;
+        }
+        let root = x.hi.sqrt();
+        let left = sub(x, two_prod(root, root)).hi;
+        quick_two_sum(root, left / (2.0 * root))
     }
 
     #[inline(always)]
@@ -1557,18 +1573,81 @@ fn fit_work_limit_error() -> crate::Error {
     )
 }
 
-#[derive(Debug, Clone, Copy)]
-pub(crate) struct WorkBudget {
+/// A rough time of one recurrence step of one history in nanoseconds. It only decides how many threads are started.
+pub(crate) const STEP_COST: u64 = 25;
+
+/// A rough time of one history of the objective without its recurrence steps in nanoseconds, for the same use.
+const ROW_COST: u64 = 300;
+
+/// The recurrence steps of one fit, counted for all its threads together.
+#[derive(Debug)]
+struct Steps {
     limit: u64,
+    count: std::sync::Mutex<StepCount>,
+    /// Signalled when an evaluation gives back the steps it did not take.
+    returned: std::sync::Condvar,
+    /// The steps taken, counted where they are taken.
+    #[cfg(test)]
+    taken: std::sync::atomic::AtomicU64,
+}
+
+#[derive(Debug, Default)]
+struct StepCount {
+    /// Steps taken or set aside. Never above the limit.
     used: u64,
+    /// Evaluations under way that have set steps aside.
+    open: usize,
+}
+
+impl Steps {
+    fn count(&self) -> std::sync::MutexGuard<'_, StepCount> {
+        self.count.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    fn after(&self, count: &StepCount, steps: u64) -> Option<u64> {
+        count.used.checked_add(steps).filter(|&n| n <= self.limit)
+    }
+
+    /// The count once `steps` more fit, or a refusal when they never will. While an evaluation elsewhere holds steps
+    /// that it may give back, this waits for it: no evaluation waits while it holds any.
+    fn room(
+        &self,
+        steps: u64,
+    ) -> Result<(std::sync::MutexGuard<'_, StepCount>, u64), crate::Error> {
+        let mut count = self.count();
+        loop {
+            if let Some(next) = self.after(&count, steps) {
+                return Ok((count, next));
+            }
+            if count.open == 0 {
+                return Err(fit_work_limit_error());
+            }
+            count = self.returned.wait(count).unwrap_or_else(|e| e.into_inner());
+        }
+    }
+}
+
+/// One task's share in the work budget of a fit. The tasks of a fit draw on one count of steps, so together they never
+/// take more than the limit, on any number of threads.
+#[derive(Debug)]
+pub(crate) struct WorkBudget {
+    steps: std::sync::Arc<Steps>,
+    /// Steps set aside for the evaluation under way, so that its histories need no lock.
+    held: Option<u64>,
     evaluations: usize,
 }
 
 impl WorkBudget {
     fn new(limit: u64) -> Self {
         Self {
-            limit,
-            used: 0,
+            steps: std::sync::Arc::new(Steps {
+                limit,
+                count: std::sync::Mutex::default(),
+                returned: std::sync::Condvar::new(),
+                #[cfg(test)]
+                taken: std::sync::atomic::AtomicU64::new(0),
+            }),
+            held: None,
             evaluations: 0,
         }
     }
@@ -1582,34 +1661,82 @@ impl WorkBudget {
         self.evaluations += 1;
     }
 
-    pub(crate) fn check_steps(&self, steps: u64) -> Result<(), crate::Error> {
-        if self
-            .used
-            .checked_add(steps)
-            .is_some_and(|next| next <= self.limit)
-        {
-            Ok(())
+    /// Starts an evaluation of at most `most` steps whose first history takes `first`. Refuses, without counting the
+    /// evaluation, when the first history does not fit.
+    pub(crate) fn start_evaluation(&mut self, first: u64, most: u64) -> Result<(), crate::Error> {
+        self.finish_evaluation();
+        let mut count = self.steps.count();
+        if let Some(next) = self.steps.after(&count, most) {
+            count.used = next;
+            count.open += 1;
+            drop(count);
+            self.held = Some(most);
         } else {
-            Err(fit_work_limit_error())
+            drop(count);
+            drop(self.steps.room(first)?);
+        }
+        self.record_evaluation();
+        Ok(())
+    }
+
+    /// Gives back the steps that the evaluation did not take.
+    pub(crate) fn finish_evaluation(&mut self) {
+        if let Some(rest) = self.held.take() {
+            let mut count = self.steps.count();
+            count.used -= rest;
+            count.open -= 1;
+            drop(count);
+            self.steps.returned.notify_all();
         }
     }
 
     pub(crate) fn charge_steps(&mut self, steps: u64) -> Result<(), crate::Error> {
-        match self.used.checked_add(steps) {
-            Some(next) if next <= self.limit => {
-                self.used = next;
-                Ok(())
-            }
-            _ => Err(fit_work_limit_error()),
+        if let Some(rest) = self.held.and_then(|held| held.checked_sub(steps)) {
+            self.held = Some(rest);
+        } else {
+            let (mut count, next) = self.steps.room(steps)?;
+            count.used = next;
+        }
+        #[cfg(test)]
+        self.steps
+            .taken
+            .fetch_add(steps, std::sync::atomic::Ordering::Relaxed);
+        Ok(())
+    }
+
+    /// The share of one task: it draws on the same count of steps, and its evaluations start at zero.
+    pub(crate) fn part(&self) -> Self {
+        Self {
+            steps: std::sync::Arc::clone(&self.steps),
+            held: None,
+            evaluations: 0,
         }
     }
 
-    fn used(&self) -> u64 {
-        self.used
+    /// Adds the evaluations of a finished task.
+    pub(crate) fn absorb(&mut self, evaluations: usize) {
+        self.evaluations += evaluations;
     }
 
-    fn evaluations(&self) -> usize {
+    /// The steps taken by all tasks, once none is under way.
+    pub(crate) fn used(&self) -> u64 {
+        self.steps.count().used
+    }
+
+    pub(crate) fn evaluations(&self) -> usize {
         self.evaluations
+    }
+
+    /// The steps counted where they are taken.
+    #[cfg(test)]
+    fn taken(&self) -> u64 {
+        self.steps.taken.load(std::sync::atomic::Ordering::Relaxed)
+    }
+}
+
+impl Drop for WorkBudget {
+    fn drop(&mut self) {
+        self.finish_evaluation();
     }
 }
 
@@ -2141,6 +2268,9 @@ fn likelihood(p: Parameters, h: History) -> f64 {
 }
 /// Log likelihood for one history, ignoring its frequency weight.
 ///
+/// It is the likelihood of one order of purchases, not of the summary: see
+/// [`history_probability_no_heterogeneity`].
+///
 /// At most 1,000,000 historical dropout paths are admitted. A longer history
 /// returns an error before the recurrence starts; the limit does not change the
 /// arithmetic of an admitted history.
@@ -2164,9 +2294,9 @@ pub fn log_likelihood(p: Parameters, h: History) -> Result<f64, crate::Error> {
         Err(crate::Error::out_of_range("Non-finite BG/BB likelihood."))
     }
 }
-/// The steps one [`predict`] call takes. Two likelihood evaluations each visit every possible
-/// dropout path once, and the future recurrence visits one term per requested opportunity. The
-/// sum stays far below `u64::MAX`. `h` must be valid, so that `last_repeat_opportunity <= opportunities`.
+/// The steps one [`predict`] call is counted as: two for every possible dropout path of the history and
+/// one for every requested opportunity. The sum stays far below `u64::MAX`. `h` must be valid, so that
+/// `last_repeat_opportunity <= opportunities`.
 fn forecast_work(h: History, future_periods: u32) -> u64 {
     2 * historical_work(h) + u64::from(future_periods)
 }
@@ -2579,6 +2709,10 @@ fn check_discount(discount: f64) -> Result<(), crate::Error> {
 }
 
 /// Probability of this history for fixed purchase p and dropout q, each in [0, 1].
+///
+/// This is the probability of one order of purchases, not of the summary. `C(tx - 1, x - 1)` orders have the same `x`
+/// and `tx` when `x > 0`: multiply by it to expect a number of customers.
+///
 /// At most 1,000,000 historical dropout paths are admitted; a longer history
 /// returns an error before the recurrence starts.
 ///
@@ -2619,8 +2753,8 @@ pub fn history_probability_no_heterogeneity(
 /// `x = 1301`, `p = 0.72` and `q = 0.07` give a history probability near `2.2e-613` and an alive probability of
 /// 0.14843142151820405. When the history probability is below `2^-970`, or the alive path below the smallest
 /// normal number `2^-1022`, the ratio is formed from logarithms, after the factor `p^x (1-p)^(tx-x) (1-q)^tx`
-/// that every path shares is cancelled, so it does not underflow. A ratio below the smallest positive number is
-/// returned as zero.
+/// that every path shares is cancelled, so it does not underflow. A ratio below the smallest positive number
+/// can round to zero.
 ///
 /// Refuses an invalid history, a history over the 1,000,000-step historical work limit, a `p` or `q` outside
 /// `[0, 1]`, and a history of probability zero in exact arithmetic, such as a purchase with `p = 0`, where the
@@ -2865,18 +2999,74 @@ fn eval_ln_sum_t_cached(
     dd::ln(sum_t)
 }
 
-/// Reusable per-evaluation scratch buffers for [`Pooled::mean_cost`].
+/// Reusable buffers for [`Pooled::mean_cost`].
 struct PooledScratch {
     lg_a: Vec<dd::Dd>,
     lg_b: Vec<dd::Dd>,
     lg_ab: Vec<dd::Dd>,
     g_ratio: Vec<dd::Dd>,
     ln_g_frac_tbl: Vec<dd::Dd>,
+    run: RunTerms,
+}
+
+/// What neighbouring histories of one evaluation share. Each part is kept with the counts it belongs to, so a value
+/// does not depend on which histories came before it.
+struct RunTerms {
+    /// The last `n` with `n == tx`, with its term.
+    n_eq: Option<(u32, dd::Dd)>,
+    /// The `(n, tx)` of the terms below.
+    ntx: Option<(u32, u32)>,
+    lg_ab_tx: dd::Dd,
+    lg_ab_diff: dd::Dd,
+    p_g2: dd::Dd,
+    ln_g_frac: dd::Dd,
+    pg1_plus_pg2: dd::Dd,
+    pg1_plus_lng: dd::Dd,
+    ab_tx: dd::Dd,
+    d_tx: dd::Dd,
+    gd_tx1: dd::Dd,
+    d0_ratio: dd::Dd,
+    tx_blocks: Vec<TxBlock8>,
+    tx_tail: Vec<TxStep>,
+    /// The term of each repeat count `x`, valid where `p_a_gen` holds `p_a_gen_cur`.
     p_a_val: Vec<dd::Dd>,
     p_a_gen: Vec<u32>,
     p_a_gen_cur: u32,
-    tx_blocks: Vec<TxBlock8>,
-    tx_tail: Vec<TxStep>,
+}
+impl RunTerms {
+    fn new(max_x: u32) -> Self {
+        let p_a_cap = (max_x as usize).min(4096) + 1;
+        Self {
+            n_eq: None,
+            ntx: None,
+            lg_ab_tx: dd::ZERO,
+            lg_ab_diff: dd::ZERO,
+            p_g2: dd::ZERO,
+            ln_g_frac: dd::ZERO,
+            pg1_plus_pg2: dd::ZERO,
+            pg1_plus_lng: dd::ZERO,
+            ab_tx: dd::ZERO,
+            d_tx: dd::ZERO,
+            gd_tx1: dd::ZERO,
+            d0_ratio: dd::ZERO,
+            tx_blocks: Vec::new(),
+            tx_tail: Vec::new(),
+            p_a_val: vec![dd::ZERO; p_a_cap],
+            p_a_gen: vec![0; p_a_cap],
+            p_a_gen_cur: 1,
+        }
+    }
+    /// Forgets the terms of the evaluation before.
+    fn clear(&mut self) {
+        self.n_eq = None;
+        self.ntx = None;
+        if self.p_a_gen_cur == u32::MAX {
+            self.p_a_gen.fill(0);
+            self.p_a_gen_cur = 1;
+        } else {
+            self.p_a_gen_cur += 1;
+        }
+    }
 }
 
 /// The pooled relative weights of distinct histories that the fit sums over, their total and the largest
@@ -2889,7 +3079,8 @@ struct Pooled {
     max_n: u32,
     max_tx: u32,
     max_x: u32,
-    scratch: std::cell::RefCell<PooledScratch>,
+    /// A rough mean time of one history in nanoseconds. It only decides how many threads a sum starts.
+    row_cost: u64,
 }
 impl Pooled {
     fn new(histories: &[History]) -> Self {
@@ -2933,20 +3124,10 @@ impl Pooled {
                 (n, tx, x, w)
             })
             .collect();
-        let p_a_cap = (max_x as usize).min(4096) + 1;
-        let scratch = std::cell::RefCell::new(PooledScratch {
-            lg_a: Vec::new(),
-            lg_b: Vec::new(),
-            lg_ab: Vec::new(),
-            g_ratio: Vec::new(),
-            ln_g_frac_tbl: Vec::new(),
-            p_a_val: vec![dd::ZERO; p_a_cap],
-            p_a_gen: vec![0; p_a_cap],
-            p_a_gen_cur: 0,
-            tx_blocks: Vec::new(),
-            tx_tail: Vec::new(),
-        });
+        let steps: u64 = counted.iter().map(|&(n, tx, _, _)| u64::from(n - tx)).sum();
+        let row_cost = ROW_COST + STEP_COST * steps / counted.len().max(1) as u64;
         Self {
+            row_cost,
             grouped,
             counted,
             total,
@@ -2954,19 +3135,28 @@ impl Pooled {
             max_n,
             max_tx,
             max_x,
-            scratch,
         }
     }
-    fn mean_cost(&self, p: Parameters) -> f64 {
+    /// The scratch buffers of [`Pooled::mean_cost`] for these histories. Each thread has its own.
+    fn scratch(&self) -> PooledScratch {
+        PooledScratch {
+            lg_a: Vec::new(),
+            lg_b: Vec::new(),
+            lg_ab: Vec::new(),
+            g_ratio: Vec::new(),
+            ln_g_frac_tbl: Vec::new(),
+            run: RunTerms::new(self.max_x),
+        }
+    }
+    fn mean_cost(&self, scratch: &mut PooledScratch, p: Parameters) -> f64 {
         let p_min = p.alpha.min(p.beta).min(p.gamma).min(p.delta);
         let p_max = p.alpha.max(p.beta).max(p.gamma).max(p.delta);
         let in_box = (1e-2..=1e3).contains(&p_min) && p_max <= 1e3;
-        let mut scratch = self.scratch.borrow_mut();
-        let scratch = &mut *scratch;
         let a = dd::Dd::from_f64(p.alpha);
         let b = dd::Dd::from_f64(p.beta);
         let g = dd::Dd::from_f64(p.gamma);
         let d = dd::Dd::from_f64(p.delta);
+        scratch.run.clear();
         if self.counted.len() >= 128 && self.max_n > 16 && self.max_n <= 4096 && in_box {
             let ab = dd::add(a, b);
             let gd1 = dd::add_f64(dd::add(g, d), 1.0);
@@ -3023,26 +3213,11 @@ impl Pooled {
             let lg_ab = &scratch.lg_ab;
             let g_ratio = &scratch.g_ratio;
             let ln_g_frac_tbl = &scratch.ln_g_frac_tbl;
-            let tx_blocks = &mut scratch.tx_blocks;
-            let tx_tail = &mut scratch.tx_tail;
 
             // `self.counted` is sorted in `(n, tx, x)` order, so per-`(n, tx)` quantities
             // and 8-term recurrence denominator blocks stay valid across contiguous runs.
-            let mut cur_ntx: Option<(u32, u32)> = None;
-            let mut lg_ab_tx = dd::ZERO;
-            let mut lg_ab_diff = dd::ZERO;
-            let mut p_g2 = dd::ZERO;
-            let mut ln_g_frac = dd::ZERO;
-            let mut pg1_plus_pg2 = dd::ZERO;
-            let mut pg1_plus_lng = dd::ZERO;
-            let mut ab_tx = dd::ZERO;
-            let mut d_tx = dd::ZERO;
-            let mut gd_tx1 = dd::ZERO;
-            let mut d0_ratio = dd::ZERO;
-
-            let mut sum = 0.0;
-            for &(n, tx, x, w) in &self.counted {
-                let ll = if x == 0 || n <= 16 {
+            return self.mean_of(&mut scratch.run, |run, (n, tx, x, w)| {
+                if x == 0 || n <= 16 {
                     likelihood(
                         p,
                         History {
@@ -3063,68 +3238,49 @@ impl Pooled {
                     .hi
                 } else {
                     let m = n - tx;
-                    if cur_ntx != Some((n, tx)) {
-                        cur_ntx = Some((n, tx));
-                        lg_ab_tx = lg_ab[tx as usize];
-                        lg_ab_diff = dd::sub(lg_ab[n as usize], lg_ab_tx);
+                    if run.ntx != Some((n, tx)) {
+                        run.ntx = Some((n, tx));
+                        run.lg_ab_tx = lg_ab[tx as usize];
+                        run.lg_ab_diff = dd::sub(lg_ab[n as usize], run.lg_ab_tx);
                         let p_g1 = g_ratio[tx as usize];
-                        p_g2 = dd::sub(g_ratio[n as usize], p_g1);
-                        ln_g_frac = ln_g_frac_tbl[tx as usize];
-                        pg1_plus_pg2 = dd::add(p_g1, p_g2);
-                        pg1_plus_lng = dd::add(p_g1, ln_g_frac);
-                        ab_tx = dd::add_f64(ab, f64::from(tx));
-                        d_tx = dd::add_f64(d, f64::from(tx));
-                        gd_tx1 = dd::add_f64(gd1, f64::from(tx));
-                        d0_ratio = dd::div_norm(d_tx, gd_tx1);
-                        tx_blocks.clear();
-                        tx_tail.clear();
+                        run.p_g2 = dd::sub(g_ratio[n as usize], p_g1);
+                        run.ln_g_frac = ln_g_frac_tbl[tx as usize];
+                        run.pg1_plus_pg2 = dd::add(p_g1, run.p_g2);
+                        run.pg1_plus_lng = dd::add(p_g1, run.ln_g_frac);
+                        run.ab_tx = dd::add_f64(ab, f64::from(tx));
+                        run.d_tx = dd::add_f64(d, f64::from(tx));
+                        run.gd_tx1 = dd::add_f64(gd1, f64::from(tx));
+                        run.d0_ratio = dd::div_norm(run.d_tx, run.gd_tx1);
+                        run.tx_blocks.clear();
+                        run.tx_tail.clear();
                     }
                     let lg_b_tx_x = lg_b[(tx - x) as usize];
-                    let p_a_b1 = dd::add(dd::sub(lg_a[x as usize], lg_ab_tx), lg_b_tx_x);
-                    let p_b2 = dd::sub(dd::sub(lg_b[(n - x) as usize], lg_b_tx_x), lg_ab_diff);
-                    let log_stay = dd::add(dd::add(p_a_b1, p_b2), pg1_plus_pg2);
-                    let log_t0 = dd::add(p_a_b1, pg1_plus_lng);
-                    let d0 = dd::sub(dd::sub(ln_g_frac, p_b2), p_g2);
+                    let p_a_b1 = dd::add(dd::sub(lg_a[x as usize], run.lg_ab_tx), lg_b_tx_x);
+                    let p_b2 = dd::sub(dd::sub(lg_b[(n - x) as usize], lg_b_tx_x), run.lg_ab_diff);
+                    let log_stay = dd::add(dd::add(p_a_b1, p_b2), run.pg1_plus_pg2);
+                    let log_t0 = dd::add(p_a_b1, run.pg1_plus_lng);
+                    let d0 = dd::sub(dd::sub(run.ln_g_frac, p_b2), run.p_g2);
                     let b_tx_x = dd::add_f64(b, f64::from(tx - x));
                     let ln_sum_t = eval_ln_sum_t_cached(
-                        b_tx_x, ab_tx, d_tx, gd_tx1, d0_ratio, m, tx_blocks, tx_tail,
+                        b_tx_x,
+                        run.ab_tx,
+                        run.d_tx,
+                        run.gd_tx1,
+                        run.d0_ratio,
+                        m,
+                        &mut run.tx_blocks,
+                        &mut run.tx_tail,
                     );
                     finish_likelihood::<false>(p, n, x, log_stay, log_t0, d0, ln_sum_t)
                         .ll
                         .hi
-                };
-                sum += w * ll;
-            }
-            return -sum / self.total;
+                }
+            });
         }
         // General path: hoist per-`x`, per-`n`, and per-`(n, tx)` double-double terms and
         // recurrence denominators across contiguous `(n, tx, x)` runs bit-identically.
-        if scratch.p_a_gen_cur == u32::MAX {
-            scratch.p_a_gen.fill(0);
-            scratch.p_a_gen_cur = 1;
-        } else {
-            scratch.p_a_gen_cur += 1;
-        }
-        let gen_cur = scratch.p_a_gen_cur;
-        let p_a_val = &mut scratch.p_a_val;
-        let p_a_gen = &mut scratch.p_a_gen;
-        let tx_blocks = &mut scratch.tx_blocks;
-        let tx_tail = &mut scratch.tx_tail;
-
-        let mut cur_n_eq: Option<(u32, dd::Dd)> = None;
-        let mut cur_ntx: Option<(u32, u32)> = None;
-        let mut ab_tx = dd::ZERO;
-        let mut d_tx = dd::ZERO;
-        let mut gd_tx1 = dd::ZERO;
-        let mut p_g2 = dd::ZERO;
-        let mut ln_g_frac = dd::ZERO;
-        let mut pg1_plus_pg2 = dd::ZERO;
-        let mut pg1_plus_lng = dd::ZERO;
-        let mut d0_ratio = dd::ZERO;
-
-        let mut sum = 0.0;
-        for &(n, tx, x, w) in &self.counted {
-            let ll = if x == 0 || (n <= 16 && in_box) {
+        self.mean_of(&mut scratch.run, |run, (n, tx, x, w)| {
+            if x == 0 || (n <= 16 && in_box) {
                 likelihood(
                     p,
                     History {
@@ -3135,38 +3291,38 @@ impl Pooled {
                     },
                 )
             } else if n == tx {
-                let p_g_n = match cur_n_eq {
+                let p_g_n = match run.n_eq {
                     Some((prev_n, val)) if prev_n == n => val,
                     _ => {
                         let val = dd::l1_beta_ratio(d, g, n);
-                        cur_n_eq = Some((n, val));
+                        run.n_eq = Some((n, val));
                         val
                     }
                 };
                 dd::add(dd::log_beta_ratio(a, b, x, n - x), p_g_n).hi
             } else {
                 let m = n - tx;
-                if cur_ntx != Some((n, tx)) {
-                    cur_ntx = Some((n, tx));
-                    ab_tx = dd::add(a, dd::add_f64(b, f64::from(tx)));
-                    d_tx = dd::add_f64(d, f64::from(tx));
-                    gd_tx1 = dd::add_f64(dd::add(g, d_tx), 1.0);
+                if run.ntx != Some((n, tx)) {
+                    run.ntx = Some((n, tx));
+                    run.ab_tx = dd::add(a, dd::add_f64(b, f64::from(tx)));
+                    run.d_tx = dd::add_f64(d, f64::from(tx));
+                    run.gd_tx1 = dd::add_f64(dd::add(g, run.d_tx), 1.0);
                     let p_g1 = dd::l1_beta_ratio(d, g, tx);
-                    p_g2 = dd::l1_beta_ratio(d_tx, g, m);
-                    ln_g_frac = dd::neg(dd::ln_1p_ratio(d_tx, g));
-                    pg1_plus_pg2 = dd::add(p_g1, p_g2);
-                    pg1_plus_lng = dd::add(p_g1, ln_g_frac);
-                    d0_ratio = dd::div_norm(d_tx, gd_tx1);
-                    tx_blocks.clear();
-                    tx_tail.clear();
+                    run.p_g2 = dd::l1_beta_ratio(run.d_tx, g, m);
+                    run.ln_g_frac = dd::neg(dd::ln_1p_ratio(run.d_tx, g));
+                    run.pg1_plus_pg2 = dd::add(p_g1, run.p_g2);
+                    run.pg1_plus_lng = dd::add(p_g1, run.ln_g_frac);
+                    run.d0_ratio = dd::div_norm(run.d_tx, run.gd_tx1);
+                    run.tx_blocks.clear();
+                    run.tx_tail.clear();
                 }
                 let xu = x as usize;
-                let p_a = if xu < p_a_val.len() {
-                    if p_a_gen[xu] != gen_cur {
-                        p_a_val[xu] = dd::l1_beta_ratio(a, b, x);
-                        p_a_gen[xu] = gen_cur;
+                let p_a = if xu < run.p_a_val.len() {
+                    if run.p_a_gen[xu] != run.p_a_gen_cur {
+                        run.p_a_val[xu] = dd::l1_beta_ratio(a, b, x);
+                        run.p_a_gen[xu] = run.p_a_gen_cur;
                     }
-                    p_a_val[xu]
+                    run.p_a_val[xu]
                 } else {
                     dd::l1_beta_ratio(a, b, x)
                 };
@@ -3174,18 +3330,41 @@ impl Pooled {
                 let b_tx_x = dd::add_f64(b, f64::from(tx - x));
                 let p_b1 = dd::l1_beta_ratio(b, a_x, tx - x);
                 let p_b2 = dd::l1_beta_ratio(b_tx_x, a_x, m);
-                let log_stay = dd::add(dd::add(p_a, dd::add(p_b1, p_b2)), pg1_plus_pg2);
-                let log_t0 = dd::add(dd::add(p_a, p_b1), pg1_plus_lng);
-                let d0 = dd::sub(dd::sub(ln_g_frac, p_b2), p_g2);
+                let log_stay = dd::add(dd::add(p_a, dd::add(p_b1, p_b2)), run.pg1_plus_pg2);
+                let log_t0 = dd::add(dd::add(p_a, p_b1), run.pg1_plus_lng);
+                let d0 = dd::sub(dd::sub(run.ln_g_frac, p_b2), run.p_g2);
                 let ln_sum_t = eval_ln_sum_t_cached(
-                    b_tx_x, ab_tx, d_tx, gd_tx1, d0_ratio, m, tx_blocks, tx_tail,
+                    b_tx_x,
+                    run.ab_tx,
+                    run.d_tx,
+                    run.gd_tx1,
+                    run.d0_ratio,
+                    m,
+                    &mut run.tx_blocks,
+                    &mut run.tx_tail,
                 );
                 finish_likelihood::<false>(p, n, x, log_stay, log_t0, d0, ln_sum_t)
                     .ll
                     .hi
-            };
-            sum += w * ll;
-        }
+            }
+        })
+    }
+    /// The mean cost over the histories with the log likelihoods `value`, which can keep terms in the [`RunTerms`].
+    #[inline]
+    fn mean_of(
+        &self,
+        run: &mut RunTerms,
+        value: impl Fn(&mut RunTerms, (u32, u32, u32, f64)) -> f64 + Sync,
+    ) -> f64 {
+        let mut sum = 0.0;
+        parallel::fold_with(
+            self.counted.len(),
+            self.row_cost,
+            run,
+            || RunTerms::new(self.max_x),
+            |run, i| value(run, self.counted[i]),
+            |i, ll| sum += self.counted[i].3 * ll,
+        );
         -sum / self.total
     }
     /// Back on the caller's scale: the weighted mean times the total of the
@@ -3208,8 +3387,8 @@ fn likelihood_failed() -> crate::Error {
 }
 
 /// The total frequency-weighted log likelihood of `histories` at `p`, summed as [`fit`] sums it, over the
-/// distinct histories with their pooled weights: at [`Fit::parameters`] it equals
-/// [`Fit::search_log_likelihood`] bit for bit, and equals [`Fit::log_likelihood`] when
+/// distinct histories with their pooled weights. At [`Fit::parameters`] it matches
+/// [`Fit::search_log_likelihood`] up to rounding, and [`Fit::log_likelihood`] when
 /// [`Fit::limit_model`] is `None`. It runs [`validate_histories`] first, enforces the 1,000,000-step
 /// historical recurrence work budget on the sum of `opportunities - last_repeat_opportunity` over distinct
 /// histories whose pooled relative weight is nonzero (refusing with
@@ -3228,7 +3407,7 @@ pub fn total_log_likelihood(p: Parameters, histories: &[History]) -> Result<f64,
         MAX_HISTORICAL_WORK,
         "BG/BB total log likelihood exceeds the 1000000-step work budget.",
     )?;
-    pooled.total_log_likelihood(pooled.mean_cost(p))
+    pooled.total_log_likelihood(pooled.mean_cost(&mut pooled.scratch(), p))
 }
 
 /// The identification rule of "The status of a fit" in the module documentation: whether some counted history has
@@ -3328,12 +3507,27 @@ pub fn fit_with_options(histories: &[History], options: FitOptions) -> Result<Fi
             work.checked_add(u64::from(n - tx))
         })
         .ok_or_else(fit_work_limit_error)?;
-    let mut budget = WorkBudget::new(options.max_work_steps);
-    let (mut solution, _) = optimizer::try_minimize_counted(&starts, SEARCH_BOX, |z| {
+    // The searches share the budget. Their steps together exceed it exactly when they would one search after the
+    // other, so the refusal does not depend on the threads.
+    let budget = std::sync::Mutex::new(WorkBudget::new(options.max_work_steps));
+    let charge = || {
+        let mut budget = budget.lock().unwrap_or_else(|e| e.into_inner());
         budget.charge_steps(recurrence_per_evaluation)?;
         budget.record_evaluation();
-        Ok(pooled.mean_cost(Parameters::from_log(z)))
-    })?;
+        Ok(())
+    };
+    let mut solution = parallel::try_minimize(
+        &starts,
+        SEARCH_BOX,
+        STEP_COST.saturating_mul(200 * (recurrence_per_evaluation + pooled.counted.len() as u64)),
+        || pooled.scratch(),
+        |scratch, z| {
+            charge()?;
+            Ok(pooled.mean_cost(scratch, Parameters::from_log(z)))
+        },
+    )?
+    .solution;
+    let mut budget = budget.into_inner().unwrap_or_else(|e| e.into_inner());
     let mut search_log_likelihood = pooled.total_log_likelihood(solution.cost)?;
     let mut stopped = solution.converged;
     let is_identified = identified(&pooled.counted);
@@ -3351,7 +3545,7 @@ pub fn fit_with_options(histories: &[History], options: FitOptions) -> Result<Fi
                 .budget_mut()
                 .charge_steps(recurrence_per_evaluation)?;
             kernel.budget_mut().record_evaluation();
-            let eval_cost = pooled.mean_cost(Parameters::from_log(best.x));
+            let eval_cost = pooled.mean_cost(&mut pooled.scratch(), Parameters::from_log(best.x));
             let candidate_cost = if eval_cost.is_finite() {
                 eval_cost
             } else {
@@ -3506,7 +3700,7 @@ impl Fit {
     /// of the purchase probability has variance `alpha beta / ((alpha + beta)^2 (alpha + beta + 1))`, below
     /// `1 / (alpha + beta + 1)`, so a shape this large makes it small (derived here from the beta
     /// distribution). The data do not say how much the probabilities differ; a large shape is not evidence
-    /// that every customer has the same one. A shape at `e^12` itself, the bound, gives the status
+    /// that every customer has the same one. A shape at `e^12` itself, the bound, can give the status
     /// [`FitStatus::BoxLimited`]. The cut at `e^11` is this crate's choice.
     pub fn purchase_heterogeneity_not_identified(&self) -> bool {
         self.parameters.alpha > E11_BELOW || self.parameters.beta > E11_BELOW
@@ -3649,8 +3843,17 @@ mod tests {
         assert!(check_historical_work(history(1_000_001, 0, 0)).is_err());
 
         let mut at_default = WorkBudget::new(DEFAULT_FIT_WORK_STEPS);
-        assert!(at_default.check_steps(DEFAULT_FIT_WORK_STEPS).is_ok());
-        assert!(at_default.check_steps(DEFAULT_FIT_WORK_STEPS + 1).is_err());
+        assert!(
+            at_default
+                .start_evaluation(DEFAULT_FIT_WORK_STEPS + 1, u64::MAX)
+                .is_err()
+        );
+        assert_eq!(at_default.evaluations(), 0);
+        assert!(
+            at_default
+                .start_evaluation(DEFAULT_FIT_WORK_STEPS, u64::MAX)
+                .is_ok()
+        );
         assert!(at_default.charge_steps(DEFAULT_FIT_WORK_STEPS).is_ok());
         assert_eq!(at_default.used(), DEFAULT_FIT_WORK_STEPS);
         assert!(at_default.charge_steps(1).is_err());
@@ -3707,10 +3910,12 @@ mod tests {
         ]
         .map(|p| p.map(f64::ln));
         let mut nm_budget = WorkBudget::unlimited();
-        let (solution, _) = optimizer::try_minimize_counted(&starts, SEARCH_BOX, |z| {
+        let (solution, _) = crate::optimizer::try_minimize_counted(&starts, SEARCH_BOX, |z| {
             nm_budget.charge_steps(per_eval)?;
             nm_budget.record_evaluation();
-            Ok::<f64, crate::Error>(pooled.mean_cost(Parameters::from_log(z)))
+            Ok::<f64, crate::Error>(
+                pooled.mean_cost(&mut pooled.scratch(), Parameters::from_log(z)),
+            )
         })
         .unwrap();
         let phase1_steps = nm_budget.used();
@@ -3749,6 +3954,34 @@ mod tests {
                 .kind(),
             crate::ErrorKind::WorkLimit
         );
+
+        // Side by side, the searches together stop at the same limit.
+        #[cfg(repository_tests)]
+        for threads in [1, 2, 3, 8] {
+            for limit in [
+                0,
+                7,
+                per_eval,
+                fl_used / 7,
+                fl_used / 2,
+                fl_used - 1,
+                fl_used,
+            ] {
+                let budget = WorkBudget::new(limit);
+                let mut kernel = limits::Kernel::with_budget(&pooled.counted, pooled.total, budget);
+                let result = crate::parallel::with_threads(threads, || {
+                    limits::fit_limits(&mut kernel, &pooled.counted, solution.x)
+                });
+                assert_eq!(result.is_ok(), limit == fl_used, "{threads} {limit}");
+                let budget = kernel.into_budget();
+                assert!(
+                    budget.taken() <= limit,
+                    "{threads} {limit} {}",
+                    budget.taken()
+                );
+                assert_eq!(budget.taken(), budget.used());
+            }
+        }
 
         let mut k_ps =
             limits::Kernel::with_budget(&pooled.counted, pooled.total, WorkBudget::unlimited());
@@ -4745,3 +4978,25 @@ mod limit_forecast_checks;
 #[cfg(all(test, repository_tests))]
 #[path = "../tests/support/bgbb_status_checks.rs"]
 mod status_checks;
+
+#[cfg(kani)]
+mod work_proofs {
+    use super::*;
+
+    #[kani::proof]
+    fn forecast_budget_includes_equality() {
+        let n: u32 = kani::any();
+        let last: u32 = kani::any();
+        let future: u32 = kani::any();
+        kani::assume(last <= n);
+        let h = History::new(n, last, kani::any()).with_weight(kani::any());
+        // Count two historical tails, moving the subtracted term to the other side.
+        let total = u64::from(n) * 2 + u64::from(future);
+        let skipped = u64::from(last) * 2;
+        assert_eq!(forecast_work(h, future) + skipped, total);
+        assert_eq!(
+            check_forecast_work(h, future).is_ok(),
+            total <= 1_000_000 + skipped
+        );
+    }
+}

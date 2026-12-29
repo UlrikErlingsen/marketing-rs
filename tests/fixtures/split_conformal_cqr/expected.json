@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "method": "split_conformal_cqr",
+  "source": "Romano, Patterson & Candes (2019), NeurIPS 32, eqs. (7)-(11); Lei et al. (2018), JASA 113(523)",
+  "split_cases": [
+    {
+      "name": "worked_split_residuals_n4_alpha_0_4",
+      "calibration_residuals": [
+        7.0,
+        1.0,
+        3.0,
+        2.0
+      ],
+      "prediction": 12.0,
+      "alpha": 0.4,
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "calibration_n": 4,
+        "order_index": 3,
+        "quantile_level": 0.75,
+        "radius": 3.0,
+        "lower": 9.0,
+        "upper": 15.0
+      }
+    },
+    {
+      "name": "split_n9_alpha_0_1_exact_boundary_ceil_is_9",
+      "calibration_residuals": [
+        0.5,
+        1.5,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.5
+      ],
+      "prediction": 100.0,
+      "alpha": 0.1,
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "calibration_n": 9,
+        "order_index": 9,
+        "quantile_level": 1.0,
+        "radius": 8.5,
+        "lower": 91.5,
+        "upper": 108.5
+      }
+    },
+    {
+      "name": "split_with_ties_and_zero_residual",
+      "calibration_residuals": [
+        0.0,
+        2.0,
+        2.0,
+        2.0,
+        5.0,
+        8.0
+      ],
+      "prediction": 50.0,
+      "alpha": 0.25,
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "calibration_n": 6,
+        "order_index": 6,
+        "quantile_level": 0.875,
+        "radius": 8.0,
+        "lower": 42.0,
+        "upper": 58.0
+      }
+    },
+    {
+      "name": "split_unbounded_insufficient_n_refusal",
+      "calibration_residuals": [
+        1.0,
+        2.0,
+        3.0,
+        4.0
+      ],
+      "prediction": 10.0,
+      "alpha": 0.1,
+      "expected_status": "not_identified",
+      "expected": {
+        "status": "not_identified",
+        "order_index": 5
+      }
+    }
+  ],
+  "cqr_cases": [
+    {
+      "name": "cqr_positive_undercoverage_widens_interval",
+      "cal_lower": [
+        10.0,
+        12.0,
+        14.0,
+        16.0,
+        18.0
+      ],
+      "cal_upper": [
+        15.0,
+        17.0,
+        19.0,
+        21.0,
+        23.0
+      ],
+      "cal_y": [
+        11.0,
+        18.0,
+        12.5,
+        20.0,
+        25.5
+      ],
+      "pred_lower": 20.0,
+      "pred_upper": 25.0,
+      "alpha": 0.2,
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "calibration_n": 5,
+        "order_index": 5,
+        "adjustment": 2.5,
+        "lower": 17.5,
+        "upper": 27.5,
+        "calibration_scores": [
+          -1.0,
+          1.0,
+          1.5,
+          -1.0,
+          2.5
+        ]
+      }
+    },
+    {
+      "name": "cqr_negative_adjustment_narrows_overconservative_quantiles",
+      "cal_lower": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cal_upper": [
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0,
+        20.0
+      ],
+      "cal_y": [
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        18.5
+      ],
+      "pred_lower": 4.0,
+      "pred_upper": 16.0,
+      "alpha": 0.2,
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "calibration_n": 9,
+        "order_index": 8,
+        "adjustment": -5.0,
+        "lower": 9.0,
+        "upper": 11.0,
+        "calibration_scores": [
+          -5.0,
+          -6.0,
+          -7.0,
+          -8.0,
+          -9.0,
+          -10.0,
+          -9.0,
+          -8.0,
+          -1.5
+        ]
+      }
+    },
+    {
+      "name": "cqr_insufficient_calibration_refusal",
+      "cal_lower": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "cal_upper": [
+        4.0,
+        5.0,
+        6.0
+      ],
+      "cal_y": [
+        2.0,
+        4.0,
+        5.0
+      ],
+      "pred_lower": 2.0,
+      "pred_upper": 6.0,
+      "alpha": 0.1,
+      "expected_status": "not_identified",
+      "expected": {
+        "status": "not_identified",
+        "order_index": 4
+      }
+    }
+  ],
+  "payload_sha256": "ab8b05954b9bbd756e8fa7c738d6f7e22a0029fc394ecd75151e8ac3613fc01e"
+}

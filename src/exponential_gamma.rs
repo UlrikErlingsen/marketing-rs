@@ -219,7 +219,7 @@
 //! which can exceed the finite range for extreme weights, and the log
 //! likelihood per unit weight, which is not. [`Fit::status`] says what the
 //! returned point is ("The status of a fit" in the documentation of [`fit`]).
-//! Data with no cancellation has no finite maximum: the likelihood rises
+//! Data with no cancellation has no finite maximum: the log likelihood rises
 //! toward zero as `r` falls or `alpha` grows, and the fit reports the
 //! no-dropout limit. Data without heterogeneity drive `r` and `alpha` up
 //! together, toward one common cancellation rate, and the fit reports the
@@ -255,7 +255,7 @@
 //!
 //! | Status | What a checked forecast returns |
 //! |---|---|
-//! | [`FitStatus::InteriorMaximum`] | The free function of the same name at [`Fit::parameters`], with the same bits and the same errors; `warning` is `None` |
+//! | [`FitStatus::InteriorMaximum`] | The free function of the same name at [`Fit::parameters`], with the same bits and the same errors, but for the expected remaining lifetime of a fitted `r` within one billionth of 1, which is `None`; `warning` is `None` |
 //! | [`FitStatus::AtModelLimit`] | The forecast of [`Fit::limit_model`], from its own rate, below; `warning` is `Some` of the status's limit |
 //! | [`FitStatus::BoxLimited`] | The error "The exponential-gamma fit is box limited: ..." |
 //! | [`FitStatus::Stalled`] | The error "The exponential-gamma fit stalled: ..." |
@@ -347,30 +347,25 @@
 //!
 //! How far a forecast at a limit lies from the forecast of the point where
 //! the search stopped, the nearby full-model fit that the search found (an
-//! observation, not a bound): on 2,400 synthetic bases of 20 to 1,996
-//! customers (continuous times, whole days, weeks and months, pooled and
-//! unequal weights, few or no cancellations; the generator of the sample is in
-//! `tools/reference/exponential_gamma_fit_status` and the programs in
-//! `tools/reference/exponential_gamma_limit_forecasts`, both in the crate's
-//! repository), 888 fits kept the common-dropout model and 289 the no-dropout
-//! model. Relative to the limit forecast, the free function at
-//! [`Fit::parameters`] differed by at most `1.9e-6` in survival at the mean
-//! time served `m`, `2.3e-5` at the largest time served `T` and `5.4e-4` at
-//! `4T` (at most `9.4e-6` in absolute terms), `9.8e-5` in retention, `1.1e-2`
-//! in the expected remaining lifetime (99th percentile `2.8e-3`), `3.8e-3` in
-//! the median (`9.6e-4`) and `2.5e-5` in the discounted lifetime at
-//! `delta = 0.1 / m`. At the no-dropout limit the search's point gave survival
-//! and retention within `4.2e-10` of one, the discounted lifetime within
-//! `3.8e-10` of `1 / delta`, an unbounded mean and a median beyond the binary64
-//! range. So on this sample the warning changes little in the forecast
-//! itself: it says that the data reach the edge of the model, where a simpler
-//! model fits at least as well. A forecast at a limit is that model's; how much
-//! less likely other parameters of the full model are, and how different their
-//! forecasts, is not measured here. The fit compares only the end of its search
-//! with the limit models, so a limit can be reported where a higher interior
-//! maximum exists that the search did not reach ("What the status does not
-//! show" in the documentation of [`fit`]); on the sample above a multi-start
-//! search at 50 digits found none.
+//! observation, not a bound). It was measured on synthetic bases of 20 to 1,996
+//! customers. Here `m` is the mean time served and `T` the longest one.
+//! Survival was taken at `m`, `T` and `4T`, retention over `m` from `m` and
+//! over `T` from `T`, and the remaining lifetimes at `0` and `T`, with a
+//! discount rate of `0.1 / m`. The two differed by less than 1 part in 1,000 in
+//! survival, retention and the discounted lifetime, and by up to 1.2 percent in
+//! the expected remaining lifetime and 0.4 percent in the median. That is at
+//! the common-dropout limit. At the no-dropout limit they agree to 1 part in a
+//! billion, with an unbounded mean and a median beyond the binary64 range.
+//! `tools/reference/exponential_gamma_limit_forecasts` in the
+//! crate's repository has the figures. So on this sample the warning changes
+//! little in the forecast itself: it says that the data reach the edge of the
+//! model, where a simpler model fits at least as well. A forecast at a limit is
+//! that model's; how much less likely other parameters of the full model are,
+//! and how different their forecasts, is not measured here. The fit compares
+//! only the end of its search with the limit models, so a limit can be reported
+//! where a higher interior maximum exists that the search did not reach ("What
+//! the status does not show" in the documentation of [`fit`]); on these bases a
+//! multi-start search at 50 digits found none.
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // MIT License
 //
@@ -394,7 +389,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-use crate::{FitStatus, ModelLimit, StallReason, exponential_integral, optimizer};
+use crate::{FitStatus, ModelLimit, StallReason, exponential_integral, optimizer, parallel};
 
 mod limit_forecast;
 mod limits;
@@ -430,7 +425,7 @@ pub struct History {
     pub t: f64,
     /// Whether the customer cancelled at `t`; otherwise the customer is still active at `t`.
     pub cancelled: bool,
-    /// Finite nonnegative frequency weight; used only when fitting pooled histories.
+    /// Finite nonnegative frequency weight, for total log likelihoods and fits of pooled histories.
     #[cfg_attr(feature = "serde", serde(default = "crate::unit_weight"))]
     pub weight: f64,
 }
@@ -703,6 +698,9 @@ fn admit_histories(histories: &[History]) -> Result<(), crate::Error> {
     Ok(())
 }
 
+/// A rough time of the cost of one history in nanoseconds. It only decides how many threads a sum starts.
+const ROW_COST: u64 = 25;
+
 /// The weights of a fit as shares of their total, with the total of the relative weights and the largest
 /// weight, for histories that passed [`admit_histories`].
 struct Shares {
@@ -734,19 +732,26 @@ impl Shares {
     /// The cost the search minimises: minus the weighted mean log likelihood at `p`.
     fn cost(&self, histories: &[History], p: Parameters) -> f64 {
         let (log_r, log_alpha) = (p.r.ln(), p.alpha.ln());
-        -histories
-            .iter()
-            .zip(&self.shares)
-            .map(|(h, share)| {
+        // The standard library's sum of no terms, so that this sum starts where `Iterator::sum` does.
+        let mut sum: f64 = std::iter::empty::<f64>().sum();
+        let rows = histories.len().min(self.shares.len());
+        let (histories, shares) = (&histories[..rows], &self.shares[..rows]);
+        parallel::fold(
+            rows,
+            ROW_COST,
+            |i| {
+                let h = &histories[i];
                 let log = log_ratio_sum(h.t, p.alpha);
                 let ll = if h.cancelled {
                     log_r - log_alpha - (p.r + 1.) * log
                 } else {
                     -p.r * log
                 };
-                share * ll
-            })
-            .sum::<f64>()
+                shares[i] * ll
+            },
+            |_, term| sum += term,
+        );
+        -sum
     }
 }
 
@@ -760,8 +765,8 @@ pub fn validate_histories(histories: &[History]) -> Result<(), crate::Error> {
 }
 
 /// The total frequency-weighted log likelihood of `histories` at `p`, summed as [`fit`] sums it: at the
-/// parameters of a fit, it equals [`Fit::search_log_likelihood`] (and [`Fit::log_likelihood`] when no limit
-/// model is kept) bit for bit. It refuses invalid parameters, no histories, an invalid history and no
+/// parameters of a fit, it matches [`Fit::search_log_likelihood`] up to rounding and [`Fit::log_likelihood`]
+/// when no limit model is kept. It refuses invalid parameters, no histories, an invalid history and no
 /// positive weight, with [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput), and a total that is not
 /// finite, with [`ErrorKind::LikelihoodNotComputable`](crate::ErrorKind::LikelihoodNotComputable). It does
 /// not run the checks of [`validate_histories`] on the time served, which concern the search.
@@ -842,8 +847,8 @@ fn search_scale(histories: &[History], shares: &Shares) -> Result<f64, crate::Er
 ///    without bound as `alpha` falls toward zero, and it rises out of the search box toward a cancellation at `t = 0`.
 ///    [`Fit::cancellation_at_zero`] says when the data are of this kind.
 /// 2. [`FitStatus::AtModelLimit`] with [`ModelLimit::NoDropout`] when no counted history is a cancellation; with
-///    [`ModelLimit::CommonDropout`] when every counted history with `t > 0` is a cancellation at one time (the data
-///    then fix only the density at that time, and the likelihood rises toward that model), or when the
+///    [`ModelLimit::CommonDropout`] when every counted history with `t > 0` is a cancellation at one time (the
+///    likelihood then rises toward that model), or when the
 ///    common-dropout mean is strictly higher than the mean at the search's point, compared in binary64.
 ///    [`Fit::limit_model`] holds the model with its rate.
 /// 3. [`FitStatus::Stalled`] with [`StallReason::NonfiniteObjective`] when the search met a likelihood that could not
@@ -922,12 +927,15 @@ pub fn fit(histories: &[History]) -> Result<Fit, crate::Error> {
     let data = limits::screen(histories, &weights.shares);
     let starts = [[1., 1.], [0.5, 0.5], [2., 2.], [0.2, 0.2], [5., 5.]].map(|p| p.map(f64::ln));
     // The cost is minus the weighted mean log likelihood.
-    let mut evaluations = 0;
-    let objective = |z: [f64; 2]| {
-        evaluations += 1;
-        weights.cost(histories, parameters(z))
-    };
-    let (mut solution, penalised) = optimizer::minimize_counted(&starts, BOUNDS, objective);
+    let search = parallel::minimize(
+        &starts,
+        BOUNDS,
+        ROW_COST.saturating_mul(100 * histories.len() as u64),
+        || (),
+        |(), z| weights.cost(histories, parameters(z)),
+    );
+    let (mut solution, penalised) = (search.solution, search.penalised);
+    let mut evaluations = search.evaluations;
     // The objective is locally flat to first order. Two searches can reach its
     // stopping tolerance on opposite sides of r = 1, which changes whether the
     // mean exists. Refine only in this narrow region with the analytic score.
@@ -1239,15 +1247,23 @@ impl Fit {
         )
     }
     /// The expected remaining lifetime given time `t` served, `None` when it is unbounded. Under
-    /// [`FitStatus::InteriorMaximum`] the free function [`expected_remaining_lifetime`] at [`Fit::parameters`];
-    /// under [`FitStatus::AtModelLimit`] that of [`Fit::limit_model`] (`None` without dropout, `Some(1 / rate)` with
-    /// one common rate), with the limit as the warning; under every other status an error.
+    /// [`FitStatus::InteriorMaximum`] the free function [`expected_remaining_lifetime`] at [`Fit::parameters`], where
+    /// a fitted `r` within one billionth of 1 counts as 1: `None`. Under [`FitStatus::AtModelLimit`] that of
+    /// [`Fit::limit_model`] (`None` without dropout, `Some(1 / rate)` with one common rate), with the limit as the
+    /// warning; under every other status an error.
+    ///
+    /// Do not use this mean when `r` is near 1. It divides by `r - 1`, so a few customers decide it. In a cohort of
+    /// about 2,700 customers, one more who cancelled changed the answer from `None` to 3,569. The median,
+    /// [`Fit::median_remaining_lifetime`], stayed at 1.00.
     pub fn expected_remaining_lifetime(
         &self,
         t: f64,
     ) -> Result<FitForecast<Option<f64>>, crate::Error> {
         self.forecast(
-            |p| expected_remaining_lifetime(p, t),
+            |p| {
+                let mean = expected_remaining_lifetime(p, t)?;
+                Ok(mean.filter(|_| crate::close_fit::above_one(p.r)))
+            },
             |model| limit_forecast::expected_lifetime(model, t),
         )
     }

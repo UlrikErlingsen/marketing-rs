@@ -316,37 +316,37 @@
     {
       "name": "infinite_end_with_growth_and_costs",
       "spec": {
-        "initial_margin": 100.0,
-        "retention": 0.8,
-        "growth_rate": 0.05,
-        "discount_rate": 0.1,
-        "retention_cost": 12.0,
-        "acquisition_cost": 75.0,
+        "initial_margin": 69.22,
+        "retention": 0.725,
+        "growth_rate": 0.044,
+        "discount_rate": 0.103,
+        "retention_cost": 11.34,
+        "acquisition_cost": 58.79,
         "timing": "EndOfPeriod",
         "horizon": null
       },
       "expected_clv": {
-        "margin_pv": 323.0769230769231,
-        "retention_cost_pv": 32.0,
-        "gross_clv": 291.0769230769231,
-        "net_clv": 216.07692307692307,
-        "margin_ratio": 0.7636363636363637
+        "margin_pv": 151.38,
+        "retention_cost_pv": 21.75,
+        "gross_clv": 129.63,
+        "net_clv": 70.84,
+        "margin_ratio": 0.686219401631913
       },
       "expected_elasticities": {
-        "net_clv": 216.07692307692307,
-        "gross_clv": 291.0769230769231,
-        "d_margin": 3.230769230769231,
-        "d_retention": 1561.9132149901382,
-        "d_discount": -1135.9368836291912,
-        "d_growth": 1301.775147928994,
-        "d_retention_cost": -2.6666666666666665,
+        "net_clv": 70.84,
+        "gross_clv": 129.63,
+        "d_margin": 2.1869401906963306,
+        "d_retention": 577.8934292777112,
+        "d_discount": -379.84835559958356,
+        "d_growth": 462.10632765096796,
+        "d_retention_cost": -1.917989417989418,
         "d_acquisition_cost": -1.0,
-        "margin_elasticity": 1.495194019223923,
-        "retention_elasticity": 5.782804355962063,
-        "discount_elasticity": -0.5257094869056421,
-        "growth_elasticity": 0.30122956431251197,
-        "retention_cost_elasticity": -0.14809540761836953,
-        "acquisition_cost_elasticity": -0.34709861160555355
+        "margin_elasticity": 2.1369282891022023,
+        "retention_elasticity": 5.914352572365058,
+        "discount_elasticity": -0.5522922166397107,
+        "growth_elasticity": 0.28702256375836516,
+        "retention_cost_elasticity": -0.307029926595144,
+        "acquisition_cost_elasticity": -0.8298983625070582
       }
     },
     {

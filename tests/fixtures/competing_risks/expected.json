@@ -1,0 +1,512 @@
+{
+  "schema_version": 1,
+  "method": "competing_risks_cif",
+  "source": "Aalen & Johansen (1977, Copenhagen IMS Preprint No. 6), Sec. 1 eqs. (1.6)-(1.9) and Sec. 3 eqs. (3.1)-(3.2)",
+  "cases": [
+    {
+      "name": "two_cause_deal_pipeline_worked",
+      "num_causes": 2,
+      "observations": [
+        {
+          "time": 1.0,
+          "cause": 1
+        },
+        {
+          "time": 2.0,
+          "cause": 0
+        },
+        {
+          "time": 3.0,
+          "cause": null
+        },
+        {
+          "time": 3.0,
+          "cause": null
+        }
+      ],
+      "expected": {
+        "n_observations": 4,
+        "num_causes": 2,
+        "total_events": [
+          1,
+          1
+        ],
+        "total_censored": 2,
+        "max_time": 3.0,
+        "steps": [
+          {
+            "time": 1.0,
+            "at_risk": 4,
+            "censored": 0,
+            "cause_events": [
+              0,
+              1
+            ],
+            "total_events": 1,
+            "cause_hazards": [
+              0.0,
+              0.25
+            ],
+            "cif_increments": [
+              0.0,
+              0.25
+            ],
+            "cumulative_incidence": [
+              0.0,
+              0.25
+            ],
+            "cumulative_hazards": [
+              0.0,
+              0.25
+            ],
+            "overall_survival": 0.75
+          },
+          {
+            "time": 2.0,
+            "at_risk": 3,
+            "censored": 0,
+            "cause_events": [
+              1,
+              0
+            ],
+            "total_events": 1,
+            "cause_hazards": [
+              0.3333333333333333,
+              0.0
+            ],
+            "cif_increments": [
+              0.25,
+              0.0
+            ],
+            "cumulative_incidence": [
+              0.25,
+              0.25
+            ],
+            "cumulative_hazards": [
+              0.3333333333333333,
+              0.25
+            ],
+            "overall_survival": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "name": "single_lost_observation_edge",
+      "num_causes": 2,
+      "observations": [
+        {
+          "time": 1.0,
+          "cause": 1
+        }
+      ],
+      "expected": {
+        "n_observations": 1,
+        "num_causes": 2,
+        "total_events": [
+          0,
+          1
+        ],
+        "total_censored": 0,
+        "max_time": 1.0,
+        "steps": [
+          {
+            "time": 1.0,
+            "at_risk": 1,
+            "censored": 0,
+            "cause_events": [
+              0,
+              1
+            ],
+            "total_events": 1,
+            "cause_hazards": [
+              0.0,
+              1.0
+            ],
+            "cif_increments": [
+              0.0,
+              1.0
+            ],
+            "cumulative_incidence": [
+              0.0,
+              1.0
+            ],
+            "cumulative_hazards": [
+              0.0,
+              1.0
+            ],
+            "overall_survival": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "name": "all_censored_no_steps",
+      "num_causes": 2,
+      "observations": [
+        {
+          "time": 2.0,
+          "cause": null
+        },
+        {
+          "time": 5.0,
+          "cause": null
+        }
+      ],
+      "expected": {
+        "n_observations": 2,
+        "num_causes": 2,
+        "total_events": [
+          0,
+          0
+        ],
+        "total_censored": 2,
+        "max_time": 5.0,
+        "steps": []
+      }
+    },
+    {
+      "name": "tied_events_and_censoring_same_timestamp",
+      "num_causes": 3,
+      "observations": [
+        {
+          "time": 1.0,
+          "cause": 0
+        },
+        {
+          "time": 1.0,
+          "cause": 1
+        },
+        {
+          "time": 1.0,
+          "cause": null
+        },
+        {
+          "time": 2.0,
+          "cause": 2
+        },
+        {
+          "time": 2.0,
+          "cause": 0
+        },
+        {
+          "time": 2.0,
+          "cause": null
+        },
+        {
+          "time": 4.0,
+          "cause": 1
+        },
+        {
+          "time": 5.0,
+          "cause": null
+        }
+      ],
+      "expected": {
+        "n_observations": 8,
+        "num_causes": 3,
+        "total_events": [
+          2,
+          2,
+          1
+        ],
+        "total_censored": 3,
+        "max_time": 5.0,
+        "steps": [
+          {
+            "time": 1.0,
+            "at_risk": 8,
+            "censored": 1,
+            "cause_events": [
+              1,
+              1,
+              0
+            ],
+            "total_events": 2,
+            "cause_hazards": [
+              0.125,
+              0.125,
+              0.0
+            ],
+            "cif_increments": [
+              0.125,
+              0.125,
+              0.0
+            ],
+            "cumulative_incidence": [
+              0.125,
+              0.125,
+              0.0
+            ],
+            "cumulative_hazards": [
+              0.125,
+              0.125,
+              0.0
+            ],
+            "overall_survival": 0.75
+          },
+          {
+            "time": 2.0,
+            "at_risk": 5,
+            "censored": 1,
+            "cause_events": [
+              1,
+              0,
+              1
+            ],
+            "total_events": 2,
+            "cause_hazards": [
+              0.2,
+              0.0,
+              0.2
+            ],
+            "cif_increments": [
+              0.15,
+              0.0,
+              0.15
+            ],
+            "cumulative_incidence": [
+              0.275,
+              0.125,
+              0.15
+            ],
+            "cumulative_hazards": [
+              0.325,
+              0.125,
+              0.2
+            ],
+            "overall_survival": 0.45
+          },
+          {
+            "time": 4.0,
+            "at_risk": 2,
+            "censored": 0,
+            "cause_events": [
+              0,
+              1,
+              0
+            ],
+            "total_events": 1,
+            "cause_hazards": [
+              0.0,
+              0.5,
+              0.0
+            ],
+            "cif_increments": [
+              0.0,
+              0.225,
+              0.0
+            ],
+            "cumulative_incidence": [
+              0.275,
+              0.35,
+              0.15
+            ],
+            "cumulative_hazards": [
+              0.325,
+              0.625,
+              0.2
+            ],
+            "overall_survival": 0.225
+          }
+        ]
+      }
+    },
+    {
+      "name": "simultaneous_competing_exits_exhaust_risk_set",
+      "num_causes": 2,
+      "observations": [
+        {
+          "time": 0.5,
+          "cause": 0
+        },
+        {
+          "time": 0.5,
+          "cause": 1
+        },
+        {
+          "time": 1.5,
+          "cause": 0
+        },
+        {
+          "time": 1.5,
+          "cause": 0
+        },
+        {
+          "time": 1.5,
+          "cause": 1
+        }
+      ],
+      "expected": {
+        "n_observations": 5,
+        "num_causes": 2,
+        "total_events": [
+          3,
+          2
+        ],
+        "total_censored": 0,
+        "max_time": 1.5,
+        "steps": [
+          {
+            "time": 0.5,
+            "at_risk": 5,
+            "censored": 0,
+            "cause_events": [
+              1,
+              1
+            ],
+            "total_events": 2,
+            "cause_hazards": [
+              0.2,
+              0.2
+            ],
+            "cif_increments": [
+              0.2,
+              0.2
+            ],
+            "cumulative_incidence": [
+              0.2,
+              0.2
+            ],
+            "cumulative_hazards": [
+              0.2,
+              0.2
+            ],
+            "overall_survival": 0.6
+          },
+          {
+            "time": 1.5,
+            "at_risk": 3,
+            "censored": 0,
+            "cause_events": [
+              2,
+              1
+            ],
+            "total_events": 3,
+            "cause_hazards": [
+              0.6666666666666666,
+              0.3333333333333333
+            ],
+            "cif_increments": [
+              0.4,
+              0.2
+            ],
+            "cumulative_incidence": [
+              0.6,
+              0.4
+            ],
+            "cumulative_hazards": [
+              0.8666666666666667,
+              0.5333333333333333
+            ],
+            "overall_survival": 0.0
+          }
+        ]
+      }
+    },
+    {
+      "name": "single_cause_matches_one_minus_kaplan_meier",
+      "num_causes": 1,
+      "observations": [
+        {
+          "time": 1.0,
+          "cause": 0
+        },
+        {
+          "time": 2.0,
+          "cause": null
+        },
+        {
+          "time": 3.0,
+          "cause": 0
+        },
+        {
+          "time": 4.0,
+          "cause": 0
+        },
+        {
+          "time": 5.0,
+          "cause": null
+        }
+      ],
+      "expected": {
+        "n_observations": 5,
+        "num_causes": 1,
+        "total_events": [
+          3
+        ],
+        "total_censored": 2,
+        "max_time": 5.0,
+        "steps": [
+          {
+            "time": 1.0,
+            "at_risk": 5,
+            "censored": 0,
+            "cause_events": [
+              1
+            ],
+            "total_events": 1,
+            "cause_hazards": [
+              0.2
+            ],
+            "cif_increments": [
+              0.2
+            ],
+            "cumulative_incidence": [
+              0.2
+            ],
+            "cumulative_hazards": [
+              0.2
+            ],
+            "overall_survival": 0.8
+          },
+          {
+            "time": 3.0,
+            "at_risk": 3,
+            "censored": 0,
+            "cause_events": [
+              1
+            ],
+            "total_events": 1,
+            "cause_hazards": [
+              0.3333333333333333
+            ],
+            "cif_increments": [
+              0.26666666666666666
+            ],
+            "cumulative_incidence": [
+              0.4666666666666667
+            ],
+            "cumulative_hazards": [
+              0.5333333333333333
+            ],
+            "overall_survival": 0.5333333333333333
+          },
+          {
+            "time": 4.0,
+            "at_risk": 2,
+            "censored": 0,
+            "cause_events": [
+              1
+            ],
+            "total_events": 1,
+            "cause_hazards": [
+              0.5
+            ],
+            "cif_increments": [
+              0.26666666666666666
+            ],
+            "cumulative_incidence": [
+              0.7333333333333333
+            ],
+            "cumulative_hazards": [
+              1.0333333333333334
+            ],
+            "overall_survival": 0.26666666666666666
+          }
+        ]
+      }
+    }
+  ],
+  "payload_sha256": "cd8b1b3261eeb7ce54017597ecc22e9bd334442866fc0977746a6166bdf93a58"
+}

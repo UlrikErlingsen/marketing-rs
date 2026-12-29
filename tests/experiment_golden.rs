@@ -9,6 +9,7 @@ use marketing::experiment::{
     welch_t_test, wilson_interval,
 };
 use serde::Deserialize;
+use sha2::{Digest, Sha256};
 
 const TOL: f64 = 1e-11;
 
@@ -200,6 +201,21 @@ struct MdeMeansCase {
     alpha: f64,
     power: f64,
     mde: f64,
+}
+
+#[test]
+fn experiment_key_matches_its_seal() {
+    const EXPECTED_RAW_SHA256: &str =
+        "f58f2aeecc915794492f155f3079b45efb8c19ea4815b6df55731cd9da5ca0f2";
+    const EXPECTED_PAYLOAD_SHA256: &str =
+        "bdcd8b21e519f1b5822e8e9394572b3d41ee9f95c26971b5da3dac49eafe4a2c";
+
+    let raw = include_bytes!("fixtures/experiment_keys.json");
+    let seal: serde_json::Value =
+        serde_json::from_str(include_str!("fixtures/experiment_keys.seal.json")).unwrap();
+    assert_eq!(format!("{:x}", Sha256::digest(raw)), EXPECTED_RAW_SHA256);
+    assert_eq!(seal["raw_sha256"], EXPECTED_RAW_SHA256);
+    assert_eq!(seal["payload_sha256"], EXPECTED_PAYLOAD_SHA256);
 }
 
 fn load_fixture() -> FixtureFile {

@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "method": "bilateral_indexes",
+  "source": "UN/EC/IMF/OECD/World Bank (2009), SNA 2008 Ch. 15, eqs. (1)-(4) & (8)",
+  "cases": [
+    {
+      "name": "worked_two_matched_items",
+      "products": [
+        {
+          "base": {
+            "price": 2.0,
+            "quantity": 2.0
+          },
+          "current": {
+            "price": 3.0,
+            "quantity": 1.0
+          }
+        },
+        {
+          "base": {
+            "price": 1.0,
+            "quantity": 2.0
+          },
+          "current": {
+            "price": 1.0,
+            "quantity": 3.0
+          }
+        }
+      ],
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "matched_count": 2,
+        "entrant_count": 0,
+        "exit_count": 0,
+        "v00": 6.0,
+        "v10": 8.0,
+        "v01": 5.0,
+        "v11": 6.0,
+        "entrant_value": 0.0,
+        "exit_value": 0.0,
+        "total_base_value": 6.0,
+        "total_current_value": 6.0,
+        "matched_value_ratio": 1.0,
+        "gross_value_ratio": 1.0,
+        "laspeyres_price": 1.3333333333333333,
+        "paasche_price": 1.2,
+        "fisher_price": 1.2649110640673518,
+        "laspeyres_volume": 0.8333333333333334,
+        "paasche_volume": 0.75,
+        "fisher_volume": 0.7905694150420949
+      }
+    },
+    {
+      "name": "matched_with_entrants_and_exits",
+      "products": [
+        {
+          "base": {
+            "price": 2.0,
+            "quantity": 2.0
+          },
+          "current": {
+            "price": 3.0,
+            "quantity": 1.0
+          }
+        },
+        {
+          "base": {
+            "price": 1.0,
+            "quantity": 2.0
+          },
+          "current": {
+            "price": 1.0,
+            "quantity": 3.0
+          }
+        },
+        {
+          "base": {
+            "price": 4.0,
+            "quantity": 1.0
+          },
+          "current": null
+        },
+        {
+          "base": null,
+          "current": {
+            "price": 5.0,
+            "quantity": 2.0
+          }
+        }
+      ],
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "matched_count": 2,
+        "entrant_count": 1,
+        "exit_count": 1,
+        "v00": 6.0,
+        "v10": 8.0,
+        "v01": 5.0,
+        "v11": 6.0,
+        "entrant_value": 10.0,
+        "exit_value": 4.0,
+        "total_base_value": 10.0,
+        "total_current_value": 16.0,
+        "matched_value_ratio": 1.0,
+        "gross_value_ratio": 1.6,
+        "laspeyres_price": 1.3333333333333333,
+        "paasche_price": 1.2,
+        "fisher_price": 1.2649110640673518,
+        "laspeyres_volume": 0.8333333333333334,
+        "paasche_volume": 0.75,
+        "fisher_volume": 0.7905694150420949
+      }
+    },
+    {
+      "name": "identity_unchanged_prices_and_quantities",
+      "products": [
+        {
+          "base": {
+            "price": 12.5,
+            "quantity": 4.0
+          },
+          "current": {
+            "price": 12.5,
+            "quantity": 4.0
+          }
+        },
+        {
+          "base": {
+            "price": 7.5,
+            "quantity": 8.0
+          },
+          "current": {
+            "price": 7.5,
+            "quantity": 8.0
+          }
+        }
+      ],
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "matched_count": 2,
+        "entrant_count": 0,
+        "exit_count": 0,
+        "v00": 110.0,
+        "v10": 110.0,
+        "v01": 110.0,
+        "v11": 110.0,
+        "entrant_value": 0.0,
+        "exit_value": 0.0,
+        "total_base_value": 110.0,
+        "total_current_value": 110.0,
+        "matched_value_ratio": 1.0,
+        "gross_value_ratio": 1.0,
+        "laspeyres_price": 1.0,
+        "paasche_price": 1.0,
+        "fisher_price": 1.0,
+        "laspeyres_volume": 1.0,
+        "paasche_volume": 1.0,
+        "fisher_volume": 1.0
+      }
+    },
+    {
+      "name": "producer_positive_price_quantity_correlation",
+      "products": [
+        {
+          "base": {
+            "price": 10.0,
+            "quantity": 10.0
+          },
+          "current": {
+            "price": 15.0,
+            "quantity": 16.0
+          }
+        },
+        {
+          "base": {
+            "price": 20.0,
+            "quantity": 5.0
+          },
+          "current": {
+            "price": 18.0,
+            "quantity": 4.0
+          }
+        }
+      ],
+      "expected_status": "ok",
+      "expected": {
+        "status": "ok",
+        "matched_count": 2,
+        "entrant_count": 0,
+        "exit_count": 0,
+        "v00": 200.0,
+        "v10": 240.0,
+        "v01": 240.0,
+        "v11": 312.0,
+        "entrant_value": 0.0,
+        "exit_value": 0.0,
+        "total_base_value": 200.0,
+        "total_current_value": 312.0,
+        "matched_value_ratio": 1.56,
+        "gross_value_ratio": 1.56,
+        "laspeyres_price": 1.2,
+        "paasche_price": 1.3,
+        "fisher_price": 1.2489995996796797,
+        "laspeyres_volume": 1.2,
+        "paasche_volume": 1.3,
+        "fisher_volume": 1.2489995996796797
+      }
+    },
+    {
+      "name": "discontinued_and_new_only_refusal",
+      "products": [
+        {
+          "base": {
+            "price": 2.0,
+            "quantity": 2.0
+          },
+          "current": null
+        },
+        {
+          "base": null,
+          "current": {
+            "price": 5.0,
+            "quantity": 2.0
+          }
+        }
+      ],
+      "expected_status": "not_identified",
+      "expected": {
+        "status": "not_identified"
+      }
+    }
+  ],
+  "payload_sha256": "e9ac88aec1b62b8740950b9faacfbb42d595a11e81c24a05169a17ff1c1a0b6a"
+}

@@ -1,0 +1,607 @@
+{
+  "fit_cases": [
+    {
+      "expected": {
+        "coefficients": [
+          0.946310309102558,
+          -0.7029096360900134
+        ],
+        "covariance": [
+          0.3718699466392167,
+          -0.2799372547503875,
+          -0.2799372547503875,
+          0.266018256772518
+        ],
+        "log_likelihood": -14.76037780060756,
+        "mcfadden_r_squared": 0.11271983939233034,
+        "null_log_likelihood": -16.635532333438686,
+        "p_values": [
+          0.12070813342796793,
+          0.1729340262084828
+        ],
+        "std_errors": [
+          0.6098114025165622,
+          0.5157695772072234
+        ],
+        "wtp": {
+          "std_error": 0.450494299666651,
+          "wtp": 1.3462759087590244
+        },
+        "z_statistics": [
+          1.5518081577309577,
+          -1.3628365594886607
+        ]
+      },
+      "name": "individual_tier_choice_tasks",
+      "tasks": [
+        [
+          {
+            "chosen_count": 1.0,
+            "features": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              2.0,
+              3.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              3.0,
+              4.0
+            ]
+          }
+        ],
+        [
+          {
+            "chosen_count": 0.0,
+            "features": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chosen_count": 1.0,
+            "features": [
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              2.0,
+              3.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              3.0,
+              4.0
+            ]
+          }
+        ],
+        [
+          {
+            "chosen_count": 0.0,
+            "features": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chosen_count": 1.0,
+            "features": [
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              2.0,
+              3.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              3.0,
+              4.0
+            ]
+          }
+        ],
+        [
+          {
+            "chosen_count": 0.0,
+            "features": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "chosen_count": 1.0,
+            "features": [
+              2.0,
+              3.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              3.0,
+              4.0
+            ]
+          }
+        ],
+        [
+          {
+            "chosen_count": 0.0,
+            "features": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "chosen_count": 1.0,
+            "features": [
+              2.0,
+              3.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              3.0,
+              4.0
+            ]
+          }
+        ],
+        [
+          {
+            "chosen_count": 0.0,
+            "features": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              1.0,
+              1.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              2.0,
+              3.0
+            ]
+          },
+          {
+            "chosen_count": 1.0,
+            "features": [
+              3.0,
+              4.0
+            ]
+          }
+        ],
+        [
+          {
+            "chosen_count": 1.0,
+            "features": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              1.0,
+              3.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              2.0,
+              1.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              3.0,
+              2.0
+            ]
+          }
+        ],
+        [
+          {
+            "chosen_count": 0.0,
+            "features": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              1.0,
+              3.0
+            ]
+          },
+          {
+            "chosen_count": 1.0,
+            "features": [
+              2.0,
+              1.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              3.0,
+              2.0
+            ]
+          }
+        ],
+        [
+          {
+            "chosen_count": 0.0,
+            "features": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              1.0,
+              3.0
+            ]
+          },
+          {
+            "chosen_count": 1.0,
+            "features": [
+              2.0,
+              1.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              3.0,
+              2.0
+            ]
+          }
+        ],
+        [
+          {
+            "chosen_count": 0.0,
+            "features": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              1.0,
+              3.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              2.0,
+              1.0
+            ]
+          },
+          {
+            "chosen_count": 1.0,
+            "features": [
+              3.0,
+              2.0
+            ]
+          }
+        ],
+        [
+          {
+            "chosen_count": 0.0,
+            "features": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              1.0,
+              3.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              2.0,
+              1.0
+            ]
+          },
+          {
+            "chosen_count": 1.0,
+            "features": [
+              3.0,
+              2.0
+            ]
+          }
+        ],
+        [
+          {
+            "chosen_count": 0.0,
+            "features": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              1.0,
+              3.0
+            ]
+          },
+          {
+            "chosen_count": 0.0,
+            "features": [
+              2.0,
+              1.0
+            ]
+          },
+          {
+            "chosen_count": 1.0,
+            "features": [
+              3.0,
+              2.0
+            ]
+          }
+        ]
+      ],
+      "wtp_pair": [
+        0,
+        1
+      ]
+    },
+    {
+      "expected": {
+        "coefficients": [
+          1.2294925910876409,
+          1.4919561453618597,
+          -0.5125939812613377
+        ],
+        "covariance": [
+          0.1439918834916177,
+          0.10349543846530893,
+          -0.05118929210514536,
+          0.10349543846530893,
+          0.10874936417800495,
+          -0.042578383135371316,
+          -0.05118929210514536,
+          -0.042578383135371316,
+          0.02101313027988824
+        ],
+        "log_likelihood": -257.88894705799504,
+        "mcfadden_r_squared": 0.04649052862441937,
+        "null_log_likelihood": -270.4629107521622,
+        "p_values": [
+          0.0011949249043933673,
+          6.062169262368862e-06,
+          0.0004060360443456556
+        ],
+        "std_errors": [
+          0.3794626246306976,
+          0.32977168492459286,
+          0.1449590641522228
+        ],
+        "wtp": {
+          "std_error": 0.3848035234964263,
+          "wtp": 2.910600201919285
+        },
+        "z_statistics": [
+          3.2400887762904538,
+          4.524209365346262,
+          -3.5361292117825642
+        ]
+      },
+      "name": "aggregate_cbc_variable_choice_sets",
+      "tasks": [
+        [
+          {
+            "chosen_count": 12.0,
+            "features": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chosen_count": 28.0,
+            "features": [
+              1.0,
+              0.0,
+              2.0
+            ]
+          },
+          {
+            "chosen_count": 20.0,
+            "features": [
+              0.0,
+              1.0,
+              3.0
+            ]
+          }
+        ],
+        [
+          {
+            "chosen_count": 15.0,
+            "features": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chosen_count": 32.0,
+            "features": [
+              1.0,
+              1.0,
+              4.0
+            ]
+          },
+          {
+            "chosen_count": 13.0,
+            "features": [
+              1.0,
+              0.0,
+              3.5
+            ]
+          },
+          {
+            "chosen_count": 40.0,
+            "features": [
+              0.0,
+              1.0,
+              1.5
+            ]
+          }
+        ],
+        [
+          {
+            "chosen_count": 18.0,
+            "features": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "chosen_count": 14.0,
+            "features": [
+              1.0,
+              1.0,
+              5.0
+            ]
+          },
+          {
+            "chosen_count": 28.0,
+            "features": [
+              0.0,
+              1.0,
+              2.0
+            ]
+          }
+        ]
+      ],
+      "wtp_pair": [
+        1,
+        2
+      ]
+    }
+  ],
+  "method": "discrete_choice",
+  "schema_version": 1,
+  "source": "McFadden (1974), Frontiers in Econometrics, Academic Press, pp. 105-142 (eqs. 12, 16, 17-20)",
+  "tier_cases": [
+    {
+      "expected": {
+        "expected_contribution": 3.0,
+        "outside_share": 0.125,
+        "tier_contributions": [
+          0.25,
+          0.75,
+          2.0
+        ],
+        "tier_shares": [
+          0.125,
+          0.25,
+          0.5
+        ]
+      },
+      "name": "good_better_best_exact_attractions_1_2_4_outside_1",
+      "outside_utility": 0.0,
+      "tiers": [
+        {
+          "price": 5.0,
+          "unit_cost": 3.0,
+          "utility": 0.0
+        },
+        {
+          "price": 8.0,
+          "unit_cost": 5.0,
+          "utility": 0.6931471805599453
+        },
+        {
+          "price": 11.0,
+          "unit_cost": 7.0,
+          "utility": 1.3862943611198906
+        }
+      ]
+    },
+    {
+      "expected": {
+        "expected_contribution": 17.84846862904004,
+        "outside_share": 0.0,
+        "tier_contributions": [
+          3.2272970564399412,
+          14.621171572600097
+        ],
+        "tier_shares": [
+          0.2689414213699951,
+          0.7310585786300049
+        ]
+      },
+      "name": "two_tiers_no_outside_option",
+      "outside_utility": null,
+      "tiers": [
+        {
+          "price": 20.0,
+          "unit_cost": 8.0,
+          "utility": 1.0
+        },
+        {
+          "price": 35.0,
+          "unit_cost": 15.0,
+          "utility": 2.0
+        }
+      ]
+    }
+  ]
+}

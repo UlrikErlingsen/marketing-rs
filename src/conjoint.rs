@@ -57,6 +57,26 @@
 //!   designs and their degrees of freedom (pp. 5-6 and 16), and choice simulators with the max
 //!   utility, BTL and logit rules (p. 14 and its note 8), extended to cannibalization and
 //!   optimal product search (p. 15).
+//! - P. E. Green and A. M. Krieger (1988), "Choice Rules and Sensitivity Analysis in Conjoint
+//!   Simulators", *Journal of the Academy of Marketing Science* 16(1), 114-127.
+//!   Prints the three choice rules (p. 116): all probability on the highest utility, the BTL ratio
+//!   `s_j / sum_k s_k`, and the logit `exp(s_j) / sum_k exp(s_k)` without a scale factor. Its
+//!   part-worths are scaled so that the worst level of each attribute is zero (p. 116), so its
+//!   utilities are never negative. Adding a constant to every utility can change the BTL shares and
+//!   does not change the logit shares. Multiplying by a positive constant does the reverse (Table
+//!   2, p. 117).
+//! - R. A. Bradley and M. E. Terry (1952), "Rank Analysis of Incomplete Block Designs: I. The
+//!   Method of Paired Comparisons", *Biometrika* 39(3-4), 324-345.
+//!   <https://doi.org/10.1093/biomet/39.3-4.324>.
+//!   The ratio for two items, `pi_i / (pi_i + pi_j)`, with ratings that are not negative and sum to
+//!   one (Section 2, p. 325). The paper estimates the ratings from ranked pairs by maximum
+//!   likelihood (Section 3, p. 325; Section 4, p. 326). This crate takes utilities from the
+//!   ratings conjoint and does not use that likelihood.
+//! - R. D. Luce (1959), *Individual Choice Behavior: A Theoretical Analysis*, Wiley, New York (read
+//!   in the Dover reprint of 2005).
+//!   The ratio for any finite choice set, `v(x) / sum_y v(y)`, follows from his choice axiom when no
+//!   choice between two items is certain. The scale `v` is positive and fixed up to a positive factor
+//!   (Chapter 1, Section E, Theorem 3).
 //!
 //! Conventions of this crate:
 //!
@@ -83,9 +103,9 @@
 //!   same normal equations to the mean ratings across respondents), and
 //!   `pooled_r_squared` is `1 - SSE / SST` of the pooled mean predictions across
 //!   all respondent-by-profile ratings. When a respondent's ratings are constant
-//!   (`SST == 0`), `r_squared` is `0.0`. With `ridge = 0.0`, `r_squared` is the square of the
-//!   Pearson correlation between input and fitted ratings, the internal validity measure of
-//!   Green and Srinivasan (1978, p. 115); it is not adjusted for degrees of freedom.
+//!   (`SST == 0`), `r_squared` is `0.0`. With `ridge = 0.0` and fitted ratings that vary, `r_squared` is the square of
+//!   the Pearson correlation between input and fitted ratings, the internal validity measure of Green and Srinivasan
+//!   (1978, p. 115); it is not adjusted for degrees of freedom.
 //! - **Relative attribute importance.** For respondent `r`, attribute `a` has
 //!   part-worth range `range_a = max_l u_{r,a,l} - min_l u_{r,a,l}`, and
 //!   importance `range_a / sum_b range_b`, the ranges normalized to sum to one as in
@@ -97,21 +117,24 @@
 //!   attribute's relative importance rises with its number of levels.
 //! - **Choice rules in [`simulate_shares`].**
 //!   - [`ShareRule::FirstChoice`]: the max utility rule (Green and Srinivasan 1978,
-//!     p. 117; 1990, p. 14). It splits probability `1 / k` evenly across the
-//!     `k` products attaining the respondent's maximum utility; this tie split is a
-//!     convention of this crate.
-//!   - [`ShareRule::Btl`]: BTL share-of-preference ratio `v_j / sum_k v_k`. Green and
-//!     Srinivasan (1990, p. 14) name the rule without a formula; their note 8 warns that
-//!     BTL and logit shares change under linear transformations of the utilities. Because
-//!     interval-scaled conjoint utilities can be negative, this crate adopts the
-//!     convention of shifting utilities non-negative via
-//!     `v_j = u_j - min_k u_k` whenever `min_j u_j < 0`, and taking `v_j = u_j`
-//!     without shifting when `min_j u_j >= 0`. If `sum_k v_k == 0`, probability
-//!     `1 / J` is assigned to each product.
+//!     p. 117; 1990, p. 14; Green and Krieger 1988, p. 116). Each of the `k` products attaining the
+//!     respondent's maximum utility gets probability `1 / k`; this tie split is a convention of this crate.
+//!   - [`ShareRule::Btl`]: BTL share-of-preference ratio `v_j / sum_k v_k` (Bradley and Terry
+//!     1952, p. 325, for two items; Luce 1959, Theorem 3, for larger sets; Green and Krieger
+//!     1988, p. 116, in conjoint simulators). Green and Srinivasan (1990, note 8) warn that BTL and logit shares
+//!     change under linear transformations of the utilities. **The shift of negative
+//!     utilities is a convention of this crate.** It is in none of these papers. The
+//!     zero-sum part-worths used here can give a negative utility, which the ratio cannot
+//!     take, so this crate uses `v_j = u_j - min_k u_k` whenever `min_j u_j < 0`, and
+//!     `v_j = u_j` without shifting when `min_j u_j >= 0`. After a shift the product with the lowest utility has
+//!     probability zero, unless all utilities are equal, and the shares can differ from those of part-worths
+//!     scaled to a worst level of zero. If `sum_k v_k == 0`, probability `1 / J` is assigned to each product,
+//!     also a convention of this crate.
 //!   - [`ShareRule::Logit`]: `exp(scale * (u_j - u_max)) / sum_k exp(scale * (u_k - u_max))`
-//!     for `scale > 0` (named without a formula in Green and Srinivasan 1990, p. 14), using
-//!     max-shifted exponents for numerical stability. It reproduces the IIA example of
-//!     Green and Srinivasan (1978, p. 113), which prints no formula either.
+//!     for `scale > 0`, using max-shifted exponents for numerical stability. With
+//!     `scale = 1` it is the logit rule of Green and Krieger (1988, p. 116). The scale factor
+//!     is an addition of this crate. It reproduces the IIA example of
+//!     Green and Srinivasan (1978, p. 113), which prints no formula.
 //! - **Awareness and availability adjustment.** When `awareness` and/or
 //!   `availability` (each in `[0.0, 1.0]`) are supplied, effective shares are
 //!   `effective_shares[j] = raw_shares[j] * awareness[j] * availability[j]` and
@@ -153,6 +176,9 @@
 
 use std::cmp::Ordering;
 
+use crate::close_fit::add_up_to_at_most_one;
+use crate::exact_sum::ExactSum as Total;
+use crate::whole::{self, shares_out};
 use crate::{Error, cholesky};
 
 /// Maximum number of design-matrix parameters (`1 + sum_a (L_a - 1)`) accepted
@@ -188,12 +214,15 @@ impl RespondentPartWorths {
     ///
     /// Error kinds: [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if
     /// `profile` has the wrong number of attributes, an out-of-range level index,
-    /// or if the stored part-worths contain non-finite values;
+    /// or if any stored part-worth, of `profile` or not, is non-finite;
     /// [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if the summed
     /// utility overflows.
     pub fn utility(&self, profile: &[usize]) -> Result<f64, Error> {
         if !self.intercept.is_finite() {
             return Err(Error::invalid("Respondent intercept must be finite."));
+        }
+        if self.part_worths.iter().flatten().any(|v| !v.is_finite()) {
+            return Err(Error::invalid("Respondent part-worths must be finite."));
         }
         if profile.len() != self.part_worths.len() {
             return Err(Error::invalid(
@@ -207,9 +236,6 @@ impl RespondentPartWorths {
             let Some(&pw) = levels.get(level) else {
                 return Err(Error::invalid("Profile level index is out of range."));
             };
-            if !pw.is_finite() {
-                return Err(Error::invalid("Respondent part-worths must be finite."));
-            }
             acc.add_f64(pw, false);
         }
         acc.into_f64("Computed product utility overflowed.")
@@ -222,7 +248,9 @@ impl RespondentPartWorths {
 pub struct ConjointFit {
     /// Number of levels (`>= 2`) for each attribute.
     pub attribute_levels: Vec<usize>,
-    /// Non-negative L2 ridge penalty applied to non-intercept effects parameters.
+    /// Non-negative L2 ridge penalty applied to non-intercept effects parameters. The last level of each attribute has no
+    /// parameter of its own, so the answer depends on which level stands last: keep one order, and a small ridge
+    /// or none.
     pub ridge: f64,
     /// Individual-level part-worth estimates, one per respondent in input order.
     pub respondents: Vec<RespondentPartWorths>,
@@ -241,16 +269,19 @@ impl ConjointFit {
     /// Evaluates the pooled mean additive utility for `profile`.
     ///
     /// Error kinds: [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if
-    /// `profile` or the pooled part-worths are invalid;
+    /// `profile` or the pooled part-worths are invalid, also when an attribute does not have one
+    /// finite part-worth for each of its levels;
     /// [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if the sum overflows.
     pub fn pooled_utility(&self, profile: &[usize]) -> Result<f64, Error> {
         validate_profile(&self.attribute_levels, profile)?;
-        if !self.pooled_intercept.is_finite()
-            || self.pooled_part_worths.len() != self.attribute_levels.len()
-        {
+        let levels = self.pooled_part_worths.iter().map(Vec::len);
+        if !self.pooled_intercept.is_finite() || !levels.eq(self.attribute_levels.iter().copied()) {
             return Err(Error::invalid(
                 "Conjoint fit pooled parameters are invalid.",
             ));
+        }
+        if (self.pooled_part_worths.iter().flatten()).any(|v| !v.is_finite()) {
+            return Err(Error::invalid("Pooled part-worths must be finite."));
         }
         let mut acc = ExactSum::zero();
         acc.add_f64(self.pooled_intercept, false);
@@ -261,9 +292,6 @@ impl ConjointFit {
                     "Conjoint fit pooled part-worths are invalid.",
                 ));
             };
-            if !pw.is_finite() {
-                return Err(Error::invalid("Pooled part-worths must be finite."));
-            }
             acc.add_f64(pw, false);
         }
         acc.into_f64("Computed pooled utility overflowed.")
@@ -291,23 +319,26 @@ impl ConjointFit {
 #[non_exhaustive]
 pub enum ShareRule {
     /// Maximum-utility (first-choice) rule (Green and Srinivasan 1978, p. 117;
-    /// 1990, p. 14): assigns `1 / k` to each of the `k`
+    /// 1990, p. 14; Green and Krieger 1988, p. 116): assigns `1 / k` to each of the `k`
     /// products attaining the respondent's highest utility and `0` to all others.
     /// This compares exact sums of the stored binary part-worths, even when
     /// the displayed utilities round to the same value. See [`fit_conjoint`]
     /// for the scope of tie preservation during estimation.
     FirstChoice,
-    /// BTL share-of-preference rule (Green and Srinivasan 1990, p. 14 and note 8).
+    /// BTL share-of-preference rule (Bradley and Terry 1952, p. 325; Luce 1959, Theorem 3; Green
+    /// and Krieger 1988, p. 116).
     ///
-    /// As a crate convention for negative interval utilities, if a respondent's
+    /// The shift of negative utilities and the equal shares for a zero total are conventions
+    /// of this crate. They are in none of these works, whose scales are never negative. If a respondent's
     /// minimum product utility is negative (`min_j u_j < 0`), utilities are
     /// shifted non-negative via `v_j = u_j - min_k u_k`; otherwise `v_j = u_j`.
     /// Probabilities are `v_j / sum_k v_k`, or `1 / J` uniformly when
     /// `sum_k v_k == 0`.
     Btl,
-    /// Logit choice rule (Green and Srinivasan 1990, p. 14 and note 8):
+    /// Logit choice rule:
     /// `exp(scale * (u_j - u_max)) / sum_k exp(scale * (u_k - u_max))`.
     ///
+    /// With `scale = 1` it is the rule of Green and Krieger (1988, p. 116), which has no scale.
     /// `scale` must be finite and strictly positive (`scale > 0.0`).
     Logit {
         /// Positive scale factor multiplying utility differences.
@@ -322,7 +353,8 @@ pub struct ShareSimulation {
     /// Final market shares for each offered product. Equal to `raw_shares` when
     /// neither `awareness` nor `availability` is supplied; otherwise normalized
     /// from `effective_shares` to unit sum up to rounding when total effective share is
-    /// positive, or all `0.0` when total effective share is zero.
+    /// positive, or all `0.0` when total effective share is zero. They are then shares among the
+    /// customers reached, not demand.
     pub shares: Vec<f64>,
     /// Unadjusted preference shares aggregated across respondents before
     /// awareness and availability scaling.
@@ -349,7 +381,8 @@ pub struct SourceOfVolume {
     pub total_cannibalized_share: f64,
     /// Fraction of the new product's share drawn from each incumbent:
     /// `incumbent_share_loss[k] / new_product_share`, or `0.0` when
-    /// `new_product_share == 0.0`.
+    /// `new_product_share == 0.0`. It is a net change, not the customers who switched, so it can be negative
+    /// or above 1.
     pub draw_fraction: Vec<f64>,
     /// Percentage (`100.0 * draw_fraction[k]`) of the new product's share drawn
     /// from each incumbent.
@@ -417,12 +450,14 @@ impl Default for OptimizeOptions {
 pub struct CandidateDesign {
     /// Attribute level indices defining the candidate product profile.
     pub profile: Vec<usize>,
-    /// Simulated market share of the candidate product against the incumbents.
+    /// Simulated market share of the candidate product against the incumbents. With awareness or availability
+    /// it is a share among the customers reached, not demand.
     pub market_share: f64,
     /// Unit contribution margin of the candidate profile (`None` under
     /// [`ProductObjective::MarketShare`]).
     pub unit_margin: Option<f64>,
-    /// Objective value maximized during ranking.
+    /// Objective value maximized during ranking. With awareness or availability it counts only the customers
+    /// reached: it is not the profit per customer of the market.
     pub objective_value: f64,
     /// Pooled mean utility of the candidate profile across respondents.
     pub pooled_utility: f64,
@@ -492,8 +527,12 @@ pub fn effects_design_matrix<P: AsRef<[usize]>>(
 ///
 /// If every observed level of every attribute has the same mean rating,
 /// the respondent gets zero part-worths, zero importances and zero `R^2`.
+/// So does a respondent whose ratings differ [only by rounding](crate::panel#predictor-precision).
 /// The fit compares sums times counts exactly on the supplied binary ratings,
-/// even for unequal group sizes, nonconstant ratings and positive ridge.
+/// even for unequal group sizes, nonconstant ratings and positive ridge. Means that differ only
+/// [because decimals are stored rounded](crate::panel#effects-of-zero) are the same too.
+/// Round calculated ratings, such as a difference of two scores, to their intended decimals first: a
+/// calculation leaves more rounding than that, and it can still get importances.
 ///
 /// For small rational fits, each respondent's part-worths preserve the
 /// ordering and ties of the exact normal-equation solution in any observation
@@ -616,60 +655,46 @@ where
     })?;
 
     let mut respondents = Vec::with_capacity(n_respondents);
-    let mut pooled_intercept_sum_dd = Dd::from_f64(0.0);
-    let mut pooled_beta_sum_dd = vec![Dd::from_f64(0.0); p];
-    let mut pooled_sums_overflowed = false;
-    let mut mean_importance_sums = vec![0.0_f64; n_attributes];
+    let mut intercept_total = Total::new();
+    let mut beta_totals = vec![Total::new(); p];
 
     let mut rhs_dd = vec![Dd::from_f64(0.0); p];
     let mut rhs_hi = vec![0.0_f64; p];
     let mut res_hi = vec![0.0_f64; p];
     let mut fitted_row = vec![0.0_f64; n_profiles];
 
+    // Which profiles show each level of each attribute.
+    let level_columns = || {
+        (attribute_levels.iter().enumerate()).flat_map(|(a, &n)| {
+            (0..n).map(move |level| {
+                (profiles.iter()).map(move |p| if p.as_ref()[a] == level { 1.0 } else { 0.0 })
+            })
+        })
+    };
     let mut all_flat = true;
     for rating_row in ratings {
         let y = rating_row.as_ref();
-        let constant = y.iter().all(|&v| v == y[0]);
-        let y_mean_dd = if constant {
-            Dd::from_f64(y[0])
+        let level = crate::close_fit::level(y);
+        let y_mean_dd = if let Some(level) = level {
+            Dd::from_f64(level)
         } else {
-            let mut y_sum_dd = Dd::from_f64(0.0);
-            for &ym in y {
-                y_sum_dd = y_sum_dd.add(Dd::from_f64(ym));
+            let mean = Total::from_finite(y.iter().copied())
+                .mean_parts(n_profiles, "Rating mean overflowed.")?;
+            Dd {
+                hi: mean.hi,
+                lo: mean.lo,
             }
-            let y_mean_dd = if y_sum_dd.hi.is_finite() {
-                y_sum_dd.div_f64(n_profiles as f64).unwrap_or_else(|| {
-                    let mut m_dd = Dd::from_f64(0.0);
-                    for &ym in y {
-                        m_dd = m_dd.add(Dd::from_f64(ym / (n_profiles as f64)));
-                    }
-                    m_dd
-                })
-            } else {
-                let mut m_dd = Dd::from_f64(0.0);
-                for &ym in y {
-                    m_dd = m_dd.add(Dd::from_f64(ym / (n_profiles as f64)));
-                }
-                m_dd
-            };
-            if !y_mean_dd.hi.is_finite() {
-                return Err(Error::out_of_range("Rating mean overflowed."));
-            }
-            y_mean_dd
         };
-        let (intercept, part_worths, importances, r_squared) = if constant
+        let (intercept, part_worths, importances, r_squared) = if level.is_some()
             || no_main_effects(attribute_levels, profiles, y)
+            || crate::close_fit::no_effect(level_columns(), y, crate::exact_sum::storage_rounding)
         {
             let zero_pws = attribute_levels
                 .iter()
                 .map(|&n_levels| vec![0.0_f64; n_levels])
                 .collect();
-            if !pooled_sums_overflowed {
-                pooled_intercept_sum_dd = pooled_intercept_sum_dd.add(y_mean_dd);
-                if !pooled_intercept_sum_dd.hi.is_finite() {
-                    pooled_sums_overflowed = true;
-                }
-            }
+            intercept_total.add(y_mean_dd.hi);
+            intercept_total.add(y_mean_dd.lo);
             (
                 y_mean_dd.to_f64(),
                 zero_pws,
@@ -777,19 +802,11 @@ where
             }
             let importances = compute_importances(&part_worths)?;
 
-            if !pooled_sums_overflowed {
-                pooled_intercept_sum_dd = pooled_intercept_sum_dd.add(intercept_dd);
-                if !pooled_intercept_sum_dd.hi.is_finite() {
-                    pooled_sums_overflowed = true;
-                } else {
-                    for k in 1..p {
-                        pooled_beta_sum_dd[k] = pooled_beta_sum_dd[k].add(beta_dd[k]);
-                        if !pooled_beta_sum_dd[k].hi.is_finite() {
-                            pooled_sums_overflowed = true;
-                            break;
-                        }
-                    }
-                }
+            intercept_total.add(intercept_dd.hi);
+            intercept_total.add(intercept_dd.lo);
+            for k in 1..p {
+                beta_totals[k].add(beta_dd[k].hi);
+                beta_totals[k].add(beta_dd[k].lo);
             }
 
             for (m, profile) in profiles.iter().enumerate() {
@@ -806,10 +823,6 @@ where
             (intercept, part_worths, importances, r_squared)
         };
 
-        for a in 0..n_attributes {
-            mean_importance_sums[a] += importances[a] / (n_respondents as f64);
-        }
-
         respondents.push(RespondentPartWorths {
             intercept,
             part_worths,
@@ -818,49 +831,21 @@ where
         });
     }
 
-    let (pooled_intercept_sum, pooled_pw_sums) = if !pooled_sums_overflowed {
-        let nr = n_respondents as f64;
-        let pi = pooled_intercept_sum_dd
-            .div_f64(nr)
-            .map_or(f64::INFINITY, Dd::to_f64);
-        let mut pb_mean_dd = vec![Dd::from_f64(0.0); p];
-        for k in 1..p {
-            let Some(divided) = pooled_beta_sum_dd[k].div_f64(nr) else {
-                return Err(Error::out_of_range("Pooled part-worth sum overflowed."));
-            };
-            pb_mean_dd[k] = divided;
-        }
-        let ppws = reconstruct_part_worths(attribute_levels, &pb_mean_dd)?;
-        (pi, ppws)
-    } else {
-        let nr = n_respondents as f64;
-        let mut pi = 0.0_f64;
-        let mut ppws: Vec<Vec<f64>> = attribute_levels
-            .iter()
-            .map(|&n_levels| vec![0.0_f64; n_levels])
-            .collect();
-        for resp in &respondents {
-            pi += resp.intercept / nr;
-            for a in 0..n_attributes {
-                for l in 0..attribute_levels[a] - 1 {
-                    ppws[a][l] += resp.part_worths[a][l] / nr;
-                }
-            }
-        }
-        for a in 0..n_attributes {
-            let last = attribute_levels[a] - 1;
-            let sum_rest: f64 = ppws[a][..last].iter().sum();
-            if !sum_rest.is_finite() {
-                return Err(Error::out_of_range("Pooled part-worth sum overflowed."));
-            }
-            ppws[a][last] = -sum_rest;
-        }
-        (pi, ppws)
+    // Pool both components before rounding. Even when the sum overflows
+    // a double, the mean can be finite.
+    let pooled = |sum: &Total| -> Result<Dd, Error> {
+        let mean = sum.mean_parts(n_respondents, "Pooled coefficient overflowed.")?;
+        Ok(Dd {
+            hi: mean.hi,
+            lo: mean.lo,
+        })
     };
-
-    if !pooled_intercept_sum.is_finite() {
-        return Err(Error::out_of_range("Pooled intercept overflowed."));
-    }
+    let pooled_intercept_sum = pooled(&intercept_total)?.to_f64();
+    let pb_mean_dd = beta_totals
+        .iter()
+        .map(pooled)
+        .collect::<Result<Vec<_>, _>>()?;
+    let pooled_pw_sums = reconstruct_part_worths(attribute_levels, &pb_mean_dd)?;
 
     let pooled_predictions: Vec<f64> = profiles
         .iter()
@@ -882,13 +867,20 @@ where
         compute_pooled_r_squared(ratings, &pooled_predictions)?
     };
 
+    let mean_importances = (0..n_attributes)
+        .map(|a| {
+            let own: Vec<f64> = respondents.iter().map(|r| r.importances[a]).collect();
+            whole::total(&own) / (n_respondents as f64)
+        })
+        .collect();
+
     Ok(ConjointFit {
         attribute_levels: attribute_levels.to_vec(),
         ridge,
         respondents,
         pooled_intercept: pooled_intercept_sum,
         pooled_part_worths: pooled_pw_sums,
-        mean_importances: mean_importance_sums,
+        mean_importances,
         pooled_r_squared,
     })
 }
@@ -901,8 +893,8 @@ where
 /// `None`), and optionally applies multiplicative `awareness` and `availability`
 /// reach adjustments (`[0.0, 1.0]`).
 ///
-/// [`ShareRule::FirstChoice`] compares the exact sums of the stored
-/// respondent part-worths. See [`fit_conjoint`] for fitted ties.
+/// [`ShareRule::FirstChoice`] compares exact sums of respondent part-worths [as stored](crate#numbers-as-stored).
+/// Two utilities that round to the same value can have different sums. See [`fit_conjoint`] for fitted ties.
 ///
 /// Error kinds:
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `fit` is
@@ -912,6 +904,8 @@ where
 ///   wrong length or values outside `[0.0, 1.0]`.
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if utilities or
 ///   weight sums overflow.
+///
+/// Awareness and availability are [compared as stored](crate#numbers-as-stored) with 1.
 pub fn simulate_shares<P: AsRef<[usize]>>(
     fit: &ConjointFit,
     products: &[P],
@@ -939,7 +933,7 @@ pub fn simulate_shares<P: AsRef<[usize]>>(
 
     let mut utilities = Vec::with_capacity(n_respondents);
     let mut respondent_probabilities = Vec::with_capacity(n_respondents);
-    let mut raw_shares = vec![0.0_f64; n_products];
+    let mut totals = vec![Total::new(); n_products];
 
     for (r, respondent) in fit.respondents.iter().enumerate() {
         let mut u_row = Vec::with_capacity(n_products);
@@ -959,12 +953,16 @@ pub fn simulate_shares<P: AsRef<[usize]>>(
             None => 1.0 / (n_respondents as f64),
         };
         for j in 0..n_products {
-            raw_shares[j] += w * p_row[j];
+            totals[j].add(w * p_row[j]);
         }
 
         utilities.push(u_row);
         respondent_probabilities.push(p_row);
     }
+    let mut raw_shares = vec![0.0; n_products];
+    collect_shares(&totals, &mut raw_shares)?;
+    // Rounding in the weights and the products can take the total past 1.
+    shares_out(&mut raw_shares);
 
     let (effective_shares, shares) = apply_market_adjustments(&raw_shares, awareness, availability);
 
@@ -1008,36 +1006,35 @@ pub fn source_of_volume(
             "post_entry_shares must have length baseline_shares.len() + 1.",
         ));
     }
-    let mut base_sum = 0.0_f64;
     for &s in baseline_shares {
         if !s.is_finite() || !(0.0..=1.0).contains(&s) {
             return Err(Error::invalid(
                 "All baseline shares must be finite and in [0, 1].",
             ));
         }
-        base_sum += s;
     }
-    let mut post_sum = 0.0_f64;
     for &s in post_entry_shares {
         if !s.is_finite() || !(0.0..=1.0).contains(&s) {
             return Err(Error::invalid(
                 "All post-entry shares must be finite and in [0, 1].",
             ));
         }
-        post_sum += s;
     }
-    if base_sum > 1.0 + 1e-9 || post_sum > 1.0 + 1e-9 {
+    if [baseline_shares, post_entry_shares]
+        .iter()
+        .any(|shares| !add_up_to_at_most_one(shares, 1e-9))
+    {
         return Err(Error::invalid("Market shares cannot sum above 1."));
     }
 
     let new_product_share = post_entry_shares[k];
     let mut incumbent_share_loss = Vec::with_capacity(k);
-    let mut total_cannibalized_share = 0.0_f64;
     for i in 0..k {
         let loss = baseline_shares[i] - post_entry_shares[i];
         incumbent_share_loss.push(loss);
-        total_cannibalized_share += loss;
     }
+    let total_cannibalized_share = Total::from_finite(incumbent_share_loss.iter().copied())
+        .sum("Total incumbent share loss overflowed.")?;
 
     let mut draw_fraction = Vec::with_capacity(k);
     let mut draw_percentage = Vec::with_capacity(k);
@@ -1086,6 +1083,13 @@ pub fn source_of_volume(
 ///   overflows `usize`.
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if any utility,
 ///   margin, or objective calculation overflows.
+///
+/// Each product's weighted probabilities and each design's margin components
+/// are summed exactly before rounding. Rankings still use the computed shares
+/// and contributions [as stored](crate#numbers-as-stored). A last digit can break a tie.
+///
+/// With few respondents, the best design can look better than it is: see [A method that picks
+/// always picks something](crate#a-method-that-picks-always-picks-something).
 pub fn optimize_product<P: AsRef<[usize]>>(
     fit: &ConjointFit,
     incumbents: &[P],
@@ -1221,6 +1225,7 @@ pub fn optimize_product<P: AsRef<[usize]>>(
     let mut u_buf = vec![0.0_f64; n_products];
     let mut p_buf = vec![0.0_f64; n_products];
     let mut raw_shares = vec![0.0_f64; n_products];
+    let mut totals = vec![Total::new(); n_products];
     let err_cand_factor = 2.0 * ((n_attributes + 2) as f64) * f64::EPSILON;
 
     let keep = options.top_k.min(total_combinations);
@@ -1232,7 +1237,7 @@ pub fn optimize_product<P: AsRef<[usize]>>(
         }
 
         // Compute candidate raw shares across respondents.
-        raw_shares.fill(0.0);
+        totals.iter_mut().for_each(Total::clear);
         if matches!(rule, ShareRule::FirstChoice) {
             for (r, respondent) in fit.respondents.iter().enumerate() {
                 let mut u_cand = respondent.intercept;
@@ -1247,7 +1252,7 @@ pub fn optimize_product<P: AsRef<[usize]>>(
                 }
                 let w = norm_weights[r];
                 if n_incumbents == 0 {
-                    raw_shares[0] += w;
+                    totals[0].add(w);
                     continue;
                 }
                 let rep = inc_winner_indices[r][0];
@@ -1270,25 +1275,21 @@ pub fn optimize_product<P: AsRef<[usize]>>(
                 };
                 match ord {
                     Ordering::Greater => {
-                        raw_shares[n_incumbents] += w;
+                        totals[n_incumbents].add(w);
                     }
                     Ordering::Equal => {
                         let k_inc = inc_winner_indices[r].len();
                         let p = 1.0 / ((k_inc + 1) as f64);
-                        raw_shares[n_incumbents] += w * p;
-                        if has_adjustments {
-                            for &inc_idx in &inc_winner_indices[r] {
-                                raw_shares[inc_idx] += w * p;
-                            }
+                        totals[n_incumbents].add(w * p);
+                        for &inc_idx in &inc_winner_indices[r] {
+                            totals[inc_idx].add(w * p);
                         }
                     }
                     Ordering::Less => {
-                        if has_adjustments {
-                            let k_inc = inc_winner_indices[r].len();
-                            let p = 1.0 / (k_inc as f64);
-                            for &inc_idx in &inc_winner_indices[r] {
-                                raw_shares[inc_idx] += w * p;
-                            }
+                        let k_inc = inc_winner_indices[r].len();
+                        let p = 1.0 / (k_inc as f64);
+                        for &inc_idx in &inc_winner_indices[r] {
+                            totals[inc_idx].add(w * p);
                         }
                     }
                 }
@@ -1301,29 +1302,21 @@ pub fn optimize_product<P: AsRef<[usize]>>(
                 choice_probabilities(&u_buf, rule, &mut p_buf)?;
                 let w = norm_weights[r];
                 for j in 0..n_products {
-                    raw_shares[j] += w * p_buf[j];
+                    totals[j].add(w * p_buf[j]);
                 }
             }
         }
 
-        let market_share = if !has_adjustments {
-            raw_shares[n_incumbents]
-        } else {
-            let mut eff_total = 0.0_f64;
-            let mut eff_cand = 0.0_f64;
+        // The same steps as in `simulate_shares`.
+        collect_shares(&totals, &mut raw_shares)?;
+        shares_out(&mut raw_shares);
+        if has_adjustments {
             for j in 0..n_products {
-                let eff = raw_shares[j] * product_awareness[j] * product_availability[j];
-                eff_total += eff;
-                if j == n_incumbents {
-                    eff_cand = eff;
-                }
+                raw_shares[j] = raw_shares[j] * product_awareness[j] * product_availability[j];
             }
-            if eff_total > 0.0 {
-                eff_cand / eff_total
-            } else {
-                0.0
-            }
-        };
+            shares_out(&mut raw_shares);
+        }
+        let market_share = raw_shares[n_incumbents];
 
         let pooled_utility = fit.pooled_utility(&profile)?;
         let (unit_margin, objective_value) = match objective {
@@ -1332,13 +1325,11 @@ pub fn optimize_product<P: AsRef<[usize]>>(
                 base_margin,
                 level_margins,
             } => {
-                let mut margin = *base_margin;
+                let mut total = Total::from_finite([*base_margin]);
                 for (a, &level) in profile.iter().enumerate() {
-                    margin += level_margins[a][level];
+                    total.add(level_margins[a][level]);
                 }
-                if !margin.is_finite() {
-                    return Err(Error::out_of_range("Candidate unit margin overflowed."));
-                }
+                let margin = total.sum("Candidate unit margin overflowed.")?;
                 let raw_contrib = market_share * margin;
                 if !raw_contrib.is_finite() {
                     return Err(Error::out_of_range(
@@ -1484,6 +1475,13 @@ fn validate_share_rule(rule: ShareRule) -> Result<(), Error> {
     }
 }
 
+fn collect_shares(totals: &[Total], shares: &mut [f64]) -> Result<(), Error> {
+    for (out, sum) in shares.iter_mut().zip(totals) {
+        *out = sum.sum("Weighted share overflowed.")?;
+    }
+    Ok(())
+}
+
 fn validate_weights(weights: Option<&[f64]>, n_respondents: usize) -> Result<f64, Error> {
     let Some(ws) = weights else {
         return Ok(n_respondents as f64);
@@ -1493,18 +1491,16 @@ fn validate_weights(weights: Option<&[f64]>, n_respondents: usize) -> Result<f64
             "Respondent weights length must match the number of respondents.",
         ));
     }
-    let mut sum = 0.0_f64;
+    let mut total = Total::new();
     for &w in ws {
         if !w.is_finite() || w < 0.0 {
             return Err(Error::invalid(
                 "All respondent weights must be finite and non-negative.",
             ));
         }
-        sum += w;
+        total.add(w);
     }
-    if !sum.is_finite() {
-        return Err(Error::out_of_range("Sum of respondent weights overflowed."));
-    }
+    let sum = total.sum("Sum of respondent weights overflowed.")?;
     if sum <= 0.0 {
         return Err(Error::invalid(
             "Respondent weights must have a strictly positive sum.",
@@ -1873,7 +1869,6 @@ fn reconstruct_part_worths(
 
 fn compute_importances(part_worths: &[Vec<f64>]) -> Result<Vec<f64>, Error> {
     let mut ranges = Vec::with_capacity(part_worths.len());
-    let mut total_range = 0.0_f64;
     for pw in part_worths {
         let mut min_v = f64::INFINITY;
         let mut max_v = f64::NEG_INFINITY;
@@ -1892,18 +1887,14 @@ fn compute_importances(part_worths: &[Vec<f64>]) -> Result<Vec<f64>, Error> {
             ));
         }
         ranges.push(range);
-        total_range += range;
     }
-    if !total_range.is_finite() {
+    // Without any range the importances are zero.
+    if !shares_out(&mut ranges).is_finite() {
         return Err(Error::out_of_range(
             "Total attribute part-worth range overflowed.",
         ));
     }
-    if total_range == 0.0 {
-        Ok(vec![0.0; part_worths.len()])
-    } else {
-        Ok(ranges.into_iter().map(|r| r / total_range).collect())
-    }
+    Ok(ranges)
 }
 
 fn compute_r_squared(y: &[f64], y_hat: &[f64]) -> Result<f64, Error> {
@@ -1927,7 +1918,11 @@ fn compute_pooled_r_squared<R: AsRef<[f64]>>(
     if largest == 0.0 {
         return Ok(0.0);
     }
-    let reference = ratings[0].as_ref()[0];
+    let reference = ratings
+        .iter()
+        .flat_map(|r| r.as_ref())
+        .copied()
+        .fold(f64::INFINITY, f64::min);
     let difference = |x: f64, y: f64| {
         let d = x - y;
         if d.is_finite() {
@@ -1936,25 +1931,26 @@ fn compute_pooled_r_squared<R: AsRef<[f64]>>(
             x / largest - y / largest
         }
     };
-    let mean_offset = ratings
-        .iter()
-        .flat_map(|row| row.as_ref())
-        .map(|&y| difference(y, reference))
-        .sum::<f64>()
+    let mean_offset = Total::from_finite(
+        ratings
+            .iter()
+            .flat_map(|row| row.as_ref())
+            .map(|&y| difference(y, reference)),
+    )
+    .sum("Pooled mean overflowed.")?
         / total_obs;
-    let mut sst = 0.0;
-    let mut sse = 0.0;
+    let mut sst = Total::new();
+    let mut sse = Total::new();
     for row in ratings {
         for (&y, &yh) in row.as_ref().iter().zip(pooled_predictions) {
             let dy = difference(y, reference) - mean_offset;
             let er = difference(y, yh);
-            sst += dy * dy;
-            sse += er * er;
+            sst.add(dy * dy);
+            sse.add(er * er);
         }
     }
-    if !sst.is_finite() || !sse.is_finite() {
-        return Err(Error::out_of_range("Pooled sum of squares overflowed."));
-    }
+    let sst = sst.sum("Pooled sum of squares overflowed.")?;
+    let sse = sse.sum("Pooled sum of squares overflowed.")?;
     if sst == 0.0 {
         Ok(0.0)
     } else {
@@ -1997,27 +1993,18 @@ fn choice_probabilities(utilities: &[f64], rule: ShareRule, out: &mut [f64]) -> 
                 out.fill(uniform);
             } else {
                 // Scale by max_v to prevent sum overflow on extreme utilities.
-                let mut denom = 0.0_f64;
                 for slot in out.iter_mut() {
                     *slot /= max_v;
-                    denom += *slot;
                 }
-                for slot in out.iter_mut() {
-                    *slot /= denom;
-                }
+                shares_out(out);
             }
         }
         ShareRule::Logit { scale } => {
             let max_u = utilities.iter().copied().fold(f64::NEG_INFINITY, f64::max);
-            let mut denom = 0.0_f64;
             for (slot, &u) in out.iter_mut().zip(utilities) {
-                let w = (scale * (u - max_u)).exp();
-                *slot = w;
-                denom += w;
+                *slot = (scale * (u - max_u)).exp();
             }
-            for slot in out.iter_mut() {
-                *slot /= denom;
-            }
+            shares_out(out);
         }
     }
     Ok(())
@@ -2291,15 +2278,6 @@ impl Dd {
     }
 
     #[inline]
-    fn div_f64(self, b: f64) -> Option<Self> {
-        let q1 = self.hi / b;
-        let qb = Self::two_prod(q1, b)?;
-        let r = self.sub(qb);
-        let q2 = (r.hi + r.lo) / b;
-        Some(Self::two_sum(q1, q2))
-    }
-
-    #[inline]
     fn to_f64(self) -> f64 {
         self.hi + self.lo
     }
@@ -2315,19 +2293,13 @@ fn apply_market_adjustments(
     }
     let n = raw_shares.len();
     let mut effective = Vec::with_capacity(n);
-    let mut total = 0.0_f64;
     for j in 0..n {
         let a = awareness.map_or(1.0, |s| s[j]);
         let v = availability.map_or(1.0, |s| s[j]);
-        let eff = raw_shares[j] * a * v;
-        effective.push(eff);
-        total += eff;
+        effective.push(raw_shares[j] * a * v);
     }
-    let shares = if total > 0.0 {
-        effective.iter().map(|&e| e / total).collect()
-    } else {
-        vec![0.0; n]
-    };
+    let mut shares = effective.clone();
+    shares_out(&mut shares);
     (effective, shares)
 }
 

@@ -1,8 +1,8 @@
 {
-  "payload_sha256": "8f34219b0fdb9e873456f2cfc3d5a757db24b26243704a83760c6efc3c823ca2",
+  "payload_sha256": "3990ec5cf5d1461e7df176303b739927548eb61c0b2d5ee8271b45ea9f6a06cb",
   "schema_version": 1,
   "generator": "tools/reference/late_04_extensions/generate_keys.py",
-  "method": "Exact Fraction OLS/sandwich/ANOVA/RFM/CART/CV + 64-digit Decimal Hill calibration",
+  "method": "Exact fractions for ANOVA, OLS and its covariances, RFM cells and gap variances. 64-digit decimals for the Hill calibration. Binary64 for square roots, limits, p-values and trees.",
   "anova_cases": [
     {
       "name": "balanced_4_arms",

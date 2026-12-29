@@ -6,12 +6,18 @@
 //!   mining ([`mine_pair_rules`], [`AssociationRule`]) with support, confidence, lift, leverage,
 //!   conviction, one-sided Fisher's exact test p-values, and unadjusted Pearson chi-square
 //!   (1 degree of freedom) statistics and p-values.
+//! - Frequent itemsets of up to [`MAX_APRIORI_ITEMSET_LEN`] items and the rules from them ([`mine_itemset_rules`],
+//!   [`AprioriResult`]), without p-values.
 //! - Item-item collaborative filtering similarity matrices ([`item_similarity_matrix`],
 //!   [`ItemSimilarityMatrix`], [`SimilarityMetric`]) supporting binary Jaccard co-occurrence,
 //!   uncentered rating cosine, and user-mean-centered adjusted cosine similarity, with optional
 //!   overlap shrinkage.
 //! - Weighted top-`K` item-based neighborhood scoring ([`score_items_for_user`],
 //!   [`ItemRecommendation`]).
+//! - Inverse propensity scored ranking evaluation under position bias, unbiased when the supplied
+//!   propensities are correct and positive, a document is clicked exactly when it is examined and
+//!   relevant, and no weight is clipped, with optional propensity clipping
+//!   ([`ips_ranking_evaluation`], [`LoggedRankingObservation`], [`IpsRankingEvaluation`]).
 //!
 //! All ratings and scores are dimensionless floating-point scalars. Catalog filtering, consent,
 //! business rules, and currency policies belong in callers outside this crate.
@@ -25,8 +31,8 @@
 //! - S. Brin, R. Motwani, J. D. Ullman, and S. Tsur (1997), "Dynamic Itemset Counting and
 //!   Implication Rules for Market Basket Data", *Proceedings of the 1997 ACM SIGMOD International
 //!   Conference on Management of Data*, 255-264, <https://doi.org/10.1145/253260.253325>. Defines
-//!   conviction `(1 - P(B)) / (1 - P(B | A))`, which is infinite when `P(B | A) = 1` and
-//!   represented here as `None`.
+//!   conviction `(1 - P(B)) / (1 - P(B | A))`, which is infinite when `P(B | A) = 1`, or undefined
+//!   when B is in every basket too, and represented here as `None`.
 //! - R. A. Fisher (1922), "On the Interpretation of chi^2 from Contingency Tables, and the
 //!   Calculation of P", *Journal of the Royal Statistical Society* 85(1), 87-94,
 //!   <https://doi.org/10.2307/2340521>. Gives the chi-square of a 2x2 contingency table with one
@@ -43,6 +49,15 @@
 //!   Web (WWW10)*, 285-295, <https://doi.org/10.1145/371920.372071>. Defines item-based cosine
 //!   similarity, user-mean-centered adjusted cosine similarity over co-rated users, and the
 //!   weighted neighborhood sum `sum_{j in N_k(i)} s_{ij} r_{uj} / sum_{j in N_k(i)} |s_{ij}|`.
+//! - T. Joachims, A. Swaminathan, and T. Schnabel (2017), "Unbiased Learning-to-Rank with Biased
+//!   Feedback", *Proceedings of the Tenth ACM International Conference on Web Search and Data Mining
+//!   (WSDM 2017)*, 781-789, <https://doi.org/10.1145/3018661.3018699>. Defines position-bias
+//!   inverse propensity scoring (Sec. 5.1, eq. (5)) and clipped IPS weight bounding (`max{tau, p}`,
+//!   Sec. 7.2).
+//! - A. Strehl, J. Langford, L. Li, and S. Kakade (2010), "Learning from Logged Implicit
+//!   Exploration Data", *Advances in Neural Information Processing Systems 23 (NeurIPS 2010)*,
+//!   2217-2225. Defines clipped inverse propensity weights `1 / max{p, tau}` bounding maximum
+//!   weight at `1 / tau` (Sec. 2, eq. (2)).
 //!
 //! # Numerical formulation
 //!
@@ -62,12 +77,11 @@
 //!   `erfc(sqrt(chi_square / 2))` using a positive-term `erf` power series for `x <= 1.25` and
 //!   Laplace's continued fraction (modified Lentz algorithm) for `x > 1.25`.
 //! - **Scale-safe item similarities and scoring:** Cosine and adjusted-cosine norms and inner
-//!   products are scaled by each item's maximum absolute magnitude before squaring so very large
-//!   or very small finite ratings cannot overflow or underflow. Adjusted cosine detects constant
-//!   users exactly (`min == max` maps directly to zero residuals) and centers non-constant users
-//!   relative to their minimum rating before subtracting the shifted mean, preserving precision
-//!   under large per-user additive offsets. Weighted neighborhood scores normalize neighbor
-//!   weights by `max |s_{ij}|` before forming the ratio and use Neumaier compensated summation.
+//!   products are scaled by each item's maximum absolute magnitude before squaring so that very large or very small ratings do not
+//!   overflow or all vanish. Adjusted cosine detects constant users ([rounding alone](crate::panel#predictor-precision) counts as constant
+//!   and gives zero residuals) and centers non-constant users relative to their minimum rating before subtracting the shifted mean,
+//!   preserving precision under large per-user additive offsets. Weighted neighborhood scores normalize neighbor weights by `max |s_{ij}|`
+//!   before forming the ratio and use Neumaier compensated summation.
 //!
 //! # Examples
 //!
@@ -128,6 +142,9 @@
 // SOFTWARE.
 
 use crate::Error;
+use crate::bgbb::dd::{self, Dd, NOTHING_LEFT};
+use crate::close_fit::Own;
+use crate::exact_sum::power_of_two_below;
 
 /// Zero-based item index identifying a catalog item (`0..n_items`).
 pub type ItemId = usize;
@@ -137,7 +154,7 @@ pub type ItemId = usize;
 /// An `n_items x n_items` dense similarity matrix at `2_048` items holds `4_194_304` entries.
 pub const MAX_ITEMS: usize = 2_048;
 
-/// Largest admitted number of transaction baskets in [`mine_pair_rules`].
+/// Largest admitted number of transaction baskets in [`mine_pair_rules`] and [`mine_itemset_rules`].
 pub const MAX_BASKETS: usize = 1_000_000;
 
 /// Largest admitted number of users in [`item_similarity_matrix`].
@@ -214,6 +231,20 @@ const SCORE_OVERFLOW: Error =
     Error::out_of_range("recommend: computed score or metric exceeds the largest finite number");
 const ALLOCATION_FAILED: Error =
     Error::work_limit("recommend: could not reserve memory for computation");
+const EMPTY_RANKING_OBSERVATIONS: Error =
+    Error::invalid("recommend: logged observations must not be empty");
+const TOO_MANY_RANKING_OBSERVATIONS: Error =
+    Error::work_limit("recommend: logged observation count exceeds MAX_INTERACTIONS");
+const INVALID_RANKING_LOSS: Error = Error::invalid("recommend: observation loss must be finite");
+const INVALID_PROPENSITY: Error = Error::invalid(
+    "recommend: observation propensity must be a finite probability in (0, 1] (not a percentage or rank position)",
+);
+const ZERO_PROPENSITY: Error = Error::not_identified(
+    "recommend: observation propensity must be strictly positive (> 0) for IPS ranking support",
+);
+const INVALID_CLIP_TAU: Error = Error::invalid(
+    "recommend: propensity_clip_floor must be finite and in (0, 1] (it is a minimum propensity floor such as 0.10, not a weight cap such as 10.0)",
+);
 
 /// Evaluation metrics and hypothesis tests for a single binary association rule `A -> B`.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -239,8 +270,8 @@ pub struct RuleMetrics {
     pub lift: f64,
     /// Leverage `P(A and B) - P(A) P(B)`.
     pub leverage: f64,
-    /// Conviction `(1 - P(B)) / (1 - P(B | A))` (Brin et al., 1997), or `None` when
-    /// `confidence == 1.0` (`count_ab == count_a`).
+    /// Conviction `(1 - P(B)) / (1 - P(B | A))` (Brin et al., 1997), or `None` when `count_ab ==
+    /// count_a`.
     pub conviction: Option<f64>,
     /// One-sided (upper-tail) Fisher's exact test p-value `P(X >= count_ab)` under the
     /// hypergeometric null model with fixed marginals `(n_baskets, count_a, count_b)`.
@@ -278,6 +309,15 @@ pub enum SimilarityMetric {
     AdjustedCosine,
 }
 
+/// Row `i` of an `n x n` matrix, or `None` when there is no such row or the entries are not `n * n`:
+/// with a wrong `n` a row can start at the wrong entry.
+pub(crate) fn square_row<T>(entries: &[T], n: usize, i: usize) -> Option<&[T]> {
+    if i >= n || n.checked_mul(n) != Some(entries.len()) {
+        return None;
+    }
+    entries.get(i * n..(i + 1) * n)
+}
+
 /// Dense symmetric item-item similarity matrix with co-occurrence counts.
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -296,36 +336,24 @@ pub struct ItemSimilarityMatrix {
 }
 
 impl ItemSimilarityMatrix {
-    /// Returns the similarity `s_{i,j}`, or `None` if `i >= n_items` or `j >= n_items`.
+    /// Returns the similarity `s_{i,j}`, or `None` if `i >= n_items`, `j >= n_items` or `values`
+    /// does not hold `n_items * n_items` entries.
     pub fn get(&self, i: ItemId, j: ItemId) -> Option<f64> {
-        if i >= self.n_items || j >= self.n_items {
-            return None;
-        }
-        self.values
-            .get(i.checked_mul(self.n_items)?.checked_add(j)?)
-            .copied()
+        self.row(i)?.get(j).copied()
     }
 
-    /// Returns the co-occurrence count `|U_i cap U_j|`, or `None` if `i >= n_items` or
-    /// `j >= n_items`.
+    /// Returns the co-occurrence count `|U_i cap U_j|`, or `None` if `i >= n_items`,
+    /// `j >= n_items` or `common_counts` does not hold `n_items * n_items` entries.
     pub fn common_count(&self, i: ItemId, j: ItemId) -> Option<u64> {
-        if i >= self.n_items || j >= self.n_items {
-            return None;
-        }
-        self.common_counts
-            .get(i.checked_mul(self.n_items)?.checked_add(j)?)
+        square_row(&self.common_counts, self.n_items, i)?
+            .get(j)
             .copied()
     }
 
     /// Returns the `i`-th similarity row slice of length `n_items`, or `None` if `i >= n_items`
-    /// or the internal storage is shorter than expected.
+    /// or `values` does not hold `n_items * n_items` entries.
     pub fn row(&self, i: ItemId) -> Option<&[f64]> {
-        if i >= self.n_items {
-            return None;
-        }
-        let start = i.checked_mul(self.n_items)?;
-        let end = start.checked_add(self.n_items)?;
-        self.values.get(start..end)
+        square_row(&self.values, self.n_items, i)
     }
 }
 
@@ -357,11 +385,10 @@ pub struct ItemRecommendation {
 /// - `B` only: `count_b - count_ab`,
 /// - neither `A` nor `B`: `n_baskets - count_a - count_b + count_ab`.
 ///
-/// `conviction` is `None` when `count_ab == count_a` (`confidence == 1.0`), because
-/// `(1 - P(B)) / (1 - P(B | A))` diverges or is indeterminate (`0/0`). When
-/// `count_a == n_baskets` or `count_b == n_baskets`,
-/// the 2x2 table has a zero marginal complement; `lift = 1.0`, `leverage = 0.0`,
-/// `fisher_p_value = 1.0`, `chi_square = 0.0`, and `chi_square_p_value = 1.0`.
+/// `conviction` is `None` when `count_ab == count_a`, because `(1 - P(B)) / (1 - P(B | A))`
+/// diverges or is indeterminate (`0/0`). When `count_a == n_baskets` or `count_b == n_baskets`, the
+/// 2x2 table has a zero marginal complement; `lift = 1.0`, `leverage = 0.0`, `fisher_p_value =
+/// 1.0`, `chi_square = 0.0`, and `chi_square_p_value = 1.0`.
 ///
 /// # Errors
 ///
@@ -466,6 +493,10 @@ pub fn evaluate_rule(
 ///
 /// Returned rules are sorted deterministically by descending `lift`, then descending `support`,
 /// then ascending `(antecedent, consequent)`.
+///
+/// These rules were picked from many by the same baskets, so a small p-value does not confirm a rule.
+/// Among 20 unrelated items in 100 baskets, about 11 rules with a lift of 1.2 or more had a
+/// `fisher_p_value` below 0.05: see [Many tests at once](crate#many-tests-at-once).
 ///
 /// # Errors
 ///
@@ -657,7 +688,11 @@ pub fn mine_pair_rules<B: AsRef<[ItemId]>>(
 /// - [`SimilarityMetric::AdjustedCosine`]: subtracts each user's mean rating `r_u_bar` across
 ///   all items rated by user `u`, then computes cosine similarity over co-rated users
 ///   `U_i cap U_j` (Sarwar et al., 2001). Pairs with zero co-rated users or zero centered norm
-///   receive similarity `0.0`.
+///   receive similarity `0.0`. The norm is zero also when
+///   [rounding](crate::panel#predictor-precision) explains how far the ratings lie from the users' means.
+///
+/// Both cosines are exactly `0.0` when [rounding](crate::panel#effects-of-zero) explains the dot product, so
+/// that [`score_items_for_user`] does not count such a pair as neighbors.
 ///
 /// Off-diagonal similarities (`i != j`) are damped by `n_common / (n_common + shrinkage)` when
 /// `shrinkage > 0.0`. Diagonal entries `sim(i, i)` are `1.0` when item `i` has non-zero
@@ -733,6 +768,8 @@ pub fn item_similarity_matrix<U: AsRef<[(ItemId, f64)]>>(
         .try_reserve_exact(n_items)
         .map_err(|_| ALLOCATION_FAILED)?;
     item_postings.resize_with(n_items, Vec::new);
+    // Adjusted cosine: what the binary64 deviations of `item_postings` leave out.
+    let mut rests = try_zeroed_vec::<Vec<Rest>>(n_items)?;
 
     for (u_idx, ratings_ref) in user_ratings.iter().enumerate() {
         let ratings = ratings_ref.as_ref();
@@ -767,7 +804,7 @@ pub fn item_similarity_matrix<U: AsRef<[(ItemId, f64)]>>(
             }
             SimilarityMetric::AdjustedCosine => {
                 if rating_factor == 1.0 {
-                    push_centered_ratings(u_idx, ratings, &mut item_postings)?;
+                    push_centered_ratings(u_idx, ratings, &mut item_postings, &mut rests)?;
                 } else {
                     let scaled: Vec<_> = ratings
                         .iter()
@@ -780,7 +817,7 @@ pub fn item_similarity_matrix<U: AsRef<[(ItemId, f64)]>>(
                     {
                         return Err(SCORE_OVERFLOW);
                     }
-                    push_centered_ratings(u_idx, &scaled, &mut item_postings)?;
+                    push_centered_ratings(u_idx, &scaled, &mut item_postings, &mut rests)?;
                 }
             }
         }
@@ -856,6 +893,17 @@ pub fn item_similarity_matrix<U: AsRef<[(ItemId, f64)]>>(
                     let (n_common, scaled_dot) = scaled_posting_dot(list_i, list_j, mi, mj);
                     common_counts[i * n_items + j] = n_common;
                     common_counts[j * n_items + i] = n_common;
+                    // Every scaled term is at most 1, so a larger sum is no rounding.
+                    let may_be_zero = scaled_dot != 0.0
+                        && scaled_dot.abs() <= 2.0 * crate::close_fit::SHARE * n_common as f64;
+                    if may_be_zero
+                        && dot_is_rounding(
+                            (list_i, &|k| Rest::of_rating(list_i[k].1), mi),
+                            (list_j, &|k| Rest::of_rating(list_j[k].1), mj),
+                        )
+                    {
+                        continue;
+                    }
                     if n_common > 0 && mi > 0.0 && mj > 0.0 {
                         let raw = (scaled_dot / (ni * nj)).clamp(-1.0, 1.0);
                         let sim = apply_shrinkage(raw, n_common, shrinkage);
@@ -869,9 +917,13 @@ pub fn item_similarity_matrix<U: AsRef<[(ItemId, f64)]>>(
             for i in 0..n_items {
                 let list = &item_postings[i];
                 common_counts[i * n_items + i] = list.len() as u64;
-                let has_nonzero = list.iter().any(|&(_, d)| d != 0.0);
+                let mut deviations = list.iter().zip(&rests[i]);
+                let has_nonzero = deviations.any(|(&(_, d), rest)| d.abs() > rest.moved);
                 values[i * n_items + i] = if has_nonzero { 1.0 } else { 0.0 };
             }
+            // The most that rounding and the binary64 deviations can be off for any user.
+            let largest_error = (rests.iter().flatten())
+                .fold(0.0_f64, |max, rest| max.max(rest.moved + rest.left.abs()));
             let mut co_rated: Vec<(f64, f64)> = Vec::new();
             for i in 0..n_items {
                 let list_i = &item_postings[i];
@@ -883,11 +935,16 @@ pub fn item_similarity_matrix<U: AsRef<[(ItemId, f64)]>>(
                     if list_j.is_empty() {
                         continue;
                     }
-                    collect_co_rated(list_i, list_j, &mut co_rated);
+                    let (item_i, item_j) =
+                        ((&list_i[..], &rests[i][..]), (&list_j[..], &rests[j][..]));
+                    let has_nonzero = collect_co_rated(item_i, item_j, &mut co_rated);
                     let n_common = co_rated.len() as u64;
                     common_counts[i * n_items + j] = n_common;
                     common_counts[j * n_items + i] = n_common;
                     if n_common == 0 {
+                        continue;
+                    }
+                    if !has_nonzero {
                         continue;
                     }
                     let mut mi = 0.0_f64;
@@ -895,9 +952,6 @@ pub fn item_similarity_matrix<U: AsRef<[(ItemId, f64)]>>(
                     for &(di, dj) in &co_rated {
                         mi = mi.max(di.abs());
                         mj = mj.max(dj.abs());
-                    }
-                    if mi == 0.0 || mj == 0.0 {
-                        continue;
                     }
                     let mut dot = NeumaierSum::new();
                     let mut ssi = NeumaierSum::new();
@@ -909,9 +963,21 @@ pub fn item_similarity_matrix<U: AsRef<[(ItemId, f64)]>>(
                         ssi.add(si * si);
                         ssj.add(sj * sj);
                     }
+                    let dot = dot.finish();
+                    // Every scaled term is at most 1, so a larger sum is no rounding.
+                    let limit = 1e-14 + 2.0 * (largest_error / mi + largest_error / mj);
+                    if dot != 0.0
+                        && dot.abs() <= limit * n_common as f64
+                        && dot_is_rounding(
+                            (list_i, &|k| rests[i][k], mi),
+                            (list_j, &|k| rests[j][k], mj),
+                        )
+                    {
+                        continue;
+                    }
                     let denom = ssi.finish().sqrt() * ssj.finish().sqrt();
                     if denom > 0.0 {
-                        let raw = (dot.finish() / denom).clamp(-1.0, 1.0);
+                        let raw = (dot / denom).clamp(-1.0, 1.0);
                         let sim = apply_shrinkage(raw, n_common, shrinkage);
                         values[i * n_items + j] = sim;
                         values[j * n_items + i] = sim;
@@ -946,6 +1012,9 @@ pub fn item_similarity_matrix<U: AsRef<[(ItemId, f64)]>>(
 ///
 /// Returned recommendations are sorted deterministically by descending `score`, breaking ties
 /// by ascending `item`.
+///
+/// Neighbours and items are ranked by their values [as stored](crate#numbers-as-stored). When two are equal on
+/// paper, the last digit can decide their order.
 ///
 /// # Errors
 ///
@@ -1057,9 +1126,13 @@ pub fn score_items_for_user(
             return Err(SCORE_OVERFLOW);
         }
 
+        // Ratings that cancel leave no score but rounding.
+        let own = top_k.iter().fold(Own::default(), |sum, &(s, _, r)| {
+            sum + Own::of(s / max_abs_s) * Own::of(r / unit)
+        });
         recs.push(ItemRecommendation {
             item: i,
-            score,
+            score: if own.is_nothing() { 0.0 } else { score },
             neighbor_count: take,
             weight_sum,
         });
@@ -1072,6 +1145,933 @@ pub fn score_items_for_user(
     });
 
     Ok(recs)
+}
+
+/// Single logged document-position observation for inverse propensity scored ranking evaluation
+/// ([`ips_ranking_evaluation`]).
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct LoggedRankingObservation {
+    /// Query identifier grouping ranked documents shown for the same logged impression.
+    pub query_id: u64,
+    /// Logged click or positive engagement indicator `c_i(y) in {0, 1}`.
+    pub clicked: bool,
+    /// Per-document ranking loss `Delta(y | S(x_i))` incurred by the evaluated ranking `S`.
+    pub loss: f64,
+    /// Logged observation propensity `p_i(y) = P(o_i(y) = 1 | x_i, logged_ranking) in (0, 1]`.
+    pub propensity: f64,
+}
+
+/// Per-query IPS and naive click-only ranking loss summary from [`ips_ranking_evaluation`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct QueryIpsLoss {
+    /// Distinct query identifier.
+    pub query_id: u64,
+    /// Total logged document observations for this query.
+    pub observation_count: usize,
+    /// Number of clicked observations for this query.
+    pub clicked_count: usize,
+    /// Unweighted sum of clicked losses for this query (`sum_{y: c = 1} loss`).
+    pub naive_loss: f64,
+    /// Propensity-weighted IPS (or CIPS) loss for this query (`sum_{y: c = 1} loss / max(p, tau)`).
+    pub ips_loss: f64,
+}
+
+/// Result returned by [`ips_ranking_evaluation`] containing per-row propensity-weighted losses,
+/// per-query summaries, naive click-only baseline, and query-clustered standard error.
+#[derive(Debug, Clone, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct IpsRankingEvaluation {
+    /// Number of distinct query identifiers `N` in the log (denominator of `ips_loss`).
+    pub query_count: usize,
+    /// Total logged observations processed.
+    pub observation_count: usize,
+    /// Number of clicked observations (`clicked == true`).
+    pub clicked_count: usize,
+    /// Number of observations whose propensity fell strictly below `clip_threshold` (`0` when unclipped).
+    pub clipped_count: usize,
+    /// Number of clicked observations whose propensity fell strictly below `clip_threshold` (`0` when unclipped).
+    pub clipped_clicked_count: usize,
+    /// Propensity clipping threshold `tau in (0, 1]` when clipped IPS (CIPS) is active, or `None`
+    /// for unclipped IPS.
+    pub clip_threshold: Option<f64>,
+    /// Upper bound `1 / tau` on the inverse-propensity weights when clipping is active, or `None`.
+    pub max_weight: Option<f64>,
+    /// Per-observation propensity-weighted contribution (`loss / max(p, tau)` when clicked,
+    /// `0.0` otherwise), aligned with `observations`.
+    pub weighted_contributions: Vec<f64>,
+    /// Sum of `weighted_contributions` across all logged observations.
+    pub total_weighted_loss: f64,
+    /// Query-averaged IPS or CIPS ranking risk estimate `total_weighted_loss / query_count`.
+    pub ips_loss: f64,
+    /// Unweighted sum of clicked losses across all logged observations.
+    pub total_naive_loss: f64,
+    /// Query-averaged naive click-only loss `total_naive_loss / query_count`.
+    pub naive_loss: f64,
+    /// Position-bias correction `ips_loss - naive_loss`.
+    pub position_bias_gap: f64,
+    /// Query-clustered sample standard error `s_q / sqrt(N)` of `ips_loss`, which treats the `N`
+    /// distinct queries as independent draws, or `None` when `query_count < 2` or when every query has the same loss,
+    /// for example zero without any click. Such losses do not show how far the average can be off.
+    pub query_standard_error: Option<f64>,
+    /// Per-query IPS and naive click-only loss summaries sorted ascending by `query_id`
+    /// (length `query_count`).
+    pub per_query_losses: Vec<QueryIpsLoss>,
+}
+
+/// Named inputs for [`ips_ranking_evaluation`].
+///
+/// Naming `propensity_clip_floor` makes clear that the optional clipping parameter is a
+/// minimum propensity probability in `(0, 1]` (not a maximum weight cap such as `10.0`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct IpsRankingInput<'a> {
+    /// Logged ranked-document observations with click indicators, losses, and propensities.
+    pub observations: &'a [LoggedRankingObservation],
+    /// Optional propensity floor `tau in (0, 1]` capping inverse-propensity weights at `1 / tau`.
+    pub propensity_clip_floor: Option<f64>,
+}
+
+/// Evaluate an additive ranking risk using inverse propensity scoring (IPS) or clipped IPS (CIPS)
+/// from click feedback with known observation propensities.
+///
+/// Implements the click-only estimator from Joachims, Swaminathan, and Schnabel (2017, Sec. 5.1,
+/// eq. (5)):
+///
+/// `R_hat_IPS(S | c) = (1 / N) * sum_{i=1}^N sum_{y: c_i(y) = 1} Delta(y | S(x_i)) / p_i(y)`
+///
+/// where `N` is the number of distinct `query_id` impressions in `observations`. When
+/// `propensity_clip_floor` is `Some(tau)` with `0 < tau <= 1`, each propensity is replaced by
+/// `max(tau, p_i(y))` (Joachims et al., 2017, Sec. 7.2; Strehl et al., 2010, Sec. 2, eq. (2)),
+/// bounding inverse-propensity weights by `1 / tau`.
+///
+/// Strictly requires positive propensity support (`propensity > 0.0`) on every row—including
+/// unclicked rows and even when `propensity_clip_floor` is supplied—and refuses zero propensities
+/// with [`crate::ErrorKind::NotIdentified`]. Domain validation runs across all observations before
+/// checking positivity.
+///
+/// A propensity is [compared as stored](crate#numbers-as-stored) with 1 and with the clip
+/// floor.
+///
+/// # Few queries
+///
+/// Clicks at low places are rare and count for much, so a small log often holds none of them. When all losses have
+/// one sign, its average is then too close to zero, and its error is mostly too small. In simulated logs with five
+/// places, `ips_loss` give or take 1.96 `query_standard_error` missed the true value in 24 of 100 samples with 10
+/// queries, 11 with 30 and 7 with 100.
+///
+/// A `propensity_clip_floor` changes what is estimated when documents that get clicks have a propensity below it:
+/// they count for less than their share, so the average can stay off, however long the log is. A floor below
+/// every propensity leaves the loss as it is. Set it before looking at the result.
+///
+/// # Units
+///
+/// - `observations[i].loss`: ranking loss per document (e.g., rank position or
+///   negative DCG; arbitrary consistent units).
+/// - `observations[i].propensity` and `propensity_clip_floor`: dimensionless observation
+///   probabilities in `(0, 1]`.
+/// - Returned `ips_loss`, `naive_loss`, `position_bias_gap`, `query_standard_error`, and
+///   per-query losses: loss per query impression; `total_weighted_loss` and `total_naive_loss`:
+///   summed loss across all queries; `max_weight`: dimensionless (`1 / propensity_clip_floor`).
+///
+/// # Limits
+///
+/// At most [`MAX_INTERACTIONS`] (`10,000,000`) logged ranking observations.
+///
+/// # Errors
+///
+/// - [`crate::ErrorKind::InvalidInput`] if `observations` is empty, `propensity_clip_floor` is
+///   not in `(0, 1]` or non-finite, any `loss` is non-finite, or any `propensity` is outside
+///   `[0, 1]` or non-finite.
+/// - [`crate::ErrorKind::NotIdentified`] if any observation has `propensity == 0.0`.
+/// - [`crate::ErrorKind::WorkLimit`] if `observations.len() > MAX_INTERACTIONS` or memory
+///   reservation fails.
+/// - [`crate::ErrorKind::OutOfRange`] if `1 / propensity_clip_floor`, an inverse-propensity
+///   contribution, a sum, the gap or the standard error overflows binary64.
+/// - [`crate::ErrorKind::BelowNormal`] if a non-zero weighted contribution or the
+///   query-averaged `ips_loss` is subnormal or underflows to zero in binary64.
+///
+/// # Examples
+///
+/// ```
+/// use marketing::recommend::{
+///     IpsRankingInput, LoggedRankingObservation, ips_ranking_evaluation,
+/// };
+///
+/// let obs = [
+///     LoggedRankingObservation { query_id: 1, clicked: true, loss: 1.0, propensity: 0.5 },
+///     LoggedRankingObservation { query_id: 2, clicked: true, loss: 2.0, propensity: 1.0 },
+/// ];
+/// let eval = ips_ranking_evaluation(&IpsRankingInput {
+///     observations: &obs,
+///     propensity_clip_floor: None,
+/// })?;
+/// assert_eq!(eval.query_count, 2);
+/// assert!((eval.ips_loss - 2.0).abs() < 1e-12);
+///
+/// // Clipping floor tau = 0.8 caps weights at 1 / tau = 1.25:
+/// let clipped = ips_ranking_evaluation(&IpsRankingInput {
+///     observations: &obs,
+///     propensity_clip_floor: Some(0.8),
+/// })?;
+/// assert!((clipped.max_weight.unwrap() - 1.25).abs() < 1e-12);
+/// # Ok::<(), marketing::Error>(())
+/// ```
+///
+/// Positional arguments without naming `propensity_clip_floor` are rejected at compile time:
+///
+/// ```compile_fail
+/// use marketing::recommend::{LoggedRankingObservation, ips_ranking_evaluation};
+///
+/// let obs = [LoggedRankingObservation { query_id: 1, clicked: true, loss: 1.0, propensity: 0.5 }];
+/// let _ = ips_ranking_evaluation(&obs, Some(10.0));
+/// ```
+pub fn ips_ranking_evaluation(input: &IpsRankingInput<'_>) -> Result<IpsRankingEvaluation, Error> {
+    let IpsRankingInput {
+        observations,
+        propensity_clip_floor: clip_threshold,
+    } = *input;
+    if observations.is_empty() {
+        return Err(EMPTY_RANKING_OBSERVATIONS);
+    }
+    if observations.len() > MAX_INTERACTIONS {
+        return Err(TOO_MANY_RANKING_OBSERVATIONS);
+    }
+
+    let max_weight = match clip_threshold {
+        Some(tau) => {
+            if !tau.is_finite() || tau <= 0.0 || tau > 1.0 {
+                return Err(INVALID_CLIP_TAU);
+            }
+            let inv = 1.0 / tau;
+            if !inv.is_finite() {
+                return Err(SCORE_OVERFLOW);
+            }
+            Some(inv)
+        }
+        None => None,
+    };
+
+    for obs in observations {
+        if !obs.loss.is_finite() {
+            return Err(INVALID_RANKING_LOSS);
+        }
+        if !obs.propensity.is_finite() || obs.propensity < 0.0 || obs.propensity > 1.0 {
+            return Err(INVALID_PROPENSITY);
+        }
+    }
+
+    if observations.iter().any(|obs| obs.propensity == 0.0) {
+        return Err(ZERO_PROPENSITY);
+    }
+
+    let mut query_order: Vec<(u64, usize)> = Vec::new();
+    query_order
+        .try_reserve_exact(observations.len())
+        .map_err(|_| ALLOCATION_FAILED)?;
+    let mut weighted_contributions = Vec::new();
+    weighted_contributions
+        .try_reserve_exact(observations.len())
+        .map_err(|_| ALLOCATION_FAILED)?;
+
+    let mut clicked_count = 0_usize;
+    let mut clipped_count = 0_usize;
+    let mut clipped_clicked_count = 0_usize;
+    let mut sum_acc = crate::exact_sum::ExactSum::new();
+    let mut naive_acc = crate::exact_sum::ExactSum::new();
+    for (idx, obs) in observations.iter().enumerate() {
+        query_order.push((obs.query_id, idx));
+        let is_clipped = match clip_threshold {
+            Some(tau) => obs.propensity < tau,
+            None => false,
+        };
+        if is_clipped {
+            clipped_count += 1;
+        }
+        let contrib = if obs.clicked {
+            clicked_count += 1;
+            if is_clipped {
+                clipped_clicked_count += 1;
+            }
+            let eff_p = match clip_threshold {
+                Some(tau) => obs.propensity.max(tau),
+                None => obs.propensity,
+            };
+            let w_raw = obs.loss / eff_p;
+            let w = if w_raw == 0.0 { 0.0 } else { w_raw };
+            if !w.is_finite() {
+                return Err(SCORE_OVERFLOW);
+            }
+            if obs.loss != 0.0 && (w == 0.0 || !w.is_normal()) {
+                return Err(Error::below_normal(
+                    "recommend: IPS weighted loss is subnormal or underflowed binary64",
+                    w,
+                ));
+            }
+            naive_acc.add(if obs.loss == 0.0 { 0.0 } else { obs.loss });
+            w
+        } else {
+            0.0
+        };
+        weighted_contributions.push(contrib);
+        sum_acc.add(contrib);
+    }
+
+    query_order.sort_unstable();
+    let mut per_query_losses: Vec<QueryIpsLoss> = Vec::new();
+    let mut start = 0_usize;
+    while start < query_order.len() {
+        let qid = query_order[start].0;
+        let mut end = start + 1;
+        while end < query_order.len() && query_order[end].0 == qid {
+            end += 1;
+        }
+        let mut q_ips_acc = crate::exact_sum::ExactSum::new();
+        let mut q_naive_acc = crate::exact_sum::ExactSum::new();
+        let mut q_clicks = 0_usize;
+        for &(_, obs_idx) in &query_order[start..end] {
+            q_ips_acc.add(weighted_contributions[obs_idx]);
+            if observations[obs_idx].clicked {
+                q_clicks += 1;
+                let loss = observations[obs_idx].loss;
+                q_naive_acc.add(if loss == 0.0 { 0.0 } else { loss });
+            }
+        }
+        let q_ips_raw = q_ips_acc
+            .sum("recommend: per-query IPS loss overflowed binary64")
+            .map_err(|_| SCORE_OVERFLOW)?;
+        let q_naive_raw = q_naive_acc
+            .sum("recommend: per-query naive loss overflowed binary64")
+            .map_err(|_| SCORE_OVERFLOW)?;
+        per_query_losses.push(QueryIpsLoss {
+            query_id: qid,
+            observation_count: end - start,
+            clicked_count: q_clicks,
+            naive_loss: if q_naive_raw == 0.0 { 0.0 } else { q_naive_raw },
+            ips_loss: if q_ips_raw == 0.0 { 0.0 } else { q_ips_raw },
+        });
+        start = end;
+    }
+    let query_count = per_query_losses.len();
+
+    let total_weighted_loss = sum_acc
+        .sum("recommend: IPS total weighted loss overflowed binary64")
+        .map_err(|_| SCORE_OVERFLOW)?;
+    let ips_loss_raw = total_weighted_loss / (query_count as f64);
+    let ips_loss = if ips_loss_raw == 0.0 {
+        0.0
+    } else {
+        ips_loss_raw
+    };
+    if !ips_loss.is_finite() {
+        return Err(SCORE_OVERFLOW);
+    }
+    if total_weighted_loss != 0.0 && (ips_loss == 0.0 || !ips_loss.is_normal()) {
+        return Err(Error::below_normal(
+            "recommend: query-averaged IPS loss is subnormal or underflowed binary64",
+            ips_loss,
+        ));
+    }
+
+    let total_naive_raw = naive_acc
+        .sum("recommend: total naive loss overflowed binary64")
+        .map_err(|_| SCORE_OVERFLOW)?;
+    let total_naive_loss = if total_naive_raw == 0.0 {
+        0.0
+    } else {
+        total_naive_raw
+    };
+    let naive_loss_raw = total_naive_loss / (query_count as f64);
+    let naive_loss = if naive_loss_raw == 0.0 {
+        0.0
+    } else {
+        naive_loss_raw
+    };
+    if !naive_loss.is_finite() {
+        return Err(SCORE_OVERFLOW);
+    }
+    let gap_raw = ips_loss - naive_loss;
+    let position_bias_gap = if gap_raw == 0.0 { 0.0 } else { gap_raw };
+    if !position_bias_gap.is_finite() {
+        return Err(SCORE_OVERFLOW);
+    }
+
+    let query_losses = || per_query_losses.iter().map(|q| q.ips_loss);
+    let query_standard_error = if query_count >= 2 && crate::close_fit::constant(query_losses()) {
+        // Losses that differ by rounding alone have no spread, which does not make the average exact.
+        None
+    } else if query_count >= 2 {
+        let mut max_dev = 0.0_f64;
+        for q in &per_query_losses {
+            let d = (q.ips_loss - ips_loss).abs();
+            if !d.is_finite() {
+                return Err(SCORE_OVERFLOW);
+            }
+            if d > max_dev {
+                max_dev = d;
+            }
+        }
+        if max_dev == 0.0 {
+            None
+        } else {
+            let ss_scaled = crate::exact_sum::centered_squares(
+                per_query_losses
+                    .iter()
+                    .map(|q| (q.ips_loss - ips_loss) / max_dev),
+                "recommend: query IPS variance overflowed binary64",
+            )
+            .map_err(|_| SCORE_OVERFLOW)?;
+            let denom = (query_count as f64) * ((query_count - 1) as f64);
+            let s = max_dev * (ss_scaled / denom).max(0.0).sqrt();
+            if !s.is_finite() {
+                return Err(SCORE_OVERFLOW);
+            }
+            (s > 0.0).then_some(s)
+        }
+    } else {
+        None
+    };
+
+    Ok(IpsRankingEvaluation {
+        query_count,
+        observation_count: observations.len(),
+        clicked_count,
+        clipped_count,
+        clipped_clicked_count,
+        clip_threshold,
+        max_weight,
+        weighted_contributions,
+        total_weighted_loss,
+        ips_loss,
+        total_naive_loss,
+        naive_loss,
+        position_bias_gap,
+        query_standard_error,
+        per_query_losses,
+    })
+}
+
+/// Maximum itemset cardinality supported by [`mine_itemset_rules`].
+pub const MAX_APRIORI_ITEMSET_LEN: usize = 16;
+
+/// Default cap on total frequent itemsets discovered by [`mine_itemset_rules`].
+pub const DEFAULT_MAX_FREQUENT_ITEMSETS: usize = 50_000;
+
+/// Maximum candidate itemsets of two or more items, counted after pruning across all Apriori
+/// levels, before refusing with
+/// [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit).
+pub const MAX_APRIORI_CANDIDATES: usize = 200_000;
+
+/// Maximum work of [`mine_itemset_rules`] in comparing candidate itemsets with baskets, summed
+/// over all Apriori levels, before refusing with
+/// [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit).
+///
+/// A basket is compared with the candidates whose smallest item it holds. Each comparison counts
+/// as many units as the basket has frequent items.
+pub const MAX_APRIORI_WORK: usize = 4_000_000_000;
+
+/// Most splits of frequent itemsets into two sides that [`mine_itemset_rules`] tries.
+const MAX_RULE_EVALUATIONS: usize = 10_000_000;
+
+/// Maximum qualifying association rules emitted by [`mine_itemset_rules`] before refusing with
+/// [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit).
+pub const MAX_APRIORI_RULES: usize = 200_000;
+
+/// Configuration for level-wise Apriori multi-item association rule mining
+/// ([`mine_itemset_rules`]).
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct AprioriConfig {
+    /// Minimum itemset / rule support fraction in `(0.0, 1.0]`.
+    pub min_support: f64,
+    /// Minimum rule confidence `count(X U Y) / count(X)` in `[0.0, 1.0]`.
+    pub min_confidence: f64,
+    /// Minimum joint basket count (`>= 1`).
+    pub min_count: usize,
+    /// Maximum frequent itemset cardinality `k` to mine (`2 <= max_itemset_len <= MAX_APRIORI_ITEMSET_LEN`).
+    pub max_itemset_len: usize,
+    /// Maximum consequent cardinality `|Y|` for generated rules `X => Y` (`>= 1`).
+    pub max_consequent_len: usize,
+    /// Maximum total frequent itemsets admitted before refusing with
+    /// [`ErrorKind::WorkLimit`](crate::ErrorKind::WorkLimit).
+    pub max_frequent_itemsets: usize,
+}
+
+impl Default for AprioriConfig {
+    fn default() -> Self {
+        Self {
+            min_support: 0.05,
+            min_confidence: 0.25,
+            min_count: 1,
+            max_itemset_len: 3,
+            max_consequent_len: 1,
+            max_frequent_itemsets: DEFAULT_MAX_FREQUENT_ITEMSETS,
+        }
+    }
+}
+
+/// One frequent itemset discovered by Apriori level-wise mining.
+#[derive(Debug, Clone, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct FrequentItemset {
+    /// Sorted, deduplicated item identifiers belonging to the itemset.
+    pub items: Vec<ItemId>,
+    /// Number of baskets containing all items in `items`.
+    pub count: usize,
+    /// Support fraction `count / n_baskets`.
+    pub support: f64,
+}
+
+/// One multi-item association rule `antecedent => consequent` with disjoint non-empty sides.
+#[derive(Debug, Clone, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct MultiItemRule {
+    /// Sorted antecedent itemset `X`.
+    pub antecedent: Vec<ItemId>,
+    /// Sorted consequent itemset `Y` (`X` and `Y` disjoint).
+    pub consequent: Vec<ItemId>,
+    /// Number of baskets containing `X`.
+    pub antecedent_count: usize,
+    /// Number of baskets containing `Y`.
+    pub consequent_count: usize,
+    /// Number of baskets containing `X U Y`.
+    pub joint_count: usize,
+    /// Rule support `joint_count / n_baskets`.
+    pub support: f64,
+    /// Rule confidence `joint_count / antecedent_count`.
+    pub confidence: f64,
+    /// Rule lift `(n_baskets * joint_count) / (antecedent_count * consequent_count)`.
+    pub lift: f64,
+}
+
+/// Complete output of [`mine_itemset_rules`].
+#[derive(Debug, Clone, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct AprioriResult {
+    /// Total number of input baskets `N`.
+    pub n_baskets: usize,
+    /// All frequent itemsets of size `1..=max_itemset_len`, ordered by `(items.len(), items)`.
+    pub frequent_itemsets: Vec<FrequentItemset>,
+    /// All qualifying rules `X => Y` from frequent itemsets of size `>= 2`, ordered by
+    /// descending `lift`, descending `confidence`, descending `support`, then lexicographically
+    /// by `(antecedent, consequent)`.
+    pub rules: Vec<MultiItemRule>,
+}
+
+fn is_sorted_subset(needle: &[ItemId], haystack: &[ItemId]) -> bool {
+    if needle.len() > haystack.len() {
+        return false;
+    }
+    let mut j = 0usize;
+    for &item in needle {
+        while j < haystack.len() && haystack[j] < item {
+            j += 1;
+        }
+        if j == haystack.len() || haystack[j] != item {
+            return false;
+        }
+        j += 1;
+    }
+    true
+}
+
+fn apriori_gen(
+    prev_level: &[Vec<ItemId>],
+    remaining_candidates: usize,
+) -> Result<Vec<Vec<ItemId>>, Error> {
+    let m = prev_level.len();
+    if m < 2 {
+        return Ok(Vec::new());
+    }
+    let prev_len = prev_level[0].len();
+    let prefix_len = prev_len - 1;
+    let prev_set: std::collections::BTreeSet<&[ItemId]> =
+        prev_level.iter().map(Vec::as_slice).collect();
+
+    let mut candidates = Vec::new();
+    let mut sub_buf = Vec::with_capacity(prev_len);
+
+    for i in 0..m {
+        let a = &prev_level[i];
+        for b in prev_level.iter().skip(i + 1) {
+            if a[..prefix_len] != b[..prefix_len] {
+                break;
+            }
+            if a[prefix_len] < b[prefix_len] {
+                let mut cand = Vec::with_capacity(prev_len + 1);
+                cand.extend_from_slice(a);
+                cand.push(b[prefix_len]);
+
+                // Downward-closure prune step: every (k - 1)-subset must belong to L_{k-1}.
+                let mut all_present = true;
+                for drop_idx in 0..cand.len() {
+                    sub_buf.clear();
+                    sub_buf.extend_from_slice(&cand[..drop_idx]);
+                    sub_buf.extend_from_slice(&cand[(drop_idx + 1)..]);
+                    if !prev_set.contains(sub_buf.as_slice()) {
+                        all_present = false;
+                        break;
+                    }
+                }
+                if all_present {
+                    if candidates.len() >= remaining_candidates {
+                        return Err(Error::work_limit(
+                            "recommend: Apriori candidate itemsets exceed MAX_APRIORI_CANDIDATES",
+                        ));
+                    }
+                    candidates.push(cand);
+                }
+            }
+        }
+    }
+    Ok(candidates)
+}
+
+/// Mines frequent multi-itemsets up to cardinality `config.max_itemset_len` and
+/// association rules `X => Y` using the level-wise Apriori algorithm of Agrawal
+/// and Srikant (1994).
+///
+/// Duplicate item identifiers within a single basket are counted once per
+/// basket. Empty baskets contribute to the basket denominator `N = baskets.len()`.
+/// For each frequent itemset `L` of size `k >= 2`, every non-empty proper
+/// consequent `Y` with `1 <= |Y| <= config.max_consequent_len` and antecedent
+/// `X = L \ Y` generates a rule whenever `confidence = count(L) / count(X) >= config.min_confidence`,
+/// reporting `support = count(L) / N`, `confidence`, and
+/// `lift = (N * count(L)) / (count(X) * count(Y))`.
+///
+/// # Units
+///
+/// - `baskets`: slices of dimensionless `ItemId` (`usize`) identifiers.
+/// - `config.min_support` and `config.min_confidence`: dimensionless probabilities in `(0, 1]`
+///   and `[0, 1]`; `min_count`, `max_itemset_len`, `max_consequent_len`, and
+///   `max_frequent_itemsets`: integer counts.
+/// - Returned `support` and `confidence`: dimensionless fractions in `[0, 1]`; `lift`:
+///   dimensionless ratio `>= 0.0`; `count`, `antecedent_count`, `consequent_count`, and
+///   `joint_count`: integer basket counts.
+///
+/// # Limits
+///
+/// - At most [`MAX_BASKETS`] (`1,000,000`) baskets and [`MAX_INTERACTIONS`] (`10,000,000`) total
+///   basket entries.
+/// - `max_itemset_len <= MAX_APRIORI_ITEMSET_LEN` (`16`).
+/// - Frequent itemsets capped at `config.max_frequent_itemsets` (default
+///   [`DEFAULT_MAX_FREQUENT_ITEMSETS`] = `50,000`), generated candidates at
+///   [`MAX_APRIORI_CANDIDATES`] (`200,000`), candidate rules at `10,000,000`, and returned rules
+///   at [`MAX_APRIORI_RULES`] (`200,000`).
+/// - Comparing candidates with baskets is capped at [`MAX_APRIORI_WORK`] (`4,000,000,000`). A
+///   basket is compared with the candidates whose smallest item it holds, and each comparison
+///   counts as many units as the basket has frequent items. For example, 100 frequent products
+///   make 4,950 pairs, about 50 for each smallest item. A basket of five of them then takes about
+///   5 × 50 × 5 = 1,250 units, and a million such baskets 1,250,000,000. A higher `min_support` or
+///   `min_count` leaves fewer frequent products and so less work.
+///
+/// These rules were picked from many by the same baskets, and the result has no p-value. A high lift from few baskets
+/// can be chance: see [Many tests at once](crate#many-tests-at-once).
+///
+/// # Errors
+///
+/// - [`crate::ErrorKind::InvalidInput`] if `baskets` is empty, `min_support` is
+///   nonfinite or outside `(0.0, 1.0]`, `min_confidence` is nonfinite or outside
+///   `[0.0, 1.0]`, `min_count == 0`, `max_itemset_len < 2`,
+///   `max_itemset_len > MAX_APRIORI_ITEMSET_LEN`, `max_consequent_len == 0`, or
+///   `max_frequent_itemsets == 0`.
+/// - [`crate::ErrorKind::WorkLimit`] if `baskets.len() > MAX_BASKETS`, total
+///   basket entries exceed `MAX_INTERACTIONS`, discovered frequent itemsets exceed
+///   `config.max_frequent_itemsets`, generated candidates exceed [`MAX_APRIORI_CANDIDATES`],
+///   comparing them with the baskets exceeds [`MAX_APRIORI_WORK`], candidate rules exceed
+///   `10,000,000`, or generated rules exceed [`MAX_APRIORI_RULES`].
+///
+/// # Source
+///
+/// - R. Agrawal and R. Srikant (1994), "Fast Algorithms for Mining Association
+///   Rules," *Proceedings of the 20th International Conference on Very Large
+///   Data Bases (VLDB '94)*, pp. 487–499 (author PDF
+///   <https://www.rsrikant.com/papers/vldb94.pdf>: Section 1, p. 1 [proc. p. 487],
+///   support and confidence; Section 1.1, p. 2 [proc. p. 488], rule generation;
+///   Section 2.1, pp. 3–4 [proc. pp. 489–490], Figure 1, Apriori and `apriori-gen`).
+///
+/// # Examples
+///
+/// ```
+/// use marketing::recommend::{AprioriConfig, mine_itemset_rules};
+///
+/// // Five baskets: {0,1,2}, {0,1,2}, {0,1}, {0}, {2}
+/// // Rule {0,1} => {2}: support = 2/5, confidence = 2/3, lift = 10/9.
+/// let baskets: [&[usize]; 5] = [&[0, 1, 2], &[0, 1, 2], &[0, 1], &[0], &[2]];
+/// let cfg = AprioriConfig {
+///     min_support: 0.4,
+///     min_confidence: 0.6,
+///     min_count: 2,
+///     max_itemset_len: 3,
+///     max_consequent_len: 1,
+///     ..AprioriConfig::default()
+/// };
+/// let res = mine_itemset_rules(&baskets, &cfg)?;
+/// let rule = res
+///     .rules
+///     .iter()
+///     .find(|r| r.antecedent == [0, 1] && r.consequent == [2])
+///     .unwrap();
+/// assert!((rule.support - 0.4).abs() < 1e-12);
+/// assert!((rule.confidence - 2.0 / 3.0).abs() < 1e-12);
+/// assert!((rule.lift - 10.0 / 9.0).abs() < 1e-12);
+/// # Ok::<(), marketing::Error>(())
+/// ```
+///
+/// Swapping the basket slice and [`AprioriConfig`] (or passing positional thresholds) is
+/// rejected at compile time:
+///
+/// ```compile_fail
+/// use marketing::recommend::{AprioriConfig, mine_itemset_rules};
+///
+/// let baskets: [&[usize]; 2] = [&[0, 1], &[0, 2]];
+/// let cfg = AprioriConfig::default();
+/// let _ = mine_itemset_rules(&cfg, &baskets);
+/// ```
+pub fn mine_itemset_rules<B: AsRef<[ItemId]>>(
+    baskets: &[B],
+    config: &AprioriConfig,
+) -> Result<AprioriResult, Error> {
+    if baskets.is_empty() {
+        return Err(EMPTY_BASKETS);
+    }
+    if baskets.len() > MAX_BASKETS {
+        return Err(TOO_MANY_BASKETS);
+    }
+    if !config.min_support.is_finite() || config.min_support <= 0.0 || config.min_support > 1.0 {
+        return Err(Error::invalid(
+            "recommend: Apriori min_support must be a finite fraction in (0, 1] (use min_count for minimum basket counts, and 0.20 instead of 20 for 20%)",
+        ));
+    }
+    if !config.min_confidence.is_finite()
+        || config.min_confidence < 0.0
+        || config.min_confidence > 1.0
+    {
+        return Err(Error::invalid(
+            "recommend: Apriori min_confidence must be a finite fraction in [0, 1] (for example, 0.80 instead of 80 for 80%)",
+        ));
+    }
+    if config.min_count == 0 {
+        return Err(Error::invalid("recommend: Apriori min_count must be >= 1"));
+    }
+    if config.max_itemset_len < 2 || config.max_itemset_len > MAX_APRIORI_ITEMSET_LEN {
+        return Err(Error::invalid(
+            "recommend: Apriori max_itemset_len must be in 2..=MAX_APRIORI_ITEMSET_LEN",
+        ));
+    }
+    if config.max_consequent_len == 0 {
+        return Err(Error::invalid(
+            "recommend: Apriori max_consequent_len must be >= 1",
+        ));
+    }
+    if config.max_frequent_itemsets == 0 {
+        return Err(Error::invalid(
+            "recommend: Apriori max_frequent_itemsets must be >= 1",
+        ));
+    }
+
+    let mut total_entries = 0_usize;
+    for basket in baskets {
+        total_entries = total_entries
+            .checked_add(basket.as_ref().len())
+            .ok_or(TOO_MANY_INTERACTIONS)?;
+        if total_entries > MAX_INTERACTIONS {
+            return Err(TOO_MANY_INTERACTIONS);
+        }
+    }
+
+    let n_baskets = baskets.len();
+    let nf = n_baskets as f64;
+
+    // Normalize each basket (sorted, deduplicated) and count singletons.
+    let mut norm_baskets: Vec<Vec<ItemId>> = Vec::new();
+    norm_baskets
+        .try_reserve_exact(n_baskets)
+        .map_err(|_| Error::work_limit("recommend: unable to allocate normalized basket buffer"))?;
+    let mut singleton_counts: std::collections::BTreeMap<ItemId, usize> =
+        std::collections::BTreeMap::new();
+    for basket in baskets {
+        let mut row: Vec<ItemId> = basket.as_ref().to_vec();
+        row.sort_unstable();
+        row.dedup();
+        for &item in &row {
+            *singleton_counts.entry(item).or_insert(0) += 1;
+        }
+        norm_baskets.push(row);
+    }
+
+    let mut counts_map: std::collections::BTreeMap<Vec<ItemId>, usize> =
+        std::collections::BTreeMap::new();
+    let mut frequent_itemsets: Vec<FrequentItemset> = Vec::new();
+    let mut prev_level: Vec<Vec<ItemId>> = Vec::new();
+
+    for (item, count) in singleton_counts {
+        let support = (count as f64) / nf;
+        if count >= config.min_count && support >= config.min_support {
+            if frequent_itemsets.len() >= config.max_frequent_itemsets {
+                return Err(Error::work_limit(
+                    "recommend: discovered frequent itemsets exceed max_frequent_itemsets",
+                ));
+            }
+            let key = vec![item];
+            counts_map.insert(key.clone(), count);
+            frequent_itemsets.push(FrequentItemset {
+                items: key.clone(),
+                count,
+                support,
+            });
+            prev_level.push(key);
+        }
+    }
+
+    // Retain only frequent singletons inside normalized baskets for faster higher-k scans.
+    if !prev_level.is_empty() {
+        let freq_singletons: std::collections::BTreeSet<ItemId> =
+            prev_level.iter().map(|v| v[0]).collect();
+        for row in &mut norm_baskets {
+            row.retain(|item| freq_singletons.contains(item));
+        }
+    }
+
+    let mut total_candidates = 0usize;
+    let mut work = 0usize;
+    for k in 2..=config.max_itemset_len {
+        if prev_level.len() < 2 {
+            break;
+        }
+        let remaining = MAX_APRIORI_CANDIDATES.saturating_sub(total_candidates);
+        let candidates = apriori_gen(&prev_level, remaining)?;
+        total_candidates = total_candidates.saturating_add(candidates.len());
+        if candidates.is_empty() {
+            break;
+        }
+        // The candidates are in lexicographic order, so those with one smallest item are neighbours.
+        let mut by_first = std::collections::BTreeMap::new();
+        let mut start = 0;
+        for group in candidates.chunk_by(|a, b| a[0] == b[0]) {
+            by_first.insert(group[0][0], start..start + group.len());
+            start += group.len();
+        }
+        let rows = || norm_baskets.iter().filter(|row| row.len() >= k);
+        for row in rows() {
+            let met: usize = row
+                .iter()
+                .filter_map(|item| by_first.get(item))
+                .map(|group| group.len())
+                .sum();
+            work = work.saturating_add(met.saturating_mul(row.len()));
+            if work > MAX_APRIORI_WORK {
+                return Err(Error::work_limit(
+                    "recommend: comparing Apriori candidates with baskets exceeds MAX_APRIORI_WORK (use a higher min_support or min_count)",
+                ));
+            }
+        }
+        let mut cand_counts = vec![0usize; candidates.len()];
+        for row in rows() {
+            for (at, item) in row.iter().enumerate() {
+                let Some(group) = by_first.get(item) else {
+                    continue;
+                };
+                let rest = &row[at + 1..];
+                for (count, cand) in cand_counts[group.clone()]
+                    .iter_mut()
+                    .zip(&candidates[group.clone()])
+                {
+                    *count += usize::from(is_sorted_subset(&cand[1..], rest));
+                }
+            }
+        }
+        let mut next_level = Vec::new();
+        for (cand, count) in candidates.into_iter().zip(cand_counts) {
+            let support = (count as f64) / nf;
+            if count >= config.min_count && support >= config.min_support {
+                if frequent_itemsets.len() >= config.max_frequent_itemsets {
+                    return Err(Error::work_limit(
+                        "recommend: discovered frequent itemsets exceed max_frequent_itemsets",
+                    ));
+                }
+                counts_map.insert(cand.clone(), count);
+                frequent_itemsets.push(FrequentItemset {
+                    items: cand.clone(),
+                    count,
+                    support,
+                });
+                next_level.push(cand);
+            }
+        }
+        prev_level = next_level;
+    }
+
+    // Generate rules X => Y from every frequent itemset L with |L| >= 2.
+    let mut rules: Vec<MultiItemRule> = Vec::new();
+    let mut rule_evaluations = 0usize;
+    for itemset in &frequent_itemsets {
+        let len = itemset.items.len();
+        if len < 2 {
+            continue;
+        }
+        let total_masks = 1usize << len;
+        let max_cons = config.max_consequent_len.min(len - 1);
+        for cons_mask in 1..(total_masks - 1) {
+            let cons_len = cons_mask.count_ones() as usize;
+            if cons_len > max_cons {
+                continue;
+            }
+            rule_evaluations = rule_evaluations.saturating_add(1);
+            if rule_evaluations > MAX_RULE_EVALUATIONS {
+                return Err(Error::work_limit(
+                    "recommend: Apriori rule evaluations exceed work budget",
+                ));
+            }
+            let mut antecedent = Vec::with_capacity(len - cons_len);
+            let mut consequent = Vec::with_capacity(cons_len);
+            for (bit, &item) in itemset.items.iter().enumerate() {
+                if (cons_mask & (1usize << bit)) != 0 {
+                    consequent.push(item);
+                } else {
+                    antecedent.push(item);
+                }
+            }
+            let antecedent_count = counts_map[&antecedent];
+            let consequent_count = counts_map[&consequent];
+            let joint_count = itemset.count;
+            let confidence = (joint_count as f64) / (antecedent_count as f64);
+            if confidence >= config.min_confidence {
+                if rules.len() >= MAX_APRIORI_RULES {
+                    return Err(Error::work_limit(
+                        "recommend: generated Apriori rules exceed MAX_APRIORI_RULES",
+                    ));
+                }
+                let lift = (nf * (joint_count as f64))
+                    / ((antecedent_count as f64) * (consequent_count as f64));
+                rules.push(MultiItemRule {
+                    antecedent,
+                    consequent,
+                    antecedent_count,
+                    consequent_count,
+                    joint_count,
+                    support: itemset.support,
+                    confidence,
+                    lift,
+                });
+            }
+        }
+    }
+
+    rules.sort_by(|a, b| {
+        b.lift
+            .total_cmp(&a.lift)
+            .then_with(|| b.confidence.total_cmp(&a.confidence))
+            .then_with(|| b.support.total_cmp(&a.support))
+            .then_with(|| a.antecedent.cmp(&b.antecedent))
+            .then_with(|| a.consequent.cmp(&b.consequent))
+    });
+
+    Ok(AprioriResult {
+        n_baskets,
+        frequent_itemsets,
+        rules,
+    })
 }
 
 // ---------------------------------------------------------------------------
@@ -1121,10 +2121,27 @@ fn upper_tri_index(n: usize, lo: usize, hi: usize) -> usize {
     lo * n - (lo * (lo + 1)) / 2 + (hi - lo - 1)
 }
 
+/// What a rating less its mean in binary64 leaves out, and how far rounding can have moved it.
+#[derive(Clone, Copy, Default)]
+struct Rest {
+    left: f64,
+    moved: f64,
+}
+
+impl Rest {
+    /// Of a rating that is taken as it is.
+    fn of_rating(rating: f64) -> Self {
+        let moved = crate::close_fit::rounding(rating).max(NOTHING_LEFT * rating.abs());
+        Self { left: 0.0, moved }
+    }
+}
+
+/// Adds the ratings of a user less their mean, with the [`Rest`] of each.
 fn push_centered_ratings(
     u_idx: usize,
     ratings: &[(ItemId, f64)],
     item_postings: &mut [Vec<(usize, f64)>],
+    rests: &mut [Vec<Rest>],
 ) -> Result<(), Error> {
     debug_assert!(!ratings.is_empty());
     let mut min_r = ratings[0].1;
@@ -1137,13 +2154,28 @@ fn push_centered_ratings(
             max_r = r;
         }
     }
-    if min_r == max_r {
+    if crate::close_fit::constant(ratings.iter().map(|&(_, r)| r)) {
         for &(item, _) in ratings {
             item_postings[item].push((u_idx, 0.0));
+            rests[item].push(Rest::default());
         }
         return Ok(());
     }
+    // Whole numbers are exact, so a difference from the mean is real down to the last of 32 digits.
+    // Otherwise the rounding of the rating counts and that of the mean, which is the average of all.
     let len_f = ratings.len() as f64;
+    let own = |r: f64| crate::close_fit::rounding(r);
+    let of_mean: f64 = ratings.iter().map(|&(_, r)| own(r) / len_f).sum();
+    let least = NOTHING_LEFT * (max_r - min_r);
+    let (deviations, _, unit) = crate::close_fit::centered(ratings.iter().map(|&(_, r)| r));
+    let mut push = |item: ItemId, rating: f64, centered: f64, deviation: Dd| {
+        item_postings[item].push((u_idx, centered));
+        let rest = dd::sub(deviation, Dd::from_f64(centered / unit));
+        rests[item].push(Rest {
+            left: rest.hi * unit,
+            moved: (own(rating) + of_mean).max(least),
+        });
+    };
     let span = max_r - min_r;
     if span.is_finite() {
         let mean_d = if span > 1e300 / len_f.max(1.0) {
@@ -1162,12 +2194,12 @@ fn push_centered_ratings(
         if !mean_d.is_finite() {
             return Err(SCORE_OVERFLOW);
         }
-        for &(item, r) in ratings {
+        for (&(item, r), &deviation) in ratings.iter().zip(&deviations) {
             let centered = (r - min_r) - mean_d;
             if !centered.is_finite() {
                 return Err(SCORE_OVERFLOW);
             }
-            item_postings[item].push((u_idx, centered));
+            push(item, r, centered, deviation);
         }
         Ok(())
     } else {
@@ -1179,12 +2211,12 @@ fn push_centered_ratings(
         if !user_mean.is_finite() {
             return Err(SCORE_OVERFLOW);
         }
-        for &(item, r) in ratings {
+        for (&(item, r), &deviation) in ratings.iter().zip(&deviations) {
             let centered = r - user_mean;
             if !centered.is_finite() {
                 return Err(SCORE_OVERFLOW);
             }
-            item_postings[item].push((u_idx, centered));
+            push(item, r, centered, deviation);
         }
         Ok(())
     }
@@ -1251,14 +2283,26 @@ fn scaled_posting_dot(
     (overlap, dot.finish())
 }
 
-fn collect_co_rated(a: &[(usize, f64)], b: &[(usize, f64)], out: &mut Vec<(f64, f64)>) {
-    out.clear();
-    let mut i = 0;
-    let mut j = 0;
-    while i < a.len() && j < b.len() {
-        match a[i].0.cmp(&b[j].0) {
+type ItemRatings<'a> = (&'a [(usize, f64)], &'a dyn Fn(usize) -> Rest, f64);
+
+/// Whether rounding explains the dot product of two items over the users who rated both.
+///
+/// An item is its ratings, the [`Rest`] of each and its scale. The sum has about 32 digits, and only
+/// the ratings that are in it count.
+fn dot_is_rounding(a: ItemRatings<'_>, b: ItemRatings<'_>) -> bool {
+    let term = |(list, rest, scale): ItemRatings<'_>, i: usize| {
+        let unit = power_of_two_below(scale);
+        let Rest { left, moved } = rest(i);
+        (dd::two_sum(list[i].1 / unit, left / unit), moved / unit)
+    };
+    let (mut dot, mut allowance) = (dd::ZERO, 0.0);
+    let (mut i, mut j) = (0, 0);
+    while i < a.0.len() && j < b.0.len() {
+        match a.0[i].0.cmp(&b.0[j].0) {
             std::cmp::Ordering::Equal => {
-                out.push((a[i].1, b[j].1));
+                let ((x, x_moved), (y, y_moved)) = (term(a, i), term(b, j));
+                dot = dd::add(dot, dd::mul(x, y));
+                allowance += x.hi.abs() * y_moved + y.hi.abs() * x_moved;
                 i += 1;
                 j += 1;
             }
@@ -1266,6 +2310,34 @@ fn collect_co_rated(a: &[(usize, f64)], b: &[(usize, f64)], out: &mut Vec<(f64, 
             std::cmp::Ordering::Greater => j += 1,
         }
     }
+    dot.hi.abs() <= allowance
+}
+
+/// The centered ratings of the users who rated both items. Returns whether both items have one that
+/// rounding does not explain.
+fn collect_co_rated(
+    (a, a_rests): (&[(usize, f64)], &[Rest]),
+    (b, b_rests): (&[(usize, f64)], &[Rest]),
+    out: &mut Vec<(f64, f64)>,
+) -> bool {
+    out.clear();
+    let (mut a_varies, mut b_varies) = (false, false);
+    let mut i = 0;
+    let mut j = 0;
+    while i < a.len() && j < b.len() {
+        match a[i].0.cmp(&b[j].0) {
+            std::cmp::Ordering::Equal => {
+                out.push((a[i].1, b[j].1));
+                a_varies |= a[i].1.abs() > a_rests[i].moved;
+                b_varies |= b[j].1.abs() > b_rests[j].moved;
+                i += 1;
+                j += 1;
+            }
+            std::cmp::Ordering::Less => i += 1,
+            std::cmp::Ordering::Greater => j += 1,
+        }
+    }
+    a_varies && b_varies
 }
 
 /// Stirling remainder `R(n) = ln(n!) - ((n + 0.5) * ln(n) - n + 0.5 * ln(2*pi))` for `n >= 0`.
@@ -1516,17 +2588,17 @@ mod tests {
     }
 
     #[test]
-    fn fisher_exact_classic_2x2_cases() {
-        // Hypergeometric(8, 4, 4) at k = 4: exact probability is 1 / 70.
-        let p4 = fisher_exact_upper_tail(8, 4, 4, 4).unwrap();
-        assert!((p4 - 1.0 / 70.0).abs() < 1e-15);
+    fn fisher_exact_unequal_margins_at_both_ends() {
+        // Draw 13 from 349, of which 235 are marked. The last two tails count
+        // C(235, 13) and C(235, 13) + 114 C(235, 12) out of C(349, 13).
+        let all = fisher_exact_upper_tail(349, 235, 13, 13).unwrap();
+        assert!((all - 0.005_231_423_308_758_204).abs() < 1e-15);
 
-        // Hypergeometric(8, 4, 4) at k = 3: (16 + 1) / 70 = 17 / 70.
-        let p3 = fisher_exact_upper_tail(8, 4, 4, 3).unwrap();
-        assert!((p3 - 17.0 / 70.0).abs() < 1e-15);
+        let all_but_one = fisher_exact_upper_tail(349, 235, 13, 12).unwrap();
+        assert!((all_but_one - 0.039_998_101_979_519).abs() < 1e-15);
 
-        // At minimum possible overlap k_min = 0: p-value is identically 1.0.
-        assert_eq!(fisher_exact_upper_tail(8, 4, 4, 0).unwrap(), 1.0);
+        // A disjoint draw is possible, so the upper tail at zero includes every draw.
+        assert_eq!(fisher_exact_upper_tail(349, 235, 13, 0).unwrap(), 1.0);
     }
 
     #[test]
@@ -1550,7 +2622,7 @@ mod tests {
         assert_eq!(ab.chi_square, ba.chi_square);
         assert_eq!(ab.chi_square_p_value, ba.chi_square_p_value);
 
-        // confidence == 1.0 -> conviction is None.
+        // count_ab == count_a -> conviction is None.
         let perfect = evaluate_rule(50, 10, 25, 10).unwrap();
         assert_eq!(perfect.confidence, 1.0);
         assert_eq!(perfect.conviction, None);

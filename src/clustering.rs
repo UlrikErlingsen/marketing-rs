@@ -30,7 +30,10 @@
 //! # Conventions
 //!
 //! - [`standardize`] uses population standard deviations (`ddof = 0`). Constant features
-//!   (zero variance) have `std_dev = 0.0` and standardized values `0.0`.
+//!   have `std_dev = 0.0` and standardized values `0.0`. In [`standardize`] and
+//!   [`profile_clusters`] a feature is also constant when only rounding makes its values differ,
+//!   by the rule for a whole column in [predictor precision](crate::panel#predictor-precision). A
+//!   fixed discount calculated as one price less another is an example.
 //! - [`kmeans`] uses a deterministic self-contained SplitMix64 generator seeded by
 //!   [`KMeansConfig::seed`] across [`KMeansConfig::n_init`] restarts, selects the run with
 //!   lowest within-cluster sum of squared Euclidean distances (inertia), and canonically
@@ -106,11 +109,14 @@
 use std::collections::BTreeMap;
 
 use crate::Error;
+use crate::close_fit::{is_whole, on_paper, same};
+use crate::exact_sum::{ExactSum, exact_mean, mean_rest};
+use crate::products::{RowSum, row_sum};
 
 /// Result of Z-score feature standardization.
 ///
 /// Each feature `j` is centered by `means[j]` and divided by its population standard
-/// deviation `std_devs[j]` (`ddof = 0`). Features with zero variance have
+/// deviation `std_devs[j]` (`ddof = 0`). Features that are constant within rounding have
 /// `std_devs[j] == 0.0` and standardized values equal to `0.0`.
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -128,6 +134,12 @@ impl StandardizedData {
     ///
     /// Constant features (`std_devs[j] == 0.0`) are mapped to `0.0`.
     /// Returns an empty `Vec` when `points` is empty.
+    ///
+    /// The stored mean is rounded, while [`standardize`] measures from the exact one. Where the spread of a feature is
+    /// far below a millionth of its level, the scores of the rows it was fitted to can therefore differ from
+    /// [`data`](Self::data). With one row of 1,000,001.1 among 524,288 and 1,000,000 in the others, the score of the
+    /// others is -0.00138104 here and -0.00138107 there. Use `data` for those rows. For new rows, take the common level
+    /// off before [`standardize`] and off the new rows too.
     ///
     /// # Errors
     ///
@@ -185,7 +197,9 @@ pub struct KMeansConfig {
     pub k: usize,
     /// Maximum Lloyd iterations per restart (`>= 1`).
     pub max_iter: usize,
-    /// Convergence threshold on the maximum squared Euclidean centroid shift (`>= 0.0`).
+    /// Convergence threshold on the maximum squared Euclidean centroid shift (`>= 0.0`). It is in the units of the
+    /// data, squared. For small numbers such as click rates the default can stop the search early. Use [`standardize`]
+    /// first, or set this to 0.
     pub tol: f64,
     /// Number of independent K-means++ restarts (`>= 1`); the lowest-inertia run is returned.
     pub n_init: usize,
@@ -275,12 +289,12 @@ pub struct ClusterProfiles {
 }
 
 /// Deterministic 64-bit SplitMix64 generator (Steele, Lea, and Flood 2014, not opened).
-struct SplitMix64 {
+pub(crate) struct SplitMix64 {
     state: u64,
 }
 
 impl SplitMix64 {
-    fn new(seed: u64) -> Self {
+    pub(crate) fn new(seed: u64) -> Self {
         Self { state: seed }
     }
 
@@ -299,13 +313,17 @@ impl SplitMix64 {
 
     /// Unbiased uniform index in `0..bound`.
     fn next_usize(&mut self, bound: usize) -> usize {
+        self.next_below(bound as u64) as usize
+    }
+
+    /// Unbiased uniform whole number in `0..bound`.
+    pub(crate) fn next_below(&mut self, bound: u64) -> u64 {
         debug_assert!(bound > 0);
-        let bound_u64 = bound as u64;
-        let threshold = bound_u64.wrapping_neg() % bound_u64;
+        let threshold = bound.wrapping_neg() % bound;
         loop {
             let r = self.next_u64();
             if r >= threshold {
-                return (r % bound_u64) as usize;
+                return r % bound;
             }
         }
     }
@@ -337,57 +355,90 @@ fn validate_matrix<R: AsRef<[f64]>>(data: &[R]) -> Result<(usize, usize), Error>
     Ok((data.len(), n_features))
 }
 
-fn column_mean<R: AsRef<[f64]>>(data: &[R], col: usize) -> f64 {
-    let n = data.len() as f64;
-    let sum: f64 = data.iter().map(|r| r.as_ref()[col]).sum();
-    if sum.is_finite() {
-        return sum / n;
+/// The rows one after another. A column that is constant within rounding holds one value, so that it
+/// adds nothing to a distance.
+fn flatten<R: AsRef<[f64]>>(data: &[R], p: usize) -> Vec<f64> {
+    let mut flat = Vec::with_capacity(data.len() * p);
+    for row in data {
+        flat.extend_from_slice(row.as_ref());
     }
-    // Overflow-safe fallback when the raw sum exceeds f64::MAX.
-    let scale = data
-        .iter()
-        .map(|r| r.as_ref()[col].abs())
-        .fold(0.0_f64, f64::max);
-    if scale == 0.0 {
-        return 0.0;
+    for j in 0..p {
+        let column = || data.iter().map(|row| row.as_ref()[j]);
+        if column_constant(data, j).is_none() && crate::close_fit::constant(column()) {
+            let values: Vec<f64> = column().collect();
+            if let Some(level) = crate::close_fit::level(&values) {
+                flat[j..].iter_mut().step_by(p).for_each(|v| *v = level);
+            }
+        }
     }
-    let scaled_sum: f64 = data.iter().map(|r| r.as_ref()[col] / scale).sum();
-    (scaled_sum / n) * scale
+    flat
 }
 
-fn column_pop_std<R: AsRef<[f64]>>(data: &[R], col: usize, mean: f64) -> f64 {
-    let n = data.len() as f64;
-    let max_dev = data
-        .iter()
-        .map(|r| (r.as_ref()[col] - mean).abs())
-        .fold(0.0_f64, f64::max);
-    if max_dev == 0.0 {
-        return 0.0;
-    }
-    if !max_dev.is_finite() {
-        // Extreme span across opposite ends of f64 range: scale by 2.0.
-        let half_mean = mean * 0.5;
-        let half_max = data
+/// The value of a column in which every row has the same one.
+fn column_constant<R: AsRef<[f64]>>(data: &[R], col: usize) -> Option<f64> {
+    let first = data.first()?.as_ref()[col];
+    data.iter()
+        .all(|r| r.as_ref()[col] == first)
+        .then_some(first)
+}
+
+/// The mean and the population standard deviation of a column. A column that is constant within
+/// rounding has a deviation of zero.
+struct Column {
+    mean: f64,
+    /// What the rounding of `mean` left over.
+    rest: f64,
+    std: f64,
+}
+
+impl Column {
+    /// `values` takes the column.
+    fn new<R: AsRef<[f64]>>(data: &[R], col: usize, values: &mut Vec<f64>) -> Result<Self, Error> {
+        let overflow = "feature summary statistic exceeds finite range";
+        values.clear();
+        values.extend(data.iter().map(|r| r.as_ref()[col]));
+        let mut column = Self {
+            mean: exact_mean(values, overflow)?,
+            rest: 0.0,
+            std: 0.0,
+        };
+        if crate::close_fit::constant(values.iter().copied()) {
+            return Ok(column);
+        }
+        column.rest = mean_rest(values, column.mean, overflow)?;
+        let half = |v: &f64| column.half_distance(*v, 0.0);
+        let spread = values
             .iter()
-            .map(|r| (r.as_ref()[col] * 0.5 - half_mean).abs())
-            .fold(0.0_f64, f64::max);
-        let scaled_ss: f64 = data
-            .iter()
-            .map(|r| {
-                let d = (r.as_ref()[col] * 0.5 - half_mean) / half_max;
-                d * d
-            })
-            .sum();
-        return half_max * (2.0 * (scaled_ss / n).sqrt());
+            .map(half)
+            .fold(0.0_f64, |max, d| max.max(d.abs()));
+        if spread == 0.0 {
+            return Ok(column);
+        }
+        let mut squares = ExactSum::new();
+        for v in values.iter() {
+            squares.add((half(v) / spread).powi(2));
+        }
+        let variance = squares.mean(values.len(), overflow)?;
+        column.std = spread * (2.0 * variance.sqrt());
+        // Below the last digit of a score the rest changes nothing, and `transform` then gives the same score.
+        if column.rest.abs() <= f64::EPSILON * column.std {
+            column.rest = 0.0;
+        }
+        Ok(column)
     }
-    let scaled_ss: f64 = data
-        .iter()
-        .map(|r| {
-            let d = (r.as_ref()[col] - mean) / max_dev;
-            d * d
-        })
-        .sum();
-    max_dev * (scaled_ss / n).sqrt()
+
+    /// Half the distance of `val + val_rest` from the mean. The whole one can overflow.
+    fn half_distance(&self, val: f64, val_rest: f64) -> f64 {
+        (val * 0.5 - self.mean * 0.5) - (self.rest - val_rest) * 0.5
+    }
+
+    /// The distance of `val + val_rest` from the mean in standard deviations.
+    fn standardized(&self, val: f64, val_rest: f64) -> f64 {
+        if self.std == 0.0 {
+            return 0.0;
+        }
+        self.half_distance(val, val_rest) / (self.std * 0.5)
+    }
 }
 
 fn standardized_ratio(val: f64, mean: f64, std: f64) -> f64 {
@@ -477,8 +528,13 @@ fn euclidean_distance(a: &[f64], b: &[f64]) -> Result<f64, Error> {
 /// Standardize each feature of `data` to zero mean and unit population standard deviation
 /// (`ddof = 0`).
 ///
-/// Features with zero variance (all values equal) receive `std_dev = 0.0` and standardized
-/// values of `0.0` rather than `NaN`.
+/// Features whose values are all equal, or differ only by rounding, receive `std_dev = 0.0` and
+/// standardized values of `0.0`. See [predictor precision](crate::panel#predictor-precision) for
+/// the rule.
+///
+/// The spread and the standardized values are measured from the exact mean. [`StandardizedData::transform`]
+/// knows only the rounded one, so it can differ in the last digits, and by more when the spread is tiny next to
+/// the level.
 ///
 /// # Errors
 ///
@@ -491,12 +547,14 @@ fn euclidean_distance(a: &[f64], b: &[f64]) -> Result<f64, Error> {
 ///   finite binary64 range.
 pub fn standardize<R: AsRef<[f64]>>(data: &[R]) -> Result<StandardizedData, Error> {
     let (n, p) = validate_matrix(data)?;
-    let mut means = Vec::with_capacity(p);
-    let mut std_devs = Vec::with_capacity(p);
+    let mut columns = Vec::with_capacity(p);
+    let mut values = Vec::with_capacity(n);
     for j in 0..p {
-        let mean = column_mean(data, j);
-        let std = column_pop_std(data, j, mean);
-        if std < f64::MIN_POSITIVE && data.iter().any(|r| r.as_ref()[j] != data[0].as_ref()[j]) {
+        let column = Column::new(data, j, &mut values)?;
+        let (mean, std) = (column.mean, column.std);
+        if std < f64::MIN_POSITIVE
+            && !crate::close_fit::constant(data.iter().map(|r| r.as_ref()[j]))
+        {
             return Err(Error::below_normal_unvalued(
                 "positive column deviation is below the normal binary64 range",
             ));
@@ -506,15 +564,14 @@ pub fn standardize<R: AsRef<[f64]>>(data: &[R]) -> Result<StandardizedData, Erro
                 "feature summary statistic exceeds finite range",
             ));
         }
-        means.push(mean);
-        std_devs.push(std);
+        columns.push(column);
     }
     let mut out = Vec::with_capacity(n);
     for row in data {
         let r = row.as_ref();
         let mut z_row = Vec::with_capacity(p);
-        for j in 0..p {
-            let z = standardized_ratio(r[j], means[j], std_devs[j]);
+        for (&v, column) in r.iter().zip(&columns) {
+            let z = column.standardized(v, 0.0);
             if !z.is_finite() {
                 return Err(Error::out_of_range(
                     "standardized value exceeds finite range",
@@ -526,9 +583,49 @@ pub fn standardize<R: AsRef<[f64]>>(data: &[R]) -> Result<StandardizedData, Erro
     }
     Ok(StandardizedData {
         data: out,
-        means,
-        std_devs,
+        means: columns.iter().map(|c| c.mean).collect(),
+        std_devs: columns.iter().map(|c| c.std).collect(),
     })
+}
+
+const TOO_FEW_ROWS: Error =
+    Error::not_identified("k-means needs at least as many different rows as clusters");
+
+/// Whether at least `k` rows differ from each other by more than rounding, or on paper in a typed feature.
+///
+/// Each feature is sorted, and [rounding](same) between two neighbours joins them. Two rows are one when all their joined
+/// values are, which does not depend on the order of the rows. Neighbours that are different whole numbers are not
+/// joined.
+fn has_different_rows(flat: &[f64], p: usize, k: usize) -> bool {
+    let mut joined = vec![0_usize; flat.len()];
+    for feature in 0..p {
+        let column: Vec<f64> = flat.iter().skip(feature).step_by(p).copied().collect();
+        let column = on_paper(&column);
+        let mut order: Vec<usize> = (0..column.len()).collect();
+        order.sort_unstable_by(|&a, &b| column[a].total_cmp(&column[b]));
+        let mut value = 0;
+        let mut before = column[order[0]];
+        let mut whole = None;
+        for row in order {
+            let v = column[row];
+            if !same(before, v) || (is_whole(v) && whole.is_some_and(|w| w != v)) {
+                value += 1;
+                whole = None;
+            }
+            if is_whole(v) {
+                whole = Some(v);
+            }
+            joined[row * p + feature] = value;
+            before = v;
+        }
+        if value + 1 >= k {
+            return true;
+        }
+    }
+    let mut rows: Vec<&[usize]> = joined.chunks_exact(p).collect();
+    rows.sort_unstable();
+    rows.dedup();
+    rows.len() >= k
 }
 
 fn kmeans_plus_plus_init(
@@ -549,25 +646,25 @@ fn kmeans_plus_plus_init(
     }
 
     for _ in 1..k {
-        let total: f64 = min_sq_dist.iter().sum();
+        let total = row_sum(min_sq_dist.iter().copied());
         if !total.is_finite() {
             return Err(Error::out_of_range(
                 "k-means++ distance weight sum exceeds finite range",
             ));
         }
         let chosen = if total <= 0.0 {
-            rng.next_usize(n)
+            return Err(TOO_FEW_ROWS);
         } else {
             let target = rng.next_f64() * total;
-            let mut acc = 0.0;
+            let mut acc = RowSum::default();
             let mut fallback = 0usize;
             let mut picked = None;
             for (i, &d2) in min_sq_dist.iter().enumerate() {
                 if d2 > 0.0 {
                     fallback = i;
                 }
-                acc += d2;
-                if acc > target {
+                acc.add(d2);
+                if acc.total() > target {
                     picked = Some(i);
                     break;
                 }
@@ -590,7 +687,7 @@ fn kmeans_plus_plus_init(
 struct SingleRun {
     labels: Vec<usize>,
     centroids: Vec<Vec<f64>>,
-    inertia: f64,
+    inertia: ExactSum,
     iterations: usize,
     converged: bool,
 }
@@ -605,6 +702,7 @@ fn kmeans_single_run(
     let k = config.k;
     let mut centroids = kmeans_plus_plus_init(flat, n, p, k, rng)?;
     let mut new_centroids = vec![0.0_f64; k * p];
+    let mut totals = vec![ExactSum::new(); k * p];
     let mut labels = vec![0usize; n];
     let mut prev_labels = vec![usize::MAX; n];
     let mut dists = vec![0.0_f64; n];
@@ -652,23 +750,21 @@ fn kmeans_single_run(
             }
         }
 
-        new_centroids.fill(0.0);
-        for (i, &c) in labels.iter().enumerate() {
-            let r = &flat[i * p..(i + 1) * p];
-            let acc = &mut new_centroids[c * p..(c + 1) * p];
-            for j in 0..p {
-                acc[j] += r[j];
+        totals.iter_mut().for_each(ExactSum::clear);
+        for (r, &c) in flat.chunks_exact(p).zip(&labels) {
+            for (sum, &x) in totals[c * p..(c + 1) * p].iter_mut().zip(r) {
+                sum.add(x);
             }
         }
         for c in 0..k {
             let dst = &mut new_centroids[c * p..(c + 1) * p];
             if counts[c] > 0 {
-                let denom = counts[c] as f64;
-                for v in dst.iter_mut() {
-                    *v /= denom;
-                    if !v.is_finite() {
-                        return Err(Error::out_of_range("k-means centroid exceeds finite range"));
-                    }
+                // Keep the low part through division. Rounding 0.1 + 0.1 + 0.1
+                // first would move the centroid of three identical points.
+                for (v, sum) in dst.iter_mut().zip(&totals[c * p..(c + 1) * p]) {
+                    *v = sum
+                        .mean_parts(counts[c], "k-means centroid exceeds finite range")?
+                        .hi;
                 }
             } else {
                 dst.copy_from_slice(&centroids[c * p..(c + 1) * p]);
@@ -695,13 +791,14 @@ fn kmeans_single_run(
         prev_labels.copy_from_slice(&labels);
     }
 
-    let mut inertia = 0.0_f64;
+    let mut inertia = ExactSum::new();
     for (i, &c) in labels.iter().enumerate() {
-        inertia += sq_euclidean(&flat[i * p..(i + 1) * p], &centroids[c * p..(c + 1) * p])?;
+        inertia.add(sq_euclidean(
+            &flat[i * p..(i + 1) * p],
+            &centroids[c * p..(c + 1) * p],
+        )?);
     }
-    if !inertia.is_finite() {
-        return Err(Error::out_of_range("k-means inertia exceeds finite range"));
-    }
+    inertia.sum("k-means inertia exceeds finite range")?;
 
     let centroids_vec = (0..k)
         .map(|c| centroids[c * p..(c + 1) * p].to_vec())
@@ -746,9 +843,26 @@ fn canonicalize_clusters(labels: &mut [usize], centroids: &mut Vec<Vec<f64>>) {
 /// K-means++ initialization (Arthur and Vassilvitskii 2007) and batch Lloyd iterations
 /// (Lloyd 1982).
 ///
+/// The draw of a new starting center keeps the rounding remainders in both the
+/// total and the running sum of squared distances.
+///
 /// Executes `config.n_init` seeded restarts using an internal SplitMix64 PRNG and returns
 /// the partition with lowest within-cluster sum of squared Euclidean distances (`inertia`).
-/// Clusters are canonically relabeled in ascending lexicographic order of their centroids.
+/// The centroid coordinates use exact sums over rows. The comparison between
+/// starts uses the exact total of their computed squared distances, before
+/// rounding the reported inertia. The draw of initial centres still depends
+/// on the row order. Clusters are relabeled in lexicographic order of their centroids.
+///
+/// A feature that is constant up to [rounding](crate::panel#predictor-precision) adds nothing to a distance. When the
+/// spread of a feature is tiny next to its level, take the level off or use [`standardize`] first: see
+/// [Large amounts with small differences](crate#large-amounts-with-small-differences).
+///
+/// The smallest computed squared distance decides, so the last digit can pick the cluster of a point halfway
+/// between two centroids, or one of two starts that group as well.
+///
+/// The function returns `k` clusters whether or not the data have any. Their silhouette can be above
+/// zero without groups too: it averaged 0.34 for three clusters in 300 points of one round normal
+/// cloud.
 ///
 /// # Errors
 ///
@@ -758,6 +872,10 @@ fn canonicalize_clusters(labels: &mut [usize], centroids: &mut Vec<Vec<f64>>) {
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `data` is invalid,
 ///   `config.k == 0`, `config.k > data.len()`, `config.max_iter == 0`, `config.n_init == 0`,
 ///   or `config.tol` is negative or non-finite.
+/// - [`ErrorKind::NotIdentified`](crate::ErrorKind::NotIdentified) if `data` has fewer different rows than
+///   `config.k`. Equal rows would then be split at random. Rows that differ by
+///   [rounding](crate::panel#predictor-precision) alone, such as 0.3 and 0.1 + 0.2, count as equal. So do calculated
+///   values that rounding joins one to the next.
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if intermediate distances,
 ///   centroids, or inertia overflow finite binary64 range.
 pub fn kmeans<R: AsRef<[f64]>>(data: &[R], config: &KMeansConfig) -> Result<KMeansResult, Error> {
@@ -777,9 +895,10 @@ pub fn kmeans<R: AsRef<[f64]>>(data: &[R], config: &KMeansConfig) -> Result<KMea
         return Err(Error::invalid("tol must be finite and nonnegative"));
     }
 
-    let mut flat = Vec::with_capacity(n * p);
-    for row in data {
-        flat.extend_from_slice(row.as_ref());
+    let flat = flatten(data, p);
+
+    if !has_different_rows(&flat, p, config.k) {
+        return Err(TOO_FEW_ROWS);
     }
 
     let mut rng = SplitMix64::new(config.seed);
@@ -788,7 +907,7 @@ pub fn kmeans<R: AsRef<[f64]>>(data: &[R], config: &KMeansConfig) -> Result<KMea
         let run = kmeans_single_run(&flat, n, p, config, &mut rng)?;
         let take = match &best {
             None => true,
-            Some(prev) => run.inertia < prev.inertia,
+            Some(prev) => prev.inertia.is_above(&run.inertia),
         };
         if take {
             best = Some(run);
@@ -813,7 +932,7 @@ pub fn kmeans<R: AsRef<[f64]>>(data: &[R], config: &KMeansConfig) -> Result<KMea
     Ok(KMeansResult {
         labels: winner.labels,
         centroids: winner.centroids,
-        inertia: winner.inertia,
+        inertia: winner.inertia.sum("k-means inertia exceeds finite range")?,
         iterations: winner.iterations,
         converged: winner.converged,
         silhouette,
@@ -834,6 +953,11 @@ pub const MAX_WARD_OBSERVATIONS: usize = 8_192;
 /// Among equal computed squared distances the smallest `(left, right)` cluster ID pair merges
 /// first. Mathematically equal distances can compute to different values.
 ///
+/// A feature that is constant up to [rounding](crate::panel#predictor-precision) adds nothing to a distance.
+///
+/// One cloud of points without groups gets a tree too: see
+/// [A method that picks always picks something](crate#a-method-that-picks-always-picks-something).
+///
 /// # Errors
 ///
 /// - [`ErrorKind::BelowNormal`](crate::ErrorKind::BelowNormal) if a positive squared distance
@@ -845,7 +969,7 @@ pub const MAX_WARD_OBSERVATIONS: usize = 8_192;
 /// - [`ErrorKind::OutOfRange`](crate::ErrorKind::OutOfRange) if squared distances overflow
 ///   finite binary64 range.
 pub fn ward_linkage<R: AsRef<[f64]>>(data: &[R]) -> Result<Vec<MergeStep>, Error> {
-    let (n, _p) = validate_matrix(data)?;
+    let (n, p) = validate_matrix(data)?;
     if n < 2 {
         return Err(Error::invalid(
             "Ward linkage requires at least 2 observations",
@@ -857,11 +981,13 @@ pub fn ward_linkage<R: AsRef<[f64]>>(data: &[R]) -> Result<Vec<MergeStep>, Error
         ));
     }
 
+    let flat = flatten(data, p);
+    let row = |i: usize| &flat[i * p..(i + 1) * p];
     let mut dist_sq = vec![0.0_f64; n * n];
     for i in 0..n {
-        let ri = data[i].as_ref();
+        let ri = row(i);
         for j in (i + 1)..n {
-            let d2 = sq_euclidean(ri, data[j].as_ref())?;
+            let d2 = sq_euclidean(ri, row(j))?;
             dist_sq[i * n + j] = d2;
             dist_sq[j * n + i] = d2;
         }
@@ -1035,6 +1161,9 @@ pub fn ward_linkage<R: AsRef<[f64]>>(data: &[R]) -> Result<Vec<MergeStep>, Error
 /// Performs the first `n_obs - k` merges and assigns canonical cluster labels `0..k`
 /// in order of first observation appearance (observation `0` always receives label `0`).
 ///
+/// The function returns `k` clusters whether or not the data have any: see
+/// [A method that picks always picks something](crate#a-method-that-picks-always-picks-something).
+///
 /// # Errors
 ///
 /// - [`ErrorKind::InvalidInput`](crate::ErrorKind::InvalidInput) if `n_obs == 0`,
@@ -1130,11 +1259,22 @@ pub fn cut_tree(merges: &[MergeStep], n_obs: usize, k: usize) -> Result<Vec<usiz
 /// Compute per-observation silhouette coefficients `s(i) in [-1, 1]` (Rousseeuw 1987) using
 /// Euclidean distances.
 ///
+/// When the mean distances differ by at most one part in 10,000 of the larger one,
+/// the paired calculation recomputes them with rounding remainders. Further apart,
+/// it uses plain sums of distances. The streaming calculation always keeps the remainders.
+///
 /// For observation `i` in cluster `C_i`:
 /// - If `|C_i| == 1`, `s(i) = 0.0` (Rousseeuw 1987, p. 56).
 /// - Otherwise `a(i)` is the mean Euclidean distance from `i` to all other observations in `C_i`,
 ///   `b(i)` is the smallest mean Euclidean distance from `i` to all observations in any other
 ///   cluster `C != C_i`, and `s(i) = (b(i) - a(i)) / max(a(i), b(i))` (`0.0` if both are `0.0`).
+///
+/// Distances and the sums of distances within clusters use ordinary
+/// additions of nonnegative terms. A feature that is constant up to
+/// [rounding](crate::panel#predictor-precision) adds nothing to a distance.
+/// When rounding explains both `a(i)` and `b(i)`, `s(i)` is `0.0`. It has to explain every coordinate difference
+/// between `i` and the points of the two clusters, each next to its own two values. A large coordinate that
+/// does not differ, such as a time stamp, hides no difference in another.
 ///
 /// # Errors
 ///
@@ -1191,13 +1331,13 @@ pub fn silhouette_samples<R: AsRef<[f64]>>(
     let mut grouped_flat = vec![0.0_f64; n * p];
     let mut max_abs = 0.0_f64;
     let mut min_pos = f64::INFINITY;
-    for (orig_i, row) in data.iter().enumerate() {
+    for (orig_i, row) in flatten(data, p).chunks_exact(p).enumerate() {
         let c = compact_labels[orig_i];
         let g = cursor[c];
         cursor[c] += 1;
         perm_orig[g] = orig_i;
         let dst = &mut grouped_flat[g * p..(g + 1) * p];
-        for (dst_v, &v) in dst.iter_mut().zip(row.as_ref().iter()) {
+        for (dst_v, &v) in dst.iter_mut().zip(row) {
             *dst_v = v;
             let av = v.abs();
             if av > max_abs {
@@ -1219,6 +1359,42 @@ pub fn silhouette_samples<R: AsRef<[f64]>>(
         min_pos *= factor;
         max_abs *= factor;
     }
+
+    // How far rounding can part each point from one at the same place, all its coordinates together.
+    let is_whole: Vec<bool> = (0..p)
+        .map(|j| {
+            data.iter()
+                .all(|row| crate::close_fit::is_whole(row.as_ref()[j]))
+        })
+        .collect();
+    let rounding: Vec<f64> = (grouped_flat.chunks_exact(p))
+        .map(|row| {
+            let decimals = row.iter().zip(&is_whole).filter(|(_, whole)| !**whole);
+            decimals.fold(0.0_f64, |norm, (v, _)| {
+                norm.hypot(crate::close_fit::SHARE * v)
+            })
+        })
+        .collect();
+
+    // The coefficient of a point from its mean distances to its own and to the nearest cluster.
+    // Rounding makes up both only when it explains every coordinate difference behind them. That is
+    // asked where the distances are tiny next to the coordinates, so other points cost nothing.
+    let coefficient = |gi: usize, [own, nearest]: [usize; 2], a: f64, b: f64| {
+        let point = |g: usize| &grouped_flat[g * p..(g + 1) * p];
+        let is_same_place = |gj: usize| {
+            let mut pairs = point(gi).iter().zip(point(gj));
+            pairs.all(|(&x, &y)| crate::close_fit::same(x, y))
+        };
+        let mut both = [own, nearest]
+            .into_iter()
+            .flat_map(|c| offsets[c]..offsets[c + 1]);
+        let denom = a.max(b);
+        if denom == 0.0 || denom <= 2.0 * rounding[gi] && both.all(is_same_place) {
+            0.0
+        } else {
+            (b - a) / denom
+        }
+    };
 
     // Safe unscaled fast path when (2 * max_abs)^2 * p << f64::MAX, differences cannot
     // underflow, and n * sqrt(p) * 2 * max_abs is guaranteed finite.
@@ -1251,21 +1427,23 @@ pub fn silhouette_samples<R: AsRef<[f64]>>(
             if count == 0 || scale == 0.0 {
                 return Ok(0.0);
             }
-            let mut scaled_sum = 0.0_f64;
+            let mut scaled_sum = RowSum::default();
             for gj in start..end {
                 if exclude_self && gj == gi {
                     continue;
                 }
                 let d = euclidean_distance(ri, &grouped_flat[gj * p..(gj + 1) * p])?;
-                scaled_sum += d / scale;
+                scaled_sum.add(d / scale);
             }
+            let scaled_sum = scaled_sum.total();
             Ok((scaled_sum / (count as f64)) * scale)
         };
 
     let mut samples = vec![0.0_f64; n];
     if use_blocked {
         // Bounded O(k + p) streaming path: processes one observation `gi` at a time against
-        // clusters so memory stays O(n + k) regardless of singleton count.
+        // clusters so memory beyond the grouped rows stays O(n + k + p) regardless of singleton
+        // count.
         let mut cluster_sums = vec![0.0_f64; k];
         for c in 0..k {
             let start = offsets[c];
@@ -1277,7 +1455,7 @@ pub fn silhouette_samples<R: AsRef<[f64]>>(
                 for target_c in 0..k {
                     let ts = offsets[target_c];
                     let te = offsets[target_c + 1];
-                    let mut sum = 0.0_f64;
+                    let mut sum = RowSum::default();
                     if fast_dist_ok {
                         for gj in ts..te {
                             if gj == gi {
@@ -1289,7 +1467,7 @@ pub fn silhouette_samples<R: AsRef<[f64]>>(
                                 let d = ri[dim] - rj[dim];
                                 ss += d * d;
                             }
-                            sum += ss.sqrt();
+                            sum.add(ss.sqrt());
                         }
                     } else {
                         for gj in ts..te {
@@ -1297,9 +1475,10 @@ pub fn silhouette_samples<R: AsRef<[f64]>>(
                                 continue;
                             }
                             let rj = &grouped_flat[gj * p..(gj + 1) * p];
-                            sum += euclidean_distance(ri, rj)?;
+                            sum.add(euclidean_distance(ri, rj)?);
                         }
                     }
+                    let sum = sum.total();
                     cluster_sums[target_c] = sum;
                 }
                 if m == 1 {
@@ -1313,7 +1492,7 @@ pub fn silhouette_samples<R: AsRef<[f64]>>(
                 } else {
                     scaled_mean_to_cluster(gi, c, true)?
                 };
-                let mut b = f64::INFINITY;
+                let (mut b, mut nearest) = (f64::INFINITY, c);
                 for (other_c, &other_count) in cluster_counts.iter().enumerate() {
                     if other_c == c {
                         continue;
@@ -1325,18 +1504,18 @@ pub fn silhouette_samples<R: AsRef<[f64]>>(
                         scaled_mean_to_cluster(gi, other_c, false)?
                     };
                     if mean_other < b {
-                        b = mean_other;
+                        (b, nearest) = (mean_other, other_c);
                     }
                 }
-                let denom = a.max(b);
-                samples[perm_orig[gi]] = if denom == 0.0 { 0.0 } else { (b - a) / denom };
+                samples[perm_orig[gi]] = coefficient(gi, [c, nearest], a, b);
             }
         }
         return Ok(samples);
     }
 
     // Cluster-major accumulator: sum_dist[c * n + g] is the sum of Euclidean distances from
-    // grouped observation g to all observations in cluster c.
+    // grouped observation g to all observations in cluster c. Each sum runs through the cluster in its
+    // order, so that two points at one place get the same bits.
     let mut sum_dist = vec![0.0_f64; k * n];
 
     if fast_dist_ok {
@@ -1347,7 +1526,7 @@ pub fn silhouette_samples<R: AsRef<[f64]>>(
             let dst = &mut sum_dist[c * n..(c + 1) * n];
             for gi in start..end {
                 let ri = &grouped_flat[gi * p..(gi + 1) * p];
-                let mut acc_i = 0.0_f64;
+                let mut acc_i = dst[gi];
                 for gj in (gi + 1)..end {
                     let rj = &grouped_flat[gj * p..(gj + 1) * p];
                     let mut ss = 0.0_f64;
@@ -1359,7 +1538,7 @@ pub fn silhouette_samples<R: AsRef<[f64]>>(
                     acc_i += d;
                     dst[gj] += d;
                 }
-                dst[gi] += acc_i;
+                dst[gi] = acc_i;
             }
         }
         // Cross-cluster pairs (c1 < c2)
@@ -1397,14 +1576,14 @@ pub fn silhouette_samples<R: AsRef<[f64]>>(
             let dst = &mut sum_dist[c * n..(c + 1) * n];
             for gi in start..end {
                 let ri = &grouped_flat[gi * p..(gi + 1) * p];
-                let mut acc_i = 0.0_f64;
+                let mut acc_i = dst[gi];
                 for gj in (gi + 1)..end {
                     let rj = &grouped_flat[gj * p..(gj + 1) * p];
                     let d = euclidean_distance(ri, rj)?;
                     acc_i += d;
                     dst[gj] += d;
                 }
-                dst[gi] += acc_i;
+                dst[gi] = acc_i;
             }
         }
         for c1 in 0..k {
@@ -1448,7 +1627,7 @@ pub fn silhouette_samples<R: AsRef<[f64]>>(
                 scaled_mean_to_cluster(gi, c, true)?
             };
 
-            let mut b = f64::INFINITY;
+            let (mut b, mut nearest) = (f64::INFINITY, c);
             for (other_c, &other_count) in cluster_counts.iter().enumerate() {
                 if other_c == c {
                     continue;
@@ -1460,12 +1639,30 @@ pub fn silhouette_samples<R: AsRef<[f64]>>(
                     scaled_mean_to_cluster(gi, other_c, false)?
                 };
                 if mean_other < b {
-                    b = mean_other;
+                    (b, nearest) = (mean_other, other_c);
                 }
             }
 
-            let denom = a.max(b);
-            samples[perm_orig[gi]] = if denom == 0.0 { 0.0 } else { (b - a) / denom };
+            // On the paired path each distance contributes to two sums.
+            // Keeping two extra parts for each entry costs more than twice
+            // the time. Recompute the means when subtraction could erase
+            // the difference, including all contenders for nearest. Outside
+            // this interval, n <= 524,288 bounds the relative error in b-a
+            // by 2*n*2^-53 / 0.0001, less than two parts per million.
+            let mut a = a;
+            if a.max(b) > 0. && (b - a).abs() <= 0.0001 * a.max(b) {
+                a = scaled_mean_to_cluster(gi, c, true)?;
+                b = f64::INFINITY;
+                for other in 0..k {
+                    if other != c {
+                        let mean = scaled_mean_to_cluster(gi, other, false)?;
+                        if mean < b {
+                            (b, nearest) = (mean, other);
+                        }
+                    }
+                }
+            }
+            samples[perm_orig[gi]] = coefficient(gi, [c, nearest], a, b);
         }
     }
 
@@ -1473,20 +1670,22 @@ pub fn silhouette_samples<R: AsRef<[f64]>>(
 }
 
 /// Compute the mean silhouette coefficient across all observations (Rousseeuw 1987).
+/// Sum the signed scores exactly before rounding the total for the mean.
 ///
 /// # Errors
 ///
 /// Same refusal conditions as [`silhouette_samples`].
 pub fn mean_silhouette<R: AsRef<[f64]>>(data: &[R], labels: &[usize]) -> Result<f64, Error> {
     let samples = silhouette_samples(data, labels)?;
-    Ok(samples.iter().sum::<f64>() / (samples.len() as f64))
+    ExactSum::from_finite(samples.iter().copied()).mean(samples.len(), "mean silhouette overflowed")
 }
 
 /// Compute per-cluster segment profiles against the overall dataset.
 ///
 /// Returns counts, observation shares, within-cluster feature means, overall feature means
 /// and population standard deviations (`ddof = 0`), and standardized differences
-/// `(cluster_mean - overall_mean) / overall_std_dev` (`0.0` for constant features).
+/// `(cluster_mean - overall_mean) / overall_std_dev` (`0.0` for constant features). A feature
+/// whose values differ only by rounding counts as constant, as in [`standardize`].
 ///
 /// # Errors
 ///
@@ -1528,12 +1727,14 @@ pub fn profile_clusters<R: AsRef<[f64]>>(
         ));
     }
 
-    let mut overall_means = Vec::with_capacity(p);
-    let mut overall_std_devs = Vec::with_capacity(p);
+    let mut columns = Vec::with_capacity(p);
+    let mut values = Vec::with_capacity(n);
     for j in 0..p {
-        let mean = column_mean(data, j);
-        let std = column_pop_std(data, j, mean);
-        if std < f64::MIN_POSITIVE && data.iter().any(|r| r.as_ref()[j] != data[0].as_ref()[j]) {
+        let column = Column::new(data, j, &mut values)?;
+        let (mean, std) = (column.mean, column.std);
+        if std < f64::MIN_POSITIVE
+            && !crate::close_fit::constant(data.iter().map(|r| r.as_ref()[j]))
+        {
             return Err(Error::below_normal_unvalued(
                 "positive column deviation is below the normal binary64 range",
             ));
@@ -1543,15 +1744,12 @@ pub fn profile_clusters<R: AsRef<[f64]>>(
                 "overall feature statistic exceeds finite range",
             ));
         }
-        overall_means.push(mean);
-        overall_std_devs.push(std);
+        columns.push(column);
     }
 
-    let mut sums = vec![vec![0.0_f64; p]; k];
-    for (row, &label) in data.iter().zip(labels.iter()) {
-        for (acc, &v) in sums[label].iter_mut().zip(row.as_ref().iter()) {
-            *acc += v;
-        }
+    let mut members = vec![Vec::new(); k];
+    for (row, &label) in data.iter().zip(labels) {
+        members[label].push(row.as_ref());
     }
 
     let n_f = n as f64;
@@ -1561,20 +1759,13 @@ pub fn profile_clusters<R: AsRef<[f64]>>(
         let count_f = count as f64;
         let mut feature_means = Vec::with_capacity(p);
         let mut standardized_diffs = Vec::with_capacity(p);
-        for j in 0..p {
-            let c_mean = if sums[c][j].is_finite() {
-                sums[c][j] / count_f
-            } else {
-                // Overflow-safe fallback for extreme magnitudes.
-                let members: Vec<&[f64]> = data
-                    .iter()
-                    .zip(labels.iter())
-                    .filter(|&(_, &l)| l == c)
-                    .map(|(r, _)| r.as_ref())
-                    .collect();
-                column_mean(&members, j)
-            };
-            let z_diff = standardized_ratio(c_mean, overall_means[j], overall_std_devs[j]);
+        for (j, column) in columns.iter().enumerate() {
+            let overflow = "cluster profile statistic exceeds finite range";
+            values.clear();
+            values.extend(members[c].iter().map(|row| row[j]));
+            let c_mean = exact_mean(&values, overflow)?;
+            let rest = mean_rest(&values, c_mean, overflow)?;
+            let z_diff = column.standardized(c_mean, rest);
             if !c_mean.is_finite() || !z_diff.is_finite() {
                 return Err(Error::out_of_range(
                     "cluster profile statistic exceeds finite range",
@@ -1594,8 +1785,8 @@ pub fn profile_clusters<R: AsRef<[f64]>>(
 
     Ok(ClusterProfiles {
         n_obs: n,
-        overall_means,
-        overall_std_devs,
+        overall_means: columns.iter().map(|c| c.mean).collect(),
+        overall_std_devs: columns.iter().map(|c| c.std).collect(),
         clusters,
     })
 }

@@ -30,6 +30,7 @@ MODULES = [
     "networks",
     "rfm",
     "adstock",
+    "methods",
 ]
 
 

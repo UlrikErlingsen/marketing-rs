@@ -240,3 +240,72 @@ fn one_cent_left_after_a_large_refund_is_still_a_purchase() {
     assert_eq!(out.customers[0].x, 1);
     assert_eq!(out.cancelled_buckets_excluded, 0);
 }
+
+#[test]
+fn rounded_efficiency_and_subnormal_weights() {
+    use marketing::{attribution::shapley_attribution, tracking::kish_summary};
+    let game = [0., 0.1, 0.1, 0.1, 0.4, 0.5, 0.6, 1.];
+    let allocation = shapley_attribution(&game, 3).unwrap();
+    assert!((allocation.iter().sum::<f64>() - 1.).abs() <= f64::EPSILON);
+
+    // Halving rounds the first weight up to the second. The two samples
+    // really do have different weight ratios after the change of unit.
+    let weights = [f64::from_bits(3), f64::from_bits(4)];
+    let original = kish_summary(&weights).unwrap();
+    let halved = kish_summary(&weights.map(|x| x * 0.5)).unwrap();
+    assert!((original.effective_sample_size - 1.96).abs() < 1e-14);
+    assert_eq!(halved.effective_sample_size, 2.);
+    assert_eq!(
+        kish_summary(&[1., 1e-200]).unwrap().effective_sample_size,
+        1.
+    );
+}
+
+#[test]
+fn refusal_and_tie_boundaries() {
+    use marketing::{bgbb, bgnbd, funnel, reach, tracking};
+    assert!(bgbb::History::new(10, 1, 3).validate().is_err());
+    assert!(bgnbd::History::new(0, 10., 10.).validate().is_err());
+    assert!(pareto_nbd::History::new(0, 10., 10.).validate().is_err());
+    bgnbd::History::new(1, 5., 10.).validate().unwrap();
+    let utility = ReferencePriceParams::new(1., 1e-310, 1.).unwrap();
+    assert_eq!(utility.loss_aversion_ratio(), None);
+    let rows = [ReservationProfile::additive(1., 1.)];
+    let costs = UnitCosts::additive(0., 0.);
+    let menu = PriceMenu::mixed(0., 0., 3.);
+    let choice = evaluate_bundling(&rows, costs, menu).unwrap();
+    assert_eq!(choice.menu.p_bundle, Some(3.));
+    assert_eq!(choice.choices, [ConsumerChoice::Bundle]);
+    assert!(reach::huff_probabilities(&[1., 10.], &[[1., 1.]], f64::MAX, 1.).is_err());
+
+    let s = [
+        funnel::SurvivalObs::new(1., true),
+        funnel::SurvivalObs::new(2., false),
+    ];
+    let z = funnel::log_rank_test(&s, &s).unwrap().z_statistic;
+    assert_eq!(z.to_bits(), 0);
+    assert!(tracking::compare_waves_mean(0., 1., 4., f64::MAX, 1., 4., 0., 0., 0.95).is_err());
+}
+
+#[test]
+fn exact_feature_tie_uses_first_column_for_both_criteria() {
+    use marketing::targeting::{CartConfig, CartNode, SplitCriterion, fit_classification_tree};
+    let rows: [&[f64]; 4] = [&[-0., 0.], &[0., -0.], &[1., 1.], &[1., 1.]];
+    for criterion in [SplitCriterion::Gini, SplitCriterion::Entropy] {
+        let config = CartConfig {
+            min_samples_split: 2,
+            min_samples_leaf: 1,
+            criterion,
+            ..Default::default()
+        };
+        let tree = fit_classification_tree(&rows, &[false, false, true, true], &config).unwrap();
+        assert!(matches!(
+            tree.nodes[0],
+            CartNode::Split {
+                feature_index: 0,
+                ..
+            }
+        ));
+        assert_eq!(tree.predict_probability(&[0.5, 1.]).unwrap(), 0.);
+    }
+}

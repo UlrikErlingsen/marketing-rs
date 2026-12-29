@@ -45,16 +45,15 @@ fn p_active_common_purchase(lam: f64, s: f64, b: f64, h: History) -> Result<f64,
     if t == tx {
         return Ok(1.0);
     }
-    let alive = -lam * t - s * (t / b).ln_1p();
     let bt = b + tx;
     let (anchor, scale, half_bt) = if bt.is_finite() {
-        let anchor = -lam * tx - s * (tx / b).ln_1p() + (s.ln() - bt.ln());
+        let anchor = s.ln() - bt.ln();
         let scale = (1.0 / lam).min(bt / (s + 1.0));
         (anchor, scale, 0.0)
     } else {
         let half = 0.5 * b + 0.5 * tx;
         let log_bt = half.ln() + std::f64::consts::LN_2;
-        let anchor = -lam * tx - s * (tx / b).ln_1p() + (s.ln() - log_bt);
+        let anchor = s.ln() - log_bt;
         let bt_scale = half / (0.5 * (s + 1.0));
         let bt_scale = if bt_scale.is_finite() { bt_scale } else { half };
         let scale = (1.0 / lam).min(bt_scale);
@@ -71,14 +70,20 @@ fn p_active_common_purchase(lam: f64, s: f64, b: f64, h: History) -> Result<f64,
             "Pareto/NBD limit forecast quadrature range exceeded",
         ));
     }
-    let arg_fn = |w: f64| {
-        let du = scale * w.exp_m1();
-        let lb = if bt.is_finite() {
+    // Cancel the common likelihood at tx before forming either log.
+    // The density of dropout has one more inverse power than survival.
+    let log_ratio = |du: f64| {
+        if bt.is_finite() {
             (du / bt).ln_1p()
         } else {
             ((0.5 * du) / half_bt).ln_1p()
-        };
-        w - lam * du - (s + 1.0) * lb
+        }
+    };
+    let dt = t - tx;
+    let alive = -lam * dt - s * log_ratio(dt);
+    let arg_fn = |w: f64| {
+        let du = scale * w.exp_m1();
+        w - lam * du - (s + 1.0) * log_ratio(du)
     };
     let w_eff = effective_upper_bound(end, arg_fn);
     let integrand = |w: f64| {
@@ -109,17 +114,6 @@ fn p_active_common_dropout(r: f64, a: f64, mu: f64, h: History) -> Result<f64, E
         return Ok(1.0);
     }
     let x = f64::from(h.repeat_purchases);
-    let sum_t_finite = (a + t).is_finite();
-    let kv = |u: f64, dead: f64| {
-        let la = (u / a).ln_1p();
-        if sum_t_finite {
-            -r * la - x * (a + u).ln() - mu * u + dead * mu.ln()
-        } else {
-            -(r + x) * la - mu * u + dead * mu.ln()
-        }
-    };
-    let alive = kv(t, 0.0);
-    let anchor = kv(tx, 1.0);
     let at = a + tx;
     let (scale, half_at) = if at.is_finite() {
         ((at / (r + x).max(1.0)).min(1.0 / mu), 0.0)
@@ -140,15 +134,20 @@ fn p_active_common_dropout(r: f64, a: f64, mu: f64, h: History) -> Result<f64, E
             "Pareto/NBD limit forecast quadrature range exceeded",
         ));
     }
-    let arg_fn = |w: f64| {
-        let du = scale * w.exp_m1();
-        let la = if at.is_finite() {
-            (du / at).ln_1p()
+    // Measure both paths from the last purchase. Subtracting two log
+    // densities loses the entire short interval when mu * tx is large.
+    // The common factor at tx cancels in the odds. For the purchase
+    // process the remaining ratio is (1 + du / (a + tx))^(-(r+x)).
+    let log_survival = |du: f64| {
+        let ratio = if at.is_finite() {
+            du / at
         } else {
-            ((0.5 * du) / half_at).ln_1p()
+            (0.5 * du) / half_at
         };
-        w - (r + x) * la - mu * du
+        -(r + x) * ratio.ln_1p() - mu * du
     };
+    let alive = log_survival(t - tx);
+    let arg_fn = |w: f64| w + log_survival(scale * w.exp_m1());
     let w_eff = effective_upper_bound(end, arg_fn);
     let integrand = |w: f64| {
         let arg = arg_fn(w);
@@ -168,7 +167,7 @@ fn p_active_common_dropout(r: f64, a: f64, mu: f64, h: History) -> Result<f64, E
             "Pareto/NBD limit forecast integral is not positive and finite",
         ));
     }
-    let dead = anchor + scale.ln() + raw.ln();
+    let dead = mu.ln() + scale.ln() + raw.ln();
     Ok(logistic_from_log_diff(alive, dead))
 }
 
@@ -418,6 +417,38 @@ pub(crate) fn discounted_expected_purchases(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn large_repeat_count_keeps_activity_across_the_sum_overflow() {
+        let x = u32::MAX;
+        let a = 2_f64.powi(1023);
+        let lo = f64::MAX - a;
+        let hi = lo.next_up();
+        assert!((a + lo).is_finite() && (a + hi).is_infinite());
+        let mu = f64::from(x) / f64::MAX;
+        let tx = lo - f64::MAX / f64::from(x);
+        for t in [lo, hi] {
+            let huge = History::new(x, tx, t);
+            let scaled = History::new(x, tx / a, t / a);
+            let expected = p_active_common_dropout(0.5, 1., mu * a, scaled).unwrap();
+            let actual = p_active_common_dropout(0.5, a, mu, huge).unwrap();
+            assert!((0.1..0.9).contains(&expected));
+            assert!((actual - expected).abs() < 1e-12, "{actual} vs {expected}");
+        }
+    }
+
+    #[test]
+    fn overflowing_time_and_reciprocal_rate_keep_activity_on_rescaling() {
+        let huge = History::new(1, 1e308, 1.5e308);
+        let unit = History::new(1, 1., 1.5);
+        // Both candidate quadrature scales overflow in the large unit.
+        let purchase = p_active_common_purchase(1e-309, 0.01, 1.2e308, huge).unwrap();
+        let dropout = p_active_common_dropout(0.01, 1.2e308, 1e-309, huge).unwrap();
+        let ordinary_purchase = p_active_common_purchase(0.1, 0.01, 1.2, unit).unwrap();
+        let ordinary_dropout = p_active_common_dropout(0.01, 1.2, 0.1, unit).unwrap();
+        assert!((purchase - ordinary_purchase).abs() < 2e-13);
+        assert!((dropout - ordinary_dropout).abs() < 2e-13);
+    }
 
     #[test]
     fn gamma_exp_discounted_integral_matches_erfc_closed_form_for_small_delta_bt() {

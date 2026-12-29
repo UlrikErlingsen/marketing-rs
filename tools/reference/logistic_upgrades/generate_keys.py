@@ -733,20 +733,18 @@ def build_firth_cases() -> list[dict]:
     case["name"] = "complete_separation_1d"
     out.append(case)
 
-    # 2. Classic 2x2 table with a zero cell: (x=0,y=0)=15, (x=0,y=1)=5, (x=1,y=0)=0, (x=1,y=1)=8
-    design_2x2 = (
-        [[1.0, 0.0]] * 15
-        + [[1.0, 0.0]] * 5
-        + [[1.0, 1.0]] * 8
-    )
-    ys_2x2 = [0] * 15 + [1] * 5 + [1] * 8
+    # 2. The unflagged group has both outcomes, but every flagged row is a
+    # success. This gives quasi-separation with exactly one empty cell.
+    failures, successes, flagged = 126, 32, 156
+    design_2x2 = [[1.0, 0.0]] * (failures + successes) + [[1.0, 1.0]] * flagged
+    ys_2x2 = [0] * failures + [1] * (successes + flagged)
     case = solve_firth_case(design_2x2, ["const", "flag"], ys_2x2)
-    # Cross-check exact Haldane-Anscombe +0.5 closed-form analytic solution
-    exact_b0 = math.log(5.5 / 15.5)
-    exact_b1 = math.log((8.5 * 15.5) / (0.5 * 5.5))
+    # Cross-check the closed form after adding half an observation per cell.
+    exact_b0 = math.log((successes + 0.5) / (failures + 0.5))
+    exact_b1 = math.log((flagged + 0.5) / 0.5) - exact_b0
     assert abs(case["expected"]["coefficients"][0] - exact_b0) < 1e-14
     assert abs(case["expected"]["coefficients"][1] - exact_b1) < 1e-14
-    case["name"] = "quasi_separation_2x2_zero_cell"
+    case["name"] = "quasi_separation_all_flagged_rows_succeed"
     out.append(case)
 
     # 3. Quasi-complete separation on a binary flag alongside a continuous covariate (n = 40)
